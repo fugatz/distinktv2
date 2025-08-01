@@ -555,37 +555,8 @@ export default function PhotographerPortfolio() {
                     onClick={() => document.getElementById('compact-profile-upload')?.click()}
                   >
                     <Upload className="h-3 w-3 mr-1" />
-                    Upload
+                    Upload New
                   </Button>
-                  {profilePhotoUrl && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="text-xs h-7 text-red-600 hover:text-red-700"
-                      onClick={async () => {
-                        try {
-                          await fetch(`/api/photographers/${photographerProfile.id}/profile-image`, {
-                            method: 'DELETE',
-                            credentials: 'include',
-                          });
-                          setProfilePhotoUrl(null);
-                          toast({
-                            title: "Profile image removed",
-                            description: "Your profile image has been removed.",
-                          });
-                        } catch (error) {
-                          toast({
-                            title: "Removal failed",
-                            description: "Please try again.",
-                            variant: "destructive",
-                          });
-                        }
-                      }}
-                    >
-                      <X className="h-3 w-3 mr-1" />
-                      Remove
-                    </Button>
-                  )}
                 </div>
               </div>
             )}

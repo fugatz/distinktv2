@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Upload, X, User } from 'lucide-react';
+import { Upload, User } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { apiRequest } from '@/lib/queryClient';
 
@@ -79,31 +79,7 @@ export function ProfileImageUpload({
     }
   };
 
-  const handleRemoveImage = async () => {
-    setIsUploading(true);
 
-    try {
-      await fetch(`/api/${talentType}s/${talentId}/profile-image`, {
-        method: 'DELETE',
-        credentials: 'include',
-      });
-
-      onImageUpdated(null);
-      toast({
-        title: "Profile image removed",
-        description: "Your profile image has been removed.",
-      });
-    } catch (error) {
-      console.error('Profile image removal error:', error);
-      toast({
-        title: "Removal failed",
-        description: "There was an error removing your profile image. Please try again.",
-        variant: "destructive",
-      });
-    } finally {
-      setIsUploading(false);
-    }
-  };
 
   const handleDrag = (e: React.DragEvent) => {
     e.preventDefault();
@@ -154,18 +130,9 @@ export function ProfileImageUpload({
             <p className="text-sm text-gray-600 mb-2">
               {currentImageUrl ? 'Current profile image' : 'No profile image set'}
             </p>
-            {currentImageUrl && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleRemoveImage}
-                disabled={isUploading}
-                className="text-red-600 hover:text-red-700"
-              >
-                <X className="h-4 w-4 mr-1" />
-                Remove Image
-              </Button>
-            )}
+            <p className="text-xs text-gray-500">
+              Upload a new image to replace the current one
+            </p>
           </div>
         </div>
 
