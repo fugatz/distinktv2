@@ -112,16 +112,14 @@ export const portfolioImageUpload = multer({
 
 // Helper function to get the URL for the uploaded profile photo
 export function getPhotoUrl(filename: string): string {
-  // Enhanced: Sanitize filename in URL
-  const sanitized = sanitizeFilename(filename);
-  return `/uploads/photos/${sanitized}`;
+  // Don't sanitize filename in URL - use the original filename as saved by multer
+  return `/uploads/photos/${filename}`;
 }
 
 // Helper function to get the URL for the uploaded portfolio image
 export function getPortfolioImageUrl(filename: string): string {
-  // Enhanced: Sanitize filename in URL
-  const sanitized = sanitizeFilename(filename);
-  return `/uploads/portfolio/${sanitized}`;
+  // Don't sanitize filename in URL - use the original filename as saved by multer
+  return `/uploads/portfolio/${filename}`;
 }
 
 // Enhanced: Helper function to delete a photo file
