@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Image Debug Test</title>
+</head>
+<body>
+    <h1>Image Debug Test</h1>
+    
+    <h2>Direct Image Test</h2>
+    <p>Testing the actual JPG file:</p>
+    <img src="https://distinkt.co/uploads/photos/director-1753833605122-239973018.jpg" 
+         alt="Test JPG" 
+         style="max-width: 200px; border: 1px solid red;"
+         onload="console.log('Image loaded successfully')"
+         onerror="console.error('Image failed to load')">
+    
+    <h2>PNG Test (for comparison)</h2>
+    <p>Testing a known working PNG:</p>
+    <img src="https://distinkt.co/uploads/photos/director-1753639777685-893043746.png" 
+         alt="Test PNG" 
+         style="max-width: 200px; border: 1px solid green;"
+         onload="console.log('PNG loaded successfully')"
+         onerror="console.error('PNG failed to load')">
+         
+    <h2>Image Info</h2>
+    <p>JPG URL: <a href="https://distinkt.co/uploads/photos/director-1753833605122-239973018.jpg" target="_blank">https://distinkt.co/uploads/photos/director-1753833605122-239973018.jpg</a></p>
+    <p>PNG URL: <a href="https://distinkt.co/uploads/photos/director-1753639777685-893043746.png" target="_blank">https://distinkt.co/uploads/photos/director-1753639777685-893043746.png</a></p>
+    
+    <script>
+        // Test fetch
+        fetch('https://distinkt.co/uploads/photos/director-1753833605122-239973018.jpg')
+            .then(response => {
+                console.log('Fetch response:', response.status, response.headers.get('content-type'));
+                return response.blob();
+            })
+            .then(blob => {
+                console.log('Blob size:', blob.size, 'type:', blob.type);
+            })
+            .catch(err => console.error('Fetch error:', err));
+    </script>
+</body>
+</html>
