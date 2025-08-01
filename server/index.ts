@@ -64,8 +64,8 @@ app.use((req, res, next) => {
   next();
 });
 
-// Serve uploaded files 
-app.use('/uploads', express.static(path.join(__dirname, '../public/uploads')));
+// Serve uploaded files - FIXED: Serve from actual uploads directory
+app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 
 // Serve static files from public directory (for GeoJSON data and SVG files)
 app.use('/data', express.static(path.join(__dirname, '../public/data')));

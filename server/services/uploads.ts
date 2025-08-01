@@ -8,9 +8,8 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Create uploads directory in public folder for proper static serving
-const publicDir = path.join(__dirname, '../../public');
-const uploadsDir = path.join(publicDir, 'uploads');
+// Create uploads directory in project root for proper static serving
+const uploadsDir = path.join(__dirname, '../../uploads');
 const photosDir = path.join(uploadsDir, 'photos');
 const portfolioDir = path.join(uploadsDir, 'portfolio');
 
