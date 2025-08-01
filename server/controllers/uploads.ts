@@ -72,6 +72,15 @@ export const uploadDirectorPhoto = async (req: Request, res: Response) => {
     // Generate the URL for the uploaded file
     const photoUrl = getPhotoUrl(req.file.filename);
     
+    // Log upload details for debugging
+    console.log(`Director photo upload successful:`, {
+      directorId,
+      originalFilename: req.file.originalname,
+      savedFilename: req.file.filename,
+      photoUrl,
+      fileSize: req.file.size
+    });
+    
     // Update the director profile with the new photo URL
     const updatedProfile = await storage.updateDirectorProfile(directorId, {
       photoUrl: photoUrl
