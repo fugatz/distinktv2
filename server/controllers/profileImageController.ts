@@ -97,11 +97,22 @@ export async function uploadProfileImage(req: Request, res: Response) {
       authorized: profile?.userId === userId 
     });
 
-    if (!profile || profile.userId !== userId) {
-      console.error('❌ [SERVER] Authorization failed - cleaning up file');
+    if (!profile) {
+      console.error('❌ [SERVER] Profile not found - cleaning up file');
+      fs.unlinkSync(req.file.path);
+      return res.status(404).json({ message: 'Profile not found' });
+    }
+
+    if (profile.userId !== userId) {
+      console.error('❌ [SERVER] Authorization failed:', {
+        profileUserId: profile.userId,
+        requestUserId: userId,
+        userType: typeof profile.userId,
+        requestType: typeof userId
+      });
       // Clean up uploaded file if unauthorized
       fs.unlinkSync(req.file.path);
-      return res.status(403).json({ message: 'Unauthorized' });
+      return res.status(403).json({ message: 'Unauthorized - user ID mismatch' });
     }
 
     // Remove old profile image if it exists
