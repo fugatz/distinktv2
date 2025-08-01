@@ -310,6 +310,11 @@ function Router() {
           <TagsDemo />
         </PublicLayout>
       </Route>
+      <Route path="/unsubscribe">
+        <React.Suspense fallback={<div>Loading...</div>}>
+          {React.createElement(React.lazy(() => import("@/pages/unsubscribe")))}
+        </React.Suspense>
+      </Route>
 
       <Route path="/demo/talent-matching">
         <PublicLayout>

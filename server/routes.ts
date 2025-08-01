@@ -5519,5 +5519,101 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Unsubscribe endpoint (no auth required)
+  app.post('/api/unsubscribe', async (req, res) => {
+    try {
+      const { email, token } = req.body;
+      
+      if (!email || !token) {
+        return sendError(res, 400, "Email and token are required");
+      }
+
+      // Find user by email
+      const user = await storage.getUserByEmail(email);
+      if (!user) {
+        return sendError(res, 404, "User not found");
+      }
+
+      // Verify token (simple hash of email + user ID for security)
+      const crypto = await import('crypto');
+      const expectedToken = crypto.createHash('sha256')
+        .update(`${email}:${user.id}:unsubscribe`)
+        .digest('hex')
+        .substring(0, 32);
+
+      if (token !== expectedToken) {
+        return sendError(res, 400, "Invalid token");
+      }
+
+      // Check if already unsubscribed
+      const currentPrefs = user.notificationPreferences || {};
+      if (currentPrefs.emailEnabled === false) {
+        return res.json({ success: true, alreadyUnsubscribed: true });
+      }
+
+      // Update notification preferences
+      await storage.updateUserNotificationPreferences(user.id, {
+        ...currentPrefs,
+        emailEnabled: false,
+        unsubscribedAt: new Date().toISOString()
+      });
+
+      // Update OneSignal subscription
+      try {
+        const { oneSignalService } = await import('./services/onesignal-fixed.js');
+        await oneSignalService.updateUserSubscription(user.id, email, {
+          emailEnabled: false
+        });
+      } catch (error) {
+        console.error('Error updating OneSignal subscription:', error);
+      }
+
+      res.json({ success: true, alreadyUnsubscribed: false });
+    } catch (error) {
+      console.error('Error processing unsubscribe:', error);
+      sendError(res, 500, "Failed to process unsubscribe request");
+    }
+  });
+
+  // Resubscribe endpoint (no auth required)
+  app.post('/api/resubscribe', async (req, res) => {
+    try {
+      const { email } = req.body;
+      
+      if (!email) {
+        return sendError(res, 400, "Email is required");
+      }
+
+      // Find user by email
+      const user = await storage.getUserByEmail(email);
+      if (!user) {
+        return sendError(res, 404, "User not found");
+      }
+
+      // Update notification preferences
+      const currentPrefs = user.notificationPreferences || {};
+      await storage.updateUserNotificationPreferences(user.id, {
+        ...currentPrefs,
+        emailEnabled: true,
+        resubscribedAt: new Date().toISOString()
+      });
+
+      // Update OneSignal subscription
+      try {
+        const { oneSignalService } = await import('./services/onesignal-fixed.js');
+        await oneSignalService.updateUserSubscription(user.id, email, {
+          emailEnabled: true
+        });
+      } catch (error) {
+        console.error('Error updating OneSignal subscription:', error);
+      }
+
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Error processing resubscribe:', error);
+      sendError(res, 500, "Failed to process resubscribe request");
+    }
+  });
+
   return httpServer;
 }
