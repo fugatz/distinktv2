@@ -7,7 +7,7 @@ import { storage } from '../storage';
 // Configure multer for profile image uploads
 const profileImageStorage = multer.diskStorage({
   destination: (req, file, cb) => {
-    const uploadDir = 'uploads/profile-images';
+    const uploadDir = 'public/uploads/photos';
     if (!fs.existsSync(uploadDir)) {
       fs.mkdirSync(uploadDir, { recursive: true });
     }
@@ -113,7 +113,7 @@ export async function uploadProfileImage(req: Request, res: Response) {
     }
 
     // Generate public URL for the uploaded file
-    const photoUrl = `/uploads/profile-images/${req.file.filename}`;
+    const photoUrl = `/uploads/photos/${req.file.filename}`;
     console.log('📷 [SERVER] Generated photo URL:', photoUrl);
 
     // Update profile with new image URL
