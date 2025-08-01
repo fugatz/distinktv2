@@ -93,9 +93,9 @@ export function setupAuth(app: Express) {
     }),
     cookie: {
       maxAge: 1000 * 60 * 60 * 24, // 24 hours
-      secure: false, // Set to false to allow HTTP connections on live site
-      httpOnly: false, // Keep false for browser compatibility  
-      sameSite: 'lax', // Use 'lax' for better compatibility across environments
+      secure: process.env.NODE_ENV === 'production', // True for HTTPS in production
+      httpOnly: true, // Important for security - prevent XSS attacks
+      sameSite: 'lax', // Better compatibility with Replit domains
       domain: undefined, // Let browser handle domain automatically
       path: '/' // Explicitly set path for all routes
     },
