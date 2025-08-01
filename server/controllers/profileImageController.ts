@@ -55,20 +55,31 @@ export async function uploadProfileImage(req: Request, res: Response) {
       filePath: req.path,
       fileName: req.file?.filename,
       fileSize: req.file?.size,
-      mimeType: req.file?.mimetype
+      mimeType: req.file?.mimetype,
+      sessionExists: !!(req as any).session,
+      sessionUserId: (req as any).session?.userId
     });
+
+    // 1. VALIDATE SESSION FIRST (before any file operations)
+    if (!(req as any).session?.userId) {
+      console.error('❌ [SERVER] No valid session found');
+      return res.status(401).json({ message: 'Unauthorized: No valid session' });
+    }
 
     if (!talentId || isNaN(talentId)) {
       console.error('❌ [SERVER] Invalid talent ID:', talentId);
       return res.status(400).json({ message: 'Invalid talent ID' });
     }
 
+    // 2. VALIDATE FILE UPLOAD SUCCESS
     if (!req.file) {
-      console.error('❌ [SERVER] No image file provided');
-      return res.status(400).json({ message: 'No image file provided' });
+      console.error('❌ [SERVER] File upload failed or not attached');
+      return res.status(400).json({ message: 'No file provided' });
     }
 
-    // Verify ownership
+    console.log('✅ [SERVER] File uploaded successfully:', req.file.filename, 'for user', userId);
+
+    // 3. VERIFY OWNERSHIP (validate before file operations)
     let profile;
     console.log('🔍 [SERVER] Looking up profile for:', { talentType, talentId });
     
@@ -98,8 +109,7 @@ export async function uploadProfileImage(req: Request, res: Response) {
     });
 
     if (!profile) {
-      console.error('❌ [SERVER] Profile not found - cleaning up file');
-      fs.unlinkSync(req.file.path);
+      console.error('❌ [SERVER] Profile not found');
       return res.status(404).json({ message: 'Profile not found' });
     }
 
@@ -110,16 +120,21 @@ export async function uploadProfileImage(req: Request, res: Response) {
         userType: typeof profile.userId,
         requestType: typeof userId
       });
-      // Clean up uploaded file if unauthorized
-      fs.unlinkSync(req.file.path);
       return res.status(403).json({ message: 'Unauthorized - user ID mismatch' });
     }
 
-    // Remove old profile image if it exists
-    if (profile.photoUrl) {
-      const oldImagePath = path.join(process.cwd(), profile.photoUrl.replace('/uploads/', 'uploads/'));
+    // 4. SAFELY REMOVE OLD PROFILE IMAGE (validate ownership before deletion)
+    if (profile.photoUrl && profile.userId === userId) {
+      const oldImagePath = path.join(process.cwd(), 'public', profile.photoUrl);
+      console.log('🗑️ [SERVER] Removing old image:', oldImagePath);
       if (fs.existsSync(oldImagePath)) {
-        fs.unlinkSync(oldImagePath);
+        try {
+          fs.unlinkSync(oldImagePath);
+          console.log('✅ [SERVER] Old image removed successfully');
+        } catch (error) {
+          console.warn('⚠️ [SERVER] Could not remove old image:', error);
+          // Continue anyway - don't fail the upload for this
+        }
       }
     }
 
@@ -157,10 +172,14 @@ export async function uploadProfileImage(req: Request, res: Response) {
   } catch (error) {
     console.error('❌ [SERVER] Profile image upload error:', error);
     
-    // Clean up uploaded file on error
+    // Only clean up file if we have authorization and the file exists
     if (req.file && fs.existsSync(req.file.path)) {
-      console.log('🧹 [SERVER] Cleaning up uploaded file due to error');
-      fs.unlinkSync(req.file.path);
+      try {
+        console.log('🧹 [SERVER] Cleaning up uploaded file due to error');
+        fs.unlinkSync(req.file.path);
+      } catch (cleanupError) {
+        console.error('❌ [SERVER] Failed to cleanup file:', cleanupError);
+      }
     }
 
     res.status(500).json({ message: 'Failed to upload profile image' });

@@ -722,14 +722,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/directors/:id/photo", authController.requireAuth, photoUpload.single('photo'), uploadDirectorPhoto);
   app.patch("/api/directors/:id/photo", authController.requireAuth, directorsController.updateDirectorPhoto);
   
+  // Enhanced auth middleware for uploads - validate before multer processes files
+  const validateUploadAuth = (req: any, res: any, next: any) => {
+    console.log('🔐 [SERVER] Validating upload auth:', {
+      hasSession: !!req.session,
+      sessionUserId: req.session?.userId,
+      hasUser: !!req.user,
+      userId: req.user?.id,
+      talentId: req.params.id,
+      userAgent: req.get('User-Agent')?.substring(0, 50)
+    });
+
+    // Check both session and user object for authentication
+    if (!req.session?.userId && !req.user?.id) {
+      console.error('❌ [SERVER] Upload auth failed: No session or user found');
+      return res.status(401).json({ message: 'Unauthorized: Authentication required' });
+    }
+
+    // Ensure consistency between session and user object
+    const userId = req.session?.userId || req.user?.id;
+    req.user = req.user || { id: userId };
+    req.session.userId = req.session.userId || userId;
+
+    console.log('✅ [SERVER] Upload auth validated for user:', userId);
+    next();
+  };
+
   // Profile image upload routes for all talent types
-  app.post("/api/directors/:id/profile-image", authController.requireAuth, profileImageUpload.single('profileImage'), uploadProfileImage);
+  app.post("/api/directors/:id/profile-image", authController.requireAuth, validateUploadAuth, profileImageUpload.single('profileImage'), uploadProfileImage);
   app.delete("/api/directors/:id/profile-image", authController.requireAuth, removeProfileImage);
-  app.post("/api/photographers/:id/profile-image", authController.requireAuth, profileImageUpload.single('profileImage'), uploadProfileImage);
+  app.post("/api/photographers/:id/profile-image", authController.requireAuth, validateUploadAuth, profileImageUpload.single('profileImage'), uploadProfileImage);
   app.delete("/api/photographers/:id/profile-image", authController.requireAuth, removeProfileImage);
-  app.post("/api/editors/:id/profile-image", authController.requireAuth, profileImageUpload.single('profileImage'), uploadProfileImage);
+  app.post("/api/editors/:id/profile-image", authController.requireAuth, validateUploadAuth, profileImageUpload.single('profileImage'), uploadProfileImage);
   app.delete("/api/editors/:id/profile-image", authController.requireAuth, removeProfileImage);
-  app.post("/api/creators/:id/profile-image", authController.requireAuth, profileImageUpload.single('profileImage'), uploadProfileImage);
+  app.post("/api/creators/:id/profile-image", authController.requireAuth, validateUploadAuth, profileImageUpload.single('profileImage'), uploadProfileImage);
   app.delete("/api/creators/:id/profile-image", authController.requireAuth, removeProfileImage);
   
   // Director signature status route
