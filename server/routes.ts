@@ -472,6 +472,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json({ message: "Auth test endpoint working", timestamp: new Date().toISOString() });
   });
 
+  // Debug session endpoint for troubleshooting cookie issues
+  app.get('/api/debug-session', (req, res) => {
+    console.log("🔍 Debug session endpoint called");
+    res.json({
+      hasSession: !!req.session,
+      sessionId: req.sessionID,
+      sessionUserId: req.session?.userId,
+      cookies: req.cookies,
+      headers: {
+        cookie: req.get('Cookie'),
+        userAgent: req.get('User-Agent'),
+        origin: req.get('Origin'),
+        referer: req.get('Referer')
+      },
+      isAuthenticated: !!req.user,
+      user: req.user,
+      timestamp: new Date().toISOString()
+    });
+  });
+
   // File upload routes - use dedicated upload controller with proper file type support
   const uploadRoutes = await import('./routes/upload.js');
   app.use('/api/upload', uploadRoutes.default);

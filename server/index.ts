@@ -22,9 +22,11 @@ const app = express();
 
 // CORS configuration for authentication cookies (CRITICAL FIX)
 app.use(cors({
-  origin: true, // Allow all origins in development, can be specific domain in production
-  credentials: true, // Allow cookies to be sent with requests
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  origin: process.env.NODE_ENV === 'production' 
+    ? ['https://distinkt.co', 'https://www.distinkt.co']
+    : true, // Allow all origins in development
+  credentials: true, // CRITICAL: Allow cookies to be sent with requests
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS', 'PATCH'],
   allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With']
 }));
 
