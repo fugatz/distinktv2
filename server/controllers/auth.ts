@@ -126,36 +126,51 @@ export async function register(req: Request, res: Response) {
           lastNotificationSentAt: existingUser.lastNotificationSentAt,
         });
         
-        // Set user session
-        req.session.userId = updatedUser.id;
-        
-        // If the user is a director, ensure they have a director profile
-        if (updatedUser.role === "director") {
-          try {
-            // Create a fake request and response to use the initDirectorProfile function
-            const profileReq = { params: { directorId: updatedUser.id.toString() } } as unknown as Request;
-            const profileRes = {
-              status: () => ({ 
-                json: (data: any) => {
-                  console.log(`Director profile created or found for reactivated user ${updatedUser.id}:`, data);
-                } 
-              })
-            } as unknown as Response;
-            
-            // Initialize the director profile
-            await initDirectorProfile(profileReq, profileRes);
-            console.log(`Director profile initialization complete for reactivated user ${updatedUser.id}`);
-          } catch (profileError) {
-            console.error(`Failed to create director profile for reactivated user ${updatedUser.id}:`, profileError);
-            // We don't fail the reactivation if profile creation fails, just log it
+        // Set user session and use Passport login for consistency
+        req.login(updatedUser, (loginErr) => {
+          if (loginErr) {
+            console.error("❌ Login error for reactivated user:", loginErr);
+            return res.status(500).json({ message: "Authentication failed" });
           }
-        }
-        
-        // Send back user without password
-        const { password, ...userWithoutPassword } = updatedUser;
-        return res.status(200).json({
-          ...userWithoutPassword,
-          reactivated: true // Signal that this was a reactivation
+          
+          // Force session save for PostgreSQL persistence
+          req.session.save(async (saveErr) => {
+            if (saveErr) {
+              console.error("❌ Session save error for reactivated user:", saveErr);
+              return res.status(500).json({ message: "Session save failed" });
+            }
+            
+            console.log("✅ Session saved successfully for reactivated user");
+            
+            // If the user is a director, ensure they have a director profile
+            if (updatedUser.role === "director") {
+              try {
+                // Create a fake request and response to use the initDirectorProfile function
+                const profileReq = { params: { directorId: updatedUser.id.toString() } } as unknown as Request;
+                const profileRes = {
+                  status: () => ({ 
+                    json: (data: any) => {
+                      console.log(`Director profile created or found for reactivated user ${updatedUser.id}:`, data);
+                    } 
+                  })
+                } as unknown as Response;
+                
+                // Initialize the director profile
+                await initDirectorProfile(profileReq, profileRes);
+                console.log(`Director profile initialization complete for reactivated user ${updatedUser.id}`);
+              } catch (profileError) {
+                console.error(`Failed to create director profile for reactivated user ${updatedUser.id}:`, profileError);
+                // We don't fail the reactivation if profile creation fails, just log it
+              }
+            }
+            
+            // Send back user without password
+            const { password, ...userWithoutPassword } = updatedUser;
+            return res.status(200).json({
+              ...userWithoutPassword,
+              reactivated: true // Signal that this was a reactivation
+            });
+          });
         });
       } else {
         // Regular active user with this email already exists
@@ -183,55 +198,70 @@ export async function register(req: Request, res: Response) {
       lastNotificationSentAt: null,
     });
     
-    // Set user session
-    req.session.userId = user.id;
-    
-    // Add user to OneSignal lists and send welcome email
-    try {
-      const dashboardUrl = `${process.env.FRONTEND_URL}/${user.role === 'client' ? 'dashboard' : user.role}/dashboard`;
-      
-      // Add to OneSignal lists
-      await oneSignalUserManagement.addUserToLists(user.id, user.email, user.role);
-      
-      // Send welcome email
-      await oneSignalUserManagement.sendWelcomeEmail(user.email, {
-        userName: user.name,
-        userRole: user.role,
-        dashboardUrl: dashboardUrl,
-        supportEmail: 'support@distinkt.co'
-      });
-      
-      console.log(`✅ OneSignal setup complete for new user: ${user.email} (${user.role})`);
-    } catch (onesignalError) {
-      console.error(`OneSignal setup failed for user ${user.id}:`, onesignalError);
-      // Don't fail registration if OneSignal fails
-    }
-    
-    // If the user is a director, create a director profile
-    if (user.role === "director") {
-      try {
-        // Create a fake request and response to use the initDirectorProfile function
-        const profileReq = { params: { directorId: user.id.toString() } } as unknown as Request;
-        const profileRes = {
-          status: () => ({ 
-            json: (data: any) => {
-              console.log(`Director profile created or found for user ${user.id}:`, data);
-            } 
-          })
-        } as unknown as Response;
-        
-        // Initialize the director profile
-        await initDirectorProfile(profileReq, profileRes);
-        console.log(`Director profile initialization complete for user ${user.id}`);
-      } catch (profileError) {
-        console.error(`Failed to create director profile for user ${user.id}:`, profileError);
-        // We don't fail the registration if profile creation fails, just log it
+    // Use Passport login for consistent authentication handling
+    req.login(user, (loginErr) => {
+      if (loginErr) {
+        console.error("❌ Login error for new user:", loginErr);
+        return res.status(500).json({ message: "Authentication failed" });
       }
-    }
-    
-    // Send back user without password
-    const { password, ...userWithoutPassword } = user;
-    return res.status(201).json(userWithoutPassword);
+      
+      // Force session save for PostgreSQL persistence
+      req.session.save(async (saveErr) => {
+        if (saveErr) {
+          console.error("❌ Session save error for new user:", saveErr);
+          return res.status(500).json({ message: "Session save failed" });
+        }
+        
+        console.log("✅ Session saved successfully for new user");
+        
+        // Add user to OneSignal lists and send welcome email
+        try {
+          const dashboardUrl = `${process.env.FRONTEND_URL}/${user.role === 'client' ? 'dashboard' : user.role}/dashboard`;
+          
+          // Add to OneSignal lists
+          await oneSignalUserManagement.addUserToLists(user.id, user.email, user.role);
+          
+          // Send welcome email
+          await oneSignalUserManagement.sendWelcomeEmail(user.email, {
+            userName: user.name,
+            userRole: user.role,
+            dashboardUrl: dashboardUrl,
+            supportEmail: 'support@distinkt.co'
+          });
+          
+          console.log(`✅ OneSignal setup complete for new user: ${user.email} (${user.role})`);
+        } catch (onesignalError) {
+          console.error(`OneSignal setup failed for user ${user.id}:`, onesignalError);
+          // Don't fail registration if OneSignal fails
+        }
+        
+        // If the user is a director, create a director profile
+        if (user.role === "director") {
+          try {
+            // Create a fake request and response to use the initDirectorProfile function
+            const profileReq = { params: { directorId: user.id.toString() } } as unknown as Request;
+            const profileRes = {
+              status: () => ({ 
+                json: (data: any) => {
+                  console.log(`Director profile created or found for user ${user.id}:`, data);
+                } 
+              })
+            } as unknown as Response;
+            
+            // Initialize the director profile
+            await initDirectorProfile(profileReq, profileRes);
+            console.log(`Director profile initialization complete for user ${user.id}`);
+          } catch (profileError) {
+            console.error(`Failed to create director profile for user ${user.id}:`, profileError);
+            // We don't fail the registration if profile creation fails, just log it
+          }
+        }
+        
+        // Send back user without password
+        const { password, ...userWithoutPassword } = user;
+        return res.status(201).json(userWithoutPassword);
+      });
+    });
   } catch (error) {
     if (error instanceof ZodError) {
       const validationError = fromZodError(error);
