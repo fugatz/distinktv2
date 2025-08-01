@@ -9,7 +9,7 @@ import { promisify } from "util";
 import bcrypt from "bcrypt";
 import { storage } from "./storage";
 import { User } from "../shared/schema";
-import ConnectPgSimple from "connect-pg-simple";
+import MemoryStore from "memorystore";
 // Remove duplicate import - using local comparePasswords function
 
 declare global {
@@ -81,17 +81,15 @@ export function setupAuth(app: Express) {
     global.safariSessionStore = {};
   }
   
-  // Create PostgreSQL session store for production persistence
-  const PgSession = ConnectPgSimple(session);
+  // Create a memory store for session storage - keeping stable for now
+  const MemStore = MemoryStore(session);
   
   const sessionSettings: session.SessionOptions = {
     secret: process.env.SESSION_SECRET || randomBytes(32).toString('hex'),
-    resave: false, // Changed back to false with PostgreSQL store
-    saveUninitialized: false, // Changed back to false with PostgreSQL store
-    store: new PgSession({
-      conString: process.env.DATABASE_URL,
-      tableName: 'session', // Will be created automatically
-      createTableIfMissing: true, // Create the session table if it doesn't exist
+    resave: true, // Changed to true for live site persistence
+    saveUninitialized: true, // Changed to true for live site session creation
+    store: new MemStore({
+      checkPeriod: 86400000 // prune expired entries every 24h
     }),
     cookie: {
       maxAge: 1000 * 60 * 60 * 24, // 24 hours
