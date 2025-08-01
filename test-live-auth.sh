@@ -2,8 +2,8 @@
 
 # === SETUP ===
 API_BASE="https://distinkt.co"
-LOGIN_EMAIL="admin@distinkt.co"
-LOGIN_PASSWORD="Admin1234!"
+LOGIN_EMAIL="testuser@example.com"
+LOGIN_PASSWORD="testpassword123"
 COOKIE_FILE="/tmp/distinkt-session.txt"
 
 echo "🧪 Starting authentication + session test for $API_BASE"
