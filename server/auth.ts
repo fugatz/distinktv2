@@ -418,20 +418,21 @@ export function setupAuth(app: Express) {
     res.json(req.user);
   });
   
-  // Primary endpoint used by client
+  // Primary endpoint used by client  
   app.get("/api/me", (req, res) => {
     console.log("🔍 /api/me called - sessionID:", req.sessionID, "userId:", req.session?.userId, "authenticated:", req.isAuthenticated());
     console.log("🔍 Session data:", req.session);
-    console.log("🔍 Passport user:", req.session?.passport);
+    console.log("🔍 Passport user:", req.user);
     
-    if (!req.isAuthenticated() && !req.session?.userId) {
-      console.log("🔍 No authentication found, returning 401");
-      return res.status(401).json({ user: null });
+    // Check if user is authenticated via Passport
+    if (req.isAuthenticated() && req.user) {
+      console.log("🔍 Returning authenticated user:", req.user.email);
+      return res.json({ user: req.user });
     }
     
-    // If we have a session userId but req.isAuthenticated() is false, try to get user manually
-    if (req.session?.userId && !req.isAuthenticated()) {
-      console.log("🔍 Found session userId but not authenticated, fetching user manually");
+    // Fallback: check session userId for backward compatibility
+    if (req.session?.userId) {
+      console.log("🔍 Found session userId, fetching user manually");
       storage.getUserById(req.session.userId).then(user => {
         if (user) {
           console.log("🔍 Found user via session userId:", user.email);
@@ -444,21 +445,22 @@ export function setupAuth(app: Express) {
         console.error("🔍 Error fetching user by session userId:", err);
         return res.status(401).json({ user: null });
       });
-    } else if (req.user) {
-      console.log("🔍 Returning authenticated user:", req.user.email);
-      return res.json({ user: req.user });
     } else {
-      console.log("🔍 No user data available");
+      console.log("🔍 No authentication found, returning 401");
       return res.status(401).json({ user: null });
     }
   });
   
-  // Add a duplicate endpoint for client-side consistency
-  app.get("/api/auth/me", (req, res) => {
-    console.log("🔍 /api/auth/me called - sessionID:", req.sessionID, "userId:", req.session?.userId, "authenticated:", req.isAuthenticated());
-    if (!req.isAuthenticated()) {
-      return res.status(401).json({ message: "Authentication required" });
-    }
-    res.json(req.user);
+  // Debug endpoint for troubleshooting authentication issues
+  app.get("/api/debug-session", (req, res) => {
+    res.json({
+      sessionId: req.sessionID,
+      hasSession: !!req.session,
+      sessionUserId: req.session?.userId,
+      isAuthenticated: req.isAuthenticated(),
+      passportUser: req.user,
+      sessionData: req.session,
+      cookies: req.headers.cookie
+    });
   });
 }

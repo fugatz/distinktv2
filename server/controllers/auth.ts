@@ -297,22 +297,23 @@ export async function login(req: Request, res: Response) {
       return res.status(401).json({ message: "Invalid email or password" });
     }
     
-    // Set user session with explicit logging
-    console.log("🔐 Setting session userId:", user.id);
-    req.session.userId = user.id;
-    
-    // Force session save and confirm it worked
-    req.session.save((err) => {
+    // Use Passport's req.login() for proper authentication
+    console.log("🔐 Authenticating user with Passport:", user.id);
+    req.login(user, (err) => {
       if (err) {
-        console.error("❌ Session save error:", err);
-        return res.status(500).json({ message: "Session save failed" });
+        console.error("❌ Passport login error:", err);
+        return res.status(500).json({ message: "Authentication failed" });
       }
       
-      console.log("✅ Session saved successfully for user:", user.id);
-      console.log("🔍 Session after save:", {
+      // Also set session userId for backward compatibility
+      req.session.userId = user.id;
+      
+      console.log("✅ User authenticated successfully:", user.id);
+      console.log("🔍 Authentication status:", {
         sessionId: req.sessionID,
         userId: req.session.userId,
-        sessionData: req.session
+        isAuthenticated: req.isAuthenticated(),
+        passportUser: req.user?.id
       });
       
       // Send back user without password
