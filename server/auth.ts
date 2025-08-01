@@ -96,8 +96,8 @@ export function setupAuth(app: Express) {
     
     sessionStore = new PgSession({
       pool: pgPool,
-      tableName: 'session', // Table name for session storage
-      createTableIfMissing: true, // Automatically create session table
+      tableName: 'sessions', // Match the existing schema table name
+      createTableIfMissing: false, // Table already exists in schema
       pruneSessionInterval: 60 * 15 // Clean up expired sessions every 15 minutes
     });
     

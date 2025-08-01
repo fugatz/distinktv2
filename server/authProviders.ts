@@ -333,9 +333,18 @@ export function setupSocialProviders(app: Express) {
           break;
       }
       
-      return res.status(200).json({ 
-        success: true, 
-        redirectTo
+      // Force session save for PostgreSQL persistence
+      req.session.save((saveErr) => {
+        if (saveErr) {
+          console.error("❌ Session save error after role update:", saveErr);
+          return res.status(500).json({ message: "Session save failed" });
+        }
+        
+        console.log("✅ Session saved successfully after role update");
+        return res.status(200).json({ 
+          success: true, 
+          redirectTo
+        });
       });
     } catch (error) {
       console.error("Error setting provider user role:", error);

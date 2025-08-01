@@ -316,12 +316,22 @@ export async function login(req: Request, res: Response) {
         passportUser: req.user?.id
       });
       
-      // Send back user without password
-      const { password, ...userWithoutPassword } = user;
-      return res.status(200).json({
-        message: "Login successful",
-        user: userWithoutPassword,
-        session: { id: req.sessionID, userId: req.session.userId, established: true }
+      // Force session save for PostgreSQL store reliability
+      req.session.save((saveErr) => {
+        if (saveErr) {
+          console.error("❌ Session save error:", saveErr);
+          return res.status(500).json({ message: "Session save failed" });
+        }
+        
+        console.log("✅ Session saved successfully to PostgreSQL");
+        
+        // Send back user without password
+        const { password, ...userWithoutPassword } = user;
+        return res.status(200).json({
+          message: "Login successful",
+          user: userWithoutPassword,
+          session: { id: req.sessionID, userId: req.session.userId, established: true }
+        });
       });
     });
   } catch (error) {
