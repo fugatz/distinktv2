@@ -40,8 +40,8 @@ const PORTFOLIO_SIZE_LIMIT = parseInt(process.env.PORTFOLIO_SIZE_LIMIT || '10485
 
 // Enhanced: Sanitize filename to prevent path traversal
 const sanitizeFilename = (filename: string): string => {
-  // Remove any directory components and non-alphanumeric characters except dots and hyphens
-  return filename.replace(/[^a-zA-Z0-9.-]/g, '_');
+  // Remove any directory components and dangerous characters, but preserve hyphens and dots
+  return filename.replace(/[^a-zA-Z0-9.\-]/g, '_');
 };
 
 // Configure storage for profile photos

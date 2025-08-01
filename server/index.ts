@@ -32,7 +32,21 @@ app.use((req, res, next) => {
     res.setHeader('Content-Type', 'image/webp');
   } else if (req.path.endsWith('.ico')) {
     res.setHeader('Content-Type', 'image/x-icon');
+  } else if (req.path.endsWith('.jpg') || req.path.endsWith('.jpeg')) {
+    res.setHeader('Content-Type', 'image/jpeg');
+  } else if (req.path.endsWith('.png')) {
+    res.setHeader('Content-Type', 'image/png');
+  } else if (req.path.endsWith('.gif')) {
+    res.setHeader('Content-Type', 'image/gif');
   }
+  
+  // Add CORS headers for uploaded files
+  if (req.path.startsWith('/uploads/')) {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, HEAD, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept');
+  }
+  
   next();
 });
 
