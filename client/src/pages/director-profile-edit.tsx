@@ -26,7 +26,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
-import { Loader2, Save, ArrowLeft, PlusCircle, X, Edit, Trash2, FileVideo, Image as ImageIcon, Download, Music, Upload, User } from "lucide-react";
+import { Loader2, Save, ArrowLeft, PlusCircle, X, Edit, FileVideo, Image as ImageIcon, Download, Music, Upload, User } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { ChangePasswordForm } from "@/components/auth/change-password-form";
@@ -553,18 +553,6 @@ export default function DirectorProfileEdit() {
                               alt="Profile photo" 
                               className="w-24 h-24 rounded-full object-cover"
                             />
-                            <Button
-                              variant="outline" 
-                              size="sm"
-                              onClick={() => {
-                                setProfilePhotoUrl(null);
-                                updatePhotoMutation.mutate("");
-                              }}
-                              disabled={uploading}
-                            >
-                              <Trash2 className="w-4 h-4 mr-2" />
-                              Remove
-                            </Button>
                           </div>
                         ) : (
                           <div className="w-24 h-24 bg-gray-200 rounded-full flex items-center justify-center">
