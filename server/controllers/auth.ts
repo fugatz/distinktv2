@@ -296,13 +296,31 @@ export async function login(req: Request, res: Response) {
       return res.status(401).json({ message: "Invalid email or password" });
     }
     
-    // Set user session
+    // Set user session with explicit logging
+    console.log("🔐 Setting session userId:", user.id);
     req.session.userId = user.id;
     
-    // Save session before responding
+    // Force session save and confirm it worked
     req.session.save((err) => {
       if (err) {
-        console.error("Session save error:", err);
+        console.error("❌ Session save error:", err);
+        return res.status(500).json({ message: "Session save failed" });
+      }
+      
+      console.log("✅ Session saved successfully for user:", user.id);
+      console.log("🔍 Session after save:", {
+        sessionId: req.sessionID,
+        userId: req.session.userId,
+        sessionData: req.session
+      });
+      
+      // Send back user without password
+      const { password, ...userWithoutPassword } = user;
+      return res.status(200).json({
+        message: "Login successful",
+        user: userWithoutPassword
+      });
+    });
         return res.status(500).json({ message: "Session establishment failed" });
       }
       
