@@ -399,9 +399,13 @@ export class DBStorage {
   }
 
   async getClientProfile(id: number): Promise<ClientProfile | undefined> {
-    const [profile] = await db.select().from(clientProfiles)
-      .where(eq(clientProfiles.id, id));
-    return profile;
+    try {
+      const result = await db.select().from(clientProfiles).where(eq(clientProfiles.id, id)).limit(1);
+      return result[0];
+    } catch (error) {
+      console.error('Error getting client profile by ID:', error);
+      return undefined;
+    }
   }
 
   async updateClientProfile(id: number, profile: Partial<ClientProfile>): Promise<ClientProfile | undefined> {
@@ -1987,23 +1991,7 @@ export class DBStorage {
     }
   }
 
-  async getProjectTags(projectId: number): Promise<Tag[]> {
-    try {
-      const result = await db
-        .select({
-          id: tags.id,
-          name: tags.name,
-          createdAt: tags.createdAt
-        })
-        .from(projectTags)
-        .innerJoin(tags, eq(projectTags.tagId, tags.id))
-        .where(eq(projectTags.projectId, projectId));
-      return result;
-    } catch (error) {
-      console.error('Error getting project tags:', error);
-      return [];
-    }
-  }
+
 
   // Tags management methods
   async getTags(): Promise<Tag[]> {
@@ -4150,15 +4138,7 @@ export class DBStorage {
       .where(eq(users.id, userId));
   }
 
-  async getUserById(userId: number): Promise<User | null> {
-    const result = await db
-      .select()
-      .from(users)
-      .where(eq(users.id, userId))
-      .limit(1);
-    
-    return result[0] || null;
-  }
+
 
   // Messaging methods
   async createMessage(messageData: any): Promise<Message> {
@@ -4526,100 +4506,7 @@ export class DBStorage {
       );
   }
 
-  // === EDITOR PORTFOLIO METHODS ===
 
-  async getEditorPortfolioItems(editorId: number): Promise<EditorPortfolioItem[]> {
-    try {
-      const items = await db.select().from(editorPortfolioItems)
-        .where(eq(editorPortfolioItems.editorId, editorId))
-        .orderBy(desc(editorPortfolioItems.displayOrder), desc(editorPortfolioItems.featured));
-      
-      // Apply thumbnail URL transformation for consistent display
-      return items.map(item => ({
-        ...item,
-        // Prioritize thumbnailUrl over imageUrl for video content
-        imageUrl: item.thumbnailUrl || item.imageUrl,
-        thumbnailUrl: item.thumbnailUrl || item.imageUrl
-      }));
-    } catch (error) {
-      console.error('Error getting editor portfolio items:', error);
-      return [];
-    }
-  }
-
-  async getEditorPortfolioItem(itemId: number): Promise<EditorPortfolioItem | null> {
-    try {
-      const [item] = await db
-        .select()
-        .from(editorPortfolioItems)
-        .where(eq(editorPortfolioItems.id, itemId))
-        .limit(1);
-      
-      return item || null;
-    } catch (error) {
-      console.error('Error getting editor portfolio item:', error);
-      return null;
-    }
-  }
-
-  async createEditorPortfolioItem(data: InsertEditorPortfolioItem): Promise<EditorPortfolioItem> {
-    try {
-      const [item] = await db
-        .insert(editorPortfolioItems)
-        .values(data)
-        .returning();
-      
-      return item;
-    } catch (error) {
-      console.error('Error creating editor portfolio item:', error);
-      throw error;
-    }
-  }
-
-  async updateEditorPortfolioItem(itemId: number, data: Partial<InsertEditorPortfolioItem>): Promise<EditorPortfolioItem | null> {
-    try {
-      const [item] = await db
-        .update(editorPortfolioItems)
-        .set(data)
-        .where(eq(editorPortfolioItems.id, itemId))
-        .returning();
-      
-      return item || null;
-    } catch (error) {
-      console.error('Error updating editor portfolio item:', error);
-      throw error;
-    }
-  }
-
-  async deleteEditorPortfolioItem(itemId: number): Promise<void> {
-    try {
-      await db
-        .delete(editorPortfolioItems)
-        .where(eq(editorPortfolioItems.id, itemId));
-    } catch (error) {
-      console.error('Error deleting editor portfolio item:', error);
-      throw error;
-    }
-  }
-
-  async reorderEditorPortfolioItems(editorId: number, items: Array<{ id: number; displayOrder: number }>): Promise<void> {
-    try {
-      for (const item of items) {
-        await db
-          .update(editorPortfolioItems)
-          .set({ displayOrder: item.displayOrder })
-          .where(
-            and(
-              eq(editorPortfolioItems.id, item.id),
-              eq(editorPortfolioItems.editorId, editorId)
-            )
-          );
-      }
-    } catch (error) {
-      console.error('Error reordering editor portfolio items:', error);
-      throw error;
-    }
-  }
 
   // Director unavailable dates methods
   async getDirectorUnavailableDates(directorId: number) {

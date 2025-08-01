@@ -175,6 +175,7 @@ export async function register(req: Request, res: Response) {
       verified: false,
       status: "active",
       profileImageUrl: null,
+      urlSlug: null,
       onesignalPlayerIds: null,
       onesignalExternalId: null,
       pushOptInStatus: false,
@@ -318,19 +319,9 @@ export async function login(req: Request, res: Response) {
       const { password, ...userWithoutPassword } = user;
       return res.status(200).json({
         message: "Login successful",
-        user: userWithoutPassword
+        user: userWithoutPassword,
+        session: { id: req.sessionID, userId: req.session.userId, established: true }
       });
-    });
-        return res.status(500).json({ message: "Session establishment failed" });
-      }
-      
-      console.log("Session saved successfully for user:", user.id);
-      console.log("Session ID:", req.sessionID);
-      console.log("Session data:", req.session);
-      
-      // Send back user without password
-      const { password: _, ...userWithoutPassword } = user;
-      return res.status(200).json(userWithoutPassword);
     });
   } catch (error) {
     if (error instanceof ZodError) {
@@ -566,6 +557,7 @@ export async function registerCreator(req: Request, res: Response) {
       verified: false,
       status: "active" as const,
       profileImageUrl: null,
+      urlSlug: null,
       onesignalPlayerIds: null,
       onesignalExternalId: null,
       pushOptInStatus: false,
