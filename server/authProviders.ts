@@ -76,7 +76,13 @@ export function setupSocialProviders(app: Express) {
               role: "client", // Default role, can be changed later
               profileImageUrl: profile.photos?.[0]?.value || null,
               verified: true, // Google accounts are pre-verified
-              status: 'active'
+              status: 'active',
+              urlSlug: null,
+              onesignalPlayerIds: null,
+              onesignalExternalId: null,
+              pushOptInStatus: false,
+              pushOptInDate: null,
+              lastNotificationSentAt: null
             });
             console.log("✅ Created new user:", user);
             
@@ -202,7 +208,13 @@ export function setupSocialProviders(app: Express) {
                 role: "client", // Default role, can be changed later
                 profileImageUrl: null, // Apple doesn't provide profile images
                 verified: true, // Apple accounts are pre-verified
-                status: 'active'
+                status: 'active',
+                urlSlug: null,
+                onesignalPlayerIds: null,
+                onesignalExternalId: null,
+                pushOptInStatus: false,
+                pushOptInDate: null,
+                lastNotificationSentAt: null
               });
             }
             

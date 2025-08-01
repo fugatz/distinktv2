@@ -187,14 +187,17 @@ export function setupAuth(app: Express) {
 
   passport.deserializeUser(async (id: number, done) => {
     try {
+      console.log("🔍 Deserializing user with ID:", id);
       const user = await storage.getUserById(id);
+      console.log("🔍 Deserialize result:", user ? `Found user: ${user.email}` : "No user found");
       if (user) {
         done(null, user as Express.User);
       } else {
+        console.log("❌ deserializeUser: No user found for ID:", id);
         done(null, false);
       }
     } catch (error) {
-      console.error("Error deserializing user:", error);
+      console.error("❌ Error deserializing user:", error);
       done(error, false);
     }
   });
@@ -462,13 +465,11 @@ export function setupAuth(app: Express) {
   
   // Primary endpoint used by client with enhanced debugging
   app.get("/api/me", (req, res) => {
-    console.log("🔍 /api/me -> sessionID:", req.sessionID);
-    console.log("🔍 /api/me -> user:", req.user);
-    console.log("🔍 /api/me -> session:", {
-      userId: req.session?.userId,
-      passport: (req.session as any)?.passport,
-      authenticated: req.isAuthenticated()
-    });
+    console.log("✅ /api/me session:", req.session);
+    console.log("✅ /api/me user:", req.user);
+    console.log("✅ /api/me isAuthenticated:", req.isAuthenticated());
+    console.log("✅ /api/me sessionID:", req.sessionID);
+    console.log("✅ /api/me passport session:", (req.session as any)?.passport);
     
     // Check if user is authenticated via Passport (preferred method)
     if (req.isAuthenticated() && req.user) {
