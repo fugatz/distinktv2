@@ -28,8 +28,17 @@ export function ProfileImageUpload({
   const handleFileUpload = async (file: File) => {
     if (!file) return;
 
+    console.log('🖼️ Profile image upload starting:', {
+      fileName: file.name,
+      fileSize: file.size,
+      fileType: file.type,
+      talentType,
+      talentId
+    });
+
     // Validate file type
     if (!file.type.startsWith('image/')) {
+      console.error('❌ Invalid file type:', file.type);
       toast({
         title: "Invalid file type",
         description: "Please upload an image file (JPG, PNG, GIF, WebP)",
@@ -40,6 +49,7 @@ export function ProfileImageUpload({
 
     // Validate file size (5MB limit)
     if (file.size > 5 * 1024 * 1024) {
+      console.error('❌ File too large:', file.size);
       toast({
         title: "File too large",
         description: "Please upload an image smaller than 5MB",
@@ -54,21 +64,37 @@ export function ProfileImageUpload({
       const formData = new FormData();
       formData.append('profileImage', file);
 
+      console.log('🚀 Sending request to:', `/api/${talentType}s/${talentId}/profile-image`);
+
       const response = await fetch(`/api/${talentType}s/${talentId}/profile-image`, {
         method: 'POST',
         body: formData,
         credentials: 'include',
-      }).then(res => res.json());
+      });
 
-      if (response.photoUrl) {
-        onImageUpdated(response.photoUrl);
+      console.log('📡 Response status:', response.status);
+      console.log('📡 Response headers:', Object.fromEntries(response.headers.entries()));
+
+      const responseData = await response.json();
+      console.log('📦 Response data:', responseData);
+
+      if (responseData.photoUrl) {
+        console.log('✅ Upload successful, updating image URL:', responseData.photoUrl);
+        onImageUpdated(responseData.photoUrl);
         toast({
           title: "Profile image updated",
           description: "Your profile image has been successfully uploaded.",
         });
+      } else {
+        console.error('❌ No photoUrl in response:', responseData);
+        toast({
+          title: "Upload failed",
+          description: "Server did not return a valid image URL. Please try again.",
+          variant: "destructive",
+        });
       }
     } catch (error) {
-      console.error('Profile image upload error:', error);
+      console.error('❌ Profile image upload error:', error);
       toast({
         title: "Upload failed",
         description: "There was an error uploading your profile image. Please try again.",

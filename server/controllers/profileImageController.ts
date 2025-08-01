@@ -47,16 +47,31 @@ export async function uploadProfileImage(req: Request, res: Response) {
     const talentId = parseInt(req.params.id);
     const userId = (req as any).user?.id;
 
+    console.log('🖼️ [SERVER] Profile image upload request:', {
+      talentType,
+      talentId,
+      userId,
+      hasFile: !!req.file,
+      filePath: req.path,
+      fileName: req.file?.filename,
+      fileSize: req.file?.size,
+      mimeType: req.file?.mimetype
+    });
+
     if (!talentId || isNaN(talentId)) {
+      console.error('❌ [SERVER] Invalid talent ID:', talentId);
       return res.status(400).json({ message: 'Invalid talent ID' });
     }
 
     if (!req.file) {
+      console.error('❌ [SERVER] No image file provided');
       return res.status(400).json({ message: 'No image file provided' });
     }
 
     // Verify ownership
     let profile;
+    console.log('🔍 [SERVER] Looking up profile for:', { talentType, talentId });
+    
     switch (talentType) {
       case 'directors':
         profile = await storage.getDirectorProfile(talentId);
@@ -71,10 +86,19 @@ export async function uploadProfileImage(req: Request, res: Response) {
         profile = await storage.getCreatorProfile(talentId);
         break;
       default:
+        console.error('❌ [SERVER] Invalid talent type:', talentType);
         return res.status(400).json({ message: 'Invalid talent type' });
     }
 
+    console.log('📋 [SERVER] Profile found:', { 
+      profileExists: !!profile, 
+      profileUserId: profile?.userId, 
+      requestUserId: userId,
+      authorized: profile?.userId === userId 
+    });
+
     if (!profile || profile.userId !== userId) {
+      console.error('❌ [SERVER] Authorization failed - cleaning up file');
       // Clean up uploaded file if unauthorized
       fs.unlinkSync(req.file.path);
       return res.status(403).json({ message: 'Unauthorized' });
@@ -90,9 +114,12 @@ export async function uploadProfileImage(req: Request, res: Response) {
 
     // Generate public URL for the uploaded file
     const photoUrl = `/uploads/profile-images/${req.file.filename}`;
+    console.log('📷 [SERVER] Generated photo URL:', photoUrl);
 
     // Update profile with new image URL
     let updatedProfile;
+    console.log('💾 [SERVER] Updating profile with new image...');
+    
     switch (talentType) {
       case 'directors':
         updatedProfile = await storage.updateDirectorProfile(talentId, { photoUrl });
@@ -108,6 +135,8 @@ export async function uploadProfileImage(req: Request, res: Response) {
         break;
     }
 
+    console.log('✅ [SERVER] Profile updated successfully:', { photoUrl });
+
     res.json({
       message: 'Profile image uploaded successfully',
       photoUrl,
@@ -115,10 +144,11 @@ export async function uploadProfileImage(req: Request, res: Response) {
     });
 
   } catch (error) {
-    console.error('Profile image upload error:', error);
+    console.error('❌ [SERVER] Profile image upload error:', error);
     
     // Clean up uploaded file on error
     if (req.file && fs.existsSync(req.file.path)) {
+      console.log('🧹 [SERVER] Cleaning up uploaded file due to error');
       fs.unlinkSync(req.file.path);
     }
 
