@@ -20,7 +20,7 @@ declare global {
       id: number;
       email: string;
       name: string;
-      role: string;
+      role: "director" | "photographer" | "editor" | "creator" | "client" | "admin" | "team_member";
     }
   }
 }
@@ -138,7 +138,7 @@ export function setupAuth(app: Express) {
         sessionId: req.sessionID?.substring(0, 20) + '...',
         hasSession: !!req.session,
         sessionUserId: req.session?.userId,
-        passportUser: req.session?.passport?.user,
+        passportUser: (req.session as any)?.passport?.user,
         cookies: Object.keys(req.cookies || {}).join(', ') || 'none',
         userAgent: req.get('User-Agent')?.includes('Chrome') ? 'Chrome' : req.get('User-Agent')?.includes('Safari') ? 'Safari' : 'Other',
         host: req.get('host'),
@@ -189,7 +189,7 @@ export function setupAuth(app: Express) {
     try {
       const user = await storage.getUserById(id);
       if (user) {
-        done(null, user);
+        done(null, user as Express.User);
       } else {
         done(null, false);
       }
@@ -215,12 +215,12 @@ export function setupAuth(app: Express) {
         if (user.password && user.password.startsWith('$2b$')) {
           // Use bcrypt for bcrypt hashes
           if (await bcrypt.compare(password, user.password)) {
-            return done(null, user);
+            return done(null, user as Express.User);
           }
         } else if (user.password && user.password.includes(".")) {
           // Use secure comparison for scrypt hashes
           if (await comparePasswords(password, user.password)) {
-            return done(null, user);
+            return done(null, user as Express.User);
           }
         } else {
           console.log("Password format invalid - requires secure hash");
@@ -287,7 +287,14 @@ export function setupAuth(app: Express) {
           name: "Admin User",
           role: "admin", 
           profileImageUrl: null,
-          verified: true
+          verified: true,
+          urlSlug: null,
+          status: "active",
+          onesignalPlayerIds: null,
+          onesignalExternalId: null,
+          pushOptInStatus: false,
+          pushOptInDate: null,
+          lastNotificationSentAt: null
         });
         
         console.log(`✅ Created admin user - Email: ${adminEmail}`);
@@ -332,13 +339,22 @@ export function setupAuth(app: Express) {
       }
 
       const user = await storage.createUser({
-        ...req.body,
+        email: req.body.email,
+        name: req.body.name,
         password: await hashPassword(req.body.password),
         verified: true,  // Auto-verify for development
-        role: req.body.role || "client"  // Default to client if no role specified
+        role: req.body.role || "client",  // Default to client if no role specified
+        urlSlug: null,
+        status: "active",
+        profileImageUrl: null,
+        onesignalPlayerIds: null,
+        onesignalExternalId: null,
+        pushOptInStatus: false,
+        pushOptInDate: null,
+        lastNotificationSentAt: null
       });
 
-      req.login(user, (err) => {
+      req.login(user as Express.User, (err) => {
         if (err) return next(err);
         res.status(201).json(user);
       });
@@ -380,7 +396,7 @@ export function setupAuth(app: Express) {
           console.log("🔑 Session data:", {
             userId: req.session.userId,
             sessionID: req.sessionID,
-            passport: req.session.passport
+            passport: (req.session as any).passport
           });
           console.log("🔑 Cookie settings:", {
             secure: req.session.cookie.secure,
@@ -450,7 +466,7 @@ export function setupAuth(app: Express) {
     console.log("🔍 /api/me -> user:", req.user);
     console.log("🔍 /api/me -> session:", {
       userId: req.session?.userId,
-      passport: req.session?.passport,
+      passport: (req.session as any)?.passport,
       authenticated: req.isAuthenticated()
     });
     
