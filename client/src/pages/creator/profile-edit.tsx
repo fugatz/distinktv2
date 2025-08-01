@@ -93,8 +93,7 @@ export default function CreatorProfileEdit() {
   const { toast } = useToast();
 
   const { data: profile, isLoading } = useQuery<CreatorProfile>({
-    queryKey: [`/api/creators/${id}`],
-    enabled: !!id,
+    queryKey: ["/api/creator/profile/current"],
   });
 
   const form = useForm<CreatorProfileForm>({
@@ -177,7 +176,11 @@ export default function CreatorProfileEdit() {
 
   const updateMutation = useMutation({
     mutationFn: async (data: CreatorProfileForm) => {
-      const response = await fetch(`/api/creators/${id}`, {
+      if (!profile?.id) {
+        throw new Error("Profile ID not found");
+      }
+      
+      const response = await fetch(`/api/creators/${profile.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
@@ -200,7 +203,7 @@ export default function CreatorProfileEdit() {
         title: "Profile updated",
         description: "Your profile has been successfully updated.",
       });
-      queryClient.invalidateQueries({ queryKey: [`/api/creators/${id}`] });
+      queryClient.invalidateQueries({ queryKey: ["/api/creator/profile/current"] });
       navigate("/creator/dashboard");
     },
     onError: (error: Error) => {
@@ -543,7 +546,6 @@ export default function CreatorProfileEdit() {
                 </CardHeader>
                 <CardContent>
                   <LocationPreferenceSelector
-                    form={form}
                     locationStrategy={form.watch("locationStrategy")}
                     preferredCountries={form.watch("preferredCountries") || []}
                     excludedCountries={form.watch("excludedCountries") || []}
@@ -554,6 +556,16 @@ export default function CreatorProfileEdit() {
                     maxTravelDistance={form.watch("maxTravelDistance")}
                     remoteWorkAvailable={form.watch("remoteWorkAvailable")}
                     locationNotes={form.watch("locationNotes") || ""}
+                    onLocationStrategyChange={(value) => form.setValue("locationStrategy", value)}
+                    onPreferredCountriesChange={(value) => form.setValue("preferredCountries", value)}
+                    onExcludedCountriesChange={(value) => form.setValue("excludedCountries", value)}
+                    onHomeBaseCountryChange={(value) => form.setValue("homeBaseCountry", value)}
+                    onHomeBaseCityChange={(value) => form.setValue("homeBaseCity", value)}
+                    onHomeBaseLatChange={(value) => form.setValue("homeBaseLat", value)}
+                    onHomeBaseLngChange={(value) => form.setValue("homeBaseLng", value)}
+                    onMaxTravelDistanceChange={(value) => form.setValue("maxTravelDistance", value)}
+                    onRemoteWorkAvailableChange={(value) => form.setValue("remoteWorkAvailable", value)}
+                    onLocationNotesChange={(value) => form.setValue("locationNotes", value)}
                   />
                 </CardContent>
               </Card>

@@ -155,6 +155,21 @@ export const API_ROUTES = {
   PHOTOGRAPHER: (id: string | number) => `${API_BASE_URL}/photographers/${id}`,
   EDITORS: `${API_BASE_URL}/editors`,
   EDITOR: (id: string | number) => `${API_BASE_URL}/editors/${id}`,
+  
+  // Creator endpoints
+  CREATORS: `${API_BASE_URL}/creators`,
+  CREATOR: (id: string | number) => `${API_BASE_URL}/creators/${id}`,
+  CREATOR_PROFILE: (id: string | number) => `${API_BASE_URL}/creators/${id}`,
+  CREATOR_PROFILE_UPDATE: (id: string | number) => `${API_BASE_URL}/creators/${id}`,
+  CREATOR_PROFILE_CURRENT: `${API_BASE_URL}/creator/profile/current`,
+  CREATOR_PHOTO: (creatorId: string | number) => 
+    `${API_BASE_URL}/creators/${creatorId}/photo`,
+  CREATOR_PHOTO_UPLOAD: (creatorId: string | number) => 
+    `${API_BASE_URL}/creators/${creatorId}/photo`,
+  CREATOR_PORTFOLIO: (creatorId: string | number) => 
+    `${API_BASE_URL}/creators/${creatorId}/portfolio`,
+  CREATOR_AGREEMENT_STATUS: (creatorId: string | number) => 
+    `${API_BASE_URL}/creators/${creatorId}/agreement-status`,
 };
 
 export const INDUSTRIES = [

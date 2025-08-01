@@ -1979,6 +1979,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Creator profile update endpoint
+  app.patch('/api/creators/:id', authController.requireAuth, async (req, res) => {
+    try {
+      const creatorId = parseInt(req.params.id);
+      if (isNaN(creatorId)) {
+        return sendError(res, 400, "Invalid creator ID");
+      }
+
+      if (req.user.role !== 'creator') {
+        return sendError(res, 403, "Creator access required");
+      }
+
+      // Get creator profile to verify ownership
+      const existingProfile = await storage.getCreatorProfile(creatorId);
+      if (!existingProfile) {
+        return sendError(res, 404, "Creator profile not found");
+      }
+
+      if (existingProfile.userId !== req.user.id) {
+        return sendError(res, 403, "Can only update your own profile");
+      }
+
+      console.log('🔍 Updating creator profile with data:', req.body);
+      
+      // Update the creator profile
+      const updatedProfile = await storage.updateCreatorProfile(creatorId, req.body);
+      
+      console.log('🔍 Updated creator profile result:', updatedProfile);
+      
+      res.json(updatedProfile);
+    } catch (error) {
+      console.error('Error updating creator profile:', error);
+      sendError(res, 500, "Failed to update creator profile");
+    }
+  });
+
   // Client profile current endpoint for profile edit form
   app.get('/api/client/profile/current', authController.requireAuth, async (req, res) => {
     try {
