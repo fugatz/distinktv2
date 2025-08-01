@@ -63,8 +63,8 @@ setupAuth(app);
 // Setup social authentication providers (Google, Apple)
 setupSocialProviders(app);
 
-// Apply security headers middleware (includes enhanced CSP for video support)
-app.use(securityHeaders);
+// Apply security headers middleware (CSP is now handled by HTML meta tag)
+// app.use(securityHeaders);
 
 app.use((req, res, next) => {
   // Debug admin conversations access

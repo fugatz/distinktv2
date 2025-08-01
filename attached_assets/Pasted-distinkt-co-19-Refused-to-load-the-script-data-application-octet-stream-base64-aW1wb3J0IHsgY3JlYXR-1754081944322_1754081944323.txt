@@ -1,0 +1,30 @@
+distinkt.co/:19 Refused to load the script 'data:application/octet-stream;base64,aW1wb3J0IHsgY3JlYXRlUm9vdCB9IGZyb20gInJlYWN0LWRvbS9jbGllbnQiOwppbXBvcnQgQXBwIGZyb20gIi4vQXBwIjsKaW1wb3J0ICIuL2luZGV4LmNzcyI7CgpjcmVhdGVSb290KGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCJyb290IikhKS5yZW5kZXIoPEFwcCAvPik7Cg==' because it violates the following Content Security Policy directive: "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://replit.com https://player.vimeo.com https://www.youtube.com https://s.ytimg.com https://cdn.onesignal.com". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+index-CcIgoTG0.js:41 Refused to load the script 'https://www.googletagmanager.com/gtag/js?id=WMB9CWKZD5' because it violates the following Content Security Policy directive: "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://replit.com https://player.vimeo.com https://www.youtube.com https://s.ytimg.com https://cdn.onesignal.com". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+ohe @ index-CcIgoTG0.js:41
+api/me:1  Failed to load resource: the server responded with a status of 401 ()
+The resource <URL> was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.
+The resource <URL> was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.
+The resource <URL> was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.
+The resource <URL> was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.
+The resource <URL> was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.
+The resource <URL> was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.
+The resource <URL> was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.
+The resource <URL> was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.
+index-CcIgoTG0.js:707 Login successful, response data: Object
+index-CcIgoTG0.js:756 Login successful - user data: Object
+index-CcIgoTG0.js:756 Redirecting to director dashboard
+director-profile-edit-BHprA7SM.js:1 Authentication state: Object
+director-profile-edit-BHprA7SM.js:1 Authentication state: Object
+director-profile-edit-BHprA7SM.js:1 Authentication state: Object
+director-profile-edit-BHprA7SM.js:1 Authentication state: Object
+director-profile-edit-BHprA7SM.js:1 Authentication state: Object
+director-profile-edit-BHprA7SM.js:1 Authentication state: Object
+director-profile-edit-BHprA7SM.js:1 Authentication state: Object
+director-profile-edit-BHprA7SM.js:1 Authentication state: Object
+director-profile-edit-BHprA7SM.js:1 Authentication state: Object
+director-profile-edit-BHprA7SM.js:1 Authentication state: Object
+director-profile-edit-BHprA7SM.js:1 Authentication state: Object
+director-profile-edit-BHprA7SM.js:1 Authentication state: Object
+director-profile-edit-BHprA7SM.js:1 Authentication state: Object
