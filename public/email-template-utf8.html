@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Distinkt.co Email Template - UTF-8 Version</title>
+    <style>
+        /* Reset for email clients */
+        body, table, td, p, a, li, blockquote {
+            -webkit-text-size-adjust: 100%;
+            -ms-text-size-adjust: 100%;
+        }
+        
+        /* Email-safe styles */
+        .email-container {
+            max-width: 600px;
+            margin: 0 auto;
+            font-family: Arial, Helvetica, sans-serif;
+            background-color: #ffffff;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 40px 20px;
+            text-align: center;
+            color: white;
+        }
+        
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+        
+        .tagline {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 40px 30px;
+            line-height: 1.6;
+            color: #333;
+        }
+        
+        .features {
+            margin: 30px 0;
+        }
+        
+        .feature-item {
+            margin: 15px 0;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .feature-icon {
+            font-size: 20px;
+            margin-right: 10px;
+            color: #667eea;
+        }
+        
+        .cta-button {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white !important;
+            padding: 15px 30px;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+        
+        .footer {
+            background-color: #f8f9fa;
+            padding: 30px 20px;
+            text-align: center;
+            border-top: 1px solid #e9ecef;
+        }
+        
+        .footer-links {
+            margin: 15px 0;
+            font-size: 12px;
+            color: #6c757d;
+        }
+        
+        .footer-links a {
+            color: #6c757d;
+            text-decoration: underline;
+            margin: 0 10px;
+        }
+        
+        .social-links {
+            margin: 20px 0;
+        }
+        
+        .social-links a {
+            margin: 0 10px;
+            font-size: 18px;
+            text-decoration: none;
+        }
+        
+        /* UTF-8 Icons */
+        .icon-search::before { content: "🔍"; }
+        .icon-package::before { content: "📦"; }
+        .icon-project::before { content: "▶"; }
+        .icon-check::before { content: "✓"; }
+        .icon-arrow::before { content: "→"; }
+        .icon-play::before { content: "▶"; }
+        .icon-star::before { content: "⭐"; }
+        .icon-globe::before { content: "🌍"; }
+        .icon-email::before { content: "✉"; }
+        .icon-phone::before { content: "📞"; }
+        .icon-location::before { content: "📍"; }
+        
+        /* Responsive for mobile */
+        @media only screen and (max-width: 600px) {
+            .content {
+                padding: 20px 15px;
+            }
+            .header {
+                padding: 30px 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="email-container">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo">DISTINKT.CO</div>
+            <div class="tagline">Global Creative Talent Matching</div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="content">
+            <h2>Welcome to the Future of Creative Collaboration</h2>
+            
+            <p>Dear Creative Professional,</p>
+            
+            <p>Thank you for joining Distinkt.co, the world's most advanced AI-powered platform for connecting commercial talent with global opportunities.</p>
+            
+            <!-- Features with UTF-8 icons -->
+            <div class="features">
+                <div class="feature-item">
+                    <span class="feature-icon">🔍</span>
+                    <strong>AI-Powered Matching:</strong> Our advanced algorithms match you with projects that perfectly align with your creative style and technical expertise.
+                </div>
+                
+                <div class="feature-item">
+                    <span class="feature-icon">📦</span>
+                    <strong>Portfolio Showcase:</strong> Present your work in a stunning, professional format that highlights your unique creative vision.
+                </div>
+                
+                <div class="feature-item">
+                    <span class="feature-icon">▶</span>
+                    <strong>Project Management:</strong> Streamlined workflow from brief to completion with integrated digital agreements and milestone tracking.
+                </div>
+                
+                <div class="feature-item">
+                    <span class="feature-icon">🌍</span>
+                    <strong>Global Reach:</strong> Connect with clients and opportunities worldwide, expanding your creative horizons beyond geographical boundaries.
+                </div>
+            </div>
+            
+            <!-- Call to Action -->
+            <div style="text-align: center;">
+                <a href="https://distinkt.co/dashboard" class="cta-button">
+                    ▶ Access Your Dashboard
+                </a>
+            </div>
+            
+            <!-- Next Steps -->
+            <h3>Your Next Steps:</h3>
+            <p>✓ Complete your profile questionnaire<br>
+            ✓ Upload your portfolio pieces<br>
+            ✓ Set your availability preferences<br>
+            → Start receiving AI-matched project opportunities</p>
+            
+            <p>Need assistance? Our support team is here to help you maximize your success on the platform.</p>
+            
+            <p>Best regards,<br>
+            <strong>The Distinkt.co Team</strong></p>
+        </div>
+        
+        <!-- Footer -->
+        <div class="footer">
+            <div class="social-links">
+                <a href="#">🌐 Website</a>
+                <a href="#">✉ Contact</a>
+                <a href="#">📍 Location</a>
+            </div>
+            
+            <div class="footer-links">
+                <a href="https://distinkt.co/manage-preferences">Manage email preferences</a>
+                |
+                <a href="https://distinkt.co/unsubscribe?email={{user_email}}&token={{unsubscribe_token}}">Unsubscribe</a>
+            </div>
+            
+            <div style="font-size: 11px; color: #999; margin-top: 15px;">
+                © 2025 Distinkt.co. All rights reserved.<br>
+                This email was sent to {{user_email}} because you have an account with us.
+            </div>
+        </div>
+    </div>
+</body>
+</html>
