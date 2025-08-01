@@ -10,6 +10,8 @@ import bcrypt from "bcrypt";
 import { storage } from "./storage";
 import { User } from "../shared/schema";
 import MemoryStore from "memorystore";
+import connectPgSimple from "connect-pg-simple";
+import pg from "pg";
 // Remove duplicate import - using local comparePasswords function
 
 declare global {
@@ -81,16 +83,40 @@ export function setupAuth(app: Express) {
     global.safariSessionStore = {};
   }
   
-  // Create a memory store for session storage - keeping stable for now
-  const MemStore = MemoryStore(session);
+  // Use PostgreSQL session store for production persistence
+  let sessionStore;
+  
+  if (process.env.DATABASE_URL) {
+    // PostgreSQL session store for production
+    const PgSession = connectPgSimple(session);
+    const pgPool = new pg.Pool({
+      connectionString: process.env.DATABASE_URL,
+      ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false
+    });
+    
+    sessionStore = new PgSession({
+      pool: pgPool,
+      tableName: 'session', // Table name for session storage
+      createTableIfMissing: true, // Automatically create session table
+      pruneSessionInterval: 60 * 15 // Clean up expired sessions every 15 minutes
+    });
+    
+    console.log("✅ Using PostgreSQL session store for production");
+  } else {
+    // Fallback to memory store for development
+    const MemStore = MemoryStore(session);
+    sessionStore = new MemStore({
+      checkPeriod: 86400000 // prune expired entries every 24h
+    });
+    
+    console.log("⚠️ Using memory session store - sessions won't persist across restarts");
+  }
   
   const sessionSettings: session.SessionOptions = {
     secret: process.env.SESSION_SECRET || randomBytes(32).toString('hex'),
-    resave: true, // Changed to true for live site persistence
-    saveUninitialized: true, // Changed to true for live site session creation
-    store: new MemStore({
-      checkPeriod: 86400000 // prune expired entries every 24h
-    }),
+    resave: false, // Don't save session if unmodified (recommended with PostgreSQL store)
+    saveUninitialized: false, // Don't create session until something stored (security best practice)
+    store: sessionStore,
     cookie: {
       maxAge: 1000 * 60 * 60 * 24, // 24 hours
       secure: process.env.NODE_ENV === 'production', // Only require HTTPS in production
@@ -418,35 +444,39 @@ export function setupAuth(app: Express) {
     res.json(req.user);
   });
   
-  // Primary endpoint used by client  
+  // Primary endpoint used by client with enhanced debugging
   app.get("/api/me", (req, res) => {
-    console.log("🔍 /api/me called - sessionID:", req.sessionID, "userId:", req.session?.userId, "authenticated:", req.isAuthenticated());
-    console.log("🔍 Session data:", req.session);
-    console.log("🔍 Passport user:", req.user);
+    console.log("🔍 /api/me -> sessionID:", req.sessionID);
+    console.log("🔍 /api/me -> user:", req.user);
+    console.log("🔍 /api/me -> session:", {
+      userId: req.session?.userId,
+      passport: req.session?.passport,
+      authenticated: req.isAuthenticated()
+    });
     
-    // Check if user is authenticated via Passport
+    // Check if user is authenticated via Passport (preferred method)
     if (req.isAuthenticated() && req.user) {
-      console.log("🔍 Returning authenticated user:", req.user.email);
+      console.log("✅ /api/me -> returning authenticated user:", req.user.email);
       return res.json({ user: req.user });
     }
     
     // Fallback: check session userId for backward compatibility
     if (req.session?.userId) {
-      console.log("🔍 Found session userId, fetching user manually");
+      console.log("🔄 /api/me -> found session userId, fetching user manually:", req.session.userId);
       storage.getUserById(req.session.userId).then(user => {
         if (user) {
-          console.log("🔍 Found user via session userId:", user.email);
+          console.log("✅ /api/me -> found user via session userId:", user.email);
           return res.json({ user });
         } else {
-          console.log("🔍 No user found for session userId");
+          console.log("❌ /api/me -> no user found for session userId");
           return res.status(401).json({ user: null });
         }
       }).catch(err => {
-        console.error("🔍 Error fetching user by session userId:", err);
+        console.error("❌ /api/me -> error fetching user by session userId:", err);
         return res.status(401).json({ user: null });
       });
     } else {
-      console.log("🔍 No authentication found, returning 401");
+      console.log("❌ /api/me -> no authentication found, returning 401");
       return res.status(401).json({ user: null });
     }
   });

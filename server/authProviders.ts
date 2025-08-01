@@ -120,7 +120,7 @@ export function setupSocialProviders(app: Express) {
             return res.redirect("/auth/login?error=google_auth_failed");
           }
           
-          // Log the user in
+          // Log the user in with explicit session save
           req.login(user, (loginErr) => {
             if (loginErr) {
               console.log("❌ Login error:", loginErr);
@@ -131,29 +131,36 @@ export function setupSocialProviders(app: Express) {
             console.log("🔑 Session ID:", req.sessionID);
             console.log("🎭 User role:", user.role);
             
-            // Check if the user has a role
-            if (user.role) {
-              console.log("➡️ User has role, redirecting to dashboard");
-              // Redirect to appropriate dashboard based on role
-              switch (user.role) {
-                case "director":
-                  return res.redirect("/director/dashboard");
-                case "client":
-                  return res.redirect("/client/dashboard");
-                case "photographer":
-                  return res.redirect("/photographer/dashboard");
-                case "editor":
-                  return res.redirect("/editor/dashboard");
-                case "creator":
-                  return res.redirect("/creator/dashboard");
-                default:
-                  return res.redirect("/");
+            // Force session save before redirect to ensure persistence
+            req.session.save((saveErr) => {
+              if (saveErr) {
+                console.error("❌ Session save error:", saveErr);
               }
-            } else {
-              console.log("➡️ User has no role, redirecting to role selection");
-              // Redirect to role selection page
-              return res.redirect("/auth/select-role");
-            }
+              
+              // Check if the user has a role
+              if (user.role) {
+                console.log("➡️ User has role, redirecting to dashboard");
+                // Redirect to appropriate dashboard based on role
+                switch (user.role) {
+                  case "director":
+                    return res.redirect("/director/dashboard");
+                  case "client":
+                    return res.redirect("/client/dashboard");
+                  case "photographer":
+                    return res.redirect("/photographer/dashboard");
+                  case "editor":
+                    return res.redirect("/editor/dashboard");
+                  case "creator":
+                    return res.redirect("/creator/dashboard");
+                  default:
+                    return res.redirect("/");
+                }
+              } else {
+                console.log("➡️ User has no role, redirecting to role selection");
+                // Redirect to role selection page
+                return res.redirect("/auth/select-role");
+              }
+            });
           });
         })(req, res, next);
       }
@@ -216,38 +223,58 @@ export function setupSocialProviders(app: Express) {
     
     app.get(
       "/auth/apple/callback",
-      passport.authenticate("apple", { 
-        failureRedirect: "/auth/login?error=apple_auth_failed",
-        session: true 
-      }),
-      (req, res) => {
-        // Check if the user has a role
-        const user = req.user as any;
-        if (user && user.role) {
-          // Redirect to appropriate dashboard based on role
-          switch (user.role) {
-            case "director":
-              res.redirect("/director/dashboard");
-              break;
-            case "client":
-              res.redirect("/client/dashboard");
-              break;
-            case "photographer":
-              res.redirect("/photographer/dashboard");
-              break;
-            case "editor":
-              res.redirect("/editor/dashboard");
-              break;
-            case "creator":
-              res.redirect("/creator/dashboard");
-              break;
-            default:
-              res.redirect("/");
+      (req, res, next) => {
+        console.log("🍎 Apple Auth callback route hit!");
+        passport.authenticate("apple", (err, user, info) => {
+          if (err) {
+            console.error("❌ Apple auth error:", err);
+            return res.redirect("/auth/login?error=apple_auth_failed");
           }
-        } else {
-          // Redirect to role selection page
-          res.redirect("/auth/select-role");
-        }
+          
+          if (!user) {
+            console.log("❌ No user returned from Apple auth");
+            return res.redirect("/auth/login?error=apple_auth_failed");
+          }
+          
+          // Use req.login() explicitly for Apple auth
+          req.login(user, (loginErr) => {
+            if (loginErr) {
+              console.error("❌ Apple login error:", loginErr);
+              return res.redirect("/auth/login?error=apple_auth_failed");
+            }
+            
+            console.log("✅ Apple user successfully logged in:", user);
+            
+            // Force session save before redirect
+            req.session.save((saveErr) => {
+              if (saveErr) {
+                console.error("❌ Apple session save error:", saveErr);
+              }
+              
+              // Check if the user has a role
+              if (user && user.role) {
+                // Redirect to appropriate dashboard based on role
+                switch (user.role) {
+                  case "director":
+                    return res.redirect("/director/dashboard");
+                  case "client":
+                    return res.redirect("/client/dashboard");
+                  case "photographer":
+                    return res.redirect("/photographer/dashboard");
+                  case "editor":
+                    return res.redirect("/editor/dashboard");
+                  case "creator":
+                    return res.redirect("/creator/dashboard");
+                  default:
+                    return res.redirect("/");
+                }
+              } else {
+                // Redirect to role selection page
+                return res.redirect("/auth/select-role");
+              }
+            });
+          });
+        })(req, res, next);
       }
     );
     
