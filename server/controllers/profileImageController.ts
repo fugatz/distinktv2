@@ -61,10 +61,23 @@ export async function uploadProfileImage(req: Request, res: Response) {
     });
 
     // 1. VALIDATE SESSION FIRST (before any file operations)
-    if (!(req as any).session?.userId) {
-      console.error('❌ [SERVER] No valid session found');
-      return res.status(401).json({ message: 'Unauthorized: No valid session' });
+    const sessionUserId = (req as any).session?.userId;
+    const authUserId = (req as any).user?.id;
+    
+    console.log('🔍 [SERVER] Authentication check:', {
+      sessionUserId,
+      authUserId,
+      hasSession: !!(req as any).session,
+      sessionData: (req as any).session
+    });
+    
+    if (!sessionUserId && !authUserId) {
+      console.error('❌ [SERVER] No valid authentication found - neither session nor user object');
+      return res.status(401).json({ message: 'Unauthorized: Authentication required' });
     }
+    
+    // Use session user ID if available, otherwise fall back to auth user ID
+    const authenticatedUserId = sessionUserId || authUserId;
 
     if (!talentId || isNaN(talentId)) {
       console.error('❌ [SERVER] Invalid talent ID:', talentId);

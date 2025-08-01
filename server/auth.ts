@@ -95,7 +95,7 @@ export function setupAuth(app: Express) {
       maxAge: 1000 * 60 * 60 * 24, // 24 hours
       secure: true, // REQUIRED for HTTPS production - distinkt.co is HTTPS
       httpOnly: true, // Important for security - prevent XSS attacks
-      sameSite: 'none', // CRITICAL for cross-origin HTTPS requests
+      sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax', // Production cross-origin vs dev same-origin
       domain: undefined, // Let browser handle domain automatically
       path: '/' // Explicitly set path for all routes
     },

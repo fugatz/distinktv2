@@ -1,0 +1,1150 @@
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 [BackgroundStorage] Using browser.storage.persistent
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 [BackgroundStorage] Using browser.storage.session
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70 Uncaught (in promise) BrowserStorage: PersistentStorage not yet initialized. Try awaiting for this.init() to resolve before calling.
+    at XT.RjA [as _initError] (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13146)
+    at XT.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13954)
+    at Object.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:15259)
+    at ci (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:106:25818)
+    at vD.getDesktopAppState (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:120:38778)
+    at eo (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:105:152506)
+    at k3A (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:120:7666)Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70 Uncaught (in promise) BrowserStorage: PersistentStorage not yet initialized. Try awaiting for this.init() to resolve before calling.
+    at XT.RjA [as _initError] (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13146)
+    at XT.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13954)
+    at Object.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:15259)
+    at ci (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:106:25818)
+    at vj (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:120:39888)Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70 Uncaught (in promise) BrowserStorage: PersistentStorage not yet initialized. Try awaiting for this.init() to resolve before calling.
+    at XT.RjA [as _initError] (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13146)
+    at XT.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13954)
+    at Object.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:15259)
+    at ci (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:106:25818)
+    at vj (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:120:39888)Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70 Uncaught (in promise) BrowserStorage: PersistentStorage not yet initialized. Try awaiting for this.init() to resolve before calling.
+    at XT.RjA [as _initError] (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13146)
+    at XT.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13954)
+    at Object.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:15259)
+    at ci (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:106:25818)
+    at vj (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:120:39888)Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70 Uncaught (in promise) BrowserStorage: PersistentStorage not yet initialized. Try awaiting for this.init() to resolve before calling.
+    at XT.RjA [as _initError] (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13146)
+    at XT.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13954)
+    at Object.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:15259)
+    at ci (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:106:25818)
+    at vj (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:120:39888)Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70 Uncaught (in promise) BrowserStorage: PersistentStorage not yet initialized. Try awaiting for this.init() to resolve before calling.
+    at XT.RjA [as _initError] (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13146)
+    at XT.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13954)
+    at Object.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:15259)
+    at ci (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:106:25818)
+    at vj (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:120:39888)Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70 Uncaught (in promise) BrowserStorage: PersistentStorage not yet initialized. Try awaiting for this.init() to resolve before calling.
+    at XT.RjA [as _initError] (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13146)
+    at XT.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13954)
+    at Object.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:15259)
+    at ci (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:106:25818)
+    at vj (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:120:39888)Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70 Uncaught (in promise) BrowserStorage: PersistentStorage not yet initialized. Try awaiting for this.init() to resolve before calling.
+    at XT.RjA [as _initError] (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13146)
+    at XT.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13954)
+    at Object.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:15259)
+    at ci (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:106:25818)
+    at vj (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:120:39888)Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70 Uncaught (in promise) BrowserStorage: PersistentStorage not yet initialized. Try awaiting for this.init() to resolve before calling.
+    at XT.RjA [as _initError] (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13146)
+    at XT.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13954)
+    at Object.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:15259)
+    at ci (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:106:25818)
+    at vj (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:120:39888)Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70 Uncaught (in promise) BrowserStorage: PersistentStorage not yet initialized. Try awaiting for this.init() to resolve before calling.
+    at XT.RjA [as _initError] (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13146)
+    at XT.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13954)
+    at Object.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:15259)
+    at ci (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:106:25818)
+    at vj (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:120:39888)Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70 Uncaught (in promise) BrowserStorage: PersistentStorage not yet initialized. Try awaiting for this.init() to resolve before calling.
+    at XT.RjA [as _initError] (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13146)
+    at XT.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13954)
+    at Object.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:15259)
+    at ci (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:106:25818)
+    at vj (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:120:39888)Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70 Uncaught (in promise) BrowserStorage: PersistentStorage not yet initialized. Try awaiting for this.init() to resolve before calling.
+    at XT.RjA [as _initError] (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13146)
+    at XT.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13954)
+    at Object.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:15259)
+    at ci (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:106:25818)
+    at vj (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:120:39888)Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70 Uncaught (in promise) BrowserStorage: PersistentStorage not yet initialized. Try awaiting for this.init() to resolve before calling.
+    at XT.RjA [as _initError] (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13146)
+    at XT.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13954)
+    at Object.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:15259)
+    at ci (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:106:25818)
+    at vj (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:120:39888)Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70 Uncaught (in promise) BrowserStorage: PersistentStorage not yet initialized. Try awaiting for this.init() to resolve before calling.
+    at XT.RjA [as _initError] (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13146)
+    at XT.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13954)
+    at Object.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:15259)
+    at ci (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:106:25818)
+    at vj (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:120:39888)Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70 Uncaught (in promise) BrowserStorage: PersistentStorage not yet initialized. Try awaiting for this.init() to resolve before calling.
+    at XT.RjA [as _initError] (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13146)
+    at XT.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13954)
+    at Object.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:15259)
+    at ci (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:106:25818)
+    at vj (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:120:39888)Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70 Uncaught (in promise) BrowserStorage: PersistentStorage not yet initialized. Try awaiting for this.init() to resolve before calling.
+    at XT.RjA [as _initError] (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13146)
+    at XT.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13954)
+    at Object.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:15259)
+    at ci (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:106:25818)
+    at vj (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:120:39888)Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70 Uncaught (in promise) BrowserStorage: PersistentStorage not yet initialized. Try awaiting for this.init() to resolve before calling.
+    at XT.RjA [as _initError] (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13146)
+    at XT.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13954)
+    at Object.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:15259)
+    at ci (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:106:25818)
+    at vj (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:120:39888)Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70 Uncaught (in promise) BrowserStorage: PersistentStorage not yet initialized. Try awaiting for this.init() to resolve before calling.
+    at XT.RjA [as _initError] (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13146)
+    at XT.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13954)
+    at Object.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:15259)
+    at ci (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:106:25818)
+    at vj (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:120:39888)Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70 Uncaught (in promise) BrowserStorage: PersistentStorage not yet initialized. Try awaiting for this.init() to resolve before calling.
+    at XT.RjA [as _initError] (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13146)
+    at XT.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13954)
+    at Object.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:15259)
+    at ci (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:106:25818)
+    at vj (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:120:39888)Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70 Uncaught (in promise) BrowserStorage: PersistentStorage not yet initialized. Try awaiting for this.init() to resolve before calling.
+    at XT.RjA [as _initError] (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13146)
+    at XT.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13954)
+    at Object.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:15259)
+    at ci (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:106:25818)
+    at vj (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:120:39888)Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70 Uncaught (in promise) BrowserStorage: PersistentStorage not yet initialized. Try awaiting for this.init() to resolve before calling.
+    at XT.RjA [as _initError] (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13146)
+    at XT.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13954)
+    at Object.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:15259)
+    at ci (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:106:25818)
+    at vj (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:120:39888)Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70 Uncaught (in promise) BrowserStorage: PersistentStorage not yet initialized. Try awaiting for this.init() to resolve before calling.
+    at XT.RjA [as _initError] (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13146)
+    at XT.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13954)
+    at Object.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:15259)
+    at ci (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:106:25818)
+    at vj (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:120:39888)Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70 Uncaught (in promise) BrowserStorage: PersistentStorage not yet initialized. Try awaiting for this.init() to resolve before calling.
+    at XT.RjA [as _initError] (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13146)
+    at XT.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13954)
+    at Object.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:15259)
+    at ci (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:106:25818)
+    at vj (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:120:39888)Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70 Uncaught (in promise) BrowserStorage: PersistentStorage not yet initialized. Try awaiting for this.init() to resolve before calling.
+    at XT.RjA [as _initError] (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13146)
+    at XT.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13954)
+    at Object.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:15259)
+    at ci (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:106:25818)
+    at vj (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:120:39888)Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70 Uncaught (in promise) BrowserStorage: PersistentStorage not yet initialized. Try awaiting for this.init() to resolve before calling.
+    at XT.RjA [as _initError] (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13146)
+    at XT.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13954)
+    at Object.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:15259)
+    at ci (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:106:25818)
+    at vj (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:120:39888)Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70 Uncaught (in promise) BrowserStorage: PersistentStorage not yet initialized. Try awaiting for this.init() to resolve before calling.
+    at XT.RjA [as _initError] (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13146)
+    at XT.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13954)
+    at Object.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:15259)
+    at ci (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:106:25818)
+    at vj (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:120:39888)Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70 Uncaught (in promise) BrowserStorage: PersistentStorage not yet initialized. Try awaiting for this.init() to resolve before calling.
+    at XT.RjA [as _initError] (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13146)
+    at XT.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13954)
+    at Object.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:15259)
+    at ci (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:106:25818)
+    at vj (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:120:39888)Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70 Uncaught (in promise) BrowserStorage: PersistentStorage not yet initialized. Try awaiting for this.init() to resolve before calling.
+    at XT.RjA [as _initError] (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13146)
+    at XT.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13954)
+    at Object.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:15259)
+    at ci (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:106:25818)
+    at vj (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:120:39888)Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70 Uncaught (in promise) BrowserStorage: PersistentStorage not yet initialized. Try awaiting for this.init() to resolve before calling.
+    at XT.RjA [as _initError] (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13146)
+    at XT.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13954)
+    at Object.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:15259)
+    at ci (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:106:25818)
+    at vj (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:120:39888)Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70 Uncaught (in promise) BrowserStorage: PersistentStorage not yet initialized. Try awaiting for this.init() to resolve before calling.
+    at XT.RjA [as _initError] (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13146)
+    at XT.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13954)
+    at Object.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:15259)
+    at ci (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:106:25818)
+    at vj (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:120:39888)Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70 Uncaught (in promise) BrowserStorage: PersistentStorage not yet initialized. Try awaiting for this.init() to resolve before calling.
+    at XT.RjA [as _initError] (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13146)
+    at XT.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13954)
+    at Object.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:15259)
+    at ci (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:106:25818)
+    at vj (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:120:39888)Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70 Uncaught (in promise) BrowserStorage: PersistentStorage not yet initialized. Try awaiting for this.init() to resolve before calling.
+    at XT.RjA [as _initError] (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13146)
+    at XT.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13954)
+    at Object.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:15259)
+    at ci (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:106:25818)
+    at vj (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:120:39888)Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70 Uncaught (in promise) BrowserStorage: PersistentStorage not yet initialized. Try awaiting for this.init() to resolve before calling.
+    at XT.RjA [as _initError] (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13146)
+    at XT.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13954)
+    at Object.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:15259)
+    at ci (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:106:25818)
+    at vj (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:120:39888)Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70 Uncaught (in promise) BrowserStorage: PersistentStorage not yet initialized. Try awaiting for this.init() to resolve before calling.
+    at XT.RjA [as _initError] (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13146)
+    at XT.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13954)
+    at Object.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:15259)
+    at ci (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:106:25818)
+    at vD.getDesktopAppState (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:120:38778)
+    at eo (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:105:152506)
+    at RYj (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:120:7050)Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70 Uncaught (in promise) BrowserStorage: PersistentStorage not yet initialized. Try awaiting for this.init() to resolve before calling.
+    at XT.RjA [as _initError] (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13146)
+    at XT.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13954)
+    at Object.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:15259)
+    at ci (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:106:25818)
+    at vD.getDesktopAppState (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:120:38778)
+    at sS (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:85:36394)
+    at RYj (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:120:7103)Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70 Uncaught (in promise) BrowserStorage: PersistentStorage not yet initialized. Try awaiting for this.init() to resolve before calling.
+    at XT.RjA [as _initError] (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13146)
+    at XT.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13954)
+    at Object.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:15259)
+    at ci (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:106:25818)
+    at vj (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:120:39888)Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70 Uncaught (in promise) BrowserStorage: PersistentStorage not yet initialized. Try awaiting for this.init() to resolve before calling.
+    at XT.RjA [as _initError] (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13146)
+    at XT.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13954)
+    at Object.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:15259)
+    at ci (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:106:25818)
+    at vj (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:120:39888)Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70 Uncaught (in promise) BrowserStorage: PersistentStorage not yet initialized. Try awaiting for this.init() to resolve before calling.
+    at XT.RjA [as _initError] (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13146)
+    at XT.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13954)
+    at Object.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:15259)
+    at ci (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:106:25818)
+    at vj (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:120:39888)Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70 Uncaught (in promise) BrowserStorage: PersistentStorage not yet initialized. Try awaiting for this.init() to resolve before calling.
+    at XT.RjA [as _initError] (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13146)
+    at XT.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13954)
+    at Object.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:15259)
+    at ci (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:106:25818)
+    at vj (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:120:39888)Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70 Uncaught (in promise) BrowserStorage: PersistentStorage not yet initialized. Try awaiting for this.init() to resolve before calling.
+    at XT.RjA [as _initError] (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13146)
+    at XT.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13954)
+    at Object.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:15259)
+    at ci (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:106:25818)
+    at vj (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:120:39888)Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70 Uncaught (in promise) BrowserStorage: PersistentStorage not yet initialized. Try awaiting for this.init() to resolve before calling.
+    at XT.RjA [as _initError] (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13146)
+    at XT.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13954)
+    at Object.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:15259)
+    at ci (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:106:25818)
+    at vj (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:120:39888)Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70 Uncaught (in promise) BrowserStorage: PersistentStorage not yet initialized. Try awaiting for this.init() to resolve before calling.
+    at XT.RjA [as _initError] (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13146)
+    at XT.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13954)
+    at Object.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:15259)
+    at ci (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:106:25818)
+    at vj (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:120:39888)Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70 Uncaught (in promise) BrowserStorage: PersistentStorage not yet initialized. Try awaiting for this.init() to resolve before calling.
+    at XT.RjA [as _initError] (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13146)
+    at XT.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13954)
+    at Object.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:15259)
+    at ci (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:106:25818)
+    at vj (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:120:39888)Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70 Uncaught (in promise) BrowserStorage: PersistentStorage not yet initialized. Try awaiting for this.init() to resolve before calling.
+    at XT.RjA [as _initError] (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13146)
+    at XT.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13954)
+    at Object.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:15259)
+    at ci (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:106:25818)
+    at vj (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:120:39888)Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70 Uncaught (in promise) BrowserStorage: PersistentStorage not yet initialized. Try awaiting for this.init() to resolve before calling.
+    at XT.RjA [as _initError] (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13146)
+    at XT.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13954)
+    at Object.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:15259)
+    at ci (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:106:25818)
+    at vj (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:120:39888)Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70 Uncaught (in promise) BrowserStorage: PersistentStorage not yet initialized. Try awaiting for this.init() to resolve before calling.
+    at XT.RjA [as _initError] (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13146)
+    at XT.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13954)
+    at Object.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:15259)
+    at ci (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:106:25818)
+    at vj (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:120:39888)Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70 Uncaught (in promise) BrowserStorage: PersistentStorage not yet initialized. Try awaiting for this.init() to resolve before calling.
+    at XT.RjA [as _initError] (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13146)
+    at XT.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13954)
+    at Object.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:15259)
+    at ci (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:106:25818)
+    at vj (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:120:39888)Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70 Uncaught (in promise) BrowserStorage: PersistentStorage not yet initialized. Try awaiting for this.init() to resolve before calling.
+    at XT.RjA [as _initError] (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13146)
+    at XT.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13954)
+    at Object.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:15259)
+    at ci (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:106:25818)
+    at vj (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:120:39888)Understand this error
+Unchecked runtime.lastError: Could not establish connection. Receiving end does not exist.Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 Performance diagnostic: "initializeStorage" took 9.4ms to execute.
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 Performance diagnostic: "initialize-feature-flags-cache" took 0ms to execute.
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70 Uncaught (in promise) BrowserStorage: PersistentStorage not yet initialized. Try awaiting for this.init() to resolve before calling.
+    at XT.RjA [as _initError] (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13146)
+    at XT.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13954)
+    at Object.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:15259)
+    at ci (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:106:25818)
+    at vj (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:120:39888)Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70 Uncaught (in promise) BrowserStorage: PersistentStorage not yet initialized. Try awaiting for this.init() to resolve before calling.
+    at XT.RjA [as _initError] (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13146)
+    at XT.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13954)
+    at Object.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:15259)
+    at ci (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:106:25818)
+    at vj (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:120:39888)Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70 Uncaught (in promise) BrowserStorage: PersistentStorage not yet initialized. Try awaiting for this.init() to resolve before calling.
+    at XT.RjA [as _initError] (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13146)
+    at XT.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13954)
+    at Object.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:15259)
+    at ci (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:106:25818)
+    at vj (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:120:39888)Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70 Uncaught (in promise) BrowserStorage: PersistentStorage not yet initialized. Try awaiting for this.init() to resolve before calling.
+    at XT.RjA [as _initError] (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13146)
+    at XT.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13954)
+    at Object.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:15259)
+    at ci (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:106:25818)
+    at vj (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:120:39888)Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70 Uncaught (in promise) BrowserStorage: PersistentStorage not yet initialized. Try awaiting for this.init() to resolve before calling.
+    at XT.RjA [as _initError] (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13146)
+    at XT.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:13954)
+    at Object.getItem (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:70:15259)
+    at ci (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:106:25818)
+    at vj (chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:120:39888)Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:126 👋 Initializing 1Password
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 using deprecated parameters for the initialization function; pass a single object instead
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this warning
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 channel: stable
+version: 8.11.3.3
+build: 81103003 (138.0.7204.184)
+browser: Chrome (138.0.7204.184)
+os: MacOSX (15.5.0)
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:1 Uncaught (in promise) Failed to update context menu Cannot find menu item with id tabToggleExclusionUnderstand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:1 Uncaught (in promise) Failed to update context menu Cannot find menu item with id tabToggleExclusionUnderstand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:1 Uncaught (in promise) Failed to update context menu Cannot find menu item with id tabToggleExclusionUnderstand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 WASM: Initializing.  Log Level: Info
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 Performance diagnostic: "initializeCoreInterface" took 127.5ms to execute.
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 Performance diagnostic: "collectAllPreRegFeatureFlags" took 238.5ms to execute.
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 Performance diagnostic: "initializeNativeAppConnection" took 0.9ms to execute.
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 Performance diagnostic: "unlockWithContextInitCache" took 0ms to execute.
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 💫 Looking for desktop app com.1password.1password
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 📤 Sending <NmRequestAccounts> message to native core <1417495768>
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 👍 Finished initializing 1Password
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 Performance diagnostic: "initialize" took 415.4ms to execute.
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 📥 Received message <NmRequestAccounts> from native core <1417495768>. Duration: 126ms
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 📤 Sending <NmRequestAccounts> message to native core <1556483471>
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 📥 Received message <NmRequestAccounts> from native core <1556483471>. Duration: 1.6ms
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 We successfully unlocked 0 account(s) from a Desktop app with 0 unlocked and 1 locked account(s).
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 [OP] Locked at Fri Aug 01 2025 13:48:41 GMT-0700 (Pacific Daylight Time)
+Unchecked runtime.lastError: Could not establish connection. Receiving end does not exist.Understand this error
+Unchecked runtime.lastError: Could not establish connection. Receiving end does not exist.Understand this error
+Unchecked runtime.lastError: The message port closed before a response was received.Understand this error
+Unchecked runtime.lastError: The message port closed before a response was received.Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 DeviceTrust: access denied: [ missing backoffice permission, missing admin permission ] - aborting
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this warning
+Unchecked runtime.lastError: The message port closed before a response was received.Understand this error
+Unchecked runtime.lastError: Could not establish connection. Receiving end does not exist.Understand this error
+Unchecked runtime.lastError: The message port closed before a response was received.Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 DeviceTrust: access denied: [ missing backoffice permission, missing admin permission ] - aborting
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this warning
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 The item cache has not been initialized yet.
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this warning
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 The item cache has not been initialized yet.
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this warning
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 The item cache has not been initialized yet.
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this warning
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 The item cache has not been initialized yet.
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this warning
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 The item cache has not been initialized yet.
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this warning
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 The item cache has not been initialized yet.
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this warning
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 The item cache has not been initialized yet.
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this warning
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 The item cache has not been initialized yet.
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this warning
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 The item cache has not been initialized yet.
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this warning
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 The item cache has not been initialized yet.
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this warning
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 The item cache has not been initialized yet.
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this warning
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 The item cache has not been initialized yet.
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this warning
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 The item cache has not been initialized yet.
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this warning
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 The item cache has not been initialized yet.
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this warning
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 The item cache has not been initialized yet.
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this warning
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 The item cache has not been initialized yet.
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this warning
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 📤 Sending <NmOfflineStatus> message to native core <3472507877>
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 📥 Received message <NmOfflineStatus> from native core <3472507877>. Duration: 2ms
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 Could not get default saving location, resetting location.
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 The item cache has not been initialized yet.
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this warning
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 The item cache has not been initialized yet.
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this warning
+Unchecked runtime.lastError: A listener indicated an asynchronous response by returning true, but the message channel closed before a response was receivedUnderstand this error
+Unchecked runtime.lastError: Could not establish connection. Receiving end does not exist.Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 DeviceTrust: access denied: [ missing backoffice permission, missing admin permission ] - aborting
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this warning
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 Unable to inject for a URL (redacted)
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this warning
+Unchecked runtime.lastError: Could not establish connection. Receiving end does not exist.Understand this error
+Unchecked runtime.lastError: Could not establish connection. Receiving end does not exist.Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 DeviceTrust: access denied: [ missing backoffice permission, missing admin permission ] - aborting
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this warning
+Unchecked runtime.lastError: The message port closed before a response was received.Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 Unable to inject for a URL (redacted)
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this warning
+Unchecked runtime.lastError: The message port closed before a response was received.Understand this error
+Unchecked runtime.lastError: The message port closed before a response was received.Understand this error
+Unchecked runtime.lastError: The message port closed before a response was received.Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 DeviceTrust: access denied: [ missing backoffice permission, missing admin permission ] - aborting
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this warning
+Unchecked runtime.lastError: The message port closed before a response was received.Understand this error
+Unchecked runtime.lastError: The message port closed before a response was received.Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 DeviceTrust: access denied: [ missing backoffice permission, missing admin permission ] - aborting
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this warning
+Unchecked runtime.lastError: Could not establish connection. Receiving end does not exist.Understand this error
+Unchecked runtime.lastError: The message port closed before a response was received.Understand this error
+Unchecked runtime.lastError: The message port closed before a response was received.Understand this error
+Unchecked runtime.lastError: The message port closed before a response was received.Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 DeviceTrust: access denied: [ missing backoffice permission, missing admin permission ] - aborting
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this warning
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 DeviceTrust: access denied: [ missing backoffice permission, missing admin permission ] - aborting
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this warning
+Unchecked runtime.lastError: Could not establish connection. Receiving end does not exist.Understand this error
+Unchecked runtime.lastError: The message port closed before a response was received.Understand this error
+Unchecked runtime.lastError: The message port closed before a response was received.Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 DeviceTrust: access denied: [ missing backoffice permission, missing admin permission ] - aborting
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this warning
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 DeviceTrust: access denied: [ missing backoffice permission, missing admin permission ] - aborting
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this warning
+Unchecked runtime.lastError: Could not establish connection. Receiving end does not exist.Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 DeviceTrust: access denied: [ missing backoffice permission, missing admin permission ] - aborting
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this warning
+Unchecked runtime.lastError: The message port closed before a response was received.Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 DeviceTrust: access denied: [ missing backoffice permission, missing admin permission ] - aborting
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this warning
+Unchecked runtime.lastError: The message port closed before a response was received.Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 DeviceTrust: access denied: [ missing backoffice permission, missing admin permission ] - aborting
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this warning
+Unchecked runtime.lastError: Could not establish connection. Receiving end does not exist.Understand this error
+Unchecked runtime.lastError: Could not establish connection. Receiving end does not exist.Understand this error
+Unchecked runtime.lastError: Could not establish connection. Receiving end does not exist.Understand this error
+Unchecked runtime.lastError: The message port closed before a response was received.Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 DeviceTrust: access denied: [ missing backoffice permission, missing admin permission ] - aborting
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this warning
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 DeviceTrust: access denied: [ missing backoffice permission, missing admin permission ] - aborting
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this warning
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 The item cache has not been initialized yet.
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this warning
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 The item cache has not been initialized yet.
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this warning
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 The item cache has not been initialized yet.
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this warning
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 The item cache has not been initialized yet.
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this warning
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 The item cache has not been initialized yet.
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this warning
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 The item cache has not been initialized yet.
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this warning
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 The item cache has not been initialized yet.
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this warning
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 The item cache has not been initialized yet.
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this warning
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 The item cache has not been initialized yet.
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this warning
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 The item cache has not been initialized yet.
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this warning
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 The item cache has not been initialized yet.
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this warning
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 The item cache has not been initialized yet.
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this warning
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 The item cache has not been initialized yet.
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this warning
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 The item cache has not been initialized yet.
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this warning
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 The item cache has not been initialized yet.
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this warning
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 The item cache has not been initialized yet.
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this warning
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 📤 Sending <NmOfflineStatus> message to native core <708220506>
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 📥 Received message <NmOfflineStatus> from native core <708220506>. Duration: 3.4ms
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 Could not get default saving location, resetting location.
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 The item cache has not been initialized yet.
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this warning
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 The item cache has not been initialized yet.
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this warning
+Unchecked runtime.lastError: A listener indicated an asynchronous response by returning true, but the message channel closed before a response was receivedUnderstand this error
+Unchecked runtime.lastError: The message port closed before a response was received.Understand this error
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 DeviceTrust: access denied: [ missing backoffice permission, missing admin permission ] - aborting
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this warning
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 The item cache has not been initialized yet.
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this warning
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 The item cache has not been initialized yet.
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this warning
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 The item cache has not been initialized yet.
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this warning
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 The item cache has not been initialized yet.
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this warning
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 The item cache has not been initialized yet.
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this warning
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 The item cache has not been initialized yet.
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this warning
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 The item cache has not been initialized yet.
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this warning
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 The item cache has not been initialized yet.
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this warning
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 The item cache has not been initialized yet.
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this warning
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 The item cache has not been initialized yet.
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this warning
+chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80 The item cache has not been initialized yet.
+(anonymous) @ chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/background/background.js:80Understand this warning
+background.js:80 The item cache has not been initialized yet.
+(anonymous) @ background.js:80Understand this warning
+background.js:80 The item cache has not been initialized yet.
+(anonymous) @ background.js:80Understand this warning
+background.js:80 The item cache has not been initialized yet.
+(anonymous) @ background.js:80Understand this warning
+background.js:80 The item cache has not been initialized yet.
+(anonymous) @ background.js:80Understand this warning
+background.js:80 The item cache has not been initialized yet.
+(anonymous) @ background.js:80Understand this warning
+background.js:80 📤 Sending <NmOfflineStatus> message to native core <2011788369>
+background.js:80 📥 Received message <NmOfflineStatus> from native core <2011788369>. Duration: 2.4ms
+background.js:80 Could not get default saving location, resetting location.
+(anonymous) @ background.js:80Understand this error
+background.js:80 The item cache has not been initialized yet.
+(anonymous) @ background.js:80Understand this warning
+background.js:80 The item cache has not been initialized yet.
+(anonymous) @ background.js:80Understand this warning
+Unchecked runtime.lastError: A listener indicated an asynchronous response by returning true, but the message channel closed before a response was receivedUnderstand this error
+Unchecked runtime.lastError: Could not establish connection. Receiving end does not exist.Understand this error
+Unchecked runtime.lastError: Could not establish connection. Receiving end does not exist.Understand this error
+background.js:80 DeviceTrust: access denied: [ missing backoffice permission, missing admin permission ] - aborting
+(anonymous) @ background.js:80
+j3A @ background.js:106Understand this warning
+background.js:80 The item cache has not been initialized yet.
+(anonymous) @ background.js:80Understand this warning
+background.js:80 The item cache has not been initialized yet.
+(anonymous) @ background.js:80Understand this warning
+background.js:80 The item cache has not been initialized yet.
+(anonymous) @ background.js:80Understand this warning
+background.js:80 The item cache has not been initialized yet.
+(anonymous) @ background.js:80Understand this warning
+background.js:80 The item cache has not been initialized yet.
+(anonymous) @ background.js:80Understand this warning
+background.js:80 The item cache has not been initialized yet.
+(anonymous) @ background.js:80Understand this warning
+background.js:80 The item cache has not been initialized yet.
+(anonymous) @ background.js:80Understand this warning
+background.js:80 The item cache has not been initialized yet.
+(anonymous) @ background.js:80Understand this warning
+background.js:80 The item cache has not been initialized yet.
+(anonymous) @ background.js:80Understand this warning
+background.js:80 The item cache has not been initialized yet.
+(anonymous) @ background.js:80Understand this warning
+background.js:80 The item cache has not been initialized yet.
+(anonymous) @ background.js:80Understand this warning
+background.js:80 The item cache has not been initialized yet.
+(anonymous) @ background.js:80Understand this warning
+background.js:80 The item cache has not been initialized yet.
+(anonymous) @ background.js:80Understand this warning
+background.js:80 The item cache has not been initialized yet.
+(anonymous) @ background.js:80Understand this warning
+background.js:80 The item cache has not been initialized yet.
+(anonymous) @ background.js:80Understand this warning
+background.js:80 The item cache has not been initialized yet.
+(anonymous) @ background.js:80Understand this warning
+background.js:80 📤 Sending <NmOfflineStatus> message to native core <4072248104>
+background.js:80 📥 Received message <NmOfflineStatus> from native core <4072248104>. Duration: 2.1ms
+background.js:80 Could not get default saving location, resetting location.
+(anonymous) @ background.js:80Understand this error
+background.js:80 The item cache has not been initialized yet.
+(anonymous) @ background.js:80Understand this warning
+background.js:80 The item cache has not been initialized yet.
+(anonymous) @ background.js:80Understand this warning
+Unchecked runtime.lastError: A listener indicated an asynchronous response by returning true, but the message channel closed before a response was receivedUnderstand this error
+background.js:80 DeviceTrust: access denied: [ missing backoffice permission, missing admin permission ] - aborting
+(anonymous) @ background.js:80Understand this warning
+Unchecked runtime.lastError: Could not establish connection. Receiving end does not exist.Understand this error
+background.js:80 DeviceTrust: access denied: [ missing backoffice permission, missing admin permission ] - aborting
+(anonymous) @ background.js:80Understand this warning
+Unchecked runtime.lastError: The message port closed before a response was received.Understand this error
+background.js:80 DeviceTrust: access denied: [ missing backoffice permission, missing admin permission ] - aborting
+(anonymous) @ background.js:80Understand this warning
+Unchecked runtime.lastError: The message port closed before a response was received.Understand this error
+background.js:80 DeviceTrust: access denied: [ missing backoffice permission, missing admin permission ] - aborting
+(anonymous) @ background.js:80Understand this warning
+index-CcIgoTG0.js:54  GET https://distinkt.co/api/me 401 (Unauthorized)
+(anonymous) @ index-CcIgoTG0.js:54
+a @ index-CcIgoTG0.js:54
+v @ index-CcIgoTG0.js:54
+start @ index-CcIgoTG0.js:54
+fetch @ index-CcIgoTG0.js:54
+Zp @ index-CcIgoTG0.js:54
+onSubscribe @ index-CcIgoTG0.js:54
+subscribe @ index-CcIgoTG0.js:54
+(anonymous) @ index-CcIgoTG0.js:54
+vI @ index-CcIgoTG0.js:39
+wy @ index-CcIgoTG0.js:41
+_h @ index-CcIgoTG0.js:41
+p5 @ index-CcIgoTG0.js:41
+jc @ index-CcIgoTG0.js:39
+Iue @ index-CcIgoTG0.js:41
+qd @ index-CcIgoTG0.js:41
+f5 @ index-CcIgoTG0.js:41
+C @ index-CcIgoTG0.js:26
+L @ index-CcIgoTG0.js:26Understand this error
+index-CcIgoTG0.js:54 Fetch failed loading: GET "https://distinkt.co/api/me".
+(anonymous) @ index-CcIgoTG0.js:54
+a @ index-CcIgoTG0.js:54
+v @ index-CcIgoTG0.js:54
+start @ index-CcIgoTG0.js:54
+fetch @ index-CcIgoTG0.js:54
+Zp @ index-CcIgoTG0.js:54
+onSubscribe @ index-CcIgoTG0.js:54
+subscribe @ index-CcIgoTG0.js:54
+(anonymous) @ index-CcIgoTG0.js:54
+vI @ index-CcIgoTG0.js:39
+wy @ index-CcIgoTG0.js:41
+_h @ index-CcIgoTG0.js:41
+p5 @ index-CcIgoTG0.js:41
+jc @ index-CcIgoTG0.js:39
+Iue @ index-CcIgoTG0.js:41
+qd @ index-CcIgoTG0.js:41
+f5 @ index-CcIgoTG0.js:41
+C @ index-CcIgoTG0.js:26
+L @ index-CcIgoTG0.js:26
+background.js:80 The item cache has not been initialized yet.
+(anonymous) @ background.js:80Understand this warning
+background.js:80 The item cache has not been initialized yet.
+(anonymous) @ background.js:80Understand this warning
+background.js:80 The item cache has not been initialized yet.
+(anonymous) @ background.js:80Understand this warning
+background.js:80 The item cache has not been initialized yet.
+(anonymous) @ background.js:80Understand this warning
+background.js:80 The item cache has not been initialized yet.
+(anonymous) @ background.js:80Understand this warning
+background.js:80 The item cache has not been initialized yet.
+(anonymous) @ background.js:80Understand this warning
+background.js:80 The item cache has not been initialized yet.
+(anonymous) @ background.js:80Understand this warning
+background.js:80 The item cache has not been initialized yet.
+(anonymous) @ background.js:80Understand this warning
+/login:1 The resource https://distinkt.co/assets/dashboard-D4_N7zjJ.tsx was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.Understand this warning
+/login:1 The resource data:application/octet-stream;base64,aW1wb3J0IHsgY3JlYXRlUm9vdCB9IGZyb20gInJlYWN0LWRvbS9jbGllbnQiOwppbXBvcnQgQXBwIGZyb20gIi4vQXBwIjsKaW1wb3J0ICIuL2luZGV4LmNzcyI7CgpjcmVhdGVSb290KGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCJyb290IikhKS5yZW5kZXIoPEFwcCAvPik7Cg== was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.Understand this warning
+/login:1 The resource https://distinkt.co/assets/App-ClFMWNgx.tsx was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.Understand this warning
+background.js:80 The item cache has not been initialized yet.
+(anonymous) @ background.js:80Understand this warning
+background.js:80 The item cache has not been initialized yet.
+(anonymous) @ background.js:80Understand this warning
+background.js:80 The item cache has not been initialized yet.
+(anonymous) @ background.js:80Understand this warning
+background.js:80 The item cache has not been initialized yet.
+(anonymous) @ background.js:80Understand this warning
+background.js:80 The item cache has not been initialized yet.
+(anonymous) @ background.js:80Understand this warning
+background.js:80 The item cache has not been initialized yet.
+(anonymous) @ background.js:80Understand this warning
+/login:1 The resource https://distinkt.co/assets/dashboard-D4_N7zjJ.tsx was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.Understand this warning
+/login:1 The resource data:application/octet-stream;base64,aW1wb3J0IHsgY3JlYXRlUm9vdCB9IGZyb20gInJlYWN0LWRvbS9jbGllbnQiOwppbXBvcnQgQXBwIGZyb20gIi4vQXBwIjsKaW1wb3J0ICIuL2luZGV4LmNzcyI7CgpjcmVhdGVSb290KGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCJyb290IikhKS5yZW5kZXIoPEFwcCAvPik7Cg== was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.Understand this warning
+/login:1 The resource https://distinkt.co/assets/App-ClFMWNgx.tsx was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.Understand this warning
+background.js:80 The item cache has not been initialized yet.
+(anonymous) @ background.js:80Understand this warning
+background.js:80 The item cache has not been initialized yet.
+(anonymous) @ background.js:80Understand this warning
+background.js:80 The item cache has not been initialized yet.
+(anonymous) @ background.js:80Understand this warning
+background.js:80 The item cache has not been initialized yet.
+(anonymous) @ background.js:80Understand this warning
+background.js:80 The item cache has not been initialized yet.
+(anonymous) @ background.js:80Understand this warning
+background.js:80 The item cache has not been initialized yet.
+(anonymous) @ background.js:80Understand this warning
+background.js:80 The item cache has not been initialized yet.
+(anonymous) @ background.js:80Understand this warning
+background.js:80 The item cache has not been initialized yet.
+(anonymous) @ background.js:80Understand this warning
+background.js:80 📤 Sending <NmOfflineStatus> message to native core <3288335377>
+background.js:80 📥 Received message <NmOfflineStatus> from native core <3288335377>. Duration: 2.5ms
+background.js:80 Could not get default saving location, resetting location.
+(anonymous) @ background.js:80Understand this error
+background.js:80 The item cache has not been initialized yet.
+(anonymous) @ background.js:80Understand this warning
+background.js:80 The item cache has not been initialized yet.
+(anonymous) @ background.js:80Understand this warning
+injected.js:5 Caught error handling <hide-notification> message
+(anonymous) @ injected.js:5
+Promise.catch
+n @ injected.js:5Understand this warning
+index-CcIgoTG0.js:707 Login successful, response data: {message: 'Login successful', user: {…}, session: {…}}
+index-CcIgoTG0.js:707 Fetch finished loading: POST "https://distinkt.co/api/login".
+mutationFn @ index-CcIgoTG0.js:707
+fn @ index-CcIgoTG0.js:54
+v @ index-CcIgoTG0.js:54
+start @ index-CcIgoTG0.js:54
+execute @ index-CcIgoTG0.js:54
+await in execute
+mutate @ index-CcIgoTG0.js:54
+m @ index-CcIgoTG0.js:707
+m @ index-CcIgoTG0.js:756
+(anonymous) @ index-CcIgoTG0.js:707
+await in (anonymous)
+ede @ index-CcIgoTG0.js:38
+rde @ index-CcIgoTG0.js:38
+nde @ index-CcIgoTG0.js:38
+VR @ index-CcIgoTG0.js:38
+WR @ index-CcIgoTG0.js:38
+(anonymous) @ index-CcIgoTG0.js:38
+o2 @ index-CcIgoTG0.js:41
+XO @ index-CcIgoTG0.js:38
+oN @ index-CcIgoTG0.js:38
+z1 @ index-CcIgoTG0.js:38
+yde @ index-CcIgoTG0.js:38
+extensions::setIcon:11 Fetch finished loading: GET "chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/images/icons/app_icon-light_bg-color-locked-16.png".
+loadImagePathForServiceWorker @ extensions::setIcon:11
+loadImagePath @ extensions::setIcon:65
+setIcon @ extensions::setIcon:121
+(anonymous) @ extensions::setIcon:161
+d5 @ background.js:105
+extensions::setIcon:11 Fetch finished loading: GET "chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/images/icons/app_icon-light_bg-color-locked-12.png".
+loadImagePathForServiceWorker @ extensions::setIcon:11
+loadImagePath @ extensions::setIcon:65
+setIcon @ extensions::setIcon:121
+(anonymous) @ extensions::setIcon:161
+d5 @ background.js:105
+extensions::setIcon:11 Fetch finished loading: GET "chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/images/icons/app_icon-light_bg-color-locked-19.png".
+loadImagePathForServiceWorker @ extensions::setIcon:11
+loadImagePath @ extensions::setIcon:65
+setIcon @ extensions::setIcon:121
+(anonymous) @ extensions::setIcon:161
+d5 @ background.js:105
+extensions::setIcon:11 Fetch finished loading: GET "chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/images/icons/app_icon-light_bg-color-locked-24.png".
+loadImagePathForServiceWorker @ extensions::setIcon:11
+loadImagePath @ extensions::setIcon:65
+setIcon @ extensions::setIcon:121
+(anonymous) @ extensions::setIcon:161
+d5 @ background.js:105
+extensions::setIcon:11 Fetch finished loading: GET "chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/images/icons/app_icon-light_bg-color-locked-32.png".
+loadImagePathForServiceWorker @ extensions::setIcon:11
+loadImagePath @ extensions::setIcon:65
+setIcon @ extensions::setIcon:121
+(anonymous) @ extensions::setIcon:161
+d5 @ background.js:105
+extensions::setIcon:11 Fetch finished loading: GET "chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/images/icons/app_icon-light_bg-color-locked-38.png".
+loadImagePathForServiceWorker @ extensions::setIcon:11
+loadImagePath @ extensions::setIcon:65
+setIcon @ extensions::setIcon:121
+(anonymous) @ extensions::setIcon:161
+d5 @ background.js:105
+extensions::setIcon:11 Fetch finished loading: GET "chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/images/icons/app_icon-light_bg-color-locked-48.png".
+loadImagePathForServiceWorker @ extensions::setIcon:11
+loadImagePath @ extensions::setIcon:65
+setIcon @ extensions::setIcon:121
+(anonymous) @ extensions::setIcon:161
+d5 @ background.js:105
+extensions::setIcon:11 Fetch finished loading: GET "chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/images/icons/app_icon-light_bg-color-locked-72.png".
+loadImagePathForServiceWorker @ extensions::setIcon:11
+loadImagePath @ extensions::setIcon:65
+setIcon @ extensions::setIcon:121
+(anonymous) @ extensions::setIcon:161
+d5 @ background.js:105
+Unchecked runtime.lastError: A listener indicated an asynchronous response by returning true, but the message channel closed before a response was receivedUnderstand this error
+index-CcIgoTG0.js:756 Fetch finished loading: GET "https://distinkt.co/api/user".
+m @ index-CcIgoTG0.js:756
+await in m
+(anonymous) @ index-CcIgoTG0.js:707
+await in (anonymous)
+ede @ index-CcIgoTG0.js:38
+rde @ index-CcIgoTG0.js:38
+nde @ index-CcIgoTG0.js:38
+VR @ index-CcIgoTG0.js:38
+WR @ index-CcIgoTG0.js:38
+(anonymous) @ index-CcIgoTG0.js:38
+o2 @ index-CcIgoTG0.js:41
+XO @ index-CcIgoTG0.js:38
+oN @ index-CcIgoTG0.js:38
+z1 @ index-CcIgoTG0.js:38
+yde @ index-CcIgoTG0.js:38
+index-CcIgoTG0.js:756 Login successful - user data: {id: 162, email: 'steve@distinkt.co', password: '$2b$10$JVOFdRDZoiZlw3es1bHSTuYJsPXXQiYq7ODQCg6U9pYz.DH//LKEW', role: 'director', name: 'Steve Green', …}
+index-CcIgoTG0.js:756 Redirecting to director dashboard
+index-CcIgoTG0.js:54 Fetch finished loading: GET "https://distinkt.co/api/me".
+(anonymous) @ index-CcIgoTG0.js:54
+a @ index-CcIgoTG0.js:54
+v @ index-CcIgoTG0.js:54
+start @ index-CcIgoTG0.js:54
+fetch @ index-CcIgoTG0.js:54
+(anonymous) @ index-CcIgoTG0.js:54
+(anonymous) @ index-CcIgoTG0.js:54
+batch @ index-CcIgoTG0.js:54
+refetchQueries @ index-CcIgoTG0.js:54
+(anonymous) @ index-CcIgoTG0.js:54
+batch @ index-CcIgoTG0.js:54
+invalidateQueries @ index-CcIgoTG0.js:54
+(anonymous) @ index-CcIgoTG0.js:707
+setTimeout
+onSuccess @ index-CcIgoTG0.js:707
+execute @ index-CcIgoTG0.js:54
+await in execute
+mutate @ index-CcIgoTG0.js:54
+m @ index-CcIgoTG0.js:707
+m @ index-CcIgoTG0.js:756
+(anonymous) @ index-CcIgoTG0.js:707
+await in (anonymous)
+ede @ index-CcIgoTG0.js:38
+rde @ index-CcIgoTG0.js:38
+nde @ index-CcIgoTG0.js:38
+VR @ index-CcIgoTG0.js:38
+WR @ index-CcIgoTG0.js:38
+(anonymous) @ index-CcIgoTG0.js:38
+o2 @ index-CcIgoTG0.js:41
+XO @ index-CcIgoTG0.js:38
+oN @ index-CcIgoTG0.js:38
+z1 @ index-CcIgoTG0.js:38
+yde @ index-CcIgoTG0.js:38
+index-CcIgoTG0.js:54 Fetch finished loading: GET "https://distinkt.co/api/directors/162/questionnaire".
+(anonymous) @ index-CcIgoTG0.js:54
+a @ index-CcIgoTG0.js:54
+v @ index-CcIgoTG0.js:54
+start @ index-CcIgoTG0.js:54
+fetch @ index-CcIgoTG0.js:54
+Zp @ index-CcIgoTG0.js:54
+onSubscribe @ index-CcIgoTG0.js:54
+subscribe @ index-CcIgoTG0.js:54
+(anonymous) @ index-CcIgoTG0.js:54
+vI @ index-CcIgoTG0.js:39
+wy @ index-CcIgoTG0.js:41
+_h @ index-CcIgoTG0.js:41
+Iue @ index-CcIgoTG0.js:41
+qd @ index-CcIgoTG0.js:41
+p5 @ index-CcIgoTG0.js:41
+jc @ index-CcIgoTG0.js:39
+(anonymous) @ index-CcIgoTG0.js:41
+setTimeout
+i @ index-CcIgoTG0.js:54
+o @ index-CcIgoTG0.js:54
+batch @ index-CcIgoTG0.js:54
+Al @ index-CcIgoTG0.js:54
+setData @ index-CcIgoTG0.js:54
+setQueryData @ index-CcIgoTG0.js:54
+onSuccess @ index-CcIgoTG0.js:707
+execute @ index-CcIgoTG0.js:54
+await in execute
+mutate @ index-CcIgoTG0.js:54
+m @ index-CcIgoTG0.js:707
+m @ index-CcIgoTG0.js:756
+(anonymous) @ index-CcIgoTG0.js:707
+await in (anonymous)
+ede @ index-CcIgoTG0.js:38
+rde @ index-CcIgoTG0.js:38
+nde @ index-CcIgoTG0.js:38
+VR @ index-CcIgoTG0.js:38
+WR @ index-CcIgoTG0.js:38
+(anonymous) @ index-CcIgoTG0.js:38
+o2 @ index-CcIgoTG0.js:41
+XO @ index-CcIgoTG0.js:38
+oN @ index-CcIgoTG0.js:38
+z1 @ index-CcIgoTG0.js:38
+yde @ index-CcIgoTG0.js:38
+index-CcIgoTG0.js:54 Fetch finished loading: GET "https://distinkt.co/api/director/projects".
+(anonymous) @ index-CcIgoTG0.js:54
+a @ index-CcIgoTG0.js:54
+v @ index-CcIgoTG0.js:54
+start @ index-CcIgoTG0.js:54
+fetch @ index-CcIgoTG0.js:54
+Zp @ index-CcIgoTG0.js:54
+onSubscribe @ index-CcIgoTG0.js:54
+subscribe @ index-CcIgoTG0.js:54
+(anonymous) @ index-CcIgoTG0.js:54
+vI @ index-CcIgoTG0.js:39
+wy @ index-CcIgoTG0.js:41
+_h @ index-CcIgoTG0.js:41
+p5 @ index-CcIgoTG0.js:41
+jc @ index-CcIgoTG0.js:39
+Iue @ index-CcIgoTG0.js:41
+qd @ index-CcIgoTG0.js:41
+f5 @ index-CcIgoTG0.js:41
+C @ index-CcIgoTG0.js:26
+L @ index-CcIgoTG0.js:26
+index-CcIgoTG0.js:1333 Fetch finished loading: GET "https://distinkt.co/api/director/profile/current".
+queryFn @ index-CcIgoTG0.js:1333
+a @ index-CcIgoTG0.js:54
+v @ index-CcIgoTG0.js:54
+start @ index-CcIgoTG0.js:54
+fetch @ index-CcIgoTG0.js:54
+Zp @ index-CcIgoTG0.js:54
+onSubscribe @ index-CcIgoTG0.js:54
+subscribe @ index-CcIgoTG0.js:54
+(anonymous) @ index-CcIgoTG0.js:54
+vI @ index-CcIgoTG0.js:39
+wy @ index-CcIgoTG0.js:41
+_h @ index-CcIgoTG0.js:41
+p5 @ index-CcIgoTG0.js:41
+jc @ index-CcIgoTG0.js:39
+Iue @ index-CcIgoTG0.js:41
+qd @ index-CcIgoTG0.js:41
+f5 @ index-CcIgoTG0.js:41
+C @ index-CcIgoTG0.js:26
+L @ index-CcIgoTG0.js:26
+index-CcIgoTG0.js:54 Fetch finished loading: GET "https://distinkt.co/api/directors/60/signature-status".
+(anonymous) @ index-CcIgoTG0.js:54
+a @ index-CcIgoTG0.js:54
+v @ index-CcIgoTG0.js:54
+start @ index-CcIgoTG0.js:54
+fetch @ index-CcIgoTG0.js:54
+Zp @ index-CcIgoTG0.js:54
+onSubscribe @ index-CcIgoTG0.js:54
+subscribe @ index-CcIgoTG0.js:54
+(anonymous) @ index-CcIgoTG0.js:54
+vI @ index-CcIgoTG0.js:39
+wy @ index-CcIgoTG0.js:41
+_h @ index-CcIgoTG0.js:41
+Iue @ index-CcIgoTG0.js:41
+qd @ index-CcIgoTG0.js:41
+p5 @ index-CcIgoTG0.js:41
+jc @ index-CcIgoTG0.js:39
+(anonymous) @ index-CcIgoTG0.js:41
+setTimeout
+i @ index-CcIgoTG0.js:54
+o @ index-CcIgoTG0.js:54
+batch @ index-CcIgoTG0.js:54
+Al @ index-CcIgoTG0.js:54
+setData @ index-CcIgoTG0.js:54
+onSuccess @ index-CcIgoTG0.js:54
+m @ index-CcIgoTG0.js:54
+Promise.then
+v @ index-CcIgoTG0.js:54
+start @ index-CcIgoTG0.js:54
+fetch @ index-CcIgoTG0.js:54
+Zp @ index-CcIgoTG0.js:54
+onSubscribe @ index-CcIgoTG0.js:54
+subscribe @ index-CcIgoTG0.js:54
+(anonymous) @ index-CcIgoTG0.js:54
+vI @ index-CcIgoTG0.js:39
+wy @ index-CcIgoTG0.js:41
+_h @ index-CcIgoTG0.js:41
+p5 @ index-CcIgoTG0.js:41
+jc @ index-CcIgoTG0.js:39
+Iue @ index-CcIgoTG0.js:41
+qd @ index-CcIgoTG0.js:41
+f5 @ index-CcIgoTG0.js:41
+C @ index-CcIgoTG0.js:26
+L @ index-CcIgoTG0.js:26
+index-CcIgoTG0.js:54 Fetch finished loading: GET "https://distinkt.co/api/directors/60/questionnaire".
+(anonymous) @ index-CcIgoTG0.js:54
+a @ index-CcIgoTG0.js:54
+v @ index-CcIgoTG0.js:54
+start @ index-CcIgoTG0.js:54
+fetch @ index-CcIgoTG0.js:54
+Zp @ index-CcIgoTG0.js:54
+setOptions @ index-CcIgoTG0.js:54
+(anonymous) @ index-CcIgoTG0.js:54
+wy @ index-CcIgoTG0.js:41
+_h @ index-CcIgoTG0.js:41
+Iue @ index-CcIgoTG0.js:41
+qd @ index-CcIgoTG0.js:41
+p5 @ index-CcIgoTG0.js:41
+jc @ index-CcIgoTG0.js:39
+(anonymous) @ index-CcIgoTG0.js:41
+setTimeout
+i @ index-CcIgoTG0.js:54
+o @ index-CcIgoTG0.js:54
+batch @ index-CcIgoTG0.js:54
+Al @ index-CcIgoTG0.js:54
+setData @ index-CcIgoTG0.js:54
+onSuccess @ index-CcIgoTG0.js:54
+m @ index-CcIgoTG0.js:54
+Promise.then
+v @ index-CcIgoTG0.js:54
+start @ index-CcIgoTG0.js:54
+fetch @ index-CcIgoTG0.js:54
+Zp @ index-CcIgoTG0.js:54
+onSubscribe @ index-CcIgoTG0.js:54
+subscribe @ index-CcIgoTG0.js:54
+(anonymous) @ index-CcIgoTG0.js:54
+vI @ index-CcIgoTG0.js:39
+wy @ index-CcIgoTG0.js:41
+_h @ index-CcIgoTG0.js:41
+p5 @ index-CcIgoTG0.js:41
+jc @ index-CcIgoTG0.js:39
+Iue @ index-CcIgoTG0.js:41
+qd @ index-CcIgoTG0.js:41
+f5 @ index-CcIgoTG0.js:41
+C @ index-CcIgoTG0.js:26
+L @ index-CcIgoTG0.js:26
+index-CcIgoTG0.js:54 Fetch finished loading: GET "https://distinkt.co/api/directors/60/agreement-version-status".
+(anonymous) @ index-CcIgoTG0.js:54
+a @ index-CcIgoTG0.js:54
+v @ index-CcIgoTG0.js:54
+start @ index-CcIgoTG0.js:54
+fetch @ index-CcIgoTG0.js:54
+Zp @ index-CcIgoTG0.js:54
+onSubscribe @ index-CcIgoTG0.js:54
+subscribe @ index-CcIgoTG0.js:54
+(anonymous) @ index-CcIgoTG0.js:54
+vI @ index-CcIgoTG0.js:39
+wy @ index-CcIgoTG0.js:41
+_h @ index-CcIgoTG0.js:41
+Iue @ index-CcIgoTG0.js:41
+qd @ index-CcIgoTG0.js:41
+p5 @ index-CcIgoTG0.js:41
+jc @ index-CcIgoTG0.js:39
+(anonymous) @ index-CcIgoTG0.js:41
+setTimeout
+i @ index-CcIgoTG0.js:54
+o @ index-CcIgoTG0.js:54
+batch @ index-CcIgoTG0.js:54
+Al @ index-CcIgoTG0.js:54
+setData @ index-CcIgoTG0.js:54
+onSuccess @ index-CcIgoTG0.js:54
+m @ index-CcIgoTG0.js:54
+Promise.then
+v @ index-CcIgoTG0.js:54
+start @ index-CcIgoTG0.js:54
+fetch @ index-CcIgoTG0.js:54
+Zp @ index-CcIgoTG0.js:54
+onSubscribe @ index-CcIgoTG0.js:54
+subscribe @ index-CcIgoTG0.js:54
+(anonymous) @ index-CcIgoTG0.js:54
+vI @ index-CcIgoTG0.js:39
+wy @ index-CcIgoTG0.js:41
+_h @ index-CcIgoTG0.js:41
+p5 @ index-CcIgoTG0.js:41
+jc @ index-CcIgoTG0.js:39
+Iue @ index-CcIgoTG0.js:41
+qd @ index-CcIgoTG0.js:41
+f5 @ index-CcIgoTG0.js:41
+C @ index-CcIgoTG0.js:26
+L @ index-CcIgoTG0.js:26
+/director/dashboard:1 The resource https://distinkt.co/assets/dashboard-D4_N7zjJ.tsx was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.Understand this warning
+/director/dashboard:1 The resource data:application/octet-stream;base64,aW1wb3J0IHsgY3JlYXRlUm9vdCB9IGZyb20gInJlYWN0LWRvbS9jbGllbnQiOwppbXBvcnQgQXBwIGZyb20gIi4vQXBwIjsKaW1wb3J0ICIuL2luZGV4LmNzcyI7CgpjcmVhdGVSb290KGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCJyb290IikhKS5yZW5kZXIoPEFwcCAvPik7Cg== was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.Understand this warning
+/director/dashboard:1 The resource https://distinkt.co/assets/App-ClFMWNgx.tsx was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.Understand this warning
+director-profile-edit-BHprA7SM.js:1 Authentication state: {user: {…}, isAuthenticated: true, isDirector: true}
+director-profile-edit-BHprA7SM.js:1 Authentication state: {user: {…}, isAuthenticated: true, isDirector: true}
+index-CcIgoTG0.js:54 Fetch finished loading: GET "https://distinkt.co/api/directors/60".
+(anonymous) @ index-CcIgoTG0.js:54
+a @ index-CcIgoTG0.js:54
+v @ index-CcIgoTG0.js:54
+start @ index-CcIgoTG0.js:54
+fetch @ index-CcIgoTG0.js:54
+Zp @ index-CcIgoTG0.js:54
+onSubscribe @ index-CcIgoTG0.js:54
+subscribe @ index-CcIgoTG0.js:54
+(anonymous) @ index-CcIgoTG0.js:54
+vI @ index-CcIgoTG0.js:39
+wy @ index-CcIgoTG0.js:41
+_h @ index-CcIgoTG0.js:41
+p5 @ index-CcIgoTG0.js:41
+jc @ index-CcIgoTG0.js:39
+Iue @ index-CcIgoTG0.js:41
+qd @ index-CcIgoTG0.js:41
+f5 @ index-CcIgoTG0.js:41
+C @ index-CcIgoTG0.js:26
+L @ index-CcIgoTG0.js:26
+director-profile-edit-BHprA7SM.js:1 Authentication state: {user: {…}, isAuthenticated: true, isDirector: true}
+director-profile-edit-BHprA7SM.js:1 Authentication state: {user: {…}, isAuthenticated: true, isDirector: true}
+/director-profile-edit:1 The resource https://distinkt.co/assets/dashboard-D4_N7zjJ.tsx was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.Understand this warning
+/director-profile-edit:1 The resource data:application/octet-stream;base64,aW1wb3J0IHsgY3JlYXRlUm9vdCB9IGZyb20gInJlYWN0LWRvbS9jbGllbnQiOwppbXBvcnQgQXBwIGZyb20gIi4vQXBwIjsKaW1wb3J0ICIuL2luZGV4LmNzcyI7CgpjcmVhdGVSb290KGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCJyb290IikhKS5yZW5kZXIoPEFwcCAvPik7Cg== was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.Understand this warning
+/director-profile-edit:1 The resource https://distinkt.co/assets/App-ClFMWNgx.tsx was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.Understand this warning
+director-profile-edit-BHprA7SM.js:1 Authentication state: {user: {…}, isAuthenticated: true, isDirector: true}
+director-profile-edit-BHprA7SM.js:1 Fetch finished loading: POST "https://distinkt.co/api/directors/60/photo".
+u @ director-profile-edit-BHprA7SM.js:1
+ede @ index-CcIgoTG0.js:38
+rde @ index-CcIgoTG0.js:38
+nde @ index-CcIgoTG0.js:38
+VR @ index-CcIgoTG0.js:38
+WR @ index-CcIgoTG0.js:38
+(anonymous) @ index-CcIgoTG0.js:38
+o2 @ index-CcIgoTG0.js:41
+XO @ index-CcIgoTG0.js:38
+oN @ index-CcIgoTG0.js:38
+z1 @ index-CcIgoTG0.js:38
+yde @ index-CcIgoTG0.js:38
+director-profile-edit-BHprA7SM.js:1 Authentication state: {user: {…}, isAuthenticated: true, isDirector: true}
+index-CcIgoTG0.js:54 Fetch finished loading: PATCH "https://distinkt.co/api/directors/60/photo".
+(anonymous) @ index-CcIgoTG0.js:54
+(anonymous) @ index-CcIgoTG0.js:54
+measureAsync @ index-CcIgoTG0.js:54
+Me @ index-CcIgoTG0.js:54
+mutationFn @ director-profile-edit-BHprA7SM.js:1
+fn @ index-CcIgoTG0.js:54
+v @ index-CcIgoTG0.js:54
+start @ index-CcIgoTG0.js:54
+execute @ index-CcIgoTG0.js:54
+await in execute
+mutate @ index-CcIgoTG0.js:54
+(anonymous) @ index-CcIgoTG0.js:54
+u @ director-profile-edit-BHprA7SM.js:1
+await in u
+ede @ index-CcIgoTG0.js:38
+rde @ index-CcIgoTG0.js:38
+nde @ index-CcIgoTG0.js:38
+VR @ index-CcIgoTG0.js:38
+WR @ index-CcIgoTG0.js:38
+(anonymous) @ index-CcIgoTG0.js:38
+o2 @ index-CcIgoTG0.js:41
+XO @ index-CcIgoTG0.js:38
+oN @ index-CcIgoTG0.js:38
+z1 @ index-CcIgoTG0.js:38
+yde @ index-CcIgoTG0.js:38
+director-profile-edit-BHprA7SM.js:1 Authentication state: {user: {…}, isAuthenticated: true, isDirector: true}
+index-CcIgoTG0.js:54 Fetch finished loading: GET "https://distinkt.co/api/directors/60".
+(anonymous) @ index-CcIgoTG0.js:54
+a @ index-CcIgoTG0.js:54
+v @ index-CcIgoTG0.js:54
+start @ index-CcIgoTG0.js:54
+fetch @ index-CcIgoTG0.js:54
+(anonymous) @ index-CcIgoTG0.js:54
+(anonymous) @ index-CcIgoTG0.js:54
+batch @ index-CcIgoTG0.js:54
+refetchQueries @ index-CcIgoTG0.js:54
+(anonymous) @ index-CcIgoTG0.js:54
+batch @ index-CcIgoTG0.js:54
+invalidateQueries @ index-CcIgoTG0.js:54
+onSuccess @ director-profile-edit-BHprA7SM.js:1
+execute @ index-CcIgoTG0.js:54
+await in execute
+mutate @ index-CcIgoTG0.js:54
+(anonymous) @ index-CcIgoTG0.js:54
+u @ director-profile-edit-BHprA7SM.js:1
+await in u
+ede @ index-CcIgoTG0.js:38
+rde @ index-CcIgoTG0.js:38
+nde @ index-CcIgoTG0.js:38
+VR @ index-CcIgoTG0.js:38
+WR @ index-CcIgoTG0.js:38
+(anonymous) @ index-CcIgoTG0.js:38
+o2 @ index-CcIgoTG0.js:41
+XO @ index-CcIgoTG0.js:38
+oN @ index-CcIgoTG0.js:38
+z1 @ index-CcIgoTG0.js:38
+yde @ index-CcIgoTG0.js:38
+director-profile-edit-BHprA7SM.js:1 Authentication state: {user: {…}, isAuthenticated: true, isDirector: true}
+director-profile-edit-BHprA7SM.js:1 Authentication state: {user: {…}, isAuthenticated: true, isDirector: true}
+/director-profile-edit:1 The resource https://distinkt.co/assets/dashboard-D4_N7zjJ.tsx was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.Understand this warning
+/director-profile-edit:1 The resource data:application/octet-stream;base64,aW1wb3J0IHsgY3JlYXRlUm9vdCB9IGZyb20gInJlYWN0LWRvbS9jbGllbnQiOwppbXBvcnQgQXBwIGZyb20gIi4vQXBwIjsKaW1wb3J0ICIuL2luZGV4LmNzcyI7CgpjcmVhdGVSb290KGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCJyb290IikhKS5yZW5kZXIoPEFwcCAvPik7Cg== was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.Understand this warning
+/director-profile-edit:1 The resource https://distinkt.co/assets/App-ClFMWNgx.tsx was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.
