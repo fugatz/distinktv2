@@ -3,6 +3,7 @@ import { storage } from "../storage";
 import { eq } from "drizzle-orm";
 import { insertDirectorProfileSchema, User } from "@shared/schema";
 import { filterDirectorProfileForViewer } from '../utils/profile-visibility';
+import { fetchVimeoThumbnail, isVimeoUrl } from '../utils/vimeo-thumbnails';
 
 // Extend the Express.User interface
 declare global {
@@ -357,8 +358,26 @@ export async function addPortfolioItem(req: Request, res: Response) {
     
     console.log('🔍 Server - About to create portfolio item with data:', req.body);
     
+    // Prepare portfolio item data
+    let portfolioData = { ...req.body };
+    
+    // Auto-fetch Vimeo thumbnail if video URL is provided and no thumbnail exists
+    if (portfolioData.videoUrl && isVimeoUrl(portfolioData.videoUrl)) {
+      if (!portfolioData.thumbnailUrl) {
+        console.log('🎬 Auto-fetching thumbnail for Vimeo URL:', portfolioData.videoUrl);
+        const thumbnailUrl = await fetchVimeoThumbnail(portfolioData.videoUrl);
+        
+        if (thumbnailUrl) {
+          portfolioData.thumbnailUrl = thumbnailUrl;
+          console.log('✅ Auto-fetched thumbnail:', thumbnailUrl);
+        } else {
+          console.log('⚠️  Could not auto-fetch thumbnail for:', portfolioData.videoUrl);
+        }
+      }
+    }
+    
     // Add the portfolio item
-    const portfolioItem = await storage.addDirectorPortfolioItem(directorId, req.body);
+    const portfolioItem = await storage.addDirectorPortfolioItem(directorId, portfolioData);
     console.log('🟢 Server - Portfolio item created successfully:', portfolioItem);
     
     return res.status(201).json(portfolioItem);
@@ -407,6 +426,66 @@ export async function removePortfolioItem(req: Request, res: Response) {
   } catch (error) {
     console.error('Error removing portfolio item:', error);
     return res.status(500).json({ message: 'An error occurred while removing portfolio item' });
+  }
+}
+
+export async function updatePortfolioItem(req: Request, res: Response) {
+  try {
+    const directorId = parseInt(req.params.id);
+    const itemId = parseInt(req.params.itemId);
+    
+    if (isNaN(directorId) || isNaN(itemId)) {
+      return res.status(400).json({ message: 'Invalid IDs' });
+    }
+    
+    // Get the director profile to check ownership
+    const director = await storage.getDirectorProfile(directorId);
+    
+    if (!director) {
+      return res.status(404).json({ message: 'Director not found' });
+    }
+    
+    // Check if the current user is the owner of this profile or an admin
+    if (director.userId !== req.user!.id && req.user!.role !== 'admin') {
+      return res.status(403).json({ message: 'Unauthorized' });
+    }
+    
+    // Get the portfolio item to make sure it belongs to this director
+    const existingItem = await storage.getPortfolioItem(itemId);
+    
+    if (!existingItem) {
+      return res.status(404).json({ message: 'Portfolio item not found' });
+    }
+    
+    if (existingItem.directorId !== directorId) {
+      return res.status(403).json({ message: 'This portfolio item does not belong to the specified director' });
+    }
+    
+    // Prepare update data
+    let updateData = { ...req.body };
+    
+    // Auto-fetch Vimeo thumbnail if video URL is updated and no thumbnail exists
+    if (updateData.videoUrl && isVimeoUrl(updateData.videoUrl)) {
+      if (!updateData.thumbnailUrl && !existingItem.thumbnailUrl) {
+        console.log('🎬 Auto-fetching thumbnail for updated Vimeo URL:', updateData.videoUrl);
+        const thumbnailUrl = await fetchVimeoThumbnail(updateData.videoUrl);
+        
+        if (thumbnailUrl) {
+          updateData.thumbnailUrl = thumbnailUrl;
+          console.log('✅ Auto-fetched thumbnail for update:', thumbnailUrl);
+        } else {
+          console.log('⚠️  Could not auto-fetch thumbnail for update:', updateData.videoUrl);
+        }
+      }
+    }
+    
+    // Update the portfolio item
+    const updatedItem = await storage.updatePortfolioItem(itemId, updateData);
+    
+    return res.json(updatedItem);
+  } catch (error) {
+    console.error('Error updating portfolio item:', error);
+    return res.status(500).json({ message: 'An error occurred while updating portfolio item' });
   }
 }
 

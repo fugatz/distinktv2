@@ -29,6 +29,7 @@ import creatorRoutes from './routes/creators.js';
 import { photoUpload, portfolioImageUpload } from './services/uploads.js';
 import { uploadDirectorPhoto } from './controllers/uploads.js';
 import { profileImageUpload, uploadProfileImage, removeProfileImage } from './controllers/profileImageController.js';
+import { fetchVimeoThumbnail, isVimeoUrl } from './utils/vimeo-thumbnails.js';
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Use the existing storage instance instead of creating a new one
@@ -712,6 +713,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Director portfolio routes
   app.get("/api/directors/:id/portfolio", directorsController.getPortfolioItems);
   app.post("/api/directors/:id/portfolio", authController.requireAuth, directorsController.addPortfolioItem);
+  app.put("/api/directors/:id/portfolio/:itemId", authController.requireAuth, directorsController.updatePortfolioItem);
   app.delete("/api/directors/:id/portfolio/:itemId", authController.requireAuth, directorsController.removePortfolioItem);
   app.post("/api/directors/:id/portfolio/reorder", authController.requireAuth, directorsController.reorderPortfolioItems);
   app.patch("/api/directors/:id/portfolio/:itemId/visibility", authController.requireAuth, directorsController.togglePortfolioItemVisibility);
@@ -2382,10 +2384,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return sendError(res, 403, "Unauthorized");
       }
       
-      const portfolioData = {
+      let portfolioData = {
         editorId,
         ...req.body
       };
+      
+      // Auto-fetch Vimeo thumbnail if video URL is provided and no thumbnail exists
+      if (portfolioData.videoUrl && isVimeoUrl(portfolioData.videoUrl)) {
+        if (!portfolioData.thumbnailUrl) {
+          console.log('🎬 Auto-fetching thumbnail for editor Vimeo URL:', portfolioData.videoUrl);
+          const thumbnailUrl = await fetchVimeoThumbnail(portfolioData.videoUrl);
+          
+          if (thumbnailUrl) {
+            portfolioData.thumbnailUrl = thumbnailUrl;
+            console.log('✅ Auto-fetched thumbnail for editor:', thumbnailUrl);
+          } else {
+            console.log('⚠️  Could not auto-fetch thumbnail for editor:', portfolioData.videoUrl);
+          }
+        }
+      }
       
       const newItem = await storage.addEditorPortfolioItem(portfolioData);
       res.status(201).json(newItem);
@@ -2412,9 +2429,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return sendError(res, 403, "Unauthorized");
       }
       
-      const updateData = {
+      let updateData = {
         ...req.body
       };
+      
+      // Auto-fetch Vimeo thumbnail if video URL is updated and no thumbnail exists
+      if (updateData.videoUrl && isVimeoUrl(updateData.videoUrl)) {
+        if (!updateData.thumbnailUrl) {
+          // Check if existing item has thumbnail
+          const existingItem = await storage.getEditorPortfolioItem(itemId);
+          if (!existingItem?.thumbnailUrl) {
+            console.log('🎬 Auto-fetching thumbnail for updated editor Vimeo URL:', updateData.videoUrl);
+            const thumbnailUrl = await fetchVimeoThumbnail(updateData.videoUrl);
+            
+            if (thumbnailUrl) {
+              updateData.thumbnailUrl = thumbnailUrl;
+              console.log('✅ Auto-fetched thumbnail for editor update:', thumbnailUrl);
+            } else {
+              console.log('⚠️  Could not auto-fetch thumbnail for editor update:', updateData.videoUrl);
+            }
+          }
+        }
+      }
       
       const updatedItem = await storage.updateEditorPortfolioItem(itemId, updateData);
       if (!updatedItem) {
