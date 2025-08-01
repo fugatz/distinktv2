@@ -25,3 +25,10 @@ export function verifyUnsubscribeToken(email: string, userId: number, token: str
   const expectedToken = generateUnsubscribeToken(email, userId);
   return token === expectedToken;
 }
+
+/**
+ * Generate a manage preferences URL for email templates
+ */
+export function generateManagePreferencesUrl(baseUrl: string = 'https://distinkt.co'): string {
+  return `${baseUrl}/manage-preferences`;
+}

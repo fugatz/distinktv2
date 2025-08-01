@@ -315,6 +315,11 @@ function Router() {
           {React.createElement(React.lazy(() => import("@/pages/unsubscribe")))}
         </React.Suspense>
       </Route>
+      <Route path="/manage-preferences">
+        <React.Suspense fallback={<div>Loading...</div>}>
+          {React.createElement(React.lazy(() => import("@/pages/manage-preferences")))}
+        </React.Suspense>
+      </Route>
 
       <Route path="/demo/talent-matching">
         <PublicLayout>
