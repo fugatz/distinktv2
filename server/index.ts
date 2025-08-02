@@ -164,6 +164,12 @@ app.use((req, res, next) => {
 
   // ✅ Re-assert /uploads AFTER serveStatic to override catch-all
   app.use("/uploads", express.static(path.resolve(__dirname, "../uploads")));
+  
+  // 🧪 Debug middleware to catch missing files
+  app.use("/uploads", (req, res, next) => {
+    console.warn("⚠️ Uploads middleware hit, but file not found:", req.originalUrl);
+    res.status(404).json({ error: "File not found", path: req.originalUrl });
+  });
 
   // Clean single uploads middleware registration at top ensures proper file serving
 
