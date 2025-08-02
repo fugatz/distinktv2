@@ -701,45 +701,45 @@ export class DBStorage {
       }
       
       // Extract professional links data from questionnaire record
-      const professionalLinksData = result.professionalLinksData || null;
+      const professionalLinksData = (result as any).professionalLinksData || null;
       
       // Format career development data for CareerDevelopmentForm
       let careerDevelopmentData = null;
-      if (result.careerFocusData) {
+      if ((result as any).careerFocusData) {
         // If the data includes career development fields, use them
         careerDevelopmentData = {
-          careerGoals: result.careerFocusData.careerGoals || "",
-          skillsToImprove: result.careerFocusData.skillsToImprove || "",
-          dreamProjects: result.careerFocusData.dreamProjects || "",
-          networkingInterests: result.careerFocusData.networkingInterests || undefined,
-          mentorshipInterests: result.careerFocusData.mentorshipInterests || undefined,
+          careerGoals: (result as any).careerFocusData.careerGoals || "",
+          skillsToImprove: (result as any).careerFocusData.skillsToImprove || "",
+          dreamProjects: (result as any).careerFocusData.dreamProjects || "",
+          networkingInterests: (result as any).careerFocusData.networkingInterests || undefined,
+          mentorshipInterests: (result as any).careerFocusData.mentorshipInterests || undefined,
           // Also include standard career focus fields
-          developmentAreas: result.careerFocusData.developmentAreas || [],
-          projectScalePreference: result.careerFocusData.projectScalePreference || ""
+          developmentAreas: (result as any).careerFocusData.developmentAreas || [],
+          projectScalePreference: (result as any).careerFocusData.projectScalePreference || ""
         };
       }
 
       // Format availability data for AvailabilityForm
       let availabilityData = null;
-      if (result.availabilityData) {
+      if ((result as any).availabilityData) {
         availabilityData = {
-          currentAvailability: result.availabilityData.currentAvailability || undefined,
-          preferredProjectLength: result.availabilityData.preferredProjectLength || undefined,
-          willingToTravel: result.availabilityData.willingToTravel || false,
-          travelRadius: result.availabilityData.travelRadius || "",
-          dayRate: result.availabilityData.dayRate || "",
-          availabilityNotes: result.availabilityData.availabilityNotes || "",
+          currentAvailability: (result as any).availabilityData.currentAvailability || undefined,
+          preferredProjectLength: (result as any).availabilityData.preferredProjectLength || undefined,
+          willingToTravel: (result as any).availabilityData.willingToTravel || false,
+          travelRadius: (result as any).availabilityData.travelRadius || "",
+          dayRate: (result as any).availabilityData.dayRate || "",
+          availabilityNotes: (result as any).availabilityData.availabilityNotes || "",
         };
       }
 
       // Format open-ended data for OpenEndedForm
       let openEndedData = null;
-      if (result.openEndedData) {
+      if ((result as any).openEndedData) {
         openEndedData = {
-          personalStory: result.openEndedData.personalStory || "",
-          uniqueQualities: result.openEndedData.uniqueQualities || "",
-          passionProjects: result.openEndedData.passionProjects || "",
-          additionalInfo: result.openEndedData.additionalInfo || "",
+          personalStory: (result as any).openEndedData.personalStory || "",
+          uniqueQualities: (result as any).openEndedData.uniqueQualities || "",
+          passionProjects: (result as any).openEndedData.passionProjects || "",
+          additionalInfo: (result as any).openEndedData.additionalInfo || "",
         };
       }
 
