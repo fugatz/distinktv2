@@ -740,7 +740,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // Director photo upload route
   app.post("/api/directors/:id/photo", authController.requireAuth, photoUpload.single('photo'), uploadDirectorPhoto);
-  app.patch("/api/directors/:id/photo", authController.requireAuth, directorsController.updateDirectorPhoto);
   
   // Enhanced auth middleware for uploads - validate before multer processes files
   const validateUploadAuth = (req: any, res: any, next: any) => {

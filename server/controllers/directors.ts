@@ -234,56 +234,7 @@ export async function updateDirector(req: Request, res: Response) {
   }
 }
 
-export async function updateDirectorPhoto(req: Request, res: Response) {
-  try {
-    const id = parseInt(req.params.id);
-    
-    if (isNaN(id)) {
-      return res.status(400).json({ message: 'Invalid director ID' });
-    }
-    
-    // Get the director profile to check ownership
-    const director = await storage.getDirectorProfile(id);
-    
-    if (!director) {
-      return res.status(404).json({ message: 'Director not found' });
-    }
-    
-    // Check if the current user is the owner of this profile or an admin
-    if (director.userId !== req.user!.id && req.user!.role !== 'admin') {
-      return res.status(403).json({ message: 'Unauthorized' });
-    }
-    
-    // Update the director photo
-    const { photoUrl } = req.body;
-    
-    if (!photoUrl) {
-      return res.status(400).json({ message: 'Photo URL is required' });
-    }
-    
-    console.log(`Updating director photo for profile ${id}:`, {
-      directorId: id,
-      userId: director.userId,
-      photoUrl
-    });
-    
-    // Update the director profile
-    const updatedDirector = await storage.updateDirectorProfile(id, { photoUrl });
-    
-    // FIXED: Also update the user record with the same photo URL for consistency
-    if (director.userId) {
-      await storage.updateUser(director.userId, {
-        profileImageUrl: photoUrl
-      });
-      console.log(`✅ Updated both director_profiles.photo_url and users.profile_image_url for user ${director.userId}`);
-    }
-    
-    return res.json(updatedDirector);
-  } catch (error) {
-    console.error('Error updating director photo:', error);
-    return res.status(500).json({ message: 'An error occurred while updating director photo' });
-  }
-}
+
 
 /**
  * Update reel thumbnail URL for a director

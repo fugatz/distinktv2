@@ -144,38 +144,16 @@ export default function DirectorPhotoDialog({
     }
   });
 
-  // Update photo URL mutation
-  const updatePhoto = useMutation({
-    mutationFn: async (data: PhotoFormValues) => {
-      if (!directorId) throw new Error("Director ID is required");
-      
-      return apiRequest(
-        'PATCH',
-        `/api/directors/${directorId}/photo`,
-        { photoUrl: data.photoUrl }
-      );
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/admin/users'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/directors'] });
-      toast({
-        title: "Success",
-        description: "Director photo updated successfully",
-      });
-      onOpenChange(false);
-    },
-    onError: (error: any) => {
-      toast({
-        title: "Error",
-        description: error.message || "Failed to update photo",
-        variant: "destructive",
-      });
-    }
-  });
+  // REMOVED: updatePhoto mutation - no longer needed since upload handles everything
 
-  // Handle form submission
+  // SIMPLIFIED: Only handle file upload, no separate URL update needed
   const onSubmit = (data: PhotoFormValues) => {
-    updatePhoto.mutate(data);
+    // If user entered a URL manually, we could handle it here
+    // For now, focus on file upload workflow
+    toast({
+      title: "Info",
+      description: "Please use the file upload feature below",
+    });
   };
   
   // Handle file upload
@@ -274,14 +252,9 @@ export default function DirectorPhotoDialog({
                   </Button>
                   <Button 
                     type="submit" 
-                    disabled={updatePhoto.isPending}
+                    disabled={false}
                   >
-                    {updatePhoto.isPending ? (
-                      <>
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        Updating...
-                      </>
-                    ) : "Update Photo"}
+                    Set Photo URL
                   </Button>
                 </DialogFooter>
               </form>
