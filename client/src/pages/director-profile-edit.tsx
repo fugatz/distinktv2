@@ -346,6 +346,20 @@ export default function DirectorProfileEdit() {
       // Update the profile with the new photo URL
       setProfilePhotoUrl(photoUrl);
       
+      // CRITICAL: Update the database with the new photo URL
+      const updateResponse = await fetch(`/api/directors/${typedDirectorProfile.id}/photo`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        credentials: 'include',
+        body: JSON.stringify({ photoUrl })
+      });
+      
+      if (!updateResponse.ok) {
+        throw new Error('Failed to update profile photo URL in database');
+      }
+      
       // Show success message and refresh queries
       toast({
         title: "Profile Photo Updated",
