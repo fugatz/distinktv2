@@ -62,11 +62,11 @@ export function ProfileImageUpload({
 
     try {
       const formData = new FormData();
-      formData.append('profileImage', file);
+      formData.append('photo', file);
 
-      console.log('🚀 Sending request to:', `/api/${talentType}s/${talentId}/profile-image`);
+      console.log('🚀 Sending request to:', `/api/${talentType}s/${talentId}/photo`);
 
-      const response = await fetch(`/api/${talentType}s/${talentId}/profile-image`, {
+      const response = await fetch(`/api/${talentType}s/${talentId}/photo`, {
         method: 'POST',
         body: formData,
         credentials: 'include',
