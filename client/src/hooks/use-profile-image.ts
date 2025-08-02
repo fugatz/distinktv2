@@ -6,6 +6,19 @@ export function useProfileImage(user: { role: string; id: number; profileImageUr
     return { profileImageUrl: user.profileImageUrl, isLoading: false };
   }
 
+  // For directors, fetch from director profile
+  const { data: directorProfile, isLoading: directorLoading } = useQuery({
+    queryKey: ['/api/director/profile/current'],
+    enabled: user.role === 'director',
+  });
+
+  if (user.role === 'director') {
+    return {
+      profileImageUrl: (directorProfile as any)?.photoUrl || user.profileImageUrl,
+      isLoading: directorLoading,
+    };
+  }
+
   // For photographers, fetch from photographer profile
   const { data: photographerProfile, isLoading: photographerLoading } = useQuery({
     queryKey: ['/api/photographer/profile'],

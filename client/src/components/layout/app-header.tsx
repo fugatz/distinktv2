@@ -60,11 +60,11 @@ const MyProfileLink: React.FC<{ userId: number }> = ({ userId }) => {
     return <span className="text-sm font-medium text-muted-foreground">Loading...</span>;
   }
 
-  if (!directorData?.questionnaire?.directorId) {
+  if (!(directorData as any)?.questionnaire?.directorId) {
     return null;
   }
 
-  const directorId = directorData.questionnaire.directorId;
+  const directorId = (directorData as any).questionnaire.directorId;
 
   return (
     <Link href={`/directors/${directorId}`}>
@@ -82,11 +82,11 @@ const DirectorProfileLink: React.FC<{ userId: number }> = ({ userId }) => {
     enabled: !!userId,
   });
 
-  if (!directorData?.questionnaire?.directorId) {
+  if (!(directorData as any)?.questionnaire?.directorId) {
     return null;
   }
 
-  const directorId = directorData.questionnaire.directorId;
+  const directorId = (directorData as any).questionnaire.directorId;
 
   return (
     <Link href={`/directors/${directorId}`}>

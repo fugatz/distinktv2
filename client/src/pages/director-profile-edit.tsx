@@ -252,6 +252,7 @@ export default function DirectorProfileEdit() {
   // Initialize profile photo URL when profile data is loaded
   useEffect(() => {
     if (typedDirectorProfile && typedDirectorProfile.photoUrl) {
+      console.log("🖼️ Setting profile photo URL from database:", typedDirectorProfile.photoUrl);
       setProfilePhotoUrl(typedDirectorProfile.photoUrl);
     }
   }, [typedDirectorProfile]);
@@ -333,8 +334,11 @@ export default function DirectorProfileEdit() {
       });
       
       // Invalidate queries to reflect the updated photo
-      queryClient.invalidateQueries({ queryKey: ["/api/director/profile/current"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/me"] });
+      await queryClient.invalidateQueries({ queryKey: ["/api/director/profile/current"] });
+      await queryClient.invalidateQueries({ queryKey: ["/api/me"] });
+      
+      // Force refetch to get the latest data
+      queryClient.refetchQueries({ queryKey: ["/api/director/profile/current"] });
       
     } catch (error: any) {
       toast({
