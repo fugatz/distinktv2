@@ -65,7 +65,29 @@ app.use((req, res, next) => {
   next();
 });
 
-// Uploads middleware will be registered after serveStatic to ensure proper precedence
+// CRITICAL: Register uploads middleware FIRST to ensure absolute precedence over any catch-all routes
+app.use('/uploads', (req, res, next) => {
+  console.log(`📁 [UPLOADS] Processing upload request: ${req.path}`);
+  console.log(`📁 [UPLOADS] Full URL: ${req.url}`);
+  console.log(`📁 [UPLOADS] Method: ${req.method}`);
+  console.log(`📁 [UPLOADS] User-Agent: ${req.get('User-Agent')}`);
+  next();
+}, express.static(path.join(__dirname, '../uploads'), {
+  // Disable caching for uploaded files to ensure users see new photos immediately
+  setHeaders: (res, filePath) => {
+    console.log(`📁 [UPLOADS] Serving file: ${filePath}`);
+    console.log(`📁 [UPLOADS] File exists: ${fs.existsSync(filePath)}`);
+    if (fs.existsSync(filePath)) {
+      const stats = fs.statSync(filePath);
+      console.log(`📁 [UPLOADS] File size: ${stats.size} bytes`);
+      console.log(`📁 [UPLOADS] File modified: ${stats.mtime}`);
+    }
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+    console.log(`📁 [UPLOADS] Cache headers set - no caching`);
+  }
+}));
 
 // Serve static files from public directory (for GeoJSON data and SVG files)
 app.use('/data', express.static(path.join(__dirname, '../public/data')));
@@ -162,29 +184,7 @@ app.use((req, res, next) => {
     serveStatic(app);
   }
 
-  // CRITICAL: Register uploads middleware AFTER serveStatic to override catch-all route
-  app.use('/uploads', (req, res, next) => {
-    console.log(`📁 [STATIC] File request: ${req.path}`);
-    console.log(`📁 [STATIC] Full URL: ${req.url}`);
-    console.log(`📁 [STATIC] Method: ${req.method}`);
-    console.log(`📁 [STATIC] User-Agent: ${req.get('User-Agent')}`);
-    next();
-  }, express.static(path.join(__dirname, '../uploads'), {
-    // Disable caching for uploaded files to ensure users see new photos immediately
-    setHeaders: (res, filePath) => {
-      console.log(`📁 [STATIC] Serving file: ${filePath}`);
-      console.log(`📁 [STATIC] File exists: ${fs.existsSync(filePath)}`);
-      if (fs.existsSync(filePath)) {
-        const stats = fs.statSync(filePath);
-        console.log(`📁 [STATIC] File size: ${stats.size} bytes`);
-        console.log(`📁 [STATIC] File modified: ${stats.mtime}`);
-      }
-      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-      res.setHeader('Pragma', 'no-cache');
-      res.setHeader('Expires', '0');
-      console.log(`📁 [STATIC] Cache headers set`);
-    }
-  }));
+  // Uploads middleware already registered at the top for maximum precedence
 
   // ALWAYS serve the app on port 5000
   // this serves both the API and the client.
