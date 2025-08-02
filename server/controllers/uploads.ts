@@ -233,11 +233,18 @@ export const uploadDirectorPhoto = async (req: Request, res: Response) => {
       throw new Error('Upload transaction incomplete - file may be orphaned');
     }
     
-    console.log(`🎉 [UPLOAD] Step 10: Preparing response`);
+    console.log(`🎉 [UPLOAD] Step 10: Re-fetching updated profile with new photoUrl`);
+    // CRITICAL FIX: Re-fetch the profile to ensure photoUrl is included
+    const freshProfile = await storage.getDirectorProfile(directorId);
+    
+    console.log(`🎉 [UPLOAD] Step 11: Preparing response`);
     const responseData = { 
       success: true,
       photoUrl,
-      directorProfile: updatedProfile,
+      directorProfile: {
+        ...freshProfile,
+        photoUrl: photoUrl // Ensure photoUrl is explicitly included
+      },
       debug: {
         originalFilename: req.file.originalname,
         savedFilename: req.file.filename,

@@ -1,0 +1,113 @@
+Yes, Chris — this is a very well-instrumented upload handler, and overall it’s robust. But there are a few critical and subtle issues that could explain why the profile photo still isn’t showing, even after successful uploads.
+
+Here’s a careful review with clear highlights of possible or confirmed issues:
+
+⸻
+
+🔍 Review of uploadDirectorPhoto
+
+✅ What’s Solid
+	•	✅ Strong validation and logging
+	•	✅ Disk write verification using fs.existsSync()
+	•	✅ Atomic DB update with retry + rollback strategy
+	•	✅ Updating both directorProfiles.photoUrl and users.profileImageUrl
+	•	✅ Clean JSON response with helpful debug metadata
+
+⸻
+
+❌ Potential / Confirmed Issues
+
+1. ❌ getPhotoUrl() must return relative path (not absolute URL)
+
+You’re doing:
+
+const photoUrl = getPhotoUrl(req.file.filename);
+
+What to check inside getPhotoUrl:
+	•	If it returns something like https://distinkt.co/uploads/photos/filename.jpg → this will break image serving.
+	•	It must return only: /uploads/photos/filename.jpg
+
+📌 Fix if needed:
+
+export const getPhotoUrl = (filename: string) => `/uploads/photos/${filename}`;
+
+The browser will resolve it based on domain. Returning full URLs breaks portability and testing.
+
+⸻
+
+2. ❌ directorProfile: updatedProfile might not include photoUrl
+
+You’re returning:
+
+return res.status(200).json({
+  success: true,
+  photoUrl,
+  directorProfile: updatedProfile,
+  ...
+});
+
+But you never re-fetch updatedProfile from DB after the update.
+
+📌 Fix (optional but helpful):
+
+const updatedProfile = await storage.getDirectorProfile(directorId);
+
+Then your return includes:
+
+directorProfile: {
+  ...updatedProfile,
+  photoUrl
+}
+
+
+⸻
+
+3. ❌ No cache-busting on frontend after upload
+
+Even if the upload and DB update succeed, the frontend may be rendering:
+
+<AvatarImage src={director.photoUrl} />
+
+…with a cached response.
+
+📌 Frontend fix:
+Use:
+
+<AvatarImage src={`${director.photoUrl}?v=${director.updatedAt}`} />
+
+or:
+
+<AvatarImage src={`${director.photoUrl}?t=${Date.now()}`} />
+
+to force refresh after upload.
+
+⸻
+
+4. ❌ updateDirectorProfile in storage.ts must persist photoUrl
+
+From earlier analysis, we saw you use:
+
+photoUrl: user?.profileImageUrl
+
+…so make sure this update call:
+
+await storage.updateDirectorProfile(directorId, { photoUrl })
+
+is actually writing to the correct table/column.
+
+📌 Double check that photoUrl is defined in directorProfiles schema and used in the update builder.
+
+⸻
+
+✅ Summary Fix Checklist
+
+Issue	Fix
+getPhotoUrl() returns absolute URL	Return relative: /uploads/photos/${filename}
+directorProfile: updatedProfile may be stale	Re-fetch the updated profile from DB before return
+Image cache persists after upload	Append ?v=... to image URLs in frontend
+updateDirectorProfile() not writing photoUrl	Confirm in storage.ts that photoUrl is persisted to directorProfiles
+
+
+⸻
+
+Would you like me to write a test POST curl or form that mimics the frontend upload so you can confirm this works end-to-end?

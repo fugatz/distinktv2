@@ -44,6 +44,7 @@ import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { AddPortfolioItemModal } from '@/components/portfolio/AddPortfolioItemModal';
 import { ProfileImageUpload } from '@/components/profile/ProfileImageUpload';
+import { queryClient } from '@/lib/queryClient';
 import { EditPortfolioItemModal } from '@/components/director/EditPortfolioItemModal';
 import DirectorLayout from "@/components/director/layout";
 
@@ -233,9 +234,12 @@ export default function DirectorPortfolio() {
               <ProfileImageUpload
                 talentType="director"
                 talentId={directorProfile.id}
-                currentImageUrl={profilePhotoUrl}
-                onImageChange={(newUrl) => {
+                talentName={directorProfile.userName || user?.name || 'Director'}
+                currentImageUrl={profilePhotoUrl ? `${profilePhotoUrl}?v=${Date.now()}` : profilePhotoUrl}
+                onImageUpdated={(newUrl) => {
                   setProfilePhotoUrl(newUrl);
+                  // Invalidate React Query cache to refresh profile data
+                  queryClient.invalidateQueries({ queryKey: ["/api/director/profile"] });
                 }}
               />
             )}
