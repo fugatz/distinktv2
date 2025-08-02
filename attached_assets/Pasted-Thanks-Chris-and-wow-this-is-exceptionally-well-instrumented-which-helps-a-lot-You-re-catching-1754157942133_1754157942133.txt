@@ -1,0 +1,106 @@
+Thanks, Chris — and wow, this is exceptionally well-instrumented, which helps a lot. You’re catching all the right signals. Let’s break this down clearly:
+
+⸻
+
+✅ What the Logs Prove
+
+✅ Session is working:
+
+sessionId: 'MNsmw9K9iedOdX58wCXS',
+userId: 162,
+passportUser: 162
+
+This means:
+	•	Session store is holding the data
+	•	req.isAuthenticated() is working
+	•	Deserialization is working
+
+So auth is not the problem anymore.
+
+⸻
+
+❌ But This Line Still Appears:
+
+GET /api/directors/60 304
+
+So you’re still getting a 304 Not Modified on the director profile.
+
+That means:
+	•	The frontend is not receiving an updated version of the photoUrl field
+	•	Even though the image is uploaded, your frontend thinks “no need to re-render”
+
+So this remains a stale-caching problem at the profile API level.
+
+⸻
+
+🔍 What This Means in Plain Terms
+
+The session is fine. The upload is probably fine.
+But the API call that tells the frontend which image to display is replying with 304, so:
+
+The frontend never sees the new photoUrl and keeps showing the old image — or nothing at all.
+
+⸻
+
+✅ Your Immediate Fix
+
+Inside your /api/directors/:id and /api/director/profile/current handlers:
+
+Add this before sending the response:
+
+res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
+res.setHeader("Pragma", "no-cache");
+res.setHeader("Expires", "0");
+
+This disables ETag, 304, and browser/intermediary caching.
+
+Then, also disable conditional request headers like this in middleware:
+
+app.use((req, res, next) => {
+  delete req.headers['if-none-match'];
+  delete req.headers['if-modified-since'];
+  next();
+});
+
+⚠️ You can scope this middleware to /api/director/* routes only to avoid global performance hits.
+
+⸻
+
+🧪 Double Check the Response from /api/director/profile/current
+
+Do this from terminal:
+
+curl -i -H "Cache-Control: no-cache" https://distinkt.co/api/director/profile/current
+
+You should see:
+
+HTTP/1.1 200 OK
+Content-Type: application/json
+...
+{ "photoUrl": "/uploads/photos/director-..." }
+
+If you get:
+
+HTTP/1.1 304 Not Modified
+
+…then the frontend has no way to know the image has changed.
+
+⸻
+
+✅ Final Confirmation Flow
+	1.	✅ Add those no-cache headers to your API routes
+	2.	✅ Ensure DB update after upload is saving photoUrl
+	3.	✅ Ensure frontend calls are not using stale React Query/SWR data (staleTime, cacheTime, etc.)
+	4.	✅ Reload page with DevTools → Network → “Disable Cache” enabled
+	5.	✅ New image should appear
+
+⸻
+
+TL;DR
+	•	✅ Session is solid. You’re good there.
+	•	❌ API route is still returning 304, so the frontend never sees the new photoUrl.
+	•	✅ Add Cache-Control: no-store headers to force fresh responses.
+	•	✅ Disable conditional request headers temporarily for debugging.
+	•	✅ That will unblock the stale data from GET /api/directors/60.
+
+Would you like me to give you a reusable disableCacheHeaders() middleware function you can drop in today?
