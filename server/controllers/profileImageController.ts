@@ -7,14 +7,15 @@ import { storage } from '../storage';
 // Configure multer for profile image uploads
 const profileImageStorage = multer.diskStorage({
   destination: (req, file, cb) => {
-    const uploadDir = 'public/uploads/photos';
+    const uploadDir = 'uploads/photos';
     if (!fs.existsSync(uploadDir)) {
       fs.mkdirSync(uploadDir, { recursive: true });
     }
     cb(null, uploadDir);
   },
   filename: (req, file, cb) => {
-    const talentType = req.params.talentType || 'talent';
+    // Extract talent type from route path: /api/directors/:id/profile-image
+    const talentType = req.path.split('/')[2] || 'talent'; // Get 'directors' from path
     const talentId = req.params.id;
     const timestamp = Date.now();
     const ext = path.extname(file.originalname);
