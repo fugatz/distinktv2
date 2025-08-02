@@ -272,111 +272,71 @@ export default function DirectorProfileEdit() {
   
   // Handle profile photo upload
   const handleProfilePhotoUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    if (!event.target.files || event.target.files.length === 0) {
-      console.warn("No files selected for upload");
-      return;
-    }
-    
-    const file = event.target.files[0];
+    const file = event.target.files?.[0];
     if (!file) return;
-    
-    // Validate file is an image
-    if (!file.type.startsWith('image/')) {
+
+    if (!file.type.startsWith("image/")) {
       toast({
         title: "Invalid File Type",
-        description: "Please upload an image file (JPG, PNG, etc.)",
+        description: "Please upload a valid image (JPG, PNG, etc.)",
         variant: "destructive",
       });
       return;
     }
-    
-    // Make sure we have a valid directorProfile with ID
-    if (!typedDirectorProfile || !typedDirectorProfile.id) {
+
+    if (!typedDirectorProfile?.id) {
       toast({
-        title: "Error",
-        description: "Director profile not found. Please refresh and try again.",
+        title: "Missing Profile",
+        description: "Unable to find your director profile. Please refresh.",
         variant: "destructive",
       });
       return;
     }
-    
+
     try {
       setUploading(true);
-      
-      // Create form data
+
       const formData = new FormData();
-      formData.append('photo', file);
-      
-      // Upload the photo
-      console.log(`🔄 [CLIENT] === STARTING CLIENT UPLOAD DEBUG ===`);
-      console.log(`🔄 [CLIENT] File details:`);
-      console.log(`🔄 [CLIENT] - Name: ${file.name}`);
-      console.log(`🔄 [CLIENT] - Size: ${file.size} bytes`);
-      console.log(`🔄 [CLIENT] - Type: ${file.type}`);
-      console.log(`🔄 [CLIENT] - Last modified: ${new Date(file.lastModified)}`);
-      console.log(`🔄 [CLIENT] - Director profile ID: ${typedDirectorProfile.id}`);
-      console.log(`🔄 [CLIENT] - Upload URL: ${API_ROUTES.DIRECTOR_PHOTO_UPLOAD(typedDirectorProfile.id)}`);
-      console.log(`🔄 [CLIENT] - FormData contents:`, Array.from(formData.entries()));
-      
-      const uploadResponse = await fetch(
-        API_ROUTES.DIRECTOR_PHOTO_UPLOAD(typedDirectorProfile.id),
-        {
-          method: 'POST',
-          credentials: 'include',
-          body: formData,
-        }
-      );
-      
-      console.log(`📡 [CLIENT] Upload response received:`);
-      console.log(`📡 [CLIENT] - Status: ${uploadResponse.status} ${uploadResponse.statusText}`);
-      console.log(`📡 [CLIENT] - Headers:`, Object.fromEntries(uploadResponse.headers.entries()));
-      
-      if (!uploadResponse.ok) {
-        const errorData = await uploadResponse.json();
-        console.error('❌ [CLIENT] Upload failed:', errorData);
-        throw new Error(errorData.message || "Failed to upload photo");
+      formData.append("photo", file);
+
+      const res = await fetch(API_ROUTES.DIRECTOR_PHOTO_UPLOAD(typedDirectorProfile.id), {
+        method: "POST",
+        body: formData,
+        credentials: "include",
+      });
+
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.message || "Upload failed");
       }
-      
-      const responseData = await uploadResponse.json();
-      console.log('✅ [CLIENT] Upload response data:', responseData);
-      const { photoUrl } = responseData;
-      console.log('✅ [CLIENT] Extracted photo URL:', photoUrl);
-      console.log(`🔄 [CLIENT] === CLIENT UPLOAD DEBUG COMPLETE ===`);
-      
-      // Update the profile with the new photo URL
+
+      const { photoUrl } = await res.json();
+
+      // Set new photo URL
       setProfilePhotoUrl(photoUrl);
-      
-      // CRITICAL: Update the database with the new photo URL
-      const updateResponse = await fetch(`/api/directors/${typedDirectorProfile.id}/photo`, {
-        method: 'PATCH',
+
+      // Optional: Patch DB if not handled server-side
+      await fetch(`/api/directors/${typedDirectorProfile.id}/photo`, {
+        method: "PATCH",
         headers: {
-          'Content-Type': 'application/json'
+          "Content-Type": "application/json",
         },
-        credentials: 'include',
-        body: JSON.stringify({ photoUrl })
+        credentials: "include",
+        body: JSON.stringify({ photoUrl }),
       });
-      
-      if (!updateResponse.ok) {
-        throw new Error('Failed to update profile photo URL in database');
-      }
-      
-      // Show success message and refresh queries
+
       toast({
-        title: "Profile Photo Updated",
-        description: "Your profile photo has been successfully updated.",
+        title: "Success",
+        description: "Your profile photo was updated.",
       });
-      
-      // Invalidate queries to reflect the updated photo
-      await queryClient.invalidateQueries({ queryKey: ["/api/director/profile/current"] });
-      await queryClient.invalidateQueries({ queryKey: ["/api/me"] });
-      
-      // Force refetch to get the latest data
-      queryClient.refetchQueries({ queryKey: ["/api/director/profile/current"] });
-      
+
+      // Invalidate and refetch
+      queryClient.invalidateQueries({ queryKey: ["/api/director/profile/current"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/me"] });
     } catch (error: any) {
       toast({
-        title: "Error",
-        description: error.message || "Failed to upload photo",
+        title: "Upload Error",
+        description: error.message || "Could not upload image",
         variant: "destructive",
       });
     } finally {
