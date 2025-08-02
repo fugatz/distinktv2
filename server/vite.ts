@@ -15,17 +15,10 @@ export function log(message: string, source = "express") {
     second: "2-digit",
     hour12: true,
   });
-
   console.log(`${formattedTime} [${source}] ${message}`);
 }
 
 export async function setupVite(app: Express, server: Server) {
-  const serverOptions = {
-    middlewareMode: true,
-    hmr: { server },
-    allowedHosts: true,
-  };
-
   const vite = await createViteServer({
     ...viteConfig,
     configFile: false,
@@ -36,14 +29,55 @@ export async function setupVite(app: Express, server: Server) {
         process.exit(1);
       },
     },
-    server: serverOptions,
+    server: {
+      middlewareMode: true,
+      hmr: { server },
+      allowedHosts: true,
+    },
     appType: "custom",
   });
 
+  // ✅ Serve static uploads before Vite catch-all
+  const uploadsPath = path.resolve(import.meta.dirname, "..", "uploads");
+  app.use(
+    "/uploads",
+    express.static(uploadsPath, {
+      dotfiles: "deny",
+      index: false,
+      redirect: false,
+      setHeaders: (res, filePath) => {
+        if (path.extname(filePath) === ".jpg") {
+          res.setHeader("Content-Type", "image/jpeg");
+        } else if (path.extname(filePath) === ".png") {
+          res.setHeader("Content-Type", "image/png");
+        } else if (path.extname(filePath) === ".webp") {
+          res.setHeader("Content-Type", "image/webp");
+        }
+      },
+    }),
+  );
+
+  // ✅ Serve raw .txt and .xml files directly
+  app.use((req, res, next) => {
+    if (/\.(txt|xml)$/.test(req.url)) {
+      const filePath = path.resolve(
+        import.meta.dirname,
+        "..",
+        "client",
+        req.url.slice(1),
+      );
+      if (fs.existsSync(filePath)) {
+        return res.sendFile(filePath);
+      }
+    }
+    next();
+  });
+
+  // 🔄 Vite handles everything else
   app.use(vite.middlewares);
+
   app.use("*", async (req, res, next) => {
     const url = req.originalUrl;
-
     try {
       const clientTemplate = path.resolve(
         import.meta.dirname,
@@ -51,8 +85,6 @@ export async function setupVite(app: Express, server: Server) {
         "client",
         "index.html",
       );
-
-      // always reload the index.html file from disk incase it changes
       let template = await fs.promises.readFile(clientTemplate, "utf-8");
       template = template.replace(
         `src="/src/main.tsx"`,
@@ -64,22 +96,5 @@ export async function setupVite(app: Express, server: Server) {
       vite.ssrFixStacktrace(e as Error);
       next(e);
     }
-  });
-}
-
-export function serveStatic(app: Express) {
-  const distPath = path.resolve(import.meta.dirname, "public");
-
-  if (!fs.existsSync(distPath)) {
-    throw new Error(
-      `Could not find the build directory: ${distPath}, make sure to build the client first`,
-    );
-  }
-
-  app.use(express.static(distPath));
-
-  // fall through to index.html if the file doesn't exist
-  app.use("*", (_req, res) => {
-    res.sendFile(path.resolve(distPath, "index.html"));
   });
 }

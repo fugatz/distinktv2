@@ -7,7 +7,7 @@ import cookieParser from "cookie-parser";
 import cors from "cors";
 // import rateLimit from "express-rate-limit";
 import { registerRoutes } from "./routes";
-import { setupVite, serveStatic, log } from "./vite";
+import { setupVite, log } from "./vite";
 import { setupAuth } from "./auth";
 import { setupSocialProviders } from "./authProviders";
 import { securityHeaders } from "./middleware/security";
@@ -25,6 +25,30 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
+
+// Simple static file serving for production
+function serveStatic(app: express.Express) {
+  // Serve uploads directory
+  app.use(
+    "/uploads",
+    express.static(path.resolve(__dirname, "../uploads"), {
+      dotfiles: "deny",
+      index: false,
+      redirect: false,
+    })
+  );
+  
+  // Serve built client files
+  const clientPath = path.resolve(__dirname, "../client/dist");
+  if (fs.existsSync(clientPath)) {
+    app.use(express.static(clientPath));
+    
+    // Catch-all for SPA routing
+    app.get("*", (req, res) => {
+      res.sendFile(path.join(clientPath, "index.html"));
+    });
+  }
+}
 
 // ====================
 // 1. CORE MIDDLEWARE
@@ -343,7 +367,7 @@ if (process.env.NODE_ENV === "development") {
     // 11. START SERVER
     // ====================
 
-    const port = process.env.PORT || 5000;
+    const port = parseInt(process.env.PORT || "5000", 10);
 
     // Handle port conflicts gracefully
     server.on("error", (err: any) => {
