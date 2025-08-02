@@ -502,8 +502,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   });
 
-  // Static file serving for uploads
-  app.use('/uploads', express.static('uploads'));
+  // Static file serving for uploads handled in server/index.ts
 
   // Import project controller
   const projectsController = await import('./controllers/projects.js');
