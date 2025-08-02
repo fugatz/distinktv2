@@ -190,6 +190,17 @@ app.use((req, res, next) => {
     }
   });
 
+  // ✅ Make absolutely sure this is BELOW serveStatic(app)
+  app.use("/uploads", express.static(path.resolve(__dirname, "../uploads")));
+
+  // ✅ Temporary debug: warn if fallback intercepts
+  app.use((req, res, next) => {
+    if (req.originalUrl.startsWith("/uploads")) {
+      console.warn("⚠️ Still falling through to fallback for:", req.originalUrl);
+    }
+    next();
+  });
+
   server.listen(port, "0.0.0.0", () => {
       log(`serving on port ${port}`);
     });
