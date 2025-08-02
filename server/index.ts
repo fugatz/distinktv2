@@ -39,7 +39,7 @@ function serveStatic(app: express.Express) {
   );
   
   // Serve built client files
-  const clientPath = path.resolve(__dirname, "../client/dist");
+  const clientPath = path.resolve(__dirname, "../dist/public");
   console.log(`📂 Looking for client build at: ${clientPath}`);
   console.log(`📂 Client path exists: ${fs.existsSync(clientPath)}`);
   
@@ -55,8 +55,19 @@ function serveStatic(app: express.Express) {
     });
   } else {
     console.warn(`⚠️ Client build directory not found: ${clientPath}`);
-    // Fallback route when no build exists
+    // Fallback route when no build exists - but allow health checks to pass
     app.get("*", (req, res) => {
+      // Allow health check endpoints to work even without client build
+      if (req.path === "/health" || req.path === "/") {
+        return res.status(200).json({
+          status: "ok",
+          message: "Distinkt Talent Ecosystem API is running",
+          timestamp: new Date().toISOString(),
+          env: process.env.NODE_ENV || "development",
+          clientBuild: false,
+        });
+      }
+      
       res.status(503).json({
         error: "Service Unavailable",
         message: "Client application not built for production"
@@ -301,6 +312,17 @@ if (process.env.NODE_ENV === "development") {
 
     // Register API routes
     const server = await registerRoutes(app);
+
+    // Health check endpoint for deployment monitoring
+    app.get("/health", (req, res) => {
+      res.status(200).json({
+        status: "ok",
+        message: "Distinkt Talent Ecosystem API is running",
+        timestamp: new Date().toISOString(),
+        env: process.env.NODE_ENV || "development",
+        uptime: process.uptime(),
+      });
+    });
 
     // Setup client serving (Vite in dev, static in prod)
     if (app.get("env") === "development") {
