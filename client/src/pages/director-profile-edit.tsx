@@ -151,19 +151,6 @@ export default function DirectorProfileEdit() {
     authLoading
   });
 
-  // FIXED: Handle 401 errors and redirect to login
-  useEffect(() => {
-    if (userProfileError && userProfileError.message.includes("401")) {
-      console.log("🔓 401 error detected, redirecting to login");
-      toast({
-        title: "Session Expired",
-        description: "Please log in again to continue.",
-        variant: "destructive",
-      });
-      setLocation(ROUTES.LOGIN);
-    }
-  }, [userProfileError, setLocation, toast]);
-
   // Fetch the current user's director profile using the proper endpoint
   const {
     data: userDirectorProfile,
@@ -269,38 +256,18 @@ export default function DirectorProfileEdit() {
     }
   }, [typedDirectorProfile]);
   
-  // Update profile photo mutation
-  const updatePhotoMutation = useMutation({
-    mutationFn: async (photoUrl: string) => {
-      // Make sure we have a valid directorProfile with ID
-      if (!typedDirectorProfile || !typedDirectorProfile.id) {
-        throw new Error("Director profile not found. Please refresh and try again.");
-      }
-      
-      return await apiRequest(
-        "PATCH",
-        API_ROUTES.DIRECTOR_PHOTO(typedDirectorProfile.id),
-        { photoUrl }
-      );
-    },
-    onSuccess: () => {
+  // FIXED: Handle 401 errors and redirect to login
+  useEffect(() => {
+    if (userProfileError && userProfileError.message.includes("401")) {
+      console.log("🔓 401 error detected, redirecting to login");
       toast({
-        title: "Profile Photo Updated",
-        description: "Your profile photo has been successfully updated.",
-      });
-      // Invalidate profile query to reflect the updated photo
-      queryClient.invalidateQueries({ queryKey: [API_ROUTES.DIRECTOR(userDirectorProfile?.id || 0)] });
-      // FIXED: Refresh auth session after auth-affecting mutations
-      queryClient.invalidateQueries({ queryKey: ["/api/me"] });
-    },
-    onError: (error: Error) => {
-      toast({
-        title: "Error",
-        description: error.message,
+        title: "Session Expired", 
+        description: "Please log in again to continue.",
         variant: "destructive",
       });
-    },
-  });
+      setLocation(ROUTES.LOGIN);
+    }
+  }, [userProfileError, setLocation, toast]);
   
   // Handle profile photo upload
   const handleProfilePhotoUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -358,7 +325,16 @@ export default function DirectorProfileEdit() {
       
       // Update the profile with the new photo URL
       setProfilePhotoUrl(photoUrl);
-      updatePhotoMutation.mutate(photoUrl);
+      
+      // Show success message and refresh queries
+      toast({
+        title: "Profile Photo Updated",
+        description: "Your profile photo has been successfully updated.",
+      });
+      
+      // Invalidate queries to reflect the updated photo
+      queryClient.invalidateQueries({ queryKey: ["/api/director/profile/current"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/me"] });
       
     } catch (error: any) {
       toast({
