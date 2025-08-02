@@ -40,12 +40,27 @@ function serveStatic(app: express.Express) {
   
   // Serve built client files
   const clientPath = path.resolve(__dirname, "../client/dist");
+  console.log(`📂 Looking for client build at: ${clientPath}`);
+  console.log(`📂 Client path exists: ${fs.existsSync(clientPath)}`);
+  
   if (fs.existsSync(clientPath)) {
-    app.use(express.static(clientPath));
+    // Serve static assets
+    app.use(express.static(clientPath, { index: false }));
     
-    // Catch-all for SPA routing
+    // Catch-all for SPA routing (must be last)
     app.get("*", (req, res) => {
-      res.sendFile(path.join(clientPath, "index.html"));
+      const indexPath = path.join(clientPath, "index.html");
+      console.log(`🏠 Serving SPA fallback for ${req.path}: ${indexPath}`);
+      res.sendFile(indexPath);
+    });
+  } else {
+    console.warn(`⚠️ Client build directory not found: ${clientPath}`);
+    // Fallback route when no build exists
+    app.get("*", (req, res) => {
+      res.status(503).json({
+        error: "Service Unavailable",
+        message: "Client application not built for production"
+      });
     });
   }
 }
@@ -293,6 +308,7 @@ if (process.env.NODE_ENV === "development") {
       
       // Uploads are already served by middleware registered before Vite setup
     } else {
+      // Production: serve static files before error handlers
       serveStatic(app);
     }
 
@@ -380,7 +396,7 @@ if (process.env.NODE_ENV === "development") {
       }
     });
 
-    server.listen(port, () => {
+    server.listen(port, "0.0.0.0", () => {
       log(
         `✅ Server running on port ${port} in ${process.env.NODE_ENV || "development"} mode`,
       );
