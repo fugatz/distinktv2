@@ -66,6 +66,7 @@ app.use((req, res, next) => {
 });
 
 // CRITICAL: Register uploads middleware FIRST to ensure absolute precedence over any catch-all routes
+console.log("🚀 DEPLOYMENT VERIFICATION: Uploads middleware registered FIRST - Build timestamp:", new Date().toISOString());
 app.use('/uploads', (req, res, next) => {
   console.log(`📁 [UPLOADS] Processing upload request: ${req.path}`);
   console.log(`📁 [UPLOADS] Full URL: ${req.url}`);
