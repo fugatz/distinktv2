@@ -502,11 +502,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   });
 
-  // File upload routes - use dedicated upload controller with proper file type support
-  const uploadRoutes = await import('./routes/upload.js');
-  app.use('/api/upload', uploadRoutes.default);
-
-  // Static file serving
+  // Static file serving for uploads
   app.use('/uploads', express.static('uploads'));
 
   // Import project controller

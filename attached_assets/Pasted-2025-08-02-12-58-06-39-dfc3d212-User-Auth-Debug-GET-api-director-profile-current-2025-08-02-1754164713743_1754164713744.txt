@@ -1,0 +1,144 @@
+2025-08-02 12:58:06.39
+dfc3d212
+User
+🔧 Auth Debug [GET /api/director/profile/current]: {
+2025-08-02 12:58:06.39
+dfc3d212
+User
+sessionId: '-zNRB6frORUnJ5OZuoRT',
+2025-08-02 12:58:06.39
+dfc3d212
+User
+userId: 162,
+2025-08-02 12:58:06.39
+dfc3d212
+User
+isAuthenticated: undefined
+2025-08-02 12:58:06.39
+dfc3d212
+User
+}
+2025-08-02 12:58:06.39
+dfc3d212
+User
+🔍 Deserializing user with ID: 162
+2025-08-02 12:58:06.41
+dfc3d212
+User
+🔍 Deserialize result: Found user: steve@distinkt.co
+2025-08-02 12:58:06.41
+dfc3d212
+User
+🔍 Safari Debug - Session check: {
+2025-08-02 12:58:06.41
+dfc3d212
+User
+sessionId: '-zNRB6frORUnJ5OZuoRTrIqfsrZn0pqu',
+2025-08-02 12:58:06.41
+dfc3d212
+User
+userId: 162,
+2025-08-02 12:58:06.41
+dfc3d212
+User
+isAuthenticated: true,
+2025-08-02 12:58:06.41
+dfc3d212
+User
+userAgent: 'Safari',
+2025-08-02 12:58:06.41
+dfc3d212
+User
+cookies: 'Present',
+2025-08-02 12:58:06.41
+dfc3d212
+User
+hasSessionToken: false,
+2025-08-02 12:58:06.41
+dfc3d212
+User
+url: '/api/director/profile/current',
+2025-08-02 12:58:06.41
+dfc3d212
+User
+method: 'GET',
+2025-08-02 12:58:06.41
+dfc3d212
+User
+sessionExists: true,
+2025-08-02 12:58:06.41
+dfc3d212
+User
+sessionData: Session {
+2025-08-02 12:58:06.41
+dfc3d212
+User
+cookie: {
+2025-08-02 12:58:06.41
+dfc3d212
+User
+path: '/',
+2025-08-02 12:58:06.41
+dfc3d212
+User
+_expires: 2025-08-03T19:40:09.719Z,
+2025-08-02 12:58:06.41
+dfc3d212
+User
+originalMaxAge: 86400000,
+2025-08-02 12:58:06.41
+dfc3d212
+User
+httpOnly: true,
+2025-08-02 12:58:06.41
+dfc3d212
+User
+secure: true,
+2025-08-02 12:58:06.41
+dfc3d212
+User
+sameSite: 'none'
+2025-08-02 12:58:06.41
+dfc3d212
+User
+},
+2025-08-02 12:58:06.41
+dfc3d212
+User
+userId: 162,
+2025-08-02 12:58:06.41
+dfc3d212
+User
+passport: { user: 162 }
+2025-08-02 12:58:06.41
+dfc3d212
+User
+}
+2025-08-02 12:58:06.41
+dfc3d212
+User
+}
+2025-08-02 12:58:06.43
+dfc3d212
+User
+🔍 Safari Debug - Auth success, proceeding to next middleware
+2025-08-02 12:58:06.43
+dfc3d212
+User
+Fetching director profile for current user ID: 162
+2025-08-02 12:58:06.46
+dfc3d212
+User
+Found director profile with ID=60 for user ID=162
+2025-08-02 12:58:06.48
+dfc3d212
+User
+7:58:06 PM [express] GET /api/director/profile/current 200 in 68ms :: {"id":60,"userId":162,"bio":"S…
+2025-08-02 12:58:08.17
+dfc3d212
+User
+✅ New PostgreSQL client connected
+2025-08-02 12:58:08.22
+dfc3d212
+User
+🔍 Deserialize result: Found user: steve@distinkt.co
