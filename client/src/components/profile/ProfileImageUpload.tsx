@@ -80,7 +80,9 @@ export function ProfileImageUpload({
 
       if (responseData.photoUrl) {
         console.log('✅ Upload successful, updating image URL:', responseData.photoUrl);
-        onImageUpdated(responseData.photoUrl);
+        // CRITICAL: Add cache-busting timestamp to force browser refresh
+        const cacheBustedUrl = `${responseData.photoUrl}?v=${Date.now()}`;
+        onImageUpdated(cacheBustedUrl);
         toast({
           title: "Profile image updated",
           description: "Your profile image has been successfully uploaded.",

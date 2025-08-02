@@ -235,7 +235,7 @@ export default function DirectorPortfolio() {
                 talentType="director"
                 talentId={directorProfile.id}
                 talentName={directorProfile.userName || user?.name || 'Director'}
-                currentImageUrl={profilePhotoUrl ? `${profilePhotoUrl}?v=${Date.now()}` : profilePhotoUrl}
+                currentImageUrl={profilePhotoUrl}
                 onImageUpdated={(newUrl) => {
                   setProfilePhotoUrl(newUrl);
                   // Invalidate React Query cache to refresh profile data
