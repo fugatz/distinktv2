@@ -64,8 +64,15 @@ app.use((req, res, next) => {
   next();
 });
 
-// Serve uploaded files - FIXED: Serve from actual uploads directory
-app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
+// Serve uploaded files - FIXED: Serve from actual uploads directory with no caching
+app.use('/uploads', express.static(path.join(__dirname, '../uploads'), {
+  // Disable caching for uploaded files to ensure users see new photos immediately
+  setHeaders: (res, filePath) => {
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+  }
+}));
 
 // Serve static files from public directory (for GeoJSON data and SVG files)
 app.use('/data', express.static(path.join(__dirname, '../public/data')));
