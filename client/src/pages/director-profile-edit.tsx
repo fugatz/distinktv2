@@ -308,7 +308,15 @@ export default function DirectorProfileEdit() {
       formData.append('photo', file);
       
       // Upload the photo
-      console.log(`🔄 Uploading photo file: ${file.name} (${file.size} bytes)`);
+      console.log(`🔄 [CLIENT] === STARTING CLIENT UPLOAD DEBUG ===`);
+      console.log(`🔄 [CLIENT] File details:`);
+      console.log(`🔄 [CLIENT] - Name: ${file.name}`);
+      console.log(`🔄 [CLIENT] - Size: ${file.size} bytes`);
+      console.log(`🔄 [CLIENT] - Type: ${file.type}`);
+      console.log(`🔄 [CLIENT] - Last modified: ${new Date(file.lastModified)}`);
+      console.log(`🔄 [CLIENT] - Director profile ID: ${typedDirectorProfile.id}`);
+      console.log(`🔄 [CLIENT] - Upload URL: ${API_ROUTES.DIRECTOR_PHOTO_UPLOAD(typedDirectorProfile.id)}`);
+      console.log(`🔄 [CLIENT] - FormData contents:`, Array.from(formData.entries()));
       
       const uploadResponse = await fetch(
         API_ROUTES.DIRECTOR_PHOTO_UPLOAD(typedDirectorProfile.id),
@@ -319,15 +327,21 @@ export default function DirectorProfileEdit() {
         }
       );
       
+      console.log(`📡 [CLIENT] Upload response received:`);
+      console.log(`📡 [CLIENT] - Status: ${uploadResponse.status} ${uploadResponse.statusText}`);
+      console.log(`📡 [CLIENT] - Headers:`, Object.fromEntries(uploadResponse.headers.entries()));
+      
       if (!uploadResponse.ok) {
         const errorData = await uploadResponse.json();
-        console.error('❌ Upload failed:', errorData);
+        console.error('❌ [CLIENT] Upload failed:', errorData);
         throw new Error(errorData.message || "Failed to upload photo");
       }
       
       const responseData = await uploadResponse.json();
-      console.log('✅ Upload response:', responseData);
+      console.log('✅ [CLIENT] Upload response data:', responseData);
       const { photoUrl } = responseData;
+      console.log('✅ [CLIENT] Extracted photo URL:', photoUrl);
+      console.log(`🔄 [CLIENT] === CLIENT UPLOAD DEBUG COMPLETE ===`);
       
       // Update the profile with the new photo URL
       setProfilePhotoUrl(photoUrl);

@@ -52,16 +52,38 @@ export const uploadPortfolioImage = async (req: Request, res: Response) => {
  */
 export const uploadDirectorPhoto = async (req: Request, res: Response) => {
   try {
+    console.log(`🚀 [UPLOAD] === STARTING PHOTO UPLOAD DEBUG ===`);
+    console.log(`🚀 [UPLOAD] Request URL: ${req.url}`);
+    console.log(`🚀 [UPLOAD] Request method: ${req.method}`);
+    console.log(`🚀 [UPLOAD] User agent: ${req.get('User-Agent')}`);
+    console.log(`🚀 [UPLOAD] Content-Type: ${req.get('Content-Type')}`);
+    
     const directorId = parseInt(req.params.id);
+    console.log(`🎯 [UPLOAD] Step 3: Extracted director ID: ${directorId}`);
     
     if (!directorId) {
+      console.error(`❌ [UPLOAD] Invalid director ID: ${req.params.id}`);
       return res.status(400).json({ message: 'Director ID is required' });
     }
     
     // Check if the file exists in the request
+    console.log(`📋 [UPLOAD] Step 4: Checking uploaded file`);
+    console.log(`📋 [UPLOAD] req.file exists: ${!!req.file}`);
+    
     if (!req.file) {
+      console.error(`❌ [UPLOAD] No file in request object`);
       return res.status(400).json({ message: 'No file uploaded' });
     }
+    
+    console.log(`📋 [UPLOAD] File details from multer:`);
+    console.log(`📋 [UPLOAD] - fieldname: ${req.file.fieldname}`);
+    console.log(`📋 [UPLOAD] - originalname: ${req.file.originalname}`);
+    console.log(`📋 [UPLOAD] - encoding: ${req.file.encoding}`);
+    console.log(`📋 [UPLOAD] - mimetype: ${req.file.mimetype}`);
+    console.log(`📋 [UPLOAD] - size: ${req.file.size} bytes`);
+    console.log(`📋 [UPLOAD] - destination: ${req.file.destination}`);
+    console.log(`📋 [UPLOAD] - filename: ${req.file.filename}`);
+    console.log(`📋 [UPLOAD] - path: ${req.file.path}`);
     
     // Verify the file was actually saved to disk
     const fs = await import('fs');
@@ -69,56 +91,92 @@ export const uploadDirectorPhoto = async (req: Request, res: Response) => {
     const __dirname = path.dirname(new URL(import.meta.url).pathname);
     const filePath = path.join(__dirname, '../../uploads/photos', req.file.filename);
     
-    if (!fs.existsSync(filePath)) {
-      console.error(`❌ File upload failed - file not found at: ${filePath}`);
+    console.log(`💾 [UPLOAD] Step 5: Verifying file on disk`);
+    console.log(`💾 [UPLOAD] Expected file path: ${filePath}`);
+    console.log(`💾 [UPLOAD] File exists: ${fs.existsSync(filePath)}`);
+    
+    if (fs.existsSync(filePath)) {
+      const stats = fs.statSync(filePath);
+      console.log(`💾 [UPLOAD] File size on disk: ${stats.size} bytes`);
+      console.log(`💾 [UPLOAD] File created: ${stats.birthtime}`);
+      console.log(`💾 [UPLOAD] File modified: ${stats.mtime}`);
+    } else {
+      console.error(`❌ [UPLOAD] File upload failed - file not found at: ${filePath}`);
+      console.error(`❌ [UPLOAD] Directory contents:`);
+      try {
+        const dirContents = fs.readdirSync(path.dirname(filePath));
+        console.error(`❌ [UPLOAD] Directory has ${dirContents.length} files:`, dirContents.slice(0, 5));
+      } catch (e) {
+        console.error(`❌ [UPLOAD] Cannot read directory:`, e);
+      }
       return res.status(500).json({ message: 'File upload failed - file not saved to disk' });
     }
     
-    console.log(`✅ File successfully saved to disk: ${filePath} (${req.file.size} bytes)`);
+    console.log(`✅ [UPLOAD] File successfully verified on disk`);
     
     // Get the director profile
+    console.log(`👤 [UPLOAD] Step 6: Fetching director profile`);
     const directorProfile = await storage.getDirectorProfile(directorId);
     if (!directorProfile) {
+      console.error(`❌ [UPLOAD] Director profile not found for ID: ${directorId}`);
       return res.status(404).json({ message: 'Director profile not found' });
     }
     
+    console.log(`👤 [UPLOAD] Director profile found: ${directorProfile.userId}`);
+    console.log(`👤 [UPLOAD] Current photo URL: ${directorProfile.photoUrl || 'none'}`);
+    
     // Generate the URL for the uploaded file
+    console.log(`🔗 [UPLOAD] Step 7: Generating photo URL`);
     const photoUrl = getPhotoUrl(req.file.filename);
+    console.log(`🔗 [UPLOAD] Generated photo URL: ${photoUrl}`);
     
     // Log upload details for debugging
-    console.log(`Director photo upload successful:`, {
-      directorId,
-      originalFilename: req.file.originalname,
-      savedFilename: req.file.filename,
-      photoUrl,
-      fileSize: req.file.size
-    });
+    console.log(`📊 [UPLOAD] Step 8: Upload processing complete:`);
+    console.log(`📊 [UPLOAD] - Director ID: ${directorId}`);
+    console.log(`📊 [UPLOAD] - Original filename: ${req.file.originalname}`);
+    console.log(`📊 [UPLOAD] - Saved filename: ${req.file.filename}`);
+    console.log(`📊 [UPLOAD] - Generated URL: ${photoUrl}`);
+    console.log(`📊 [UPLOAD] - File size: ${req.file.size} bytes`);
     
     // FIXED: Ensure consistent updates to both database tables
-    console.log(`Updating director photo for profile ${directorId}:`, {
-      directorId,
-      userId: directorProfile.userId,
-      photoUrl
-    });
+    console.log(`💽 [UPLOAD] Step 9: Updating database records`);
+    console.log(`💽 [UPLOAD] - Director profile ID: ${directorId}`);
+    console.log(`💽 [UPLOAD] - User ID: ${directorProfile.userId}`);
+    console.log(`💽 [UPLOAD] - Photo URL to save: ${photoUrl}`);
     
     // Update the director profile with the new photo URL
+    console.log(`💽 [UPLOAD] Step 9a: Updating director_profiles table`);
     const updatedProfile = await storage.updateDirectorProfile(directorId, {
       photoUrl: photoUrl
     });
+    console.log(`💽 [UPLOAD] Director profile updated successfully`);
     
     // Also update the user record with the same photo URL for consistency
     if (directorProfile.userId) {
+      console.log(`💽 [UPLOAD] Step 9b: Updating users table`);
       await storage.updateUser(directorProfile.userId, {
         profileImageUrl: photoUrl
       });
-      console.log(`✅ Updated both director_profiles.photo_url and users.profile_image_url for user ${directorProfile.userId}`);
+      console.log(`✅ [UPLOAD] Updated both director_profiles.photo_url and users.profile_image_url for user ${directorProfile.userId}`);
     }
     
-    return res.status(200).json({ 
+    console.log(`🎉 [UPLOAD] Step 10: Preparing response`);
+    const responseData = { 
       success: true,
       photoUrl,
-      directorProfile: updatedProfile
-    });
+      directorProfile: updatedProfile,
+      debug: {
+        originalFilename: req.file.originalname,
+        savedFilename: req.file.filename,
+        filePath: req.file.path,
+        fileSize: req.file.size,
+        timestamp: new Date().toISOString()
+      }
+    };
+    console.log(`🎉 [UPLOAD] Response data:`, responseData);
+    console.log(`🚀 [UPLOAD] === PHOTO UPLOAD DEBUG COMPLETE ===`);
+    
+    return res.status(200).json(responseData);
   } catch (error: any) {
     console.error('Error uploading director photo:', error);
     return res.status(500).json({ 

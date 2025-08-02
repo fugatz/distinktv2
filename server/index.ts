@@ -65,12 +65,26 @@ app.use((req, res, next) => {
 });
 
 // Serve uploaded files - FIXED: Serve from actual uploads directory with no caching
-app.use('/uploads', express.static(path.join(__dirname, '../uploads'), {
+app.use('/uploads', (req, res, next) => {
+  console.log(`📁 [STATIC] File request: ${req.path}`);
+  console.log(`📁 [STATIC] Full URL: ${req.url}`);
+  console.log(`📁 [STATIC] Method: ${req.method}`);
+  console.log(`📁 [STATIC] User-Agent: ${req.get('User-Agent')}`);
+  next();
+}, express.static(path.join(__dirname, '../uploads'), {
   // Disable caching for uploaded files to ensure users see new photos immediately
   setHeaders: (res, filePath) => {
+    console.log(`📁 [STATIC] Serving file: ${filePath}`);
+    console.log(`📁 [STATIC] File exists: ${require('fs').existsSync(filePath)}`);
+    if (require('fs').existsSync(filePath)) {
+      const stats = require('fs').statSync(filePath);
+      console.log(`📁 [STATIC] File size: ${stats.size} bytes`);
+      console.log(`📁 [STATIC] File modified: ${stats.mtime}`);
+    }
     res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
     res.setHeader('Pragma', 'no-cache');
     res.setHeader('Expires', '0');
+    console.log(`📁 [STATIC] Cache headers set`);
   }
 }));
 

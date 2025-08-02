@@ -47,15 +47,34 @@ const sanitizeFilename = (filename: string): string => {
 // Configure storage for profile photos
 const photoStorage = multer.diskStorage({
   destination: function (req, file, cb) {
+    console.log(`📁 [MULTER] Step 1: Setting destination directory`);
+    console.log(`📁 [MULTER] Target directory: ${photosDir}`);
+    console.log(`📁 [MULTER] Directory exists: ${fs.existsSync(photosDir)}`);
+    
     // Enhanced: Ensure directory exists before saving
     ensureDirectoryExists(photosDir);
+    
+    console.log(`📁 [MULTER] Directory created/verified: ${fs.existsSync(photosDir)}`);
     cb(null, photosDir);
   },
   filename: function (req, file, cb) {
+    console.log(`📝 [MULTER] Step 2: Generating filename`);
+    console.log(`📝 [MULTER] Original filename: ${file.originalname}`);
+    console.log(`📝 [MULTER] Original size: ${file.size} bytes`);
+    console.log(`📝 [MULTER] MIME type: ${file.mimetype}`);
+    
     // Enhanced: Sanitize original filename and preserve extension
     const ext = path.extname(file.originalname).toLowerCase();
     const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-    cb(null, 'director-' + uniqueSuffix + ext);
+    const newFilename = 'director-' + uniqueSuffix + ext;
+    
+    console.log(`📝 [MULTER] Extension: ${ext}`);
+    console.log(`📝 [MULTER] Timestamp: ${Date.now()}`);
+    console.log(`📝 [MULTER] Random suffix: ${uniqueSuffix}`);
+    console.log(`📝 [MULTER] Generated filename: ${newFilename}`);
+    console.log(`📝 [MULTER] Full save path: ${path.join(photosDir, newFilename)}`);
+    
+    cb(null, newFilename);
   }
 });
 
