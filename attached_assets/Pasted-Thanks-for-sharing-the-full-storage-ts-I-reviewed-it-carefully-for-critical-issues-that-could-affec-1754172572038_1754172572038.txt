@@ -1,0 +1,74 @@
+Thanks for sharing the full storage.ts. I reviewed it carefully for critical issues that could affect image upload and display, especially the logic around updating and retrieving photoUrl fields.
+
+⸻
+
+✅ Summary of Key Findings
+
+✅ Good: Image field updates are implemented
+	•	You update users.profileImageUrl via updateUser
+	•	You update directorProfiles.photoUrl via updateDirectorProfile
+
+This part works fine if the file is correctly saved and served.
+
+⸻
+
+❗ Potential Issues or Weak Spots
+
+❗ getDirectorProfiles() (used in many views) uses:
+
+photoUrl: row.users.profileImageUrl
+
+🔴 This means even if you successfully update directorProfiles.photoUrl, the frontend will never use it unless:
+	•	The image is also saved to users.profileImageUrl
+	•	Or you change this logic to:
+
+photoUrl: row.director_profiles?.photoUrl || row.users.profileImageUrl
+
+✅ Fix this so you’re not locked to the wrong column.
+
+⸻
+
+✅ updateDirectorProfile() does handle photoUrl cleanly
+
+No issue here. You are:
+	•	Filtering profile for JSON/array fields
+	•	Accepting and saving photoUrl directly if passed
+
+You log the cleaned object, which helps.
+
+⸻
+
+✅ updateUser() accepts and saves profileImageUrl
+
+So if you’re uploading a profile image and saving it here, that’s okay — but your frontend code and API responses must align.
+
+⸻
+
+🔍 Diagnostic Summary
+
+Location	Field Being Used	Fix Needed?
+getDirectorProfiles()	users.profileImageUrl	✅ Change to check both directorProfiles.photoUrl and fallback
+Upload routes	Saving both	✅ Good
+updateDirectorProfile()	Supports photoUrl	✅ Good
+updateUser()	Supports profileImageUrl	✅ Good
+
+
+⸻
+
+✅ Recommended Fix
+
+In getDirectorProfiles():
+
+Replace:
+
+photoUrl: row.users.profileImageUrl,
+
+With:
+
+photoUrl: row.director_profiles?.photoUrl || row.users.profileImageUrl,
+
+✅ This makes sure you always use the updated field, especially after upload.
+
+⸻
+
+Let me know if you want help adding a fallback field resolver or adjusting your frontend component to display either director.photoUrl or user.profileImageUrl.

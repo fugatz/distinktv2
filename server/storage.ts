@@ -474,7 +474,7 @@ export class DBStorage {
       userId: row.users.id,
       userName: row.users.name,
       userEmail: row.users.email,
-      photoUrl: row.users.profileImageUrl,
+      photoUrl: row.director_profiles?.photoUrl || row.users.profileImageUrl,
       bio: row.director_profiles?.bio || '',
       location: row.director_profiles?.location || '',
       website: row.director_profiles?.website || '',
