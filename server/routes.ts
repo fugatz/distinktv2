@@ -40,6 +40,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     next();
   });
 
+  // Cache clear endpoint to force browser refresh
+  app.post('/api/clear-cache', (req, res) => {
+    res.set({
+      'Cache-Control': 'no-cache, no-store, must-revalidate',
+      'Pragma': 'no-cache',
+      'Expires': '0'
+    });
+    res.json({ success: true, message: 'Cache cleared', timestamp: Date.now() });
+  });
+
   // Test email endpoint - Add early in routes for priority
   app.post('/api/test/email', async (req, res) => {
     try {
