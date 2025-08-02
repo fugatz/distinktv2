@@ -1858,6 +1858,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return sendError(res, 404, "Director profile not found");
       }
 
+      // CACHE FIX: Force fresh data on every request
+      res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+      res.setHeader('Pragma', 'no-cache');
+      res.setHeader('Expires', '0');
+
       res.json(profile);
     } catch (error) {
       console.error('Error fetching director profile:', error);
@@ -1889,6 +1894,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         remoteWorkAvailable: profile.remoteWorkAvailable,
         locationNotes: profile.locationNotes
       });
+
+      // CACHE FIX: Force fresh data on every request to prevent 304 responses
+      res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+      res.setHeader('Pragma', 'no-cache');
+      res.setHeader('Expires', '0');
+      res.setHeader('Surrogate-Control', 'no-store');
 
       res.json(profile);
     } catch (error) {

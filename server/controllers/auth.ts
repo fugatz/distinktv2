@@ -421,6 +421,12 @@ export async function logout(req: Request, res: Response) {
 export async function getCurrentUser(req: Request, res: Response) {
   // Ensure we always return JSON, never HTML
   res.setHeader('Content-Type', 'application/json');
+  
+  // CACHE FIX: Force fresh data on every request to prevent 304 responses
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  res.setHeader('Pragma', 'no-cache');
+  res.setHeader('Expires', '0');
+  
   try {
     const userId = req.session.userId;
     

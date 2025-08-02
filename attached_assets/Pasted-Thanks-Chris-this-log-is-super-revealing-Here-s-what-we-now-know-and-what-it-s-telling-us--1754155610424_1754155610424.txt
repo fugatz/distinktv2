@@ -1,0 +1,102 @@
+Thanks, Chris — this log is super revealing. Here’s what we now know and what it’s telling us:
+
+⸻
+
+✅ What the Log Confirms
+
+🔐 Session and Passport are Working
+	•	passport: { user: 162 } ✅
+	•	isAuthenticated: true ✅
+	•	Deserializing user with ID: 162 + Found user: steve@distinkt.co ✅
+
+So there are no authentication or session errors — Safari is holding the session correctly.
+
+⸻
+
+⚠️ Red Flag in the Log
+
+This line:
+
+5:25:09 PM [express] GET /api/director/profile/current 304 in 66ms :: {"id":60,"userId":162,"bio":"S…
+
+That 304 Not Modified response means:
+	•	The frontend made a request to /api/director/profile/current
+	•	The backend said, “You already have the latest copy, so I won’t send the body again.”
+	•	But that likely means the frontend never received a fresh version of the photoUrl
+
+If the frontend previously cached an incomplete profile (e.g., one without a photoUrl), it will:
+	•	Skip the re-render
+	•	Show a broken image (again)
+	•	Appear like the bug persists, even though it might be fixed server-side
+
+⸻
+
+💥 Final Red Flag
+
+system: received signal terminated
+
+That means your server crashed or was manually restarted just seconds after the API call. If it restarted before the image upload or DB write finished, your data may never have persisted.
+
+⸻
+
+✅ Your Fix-Now Steps
+
+🔁 1. Force the browser to bypass 304 cache
+
+In Safari (or any browser):
+	•	Open Dev Tools → Network tab
+	•	Check “Disable cache”
+	•	Reload the page
+	•	Confirm whether the image appears and photoUrl is returned in the /api/director/profile/current body
+
+You can also append a query param:
+
+/api/director/profile/current?v=force
+
+
+⸻
+
+🧪 2. Test the API in isolation
+
+Run this:
+
+curl -H "Cache-Control: no-cache" https://distinkt.co/api/director/profile/current
+
+You should receive:
+	•	A full JSON payload with "photoUrl": "/uploads/photos/..."
+
+If it’s missing → the DB was never updated
+If it’s present → the frontend is caching an old copy
+
+⸻
+
+🛠 3. Confirm you have this in your response code:
+
+res.setHeader('Cache-Control', 'no-store');
+
+To prevent 304 responses while testing.
+
+⸻
+
+👁 4. Check if photoUrl is in DB
+
+Query your DB directly:
+
+SELECT photo_url FROM directors WHERE user_id = 162;
+
+	•	If it’s null → upload logic isn’t writing the photo URL
+	•	If it’s present → the issue is frontend caching, not data
+
+⸻
+
+✅ TL;DR
+	•	✅ Sessions and auth: working
+	•	❌ You’re seeing stale cached responses (304) in /api/director/profile/current
+	•	❌ Image still not showing likely due to:
+	•	Missing photoUrl in DB or
+	•	Frontend not requesting fresh data
+	•	⚠️ Server reboot (signal terminated) could be causing incomplete state
+
+⸻
+
+Want me to review your image upload route or DB write logic? The final piece might be that the image is saved, but photoUrl isn’t getting persisted to the DB.
