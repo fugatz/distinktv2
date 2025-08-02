@@ -21,9 +21,6 @@ const __dirname = path.dirname(__filename);
 
 const app = express();
 
-// ✅ BEFORE serveStatic - Register uploads middleware once at the top
-app.use("/uploads", express.static(path.resolve(__dirname, "../uploads")));
-
 // CORS configuration for authentication cookies (CRITICAL FIX)
 app.use(cors({
   origin: process.env.NODE_ENV === 'production' 
