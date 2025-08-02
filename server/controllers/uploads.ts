@@ -63,6 +63,19 @@ export const uploadDirectorPhoto = async (req: Request, res: Response) => {
       return res.status(400).json({ message: 'No file uploaded' });
     }
     
+    // Verify the file was actually saved to disk
+    const fs = await import('fs');
+    const path = await import('path');
+    const __dirname = path.dirname(new URL(import.meta.url).pathname);
+    const filePath = path.join(__dirname, '../../uploads/photos', req.file.filename);
+    
+    if (!fs.existsSync(filePath)) {
+      console.error(`❌ File upload failed - file not found at: ${filePath}`);
+      return res.status(500).json({ message: 'File upload failed - file not saved to disk' });
+    }
+    
+    console.log(`✅ File successfully saved to disk: ${filePath} (${req.file.size} bytes)`);
+    
     // Get the director profile
     const directorProfile = await storage.getDirectorProfile(directorId);
     if (!directorProfile) {

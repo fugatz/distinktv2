@@ -308,6 +308,8 @@ export default function DirectorProfileEdit() {
       formData.append('photo', file);
       
       // Upload the photo
+      console.log(`🔄 Uploading photo file: ${file.name} (${file.size} bytes)`);
+      
       const uploadResponse = await fetch(
         API_ROUTES.DIRECTOR_PHOTO_UPLOAD(typedDirectorProfile.id),
         {
@@ -319,10 +321,13 @@ export default function DirectorProfileEdit() {
       
       if (!uploadResponse.ok) {
         const errorData = await uploadResponse.json();
+        console.error('❌ Upload failed:', errorData);
         throw new Error(errorData.message || "Failed to upload photo");
       }
       
-      const { photoUrl } = await uploadResponse.json();
+      const responseData = await uploadResponse.json();
+      console.log('✅ Upload response:', responseData);
+      const { photoUrl } = responseData;
       
       // Update the profile with the new photo URL
       setProfilePhotoUrl(photoUrl);
