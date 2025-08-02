@@ -8,6 +8,7 @@ import { setupSocialProviders } from "./authProviders";
 import { securityHeaders } from "./middleware/security";
 import { startupManager } from "./startup";
 import path from "path";
+import fs from "fs";
 import { fileURLToPath } from 'url';
 import { config } from 'dotenv';
 
@@ -75,9 +76,9 @@ app.use('/uploads', (req, res, next) => {
   // Disable caching for uploaded files to ensure users see new photos immediately
   setHeaders: (res, filePath) => {
     console.log(`📁 [STATIC] Serving file: ${filePath}`);
-    console.log(`📁 [STATIC] File exists: ${require('fs').existsSync(filePath)}`);
-    if (require('fs').existsSync(filePath)) {
-      const stats = require('fs').statSync(filePath);
+    console.log(`📁 [STATIC] File exists: ${fs.existsSync(filePath)}`);
+    if (fs.existsSync(filePath)) {
+      const stats = fs.statSync(filePath);
       console.log(`📁 [STATIC] File size: ${stats.size} bytes`);
       console.log(`📁 [STATIC] File modified: ${stats.mtime}`);
     }
