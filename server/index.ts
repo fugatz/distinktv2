@@ -21,6 +21,9 @@ const __dirname = path.dirname(__filename);
 
 const app = express();
 
+// ✅ BEFORE serveStatic - Register uploads middleware once at the top
+app.use("/uploads", express.static(path.resolve(__dirname, "../uploads")));
+
 // CORS configuration for authentication cookies (CRITICAL FIX)
 app.use(cors({
   origin: process.env.NODE_ENV === 'production' 
@@ -65,29 +68,7 @@ app.use((req, res, next) => {
   next();
 });
 
-// CRITICAL: Register uploads middleware FIRST to ensure absolute precedence over any catch-all routes
-app.use('/uploads', (req, res, next) => {
-  console.log(`📁 [UPLOADS] Processing upload request: ${req.path}`);
-  console.log(`📁 [UPLOADS] Full URL: ${req.url}`);
-  console.log(`📁 [UPLOADS] Method: ${req.method}`);
-  console.log(`📁 [UPLOADS] User-Agent: ${req.get('User-Agent')}`);
-  next();
-}, express.static(path.join(__dirname, '../uploads'), {
-  // Disable caching for uploaded files to ensure users see new photos immediately
-  setHeaders: (res, filePath) => {
-    console.log(`📁 [UPLOADS] Serving file: ${filePath}`);
-    console.log(`📁 [UPLOADS] File exists: ${fs.existsSync(filePath)}`);
-    if (fs.existsSync(filePath)) {
-      const stats = fs.statSync(filePath);
-      console.log(`📁 [UPLOADS] File size: ${stats.size} bytes`);
-      console.log(`📁 [UPLOADS] File modified: ${stats.mtime}`);
-    }
-    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-    res.setHeader('Pragma', 'no-cache');
-    res.setHeader('Expires', '0');
-    console.log(`📁 [UPLOADS] Cache headers set - no caching`);
-  }
-}));
+// Uploads middleware registered at top - no duplicate registration needed
 
 // Serve static files from public directory (for GeoJSON data and SVG files)
 app.use('/data', express.static(path.join(__dirname, '../public/data')));
@@ -182,24 +163,9 @@ app.use((req, res, next) => {
     await setupVite(app, server);
   } else {
     serveStatic(app);
-    
-    // CRITICAL PRODUCTION FIX: Re-register uploads middleware AFTER serveStatic
-    // to override the catch-all route that serves index.html for everything
-    app.use('/uploads', express.static(path.join(__dirname, '../uploads'), {
-      setHeaders: (res, filePath) => {
-        console.log(`🔥 [PRODUCTION UPLOADS] Serving: ${filePath}`);
-        res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-        res.setHeader('Pragma', 'no-cache');
-        res.setHeader('Expires', '0');
-        res.setHeader('Content-Type', filePath.endsWith('.jpg') || filePath.endsWith('.jpeg') ? 'image/jpeg' :
-                                      filePath.endsWith('.png') ? 'image/png' :
-                                      filePath.endsWith('.gif') ? 'image/gif' :
-                                      filePath.endsWith('.webp') ? 'image/webp' : 'application/octet-stream');
-      }
-    }));
   }
 
-  // Uploads middleware already registered at the top for maximum precedence
+  // Clean single uploads middleware registration at top ensures proper file serving
 
   // ALWAYS serve the app on port 5000
   // this serves both the API and the client.
