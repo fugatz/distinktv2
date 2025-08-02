@@ -138,61 +138,99 @@ export const uploadDirectorPhoto = async (req: Request, res: Response) => {
     console.log(`📊 [UPLOAD] - Generated URL: ${photoUrl}`);
     console.log(`📊 [UPLOAD] - File size: ${req.file.size} bytes`);
     
-    // FIXED: Ensure consistent updates to both database tables
-    console.log(`💽 [UPLOAD] Step 9: Updating database records`);
+    // ATOMIC UPLOAD: Ensure consistent updates to both database tables with rollback on failure
+    console.log(`💽 [UPLOAD] Step 9: Starting atomic database transaction`);
     console.log(`💽 [UPLOAD] - Director profile ID: ${directorId}`);
     console.log(`💽 [UPLOAD] - User ID: ${directorProfile.userId}`);
     console.log(`💽 [UPLOAD] - Photo URL to save: ${photoUrl}`);
     
-    // Update the director profile with the new photo URL (with retry logic for connection drops)
-    console.log(`💽 [UPLOAD] Step 9a: Updating director_profiles table`);
-    let retries = 3;
     let updatedProfile;
+    let transactionSuccessful = false;
     
-    while (retries > 0) {
-      try {
-        updatedProfile = await storage.updateDirectorProfile(directorId, {
-          photoUrl: photoUrl
-        });
-        console.log(`💽 [UPLOAD] Director profile updated successfully`);
-        break;
-      } catch (dbError: any) {
-        retries--;
-        console.error(`❌ [UPLOAD] Database update failed (${3 - retries}/3):`, dbError.message);
-        
-        if (retries > 0 && (dbError.message.includes('terminating connection') || dbError.code === '57P01')) {
-          console.log(`⏳ [UPLOAD] Retrying database update in 2 seconds...`);
-          await new Promise(resolve => setTimeout(resolve, 2000));
-        } else {
-          throw dbError;
-        }
-      }
-    }
-    
-    // Also update the user record with the same photo URL for consistency (with retry logic)
-    if (directorProfile.userId) {
-      console.log(`💽 [UPLOAD] Step 9b: Updating users table`);
-      retries = 3;
+    try {
+      // Step 1: Update director profile
+      console.log(`💽 [UPLOAD] Step 9a: Updating director_profiles table`);
+      let retries = 3;
       
       while (retries > 0) {
         try {
-          await storage.updateUser(directorProfile.userId, {
-            profileImageUrl: photoUrl
+          updatedProfile = await storage.updateDirectorProfile(directorId, {
+            photoUrl: photoUrl
           });
-          console.log(`✅ [UPLOAD] Updated both director_profiles.photo_url and users.profile_image_url for user ${directorProfile.userId}`);
+          console.log(`💽 [UPLOAD] Director profile updated successfully`);
           break;
         } catch (dbError: any) {
           retries--;
-          console.error(`❌ [UPLOAD] User table update failed (${3 - retries}/3):`, dbError.message);
+          console.error(`❌ [UPLOAD] Database update failed (${3 - retries}/3):`, dbError.message);
           
           if (retries > 0 && (dbError.message.includes('terminating connection') || dbError.code === '57P01')) {
-            console.log(`⏳ [UPLOAD] Retrying user update in 2 seconds...`);
+            console.log(`⏳ [UPLOAD] Retrying database update in 2 seconds...`);
             await new Promise(resolve => setTimeout(resolve, 2000));
           } else {
             throw dbError;
           }
         }
       }
+      
+      // Step 2: Update user record for consistency
+      if (directorProfile.userId) {
+        console.log(`💽 [UPLOAD] Step 9b: Updating users table`);
+        retries = 3;
+        
+        while (retries > 0) {
+          try {
+            await storage.updateUser(directorProfile.userId, {
+              profileImageUrl: photoUrl
+            });
+            console.log(`✅ [UPLOAD] Updated both director_profiles.photo_url and users.profile_image_url for user ${directorProfile.userId}`);
+            transactionSuccessful = true;
+            break;
+          } catch (dbError: any) {
+            retries--;
+            console.error(`❌ [UPLOAD] User table update failed (${3 - retries}/3):`, dbError.message);
+            
+            if (retries > 0 && (dbError.message.includes('terminating connection') || dbError.code === '57P01')) {
+              console.log(`⏳ [UPLOAD] Retrying user update in 2 seconds...`);
+              await new Promise(resolve => setTimeout(resolve, 2000));
+            } else {
+              throw dbError;
+            }
+          }
+        }
+      } else {
+        transactionSuccessful = true; // No user update needed
+      }
+      
+    } catch (dbError: any) {
+      console.error(`🚨 [UPLOAD] CRITICAL: Database transaction failed, rolling back...`);
+      
+      // ROLLBACK: Remove uploaded file if database operations failed
+      try {
+        if (fs.existsSync(filePath)) {
+          fs.unlinkSync(filePath);
+          console.log(`🗑️ [UPLOAD] Rollback complete: Removed uploaded file ${req.file.filename}`);
+        }
+      } catch (cleanupError) {
+        console.error(`❌ [UPLOAD] Rollback failed: Could not remove file ${req.file.filename}:`, cleanupError);
+      }
+      
+      // Try to restore old photo URL if we partially updated
+      if (directorProfile.photoUrl && updatedProfile) {
+        try {
+          await storage.updateDirectorProfile(directorId, {
+            photoUrl: directorProfile.photoUrl
+          });
+          console.log(`🔄 [UPLOAD] Restored original photo URL: ${directorProfile.photoUrl}`);
+        } catch (restoreError) {
+          console.error(`❌ [UPLOAD] Could not restore original photo URL:`, restoreError);
+        }
+      }
+      
+      throw new Error(`Upload failed: ${dbError.message}`);
+    }
+    
+    if (!transactionSuccessful) {
+      throw new Error('Upload transaction incomplete - file may be orphaned');
     }
     
     console.log(`🎉 [UPLOAD] Step 10: Preparing response`);

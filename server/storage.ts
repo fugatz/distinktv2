@@ -569,7 +569,7 @@ export class DBStorage {
       for (const item of items) {
         await db
           .update(portfolioItems)
-          .set({ displayOrder: item.displayOrder })
+          .set({ displayOrder: item.displayOrder } as any)
           .where(eq(portfolioItems.id, item.id));
       }
     } catch (error) {
@@ -590,7 +590,7 @@ export class DBStorage {
         // Toggle visibility
         await db
           .update(portfolioItems)
-          .set({ isPublic: !item.isPublic })
+          .set({ isPublic: !item.isPublic } as any)
           .where(eq(portfolioItems.id, itemId));
       }
     } catch (error) {
@@ -611,7 +611,7 @@ export class DBStorage {
         // Toggle featured status
         await db
           .update(portfolioItems)
-          .set({ featured: !item.featured })
+          .set({ featured: !item.featured } as any)
           .where(eq(portfolioItems.id, itemId));
       }
     } catch (error) {
@@ -985,16 +985,7 @@ export class DBStorage {
     return newProfile;
   }
 
-  // Get client profile by profile ID (different from getUserId)
-  async getClientProfile(id: number): Promise<ClientProfile | undefined> {
-    try {
-      const result = await db.select().from(clientProfiles).where(eq(clientProfiles.id, id)).limit(1);
-      return result[0];
-    } catch (error) {
-      console.error('Error getting client profile by ID:', error);
-      return undefined;
-    }
-  }
+
 
   async getClientProfiles(): Promise<ClientProfile[]> {
     return await db.select().from(clientProfiles);
@@ -1445,7 +1436,7 @@ export class DBStorage {
     try {
       await db
         .update(creatorPortfolioItems)
-        .set({ displayOrder })
+        .set({ displayOrder } as any)
         .where(eq(creatorPortfolioItems.id, itemId));
     } catch (error) {
       console.error('Error updating creator portfolio item order:', error);
@@ -1457,7 +1448,7 @@ export class DBStorage {
     try {
       const [item] = await db
         .update(creatorPortfolioItems)
-        .set({ featured })
+        .set({ isFeature: featured } as any)
         .where(eq(creatorPortfolioItems.id, itemId))
         .returning();
       
@@ -1736,9 +1727,7 @@ export class DBStorage {
     return this.getProject(projectId);
   }
 
-  async getCreatorsForMatching(): Promise<CreatorProfile[]> {
-    return this.getCreatorProfiles();
-  }
+
 
   async getCreatorProjectMatchHistory(creatorId: number): Promise<CreatorProjectMatch[]> {
     return this.getCreatorProjectMatches(creatorId);

@@ -31,7 +31,7 @@ export class DatabaseWrapper {
       this.isConnected = false;
       
       // Don't attempt reconnection for termination errors - they're usually temporary
-      if (err.code !== '57P01') {
+      if ((err as any).code !== '57P01') {
         setTimeout(async () => {
           try {
             console.log('🔄 Attempting to reconnect to database...');
