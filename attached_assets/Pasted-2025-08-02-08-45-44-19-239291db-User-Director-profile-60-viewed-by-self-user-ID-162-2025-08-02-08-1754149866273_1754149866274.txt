@@ -1,0 +1,155 @@
+2025-08-02 08:45:44.19
+239291db
+User
+Director profile 60 viewed by self (user ID: 162)
+2025-08-02 08:45:44.21
+239291db
+User
+3:45:44 PM [express] GET /api/directors/60 200 in 112ms :: {"id":60,"bio":"Steve is British but spen…
+2025-08-02 08:45:44.23
+239291db
+User
+✅ New PostgreSQL client connected
+2025-08-02 08:45:44.27
+239291db
+User
+🔍 Deserialize result: Found user: steve@distinkt.co
+2025-08-02 08:45:44.27
+239291db
+User
+✅ /api/me session: Session {
+2025-08-02 08:45:44.27
+239291db
+User
+cookie: {
+2025-08-02 08:45:44.27
+239291db
+User
+path: '/',
+2025-08-02 08:45:44.27
+239291db
+User
+_expires: 2025-08-03T15:44:06.396Z,
+2025-08-02 08:45:44.27
+239291db
+User
+originalMaxAge: 86400000,
+2025-08-02 08:45:44.27
+239291db
+User
+httpOnly: true,
+2025-08-02 08:45:44.27
+239291db
+User
+secure: true,
+2025-08-02 08:45:44.27
+239291db
+User
+sameSite: 'none'
+2025-08-02 08:45:44.27
+239291db
+User
+},
+2025-08-02 08:45:44.27
+239291db
+User
+userId: 162,
+2025-08-02 08:45:44.27
+239291db
+User
+passport: { user: 162 }
+2025-08-02 08:45:44.27
+239291db
+User
+}
+2025-08-02 08:45:44.27
+239291db
+User
+✅ /api/me user: {
+2025-08-02 08:45:44.27
+239291db
+User
+id: 162,
+2025-08-02 08:45:44.27
+239291db
+User
+email: 'steve@distinkt.co',
+2025-08-02 08:45:44.27
+239291db
+User
+password: '$2b$10$JVOFdRDZoiZlw3es1bHSTuYJsPXXQiYq7ODQCg6U9pYz.DH//LKEW',
+2025-08-02 08:45:44.27
+239291db
+User
+role: 'director',
+2025-08-02 08:45:44.27
+239291db
+User
+name: 'Steve Green',
+2025-08-02 08:45:44.27
+239291db
+User
+urlSlug: null,
+2025-08-02 08:45:44.27
+239291db
+User
+createdAt: 2025-08-01T17:49:52.834Z,
+2025-08-02 08:45:44.27
+239291db
+User
+profileImageUrl: '/uploads/photos/director-1754149536639-624221646.jpg',
+2025-08-02 08:45:44.27
+239291db
+User
+verified: false,
+2025-08-02 08:45:44.27
+239291db
+User
+status: 'active',
+2025-08-02 08:45:44.27
+239291db
+User
+onesignalPlayerIds: null,
+2025-08-02 08:45:44.27
+239291db
+User
+onesignalExternalId: null,
+2025-08-02 08:45:44.27
+239291db
+User
+pushOptInStatus: false,
+2025-08-02 08:45:44.27
+239291db
+User
+pushOptInDate: null,
+2025-08-02 08:45:44.27
+239291db
+User
+lastNotificationSentAt: null
+2025-08-02 08:45:44.27
+239291db
+User
+}
+2025-08-02 08:45:44.27
+239291db
+User
+✅ /api/me isAuthenticated: true
+2025-08-02 08:45:44.27
+239291db
+User
+✅ /api/me sessionID: DklU5Xh9umXXdAJiQmyqkFezy-tARvwK
+2025-08-02 08:45:44.27
+239291db
+User
+✅ /api/me passport session: { user: 162 }
+2025-08-02 08:45:44.27
+239291db
+User
+✅ /api/me -> returning authenticated user: steve@distinkt.co
+2025-08-02 08:47:03.40
+239291db
+User
+PostgreSQL pool error: terminating connection due to administrator command
+2025-08-02 08:47:03.59
+239291db
+User
