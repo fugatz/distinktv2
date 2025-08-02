@@ -138,26 +138,7 @@ app.use((req, res, next) => {
 // 4. STATIC FILE SERVING
 // ====================
 
-// Serve uploads directory
-app.use(
-  "/uploads",
-  express.static(path.resolve(__dirname, "../uploads"), {
-    // Security options for static files
-    dotfiles: "deny",
-    index: false,
-    redirect: false,
-    // Set cache headers
-    setHeaders: (res, filePath) => {
-      // Cache images for 7 days, other files for 1 day
-      const ext = path.extname(filePath).toLowerCase();
-      if ([".jpg", ".jpeg", ".png", ".gif", ".webp", ".ico"].includes(ext)) {
-        res.setHeader("Cache-Control", "public, max-age=604800"); // 7 days
-      } else {
-        res.setHeader("Cache-Control", "public, max-age=86400"); // 1 day
-      }
-    },
-  }),
-);
+// NOTE: Uploads directory will be served AFTER Vite setup to override catch-all route
 
 // Serve static files from public directory
 app.use(
@@ -267,6 +248,28 @@ if (process.env.NODE_ENV === "development") {
     // Setup client serving (Vite in dev, static in prod)
     if (app.get("env") === "development") {
       await setupVite(app, server as any);
+      
+      // CRITICAL: Re-register static file serving after Vite setup
+      // This ensures uploads are served correctly even in development
+      app.use(
+        "/uploads",
+        express.static(path.resolve(__dirname, "../uploads"), {
+          dotfiles: "deny",
+          index: false,
+          redirect: false,
+          setHeaders: (res, filePath) => {
+            const ext = path.extname(filePath).toLowerCase();
+            if ([".jpg", ".jpeg", ".png", ".gif", ".webp", ".ico"].includes(ext)) {
+              res.setHeader("Cache-Control", "public, max-age=604800");
+              res.setHeader("Content-Type", `image/${ext.slice(1) === 'jpg' ? 'jpeg' : ext.slice(1)}`);
+            }
+            // Force no-cache for immediate updates
+            res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+            res.setHeader("Pragma", "no-cache");
+            res.setHeader("Expires", "0");
+          },
+        }),
+      );
     } else {
       serveStatic(app);
     }
