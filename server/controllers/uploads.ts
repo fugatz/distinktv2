@@ -81,6 +81,13 @@ export const uploadDirectorPhoto = async (req: Request, res: Response) => {
       fileSize: req.file.size
     });
     
+    // FIXED: Ensure consistent updates to both database tables
+    console.log(`Updating director photo for profile ${directorId}:`, {
+      directorId,
+      userId: directorProfile.userId,
+      photoUrl
+    });
+    
     // Update the director profile with the new photo URL
     const updatedProfile = await storage.updateDirectorProfile(directorId, {
       photoUrl: photoUrl
@@ -91,6 +98,7 @@ export const uploadDirectorPhoto = async (req: Request, res: Response) => {
       await storage.updateUser(directorProfile.userId, {
         profileImageUrl: photoUrl
       });
+      console.log(`✅ Updated both director_profiles.photo_url and users.profile_image_url for user ${directorProfile.userId}`);
     }
     
     return res.status(200).json({ 

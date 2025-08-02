@@ -261,7 +261,22 @@ export async function updateDirectorPhoto(req: Request, res: Response) {
       return res.status(400).json({ message: 'Photo URL is required' });
     }
     
+    console.log(`Updating director photo for profile ${id}:`, {
+      directorId: id,
+      userId: director.userId,
+      photoUrl
+    });
+    
+    // Update the director profile
     const updatedDirector = await storage.updateDirectorProfile(id, { photoUrl });
+    
+    // FIXED: Also update the user record with the same photo URL for consistency
+    if (director.userId) {
+      await storage.updateUser(director.userId, {
+        profileImageUrl: photoUrl
+      });
+      console.log(`✅ Updated both director_profiles.photo_url and users.profile_image_url for user ${director.userId}`);
+    }
     
     return res.json(updatedDirector);
   } catch (error) {

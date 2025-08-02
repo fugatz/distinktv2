@@ -174,6 +174,15 @@ export async function uploadProfileImage(req: Request, res: Response) {
         break;
     }
 
+    // FIXED: Also update the user record with the same photo URL for consistency
+    // This ensures users.profile_image_url stays in sync with talent-specific photo URLs
+    if (profile.userId) {
+      await storage.updateUser(profile.userId, {
+        profileImageUrl: photoUrl
+      });
+      console.log(`✅ Updated both ${talentType}.photo_url and users.profile_image_url for user ${profile.userId}`);
+    }
+
     console.log('✅ [SERVER] Profile updated successfully:', { photoUrl });
 
     res.json({
@@ -256,6 +265,15 @@ export async function removeProfileImage(req: Request, res: Response) {
       case 'creators':
         updatedProfile = await storage.updateCreatorProfile(talentId, { displayName: profile.displayName, photoUrl: null } as any);
         break;
+    }
+
+    // FIXED: Also update the user record to remove photo URL for consistency
+    // This ensures users.profile_image_url stays in sync with talent-specific photo URLs
+    if (profile.userId) {
+      await storage.updateUser(profile.userId, {
+        profileImageUrl: null
+      });
+      console.log(`✅ Removed photo from both ${talentType}.photo_url and users.profile_image_url for user ${profile.userId}`);
     }
 
     res.json({
