@@ -182,6 +182,21 @@ app.use((req, res, next) => {
     await setupVite(app, server);
   } else {
     serveStatic(app);
+    
+    // CRITICAL PRODUCTION FIX: Re-register uploads middleware AFTER serveStatic
+    // to override the catch-all route that serves index.html for everything
+    app.use('/uploads', express.static(path.join(__dirname, '../uploads'), {
+      setHeaders: (res, filePath) => {
+        console.log(`🔥 [PRODUCTION UPLOADS] Serving: ${filePath}`);
+        res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+        res.setHeader('Pragma', 'no-cache');
+        res.setHeader('Expires', '0');
+        res.setHeader('Content-Type', filePath.endsWith('.jpg') || filePath.endsWith('.jpeg') ? 'image/jpeg' :
+                                      filePath.endsWith('.png') ? 'image/png' :
+                                      filePath.endsWith('.gif') ? 'image/gif' :
+                                      filePath.endsWith('.webp') ? 'image/webp' : 'application/octet-stream');
+      }
+    }));
   }
 
   // Uploads middleware already registered at the top for maximum precedence
