@@ -147,8 +147,22 @@ export default function DirectorProfileEdit() {
   console.log("Authentication state:", { 
     user: user ? { id: user.id, role: user.role, email: user.email } : null,
     isAuthenticated: !!user,
-    isDirector: user?.role === "director"
+    isDirector: user?.role === "director",
+    authLoading
   });
+
+  // FIXED: Handle 401 errors and redirect to login
+  useEffect(() => {
+    if (userProfileError && userProfileError.message.includes("401")) {
+      console.log("🔓 401 error detected, redirecting to login");
+      toast({
+        title: "Session Expired",
+        description: "Please log in again to continue.",
+        variant: "destructive",
+      });
+      setLocation(ROUTES.LOGIN);
+    }
+  }, [userProfileError, setLocation, toast]);
 
   // Fetch the current user's director profile using the proper endpoint
   const {
@@ -174,7 +188,8 @@ export default function DirectorProfileEdit() {
       console.log("Director profile data received:", data);
       return data;
     },
-    enabled: !!user && user.role === "director",
+      // FIXED: More robust auth check - avoid premature queries
+    enabled: !authLoading && !!user?.id && user.role === "director",
   });
   
   // Now fetch the detailed director profile using the profile ID
@@ -275,6 +290,8 @@ export default function DirectorProfileEdit() {
       });
       // Invalidate profile query to reflect the updated photo
       queryClient.invalidateQueries({ queryKey: [API_ROUTES.DIRECTOR(userDirectorProfile?.id || 0)] });
+      // FIXED: Refresh auth session after auth-affecting mutations
+      queryClient.invalidateQueries({ queryKey: ["/api/me"] });
     },
     onError: (error: Error) => {
       toast({
@@ -432,6 +449,8 @@ export default function DirectorProfileEdit() {
       // Invalidate both profile queries to ensure everything is updated
       queryClient.invalidateQueries({ queryKey: [API_ROUTES.DIRECTOR(userDirectorProfile?.id || 0)] });
       queryClient.invalidateQueries({ queryKey: [API_ROUTES.DIRECTOR_QUESTIONNAIRE(user?.id || 0)] });
+      // FIXED: Refresh auth session after auth-affecting mutations
+      queryClient.invalidateQueries({ queryKey: ["/api/me"] });
     },
     onError: (error: Error) => {
       toast({
