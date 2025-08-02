@@ -165,6 +165,9 @@ app.use((req, res, next) => {
     serveStatic(app);
   }
 
+  // ✅ Re-assert /uploads AFTER serveStatic to override catch-all
+  app.use("/uploads", express.static(path.resolve(__dirname, "../uploads")));
+
   // Clean single uploads middleware registration at top ensures proper file serving
 
   // ALWAYS serve the app on port 5000
