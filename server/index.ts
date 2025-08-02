@@ -1,6 +1,11 @@
-import express, { type Request, type Response, type NextFunction } from "express";
+import express, {
+  type Request,
+  type Response,
+  type NextFunction,
+} from "express";
 import cookieParser from "cookie-parser";
 import cors from "cors";
+// import rateLimit from "express-rate-limit";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { setupAuth } from "./auth";
@@ -9,8 +14,8 @@ import { securityHeaders } from "./middleware/security";
 import { startupManager } from "./startup";
 import path from "path";
 import fs from "fs";
-import { fileURLToPath } from 'url';
-import { config } from 'dotenv';
+import { fileURLToPath } from "url";
+import { config } from "dotenv";
 
 // Load environment variables from .env file
 config();
@@ -21,73 +26,175 @@ const __dirname = path.dirname(__filename);
 
 const app = express();
 
-// CORS configuration for authentication cookies (CRITICAL FIX)
-app.use(cors({
-  origin: process.env.NODE_ENV === 'production' 
-    ? ['https://distinkt.co', 'https://www.distinkt.co']
-    : true, // Allow all origins in development
-  credentials: true, // CRITICAL: Allow cookies to be sent with requests
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS', 'PATCH'],
-  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With']
-}));
+// ====================
+// 1. CORE MIDDLEWARE
+// ====================
 
-app.use(express.json());
-app.use(express.urlencoded({ extended: false }));
-app.use(cookieParser()); // Parse cookies from request headers
+// CORS configuration for authentication cookies
+app.use(
+  cors({
+    origin:
+      process.env.NODE_ENV === "production"
+        ? ["https://distinkt.co", "https://www.distinkt.co"]
+        : true, // Allow all origins in development
+    credentials: true, // Allow cookies to be sent with requests
+    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"],
+    allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With"],
+  }),
+);
 
-// Add middleware for proper MIME types (must be before static file serving)
+// Body parsing middleware
+app.use(express.json({ limit: "10mb" })); // Set reasonable limit
+app.use(express.urlencoded({ extended: false, limit: "10mb" }));
+app.use(cookieParser());
+
+// ====================
+// 2. SECURITY MIDDLEWARE
+// ====================
+
+// Apply security headers middleware (production only to avoid conflicts in dev)
+if (process.env.NODE_ENV === "production") {
+  app.use(securityHeaders);
+}
+
+// Rate limiting disabled for now - can be re-enabled when needed
+// const globalLimiter = rateLimit({
+//   windowMs: 15 * 60 * 1000, // 15 minutes
+//   max: 1000, // Limit each IP to 1000 requests per windowMs
+//   message: "Too many requests from this IP, please try again later.",
+//   standardHeaders: true, // Return rate limit info in headers
+//   legacyHeaders: false,
+// });
+// app.use(globalLimiter);
+
+// const uploadLimiter = rateLimit({
+//   windowMs: 15 * 60 * 1000, // 15 minutes
+//   max: 100, // Limit each IP to 100 upload requests per windowMs
+//   message: "Too many upload requests, please try again later.",
+// });
+
+// ====================
+// 3. MIME TYPE & SECURITY VALIDATION
+// ====================
+
 app.use((req, res, next) => {
-  if (req.path.endsWith('.svg')) {
-    res.setHeader('Content-Type', 'image/svg+xml');
-  } else if (req.path.endsWith('.json')) {
-    res.setHeader('Content-Type', 'application/json');
-  } else if (req.path.endsWith('.geojson')) {
-    res.setHeader('Content-Type', 'application/geo+json');
-  } else if (req.path.endsWith('.webp')) {
-    res.setHeader('Content-Type', 'image/webp');
-  } else if (req.path.endsWith('.ico')) {
-    res.setHeader('Content-Type', 'image/x-icon');
-  } else if (req.path.endsWith('.jpg') || req.path.endsWith('.jpeg')) {
-    res.setHeader('Content-Type', 'image/jpeg');
-  } else if (req.path.endsWith('.png')) {
-    res.setHeader('Content-Type', 'image/png');
-  } else if (req.path.endsWith('.gif')) {
-    res.setHeader('Content-Type', 'image/gif');
+  // Security: Block dangerous file extensions (but allow .js for frontend)
+  const blockedExtensions = [
+    ".exe",
+    ".bat", 
+    ".cmd",
+    ".sh",
+    ".ps1",
+    ".dll",
+    ".scr",
+    ".vbs",
+    ".jar",
+  ];
+  // Don't block .js files for frontend assets, only for uploads
+  if (req.path.startsWith("/uploads/") && blockedExtensions.some((ext) => req.path.toLowerCase().endsWith(ext))) {
+    return res.status(403).send("Forbidden file type");
   }
-  
+
+  // Set proper MIME types for static files
+  const mimeTypes: { [key: string]: string } = {
+    ".svg": "image/svg+xml",
+    ".json": "application/json",
+    ".geojson": "application/geo+json",
+    ".webp": "image/webp",
+    ".ico": "image/x-icon",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".png": "image/png",
+    ".gif": "image/gif",
+    ".pdf": "application/pdf",
+    ".css": "text/css",
+    ".js": "application/javascript",
+    ".html": "text/html",
+  };
+
+  // Find and set the appropriate MIME type
+  const ext = path.extname(req.path).toLowerCase();
+  if (mimeTypes[ext]) {
+    res.setHeader("Content-Type", mimeTypes[ext]);
+  }
+
   // Add CORS headers for uploaded files
-  if (req.path.startsWith('/uploads/')) {
-    res.setHeader('Access-Control-Allow-Origin', '*');
-    res.setHeader('Access-Control-Allow-Methods', 'GET, HEAD, OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept');
+  if (req.path.startsWith("/uploads/")) {
+    res.setHeader("Access-Control-Allow-Origin", "*");
+    res.setHeader("Access-Control-Allow-Methods", "GET, HEAD, OPTIONS");
+    res.setHeader(
+      "Access-Control-Allow-Headers",
+      "Origin, X-Requested-With, Content-Type, Accept",
+    );
+    // Prevent execution of uploaded files
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("Content-Disposition", "inline");
   }
-  
+
   next();
 });
 
-// Uploads middleware registered at top - no duplicate registration needed
+// ====================
+// 4. STATIC FILE SERVING
+// ====================
 
-// Serve static files from public directory (for GeoJSON data and SVG files)
-app.use('/data', express.static(path.join(__dirname, '../public/data')));
-app.use(express.static(path.join(__dirname, '../public')));
+// Serve uploads directory
+app.use(
+  "/uploads",
+  express.static(path.resolve(__dirname, "../uploads"), {
+    // Security options for static files
+    dotfiles: "deny",
+    index: false,
+    redirect: false,
+    // Set cache headers
+    setHeaders: (res, filePath) => {
+      // Cache images for 7 days, other files for 1 day
+      const ext = path.extname(filePath).toLowerCase();
+      if ([".jpg", ".jpeg", ".png", ".gif", ".webp", ".ico"].includes(ext)) {
+        res.setHeader("Cache-Control", "public, max-age=604800"); // 7 days
+      } else {
+        res.setHeader("Cache-Control", "public, max-age=86400"); // 1 day
+      }
+    },
+  }),
+);
 
-// Setup authentication - enabled for login functionality
+// Serve static files from public directory
+app.use(
+  "/data",
+  express.static(path.join(__dirname, "../public/data"), {
+    dotfiles: "deny",
+    index: false,
+  }),
+);
+app.use(
+  express.static(path.join(__dirname, "../public"), {
+    dotfiles: "deny",
+  }),
+);
+
+// ====================
+// 5. AUTHENTICATION
+// ====================
+
+// Setup authentication
 setupAuth(app);
 
 // Setup social authentication providers (Google, Apple)
 setupSocialProviders(app);
 
-// Apply security headers middleware (CSP is now handled by HTML meta tag)
-// app.use(securityHeaders);
+// ====================
+// 6. REQUEST LOGGING & MONITORING
+// ====================
 
 app.use((req, res, next) => {
   // Debug admin conversations access
-  if (req.path.includes('/api/admin/conversations')) {
-    console.log('Debug admin/conversations access:');
-    console.log('- User in session:', req.session?.userId || 'No session');
-    console.log('- User in request:', req.user || 'No user object');
+  if (req.path.includes("/api/admin/conversations")) {
+    console.log("Debug admin/conversations access:");
+    console.log("- User in session:", req.session?.userId || "No session");
+    console.log("- User in request:", req.user || "No user object");
   }
-  
+
   const start = Date.now();
   const path = req.path;
   let capturedJsonResponse: Record<string, any> | undefined = undefined;
@@ -117,89 +224,147 @@ app.use((req, res, next) => {
   next();
 });
 
+// ====================
+// 7. DEBUG ENDPOINTS (Development Only)
+// ====================
+
+if (process.env.NODE_ENV === "development") {
+  // Middleware inspection endpoint
+  app.get("/_debug/middleware", (req, res) => {
+    res.json({
+      stack: app._router.stack.map((layer: any) => ({
+        name: layer.name || "anonymous",
+        regexp: layer.regexp?.toString(),
+        route: layer.route?.path,
+      })),
+    });
+  });
+
+  // Health check endpoint
+  app.get("/_debug/health", (req, res) => {
+    res.json({
+      status: "ok",
+      env: process.env.NODE_ENV,
+      uptime: process.uptime(),
+      memory: process.memoryUsage(),
+    });
+  });
+}
+
+// ====================
+// 8. SERVER INITIALIZATION
+// ====================
+
 (async () => {
   try {
     // Ensure proper startup sequence
     console.log("🚀 Initializing server startup...");
     await startupManager.ensureStartup();
-    
+
+    // Register API routes
     const server = await registerRoutes(app);
 
-  // Global error handler with conditional stack traces
-  app.use((err: any, req: Request, res: Response, next: NextFunction) => {
-    const status = err.status || err.statusCode || 500;
-    const message = err.message || "Internal Server Error";
-    
-    // Log error details for debugging
-    console.error(`Error ${status} on ${req.method} ${req.path}:`, err.message);
-    
-    // Response object for error
-    const errorResponse: any = { message };
-    
-    // Include stack trace in development
-    if (process.env.NODE_ENV === 'development' && err.stack) {
-      errorResponse.stack = err.stack;
-      errorResponse.details = err;
-    }
-
-    // Only send response if not already sent
-    if (!res.headersSent) {
-      res.status(status).json(errorResponse);
-    }
-    
-    // Log error without throwing (prevents crash)
-    if (status >= 500) {
-      console.error('Server error stack:', err.stack);
-    }
-  });
-
-  // importantly only setup vite in development and after
-  // setting up all the other routes so the catch-all route
-  // doesn't interfere with the other routes
-  if (app.get("env") === "development") {
-    await setupVite(app, server as any);
-  } else {
-    serveStatic(app);
-  }
-
-  // ALWAYS serve the app on port 5000
-  // this serves both the API and the client.
-  // It is the only port that is not firewalled.
-  const port = 5000;
-  
-  // Handle port conflicts gracefully
-  server.on('error', (err: any) => {
-    if (err.code === 'EADDRINUSE') {
-      console.error(`Port ${port} is already in use. Attempting to restart...`);
-      // Try to gracefully shutdown and restart
-      process.exit(1);
+    // Setup client serving (Vite in dev, static in prod)
+    if (app.get("env") === "development") {
+      await setupVite(app, server as any);
     } else {
-      console.error('Server error:', err);
-      throw err;
+      serveStatic(app);
     }
-  });
 
-  // ✅ This MUST come after all other route registrations including serveStatic
-  app.use("/uploads", express.static(path.resolve(__dirname, "../uploads")));
+    // ====================
+    // 9. FALLBACK ROUTE LOGGING (After all routes)
+    // ====================
 
-  // ✅ Optional: log if something falls through unexpectedly
-  app.use((req, res, next) => {
-    if (req.originalUrl.startsWith("/uploads")) {
-      console.warn("⚠️ Fallback still intercepting upload route:", req.originalUrl);
-    }
-    next();
-  });
+    // Log any requests that fall through (helpful for debugging)
+    app.use((req, res, next) => {
+      if (
+        req.originalUrl.startsWith("/uploads") ||
+        req.originalUrl.startsWith("/api")
+      ) {
+        console.warn(`⚠️ Unhandled route: ${req.method} ${req.originalUrl}`);
+      }
+      next();
+    });
 
-  server.listen(port, "0.0.0.0", () => {
-      log(`serving on port ${port}`);
+    // ====================
+    // 10. ERROR HANDLING
+    // ====================
+
+    // 404 Handler (before error handler)
+    app.use((req: Request, res: Response, next: NextFunction) => {
+      if (!res.headersSent) {
+        res.status(404).json({
+          error: "Not Found",
+          message: `Route ${req.method} ${req.path} not found`,
+          path: req.path,
+        });
+      }
+    });
+
+    // Global error handler (must be last)
+    app.use((err: any, req: Request, res: Response, next: NextFunction) => {
+      const status = err.status || err.statusCode || 500;
+      const message = err.message || "Internal Server Error";
+
+      // Log error details for debugging
+      console.error(
+        `Error ${status} on ${req.method} ${req.path}:`,
+        err.message,
+      );
+
+      // Response object for error
+      const errorResponse: any = {
+        error: status >= 500 ? "Internal Server Error" : "Error",
+        message:
+          status >= 500 && process.env.NODE_ENV === "production"
+            ? "An error occurred processing your request"
+            : message,
+      };
+
+      // Include stack trace in development
+      if (process.env.NODE_ENV === "development") {
+        errorResponse.stack = err.stack;
+        errorResponse.details = err;
+      }
+
+      // Only send response if not already sent
+      if (!res.headersSent) {
+        res.status(status).json(errorResponse);
+      }
+
+      // Log full error in development or for 500s
+      if (status >= 500 || process.env.NODE_ENV === "development") {
+        console.error("Full error:", err);
+      }
+    });
+
+    // ====================
+    // 11. START SERVER
+    // ====================
+
+    const port = process.env.PORT || 5000;
+
+    // Handle port conflicts gracefully
+    server.on("error", (err: any) => {
+      if (err.code === "EADDRINUSE") {
+        console.error(`Port ${port} is already in use.`);
+        process.exit(1);
+      } else {
+        console.error("Server error:", err);
+        throw err;
+      }
+    });
+
+    server.listen(port, () => {
+      log(
+        `✅ Server running on port ${port} in ${process.env.NODE_ENV || "development"} mode`,
+      );
     });
   } catch (startupError) {
     console.error("❌ Server startup failed:", startupError);
-    
-    // Attempt graceful shutdown
-    setTimeout(() => {
-      console.error("🔄 Attempting server restart...");
-      process.exit(1);
-    }, 5000);
+    process.exit(1);
   }
-})();
+})().catch((err) => {
+  console.error("💥 Fatal error during startup:", err);
+  process.exit(1);
+});
