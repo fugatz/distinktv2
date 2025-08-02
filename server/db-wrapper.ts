@@ -14,7 +14,7 @@ export class DatabaseWrapper {
 
     this.pool = new Pool({
       connectionString: process.env.DATABASE_URL,
-      ssl: false,
+      ssl: process.env.DATABASE_URL.includes('sslmode=require') ? { rejectUnauthorized: false } : false,
       max: 10,                        // Increased max connections
       min: 2,                         // Increased min connections
       idleTimeoutMillis: 30000,       // Increased idle timeout to 30s
