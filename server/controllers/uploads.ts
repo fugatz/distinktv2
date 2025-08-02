@@ -144,20 +144,55 @@ export const uploadDirectorPhoto = async (req: Request, res: Response) => {
     console.log(`💽 [UPLOAD] - User ID: ${directorProfile.userId}`);
     console.log(`💽 [UPLOAD] - Photo URL to save: ${photoUrl}`);
     
-    // Update the director profile with the new photo URL
+    // Update the director profile with the new photo URL (with retry logic for connection drops)
     console.log(`💽 [UPLOAD] Step 9a: Updating director_profiles table`);
-    const updatedProfile = await storage.updateDirectorProfile(directorId, {
-      photoUrl: photoUrl
-    });
-    console.log(`💽 [UPLOAD] Director profile updated successfully`);
+    let retries = 3;
+    let updatedProfile;
     
-    // Also update the user record with the same photo URL for consistency
+    while (retries > 0) {
+      try {
+        updatedProfile = await storage.updateDirectorProfile(directorId, {
+          photoUrl: photoUrl
+        });
+        console.log(`💽 [UPLOAD] Director profile updated successfully`);
+        break;
+      } catch (dbError: any) {
+        retries--;
+        console.error(`❌ [UPLOAD] Database update failed (${3 - retries}/3):`, dbError.message);
+        
+        if (retries > 0 && (dbError.message.includes('terminating connection') || dbError.code === '57P01')) {
+          console.log(`⏳ [UPLOAD] Retrying database update in 2 seconds...`);
+          await new Promise(resolve => setTimeout(resolve, 2000));
+        } else {
+          throw dbError;
+        }
+      }
+    }
+    
+    // Also update the user record with the same photo URL for consistency (with retry logic)
     if (directorProfile.userId) {
       console.log(`💽 [UPLOAD] Step 9b: Updating users table`);
-      await storage.updateUser(directorProfile.userId, {
-        profileImageUrl: photoUrl
-      });
-      console.log(`✅ [UPLOAD] Updated both director_profiles.photo_url and users.profile_image_url for user ${directorProfile.userId}`);
+      retries = 3;
+      
+      while (retries > 0) {
+        try {
+          await storage.updateUser(directorProfile.userId, {
+            profileImageUrl: photoUrl
+          });
+          console.log(`✅ [UPLOAD] Updated both director_profiles.photo_url and users.profile_image_url for user ${directorProfile.userId}`);
+          break;
+        } catch (dbError: any) {
+          retries--;
+          console.error(`❌ [UPLOAD] User table update failed (${3 - retries}/3):`, dbError.message);
+          
+          if (retries > 0 && (dbError.message.includes('terminating connection') || dbError.code === '57P01')) {
+            console.log(`⏳ [UPLOAD] Retrying user update in 2 seconds...`);
+            await new Promise(resolve => setTimeout(resolve, 2000));
+          } else {
+            throw dbError;
+          }
+        }
+      }
     }
     
     console.log(`🎉 [UPLOAD] Step 10: Preparing response`);

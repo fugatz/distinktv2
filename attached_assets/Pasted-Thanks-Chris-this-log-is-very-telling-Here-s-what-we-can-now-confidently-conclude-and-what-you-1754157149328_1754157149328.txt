@@ -1,0 +1,125 @@
+Thanks, Chris — this log is very telling.
+
+Here’s what we can now confidently conclude, and what you should do next:
+
+⸻
+
+🚨 Final Diagnosis: File Is Being Requested, But Never Uploaded
+
+From your logs, we see multiple GET and HEAD requests to:
+
+/uploads/photos/director-1754156547481-713633173.jpg
+
+But what’s missing?
+
+🛑 There’s no POST or PUT request that uploaded this file in the first place.
+
+No POST /api/upload/photo, no req.file, no actual write event.
+
+Instead, the image already existed at that location — and was never overwritten — which is why you keep getting the brown fallback image.
+
+⸻
+
+🧨 Why This Is Happening
+
+The “upload” flow probably:
+	•	Redirects the user
+	•	Updates the photoUrl field in the database
+	•	But doesn’t actually send a file to the server
+
+So the DB points to:
+
+/uploads/photos/director-1754156547481-713633173.jpg
+
+…but that file is **either:
+	1.	A leftover placeholder,
+	2.	A failed zero-byte upload,
+	3.	Or never created at all.**
+
+⸻
+
+✅ Next Step: Confirm File Upload Is Actually Happening
+
+Let’s do a rapid checklist:
+
+✅ 1. Frontend Form/Component Check
+
+Make sure:
+
+<form action="/api/upload/photo" method="POST" enctype="multipart/form-data">
+  <input type="file" name="photo" />
+</form>
+
+If enctype is missing → the image won’t be sent.
+
+Also: is the form actually submitting to /api/upload/photo and not just setting a photoUrl manually?
+
+⸻
+
+✅ 2. Backend Upload Route Check
+
+Here’s what it should look like:
+
+import multer from 'multer';
+
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => cb(null, 'uploads/photos'),
+  filename: (req, file, cb) => {
+    const unique = `director-${Date.now()}-${Math.floor(Math.random() * 1e9)}.jpg`;
+    cb(null, unique);
+  },
+});
+
+const upload = multer({ storage });
+
+app.post('/api/upload/photo', upload.single('photo'), async (req, res) => {
+  if (!req.file) {
+    console.warn('❌ No file uploaded');
+    return res.status(400).json({ error: 'No file uploaded' });
+  }
+
+  const photoUrl = `/uploads/photos/${req.file.filename}`;
+
+  await db.user.update({
+    where: { id: req.user.id },
+    data: { profileImageUrl: photoUrl },
+  });
+
+  console.log(`✅ File uploaded: ${photoUrl}`);
+  res.json({ success: true, photoUrl });
+});
+
+If this handler is never hit → your image is never uploaded.
+
+⸻
+
+🧪 3. Add Logging to Confirm Uploads
+
+Inside your upload route, add:
+
+console.log("🔥 FILE UPLOAD RECEIVED:", req.file);
+
+And in dev, log all disk writes:
+
+ls -l uploads/photos
+
+You should see new files created when uploads happen.
+
+⸻
+
+✅ 4. Prevent Placeholder Collision
+
+To ensure you never link to an image that doesn’t exist:
+	•	Only save photoUrl to the database after a successful file upload
+	•	If the upload fails → don’t touch photoUrl
+
+⸻
+
+✅ TL;DR
+	•	Your image link is valid, and the server can serve it
+	•	But the file isn’t being uploaded at all
+	•	You’re just seeing a leftover placeholder or garbage image at that path
+
+⸻
+
+Would you like me to audit the frontend image upload component next? I can walk through common React upload bugs or drag-and-drop gotchas if you’re using one.
