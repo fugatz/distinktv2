@@ -723,7 +723,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Import directors controller
   const directorsController = await import('./controllers/directors.js');
 
-  // Director routes
+  // Director routes - Add middleware to disable conditional requests for fresh data
+  app.use('/api/director*', (req, res, next) => {
+    // Disable conditional request headers to prevent 304 responses
+    delete req.headers['if-none-match'];
+    delete req.headers['if-modified-since'];
+    next();
+  });
+  
   app.get("/api/directors/:id", directorsController.getDirectorById);
   app.patch("/api/directors/:id", authController.requireAuth, directorsController.updateDirector);
   app.get("/api/director/profile/current", authController.requireAuth, directorsController.getCurrentUserDirectorProfile);

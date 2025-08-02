@@ -95,6 +95,11 @@ export async function searchDirectors(req: Request, res: Response) {
 
 export async function getDirectorById(req: Request, res: Response) {
   try {
+    // Disable caching to ensure fresh profile data (especially for photo updates)
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
+    res.setHeader("Pragma", "no-cache");
+    res.setHeader("Expires", "0");
+    
     const id = parseInt(req.params.id);
     
     if (isNaN(id)) {
@@ -621,6 +626,11 @@ export async function getDirectorProfileByUserId(req: Request, res: Response) {
  */
 export async function getCurrentUserDirectorProfile(req: Request, res: Response) {
   try {
+    // Disable caching to ensure fresh profile data (especially for photo updates)
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
+    res.setHeader("Pragma", "no-cache");
+    res.setHeader("Expires", "0");
+    
     // Check if user is authenticated
     if (!req.user) {
       return res.status(401).json({ message: 'You must be logged in to perform this action' });

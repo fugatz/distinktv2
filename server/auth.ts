@@ -151,25 +151,14 @@ export function setupAuth(app: Express) {
   
   app.use(session(sessionSettings));
   
-  // DEBUG: Session content inspection middleware
+  // Minimal session debugging - only for critical issues
   app.use((req, res, next) => {
-    // Debug cookie parsing and session lookup
-    console.log(`🍪 Cookie Debug [${req.method} ${req.path}]:`, {
-      rawCookieHeader: req.headers.cookie?.substring(0, 100) + '...',
-      parsedCookies: Object.keys(req.cookies || {}),
-      connectSid: req.cookies?.['connect.sid']?.substring(0, 30) + '...',
-      sessionID: req.sessionID?.substring(0, 30) + '...',
-      sessionExists: !!req.session,
-      sessionEmpty: req.session ? Object.keys(req.session).length === 1 : true
-    });
-    
-    if (req.sessionID && req.session) {
-      console.log(`🔧 Session Content Debug [${req.method} ${req.path}]:`, {
-        sessionId: req.sessionID.substring(0, 20),
-        sessionKeys: Object.keys(req.session),
-        userId: req.session.userId,
-        passportUser: (req.session as any).passport?.user,
-        sessionToString: JSON.stringify(req.session).substring(0, 200) + '...'
+    // Only log for authentication issues, not every request
+    if (req.path.includes('/api/auth') || (req.session?.userId && !req.user && req.path.includes('/api/'))) {
+      console.log(`🔧 Auth Debug [${req.method} ${req.path}]:`, {
+        sessionId: req.sessionID?.substring(0, 20),
+        userId: req.session?.userId,
+        isAuthenticated: req.isAuthenticated?.()
       });
     }
     next();
