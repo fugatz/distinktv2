@@ -85,31 +85,56 @@ export const uploadDirectorPhoto = async (req: Request, res: Response) => {
     console.log(`📋 [UPLOAD] - filename: ${req.file.filename}`);
     console.log(`📋 [UPLOAD] - path: ${req.file.path}`);
     
-    // Verify the file was actually saved to disk
+    // Verify the file was actually saved to disk using environment-aware path resolution
     const fs = await import('fs');
     const path = await import('path');
     const __dirname = path.dirname(new URL(import.meta.url).pathname);
-    const filePath = path.join(__dirname, '../../uploads/photos', req.file.filename);
     
-    console.log(`💾 [UPLOAD] Step 5: Verifying file on disk`);
-    console.log(`💾 [UPLOAD] Expected file path: ${filePath}`);
-    console.log(`💾 [UPLOAD] File exists: ${fs.existsSync(filePath)}`);
+    // Use the same path resolution logic as multer storage and dynamic serving
+    const potentialPaths = [
+      path.join(__dirname, '../../uploads/photos', req.file.filename),  // Development path
+      path.join(process.cwd(), 'uploads/photos', req.file.filename),     // Production path
+      path.join('/app/uploads/photos', req.file.filename),               // Docker/container path
+      path.join('/tmp/uploads/photos', req.file.filename)                // Alternative deployment path
+    ];
     
-    if (fs.existsSync(filePath)) {
+    console.log(`💾 [UPLOAD] Step 5: Verifying file on disk with environment-aware paths`);
+    console.log(`💾 [UPLOAD] Multer saved file to: ${req.file.path}`);
+    console.log(`💾 [UPLOAD] Current working directory: ${process.cwd()}`);
+    console.log(`💾 [UPLOAD] __dirname: ${__dirname}`);
+    
+    let filePath = null;
+    let pathIndex = -1;
+    
+    // Find the first path where the file exists
+    for (let i = 0; i < potentialPaths.length; i++) {
+      console.log(`💾 [UPLOAD] Checking path ${i + 1}: ${potentialPaths[i]}`);
+      if (fs.existsSync(potentialPaths[i])) {
+        filePath = potentialPaths[i];
+        pathIndex = i + 1;
+        break;
+      }
+    }
+    
+    if (filePath) {
       const stats = fs.statSync(filePath);
+      console.log(`✅ [UPLOAD] File found at path ${pathIndex}: ${filePath}`);
       console.log(`💾 [UPLOAD] File size on disk: ${stats.size} bytes`);
       console.log(`💾 [UPLOAD] File created: ${stats.birthtime}`);
       console.log(`💾 [UPLOAD] File modified: ${stats.mtime}`);
     } else {
-      console.error(`❌ [UPLOAD] File upload failed - file not found at: ${filePath}`);
-      console.error(`❌ [UPLOAD] Directory contents:`);
-      try {
-        const dirContents = fs.readdirSync(path.dirname(filePath));
-        console.error(`❌ [UPLOAD] Directory has ${dirContents.length} files:`, dirContents.slice(0, 5));
-      } catch (e) {
-        console.error(`❌ [UPLOAD] Cannot read directory:`, e);
+      console.error(`❌ [UPLOAD] File upload failed - file not found in any checked paths:`);
+      potentialPaths.forEach((p, i) => console.error(`   ${i + 1}. ${p}`));
+      console.error(`❌ [UPLOAD] Multer path was: ${req.file.path}`);
+      
+      // Also check if the file exists at the exact multer path
+      if (fs.existsSync(req.file.path)) {
+        console.log(`✅ [UPLOAD] File found at exact multer path: ${req.file.path}`);
+        filePath = req.file.path;
+      } else {
+        console.error(`❌ [UPLOAD] File not found at multer path either`);
+        return res.status(500).json({ message: 'File upload failed - file not saved to disk' });
       }
-      return res.status(500).json({ message: 'File upload failed - file not saved to disk' });
     }
     
     console.log(`✅ [UPLOAD] File successfully verified on disk`);
