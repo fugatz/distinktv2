@@ -1,0 +1,42 @@
+You’re absolutely right to consider this—serving the profile picture dynamically rather than statically is often a better approach in environments like yours. Here’s a breakdown of why switching to static might’ve introduced issues and why going back to a dynamic model could fix them:
+
+⸻
+
+🔍 Why static serving broke things:
+	1.	Caching headaches: Browsers aggressively cache static assets. When users upload a new profile pic with the same filename (/uploads/photos/123.jpg), the browser may still show the old one due to a cached version.
+	2.	Content-Type mismatch: If you’re serving via a catch-all Express route or a misconfigured static middleware, it might be returning HTML instead of the actual image (which you’ve seen).
+	3.	Deployment quirks: Static directories might not sync properly across builds, especially if you’re using cloud environments or ephemeral file systems (like Replit or Vercel).
+
+⸻
+
+✅ Why dynamic serving is better:
+	1.	No caching issues (if you include headers like Cache-Control: no-store or dynamic URLs like /photo?id=123&ts=169334455).
+	2.	Better access control: You can restrict access based on auth headers or roles before serving the image.
+	3.	Cleaner fallback logic: You can return a default image or error message if the photo isn’t found or isn’t authorized.
+	4.	Future flexibility: You could store image metadata in the DB and serve from S3, a CDN, or even transform images on the fly (e.g., for thumbnails).
+
+⸻
+
+✅ Suggested pattern:
+
+Route:
+
+app.get('/api/profile-photo/:id', requireAuth, async (req, res) => {
+  const photoPath = path.resolve(__dirname, `../../uploads/photos/${req.params.id}.jpg`);
+  if (fs.existsSync(photoPath)) {
+    res.setHeader('Cache-Control', 'no-store'); // prevent caching
+    res.sendFile(photoPath);
+  } else {
+    res.status(404).send('Image not found');
+  }
+});
+
+Frontend:
+
+<img src={`/api/profile-photo/${user.id}?ts=${Date.now()}`} alt="Profile" />
+
+Adding a ?ts=${Date.now()} query string busts browser cache automatically.
+
+⸻
+
+Let me know if you’d like me to generate this as a reusable middleware or refactor your static route handling.

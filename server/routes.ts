@@ -2,6 +2,7 @@ import { Request, Response, Express } from 'express';
 import express from 'express';
 import { storage } from './storage.js';
 import fs from 'fs';
+import path from 'path';
 
 // Utility function for sending errors
 const sendError = (res: any, statusCode: number, message: string, details?: any) => {
@@ -500,6 +501,60 @@ export async function registerRoutes(app: Express): Promise<Server> {
       user: req.user,
       timestamp: new Date().toISOString()
     });
+  });
+
+  // Dynamic profile image serving with cache-busting and proper fallbacks
+  app.get('/api/profile-photo/:userId', async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      console.log(`📸 Dynamic image request for user ${userId}`);
+      
+      // Get user profile to find photo path
+      const user = await storage.getUser(userId);
+      if (!user) {
+        console.log(`❌ User ${userId} not found`);
+        return res.status(404).json({ error: 'User not found' });
+      }
+
+      console.log(`✅ User found: ${user.email}`);
+
+      // Check if user has profile image using the database field name
+      const profileImageUrl = (user as any).profile_image_url;
+      if (!profileImageUrl) {
+        console.log(`❌ No profile_image_url for user ${userId}`);
+        return res.status(404).json({ error: 'No profile image found' });
+      }
+
+      console.log(`✅ Profile image URL found: ${profileImageUrl}`);
+
+      // Build full file path
+      const photoPath = path.resolve(__dirname, `..${profileImageUrl}`);
+      console.log(`📂 Checking file path: ${photoPath}`);
+      console.log(`📂 File exists: ${fs.existsSync(photoPath)}`);
+
+      if (!fs.existsSync(photoPath)) {
+        console.log(`❌ Profile image file not found: ${photoPath}`);
+        return res.status(404).json({ error: 'Profile image file not found' });
+      }
+
+      // Set proper headers for image serving with cache-busting
+      res.setHeader('Content-Type', 'image/jpeg');
+      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+      res.setHeader('Pragma', 'no-cache');
+      res.setHeader('Expires', '0');
+      res.setHeader('Access-Control-Allow-Origin', '*');
+      res.setHeader('Access-Control-Allow-Methods', 'GET, HEAD, OPTIONS');
+      res.setHeader('Content-Disposition', 'inline');
+
+      console.log(`✅ Serving profile photo: ${photoPath}`);
+
+      // Send the file
+      res.sendFile(photoPath);
+      
+    } catch (error) {
+      console.error('❌ Error serving profile photo:', error);
+      res.status(500).json({ error: 'Failed to serve profile image' });
+    }
   });
 
   // Static file serving for uploads handled in server/index.ts
