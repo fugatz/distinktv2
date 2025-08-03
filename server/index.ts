@@ -103,8 +103,14 @@ app.use(cookieParser());
 // ====================
 
 // Apply security headers middleware (production only to avoid conflicts in dev)
+// Skip security headers for /uploads to prevent interference with image serving
 if (process.env.NODE_ENV === "production") {
-  app.use(securityHeaders);
+  app.use((req, res, next) => {
+    if (req.url.startsWith("/uploads/")) {
+      return next(); // Skip security headers for uploads
+    }
+    return securityHeaders(req, res, next);
+  });
 }
 
 // Rate limiting disabled for now - can be re-enabled when needed
@@ -176,8 +182,7 @@ app.use((req, res, next) => {
       "Access-Control-Allow-Headers",
       "Origin, X-Requested-With, Content-Type, Accept",
     );
-    // Prevent execution of uploaded files
-    res.setHeader("X-Content-Type-Options", "nosniff");
+    // Remove nosniff header for uploads to prevent MIME type issues
     res.setHeader("Content-Disposition", "inline");
   }
 
