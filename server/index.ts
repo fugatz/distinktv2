@@ -28,16 +28,6 @@ const app = express();
 
 // Simple static file serving for production
 function serveStatic(app: express.Express) {
-  // Serve uploads directory
-  app.use(
-    "/uploads",
-    express.static(path.resolve(__dirname, "../uploads"), {
-      dotfiles: "deny",
-      index: false,
-      redirect: false,
-    })
-  );
-  
   // Serve built client files
   const clientPath = path.resolve(__dirname, "../dist/public");
   console.log(`📂 Looking for client build at: ${clientPath}`);
@@ -47,8 +37,13 @@ function serveStatic(app: express.Express) {
     // Serve static assets
     app.use(express.static(clientPath, { index: false }));
     
-    // Catch-all for SPA routing (must be last)
-    app.get("*", (req, res) => {
+    // Catch-all for SPA routing (must be last and MUST NOT interfere with /uploads)
+    app.get("*", (req, res, next) => {
+      // Skip SPA fallback for upload requests - let the earlier middleware handle them
+      if (req.path.startsWith("/uploads/") || req.path.startsWith("/api/")) {
+        return next();
+      }
+      
       const indexPath = path.join(clientPath, "index.html");
       console.log(`🏠 Serving SPA fallback for ${req.path}: ${indexPath}`);
       res.sendFile(indexPath);
@@ -56,7 +51,12 @@ function serveStatic(app: express.Express) {
   } else {
     console.warn(`⚠️ Client build directory not found: ${clientPath}`);
     // Fallback route when no build exists - but allow health checks to pass
-    app.get("*", (req, res) => {
+    app.get("*", (req, res, next) => {
+      // Skip for upload and API requests
+      if (req.path.startsWith("/uploads/") || req.path.startsWith("/api/")) {
+        return next();
+      }
+      
       // Allow health check endpoints to work even without client build
       if (req.path === "/health" || req.path === "/") {
         return res.status(200).json({

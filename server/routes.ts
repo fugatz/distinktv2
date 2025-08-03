@@ -3,6 +3,11 @@ import express from 'express';
 import { storage } from './storage.js';
 import fs from 'fs';
 import path from 'path';
+import { fileURLToPath } from 'url';
+
+// Get the directory path for ES modules
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 // Utility function for sending errors
 const sendError = (res: any, statusCode: number, message: string, details?: any) => {
@@ -49,6 +54,70 @@ export async function registerRoutes(app: Express): Promise<any> {
       'Expires': '0'
     });
     res.json({ success: true, message: 'Cache cleared', timestamp: Date.now() });
+  });
+
+  // Dynamic photo serving endpoint for production mode
+  app.get('/uploads/photos/:filename', (req, res) => {
+    const filename = req.params.filename;
+    const photoPath = path.join(__dirname, '../uploads/photos', filename);
+    
+    console.log(`📸 Dynamic photo request: ${filename}`);
+    console.log(`📸 Photo path: ${photoPath}`);
+    console.log(`📸 File exists: ${fs.existsSync(photoPath)}`);
+    
+    // Check if file exists
+    if (!fs.existsSync(photoPath)) {
+      console.log(`❌ Photo not found: ${photoPath}`);
+      return res.status(404).json({ error: 'Photo not found' });
+    }
+
+    // Set proper headers for images
+    const ext = path.extname(filename).toLowerCase();
+    let contentType = 'image/jpeg'; // default
+    
+    if (ext === '.png') contentType = 'image/png';
+    else if (ext === '.gif') contentType = 'image/gif';
+    else if (ext === '.webp') contentType = 'image/webp';
+    
+    res.setHeader('Content-Type', contentType);
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+    
+    console.log(`✅ Serving photo: ${filename} with type: ${contentType}`);
+    res.sendFile(photoPath);
+  });
+
+  // Dynamic portfolio image serving endpoint for production mode
+  app.get('/uploads/portfolio/:filename', (req, res) => {
+    const filename = req.params.filename;
+    const imagePath = path.join(__dirname, '../uploads/portfolio', filename);
+    
+    console.log(`🖼️ Dynamic portfolio image request: ${filename}`);
+    console.log(`🖼️ Image path: ${imagePath}`);
+    console.log(`🖼️ File exists: ${fs.existsSync(imagePath)}`);
+    
+    // Check if file exists
+    if (!fs.existsSync(imagePath)) {
+      console.log(`❌ Portfolio image not found: ${imagePath}`);
+      return res.status(404).json({ error: 'Portfolio image not found' });
+    }
+
+    // Set proper headers for images
+    const ext = path.extname(filename).toLowerCase();
+    let contentType = 'image/jpeg'; // default
+    
+    if (ext === '.png') contentType = 'image/png';
+    else if (ext === '.gif') contentType = 'image/gif';
+    else if (ext === '.webp') contentType = 'image/webp';
+    
+    res.setHeader('Content-Type', contentType);
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+    
+    console.log(`✅ Serving portfolio image: ${filename} with type: ${contentType}`);
+    res.sendFile(imagePath);
   });
 
   // Test email endpoint - Add early in routes for priority
