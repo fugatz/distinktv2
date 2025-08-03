@@ -9,12 +9,12 @@ if (!BOLDSIGN_API_KEY) {
 const documentApi = new DocumentApi();
 documentApi.setApiKey(BOLDSIGN_API_KEY);
 
-// Template IDs for different agreement types
+// Template IDs for different agreement types - loaded from environment for security
 const TEMPLATE_IDS = {
-  TALENT: "6225f0b2-01c8-45a0-9721-4165cc700011", // Directors & Editors
-  CREATOR: "cdba9b15-5141-4a47-8bbc-cfe7d4fc3c38", // Creators (2 signers: Creator & Agency)
-  PHOTOGRAPHER: "13f09899-f82f-4dff-bfad-9f5cf32e3f86", // Photographers (1 signer: Talent)
-  CLIENT: "f7755aff-c142-48df-b639-52fa01d5670d",
+  TALENT: process.env.BOLDSIGN_TALENT_TEMPLATE_ID || "6225f0b2-01c8-45a0-9721-4165cc700011",
+  CREATOR: process.env.BOLDSIGN_CREATOR_TEMPLATE_ID || "cdba9b15-5141-4a47-8bbc-cfe7d4fc3c38", 
+  PHOTOGRAPHER: process.env.BOLDSIGN_PHOTOGRAPHER_TEMPLATE_ID || "13f09899-f82f-4dff-bfad-9f5cf32e3f86",
+  CLIENT: process.env.BOLDSIGN_CLIENT_TEMPLATE_ID || "f7755aff-c142-48df-b639-52fa01d5670d",
 };
 
 interface EmbeddedSigningRequest {
@@ -73,9 +73,9 @@ export async function createMultiRoleEmbeddedSigningUrl(
     // Create the form object for BoldSign with only valid SDK properties
     const form = new SendForSignFromTemplateForm();
     form.roles = roles;
-    form.redirectUrl = request.redirectUrl;
+    // Note: redirectUrl is handled separately in getEmbeddedSignLink
 
-    console.log("BoldSign form:", JSON.stringify(form, null, 2));
+    console.log("BoldSign form created with", roles.length, "roles");
 
     // Initialize TemplateApi for sending using template
     const sendTemplateApi = new TemplateApi();
@@ -83,7 +83,7 @@ export async function createMultiRoleEmbeddedSigningUrl(
     
     // Use the correct method signature: templateId, form object
     const result = await sendTemplateApi.sendUsingTemplate(request.templateId, form);
-    console.log("BoldSign sendUsingTemplate result:", result);
+    console.log("BoldSign document created successfully, ID:", result.documentId);
 
     if (!result.documentId) {
       throw new Error("No documentId returned from BoldSign");
@@ -95,12 +95,13 @@ export async function createMultiRoleEmbeddedSigningUrl(
       throw new Error("Missing signer email for embedded sign link");
     }
 
-    console.log("Getting embedded sign link for:", firstSignerEmail);
+    console.log("Getting embedded sign link for first signer");
     const linkResult = await documentApi.getEmbeddedSignLink(
       result.documentId,
       firstSignerEmail,
+      request.redirectUrl
     );
-    console.log("BoldSign getEmbeddedSignLink result:", linkResult);
+    console.log("BoldSign embedded sign link generated successfully");
     
     if (!linkResult.signLink) {
       throw new Error("No signLink returned from BoldSign");
@@ -112,8 +113,11 @@ export async function createMultiRoleEmbeddedSigningUrl(
       documentId: result.documentId,
     };
   } catch (error) {
-    console.error("BoldSign multi-role signing error:", error);
-    console.error("Error details:", error.response?.data || error);
+    console.error("BoldSign multi-role signing error:", error.message);
+    // Log error details only in development
+    if (process.env.NODE_ENV === 'development') {
+      console.error("Error details:", error.response?.data || error);
+    }
     return {
       success: false,
       error:
@@ -135,7 +139,7 @@ export async function createAndGetEmbeddedSignLink({
     // Create the form object for BoldSign with only valid SDK properties
     const form = new SendForSignFromTemplateForm();
     form.roles = [createRole(1, signerName, signerEmail, signerRole)];
-    form.redirectUrl = redirectUrl;
+    // Note: redirectUrl is handled in getEmbeddedSignLink
 
     // Initialize TemplateApi for sending using template
     const sendTemplateApi = new TemplateApi();
@@ -150,6 +154,7 @@ export async function createAndGetEmbeddedSignLink({
     const linkResult = await documentApi.getEmbeddedSignLink(
       result.documentId,
       signerEmail,
+      redirectUrl
     );
     if (!linkResult.signLink) {
       throw new Error("No signLink returned from BoldSign");
@@ -222,10 +227,10 @@ export async function createPhotographerAgreementSigningUrl(
   try {
     console.log("Creating photographer agreement with minimal parameters...");
     
-    // Create minimal form for photographer template (no message, no title)
+    // Create minimal form for photographer template
     const form = new SendForSignFromTemplateForm();
     form.roles = [createRole(1, name, email, "Talent")];
-    form.redirectUrl = "https://distinkt.co/photographer/dashboard?agreement=completed";
+    // Note: redirectUrl is handled in getEmbeddedSignLink
 
     // Initialize TemplateApi for sending using template
     const sendTemplateApi = new TemplateApi();
@@ -244,11 +249,11 @@ export async function createPhotographerAgreementSigningUrl(
     console.log("Document created successfully:", result.documentId);
 
     // Get embedded signing link
-    const linkResult = await documentApi.getEmbeddedSignLink({
-      documentId: result.documentId,
-      signerEmail: email,
-      redirectUrl: "https://distinkt.co/photographer/dashboard?agreement=completed",
-    });
+    const linkResult = await documentApi.getEmbeddedSignLink(
+      result.documentId,
+      email,
+      "https://distinkt.co/photographer/dashboard?agreement=completed"
+    );
 
     if (!linkResult.signLink) {
       throw new Error("No signLink returned from BoldSign");
