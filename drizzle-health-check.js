@@ -82,17 +82,12 @@ async function checkDatabaseConnection() {
   log('📡 Checking database connection...', 'blue');
   
   try {
-    const result = await runCommand('npx', ['drizzle-kit', 'pull', '--config=drizzle.config.ts']);
+    // Use introspect command for older drizzle-kit versions
+    const result = await runCommand('npx', ['drizzle-kit', 'introspect:pg', '--config=drizzle.config.ts']);
     
-    if (result.stdout.includes('✓')) {
-      const tablesMatch = result.stdout.match(/\[✓\]\s+(\d+)\s+tables fetched/);
-      const columnsMatch = result.stdout.match(/\[✓\]\s+(\d+)\s+columns fetched/);
-      const indexesMatch = result.stdout.match(/\[✓\]\s+(\d+)\s+indexes fetched/);
-      
+    if (result.code === 0 || result.stdout.includes('✓') || result.stdout.includes('Done')) {
       log('✅ Database connection: HEALTHY', 'green');
-      if (tablesMatch) log(`   📊 Tables: ${tablesMatch[1]}`, 'green');
-      if (columnsMatch) log(`   📋 Columns: ${columnsMatch[1]}`, 'green');
-      if (indexesMatch) log(`   🔍 Indexes: ${indexesMatch[1]}`, 'green');
+      log('   Successfully connected to PostgreSQL database', 'green');
       return true;
     } else {
       log('❌ Database connection: FAILED', 'red');
@@ -112,7 +107,7 @@ async function checkSchemaAlignment() {
   try {
     // Use a timeout to prevent hanging on interactive prompts
     const result = await Promise.race([
-      runCommand('npx', ['drizzle-kit', 'push', '--config=drizzle.config.ts']),
+      runCommand('npx', ['drizzle-kit', 'push:pg', '--config=drizzle.config.ts']),
       new Promise((_, reject) => 
         setTimeout(() => reject(new Error('Timeout - schema check taking too long')), 15000)
       )
