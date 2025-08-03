@@ -780,13 +780,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   };
 
   // Profile image upload routes for all talent types
-  app.post("/api/directors/:id/profile-image", authController.requireAuth, validateUploadAuth, profileImageUpload.single('profileImage'), uploadProfileImage);
+  app.post("/api/directors/:id/profile-image", authController.requireAuth, validateUploadAuth, profileImageUpload, uploadProfileImage);
   app.delete("/api/directors/:id/profile-image", authController.requireAuth, removeProfileImage);
-  app.post("/api/photographers/:id/profile-image", authController.requireAuth, validateUploadAuth, profileImageUpload.single('profileImage'), uploadProfileImage);
+  app.post("/api/photographers/:id/profile-image", authController.requireAuth, validateUploadAuth, profileImageUpload, uploadProfileImage);
   app.delete("/api/photographers/:id/profile-image", authController.requireAuth, removeProfileImage);
-  app.post("/api/editors/:id/profile-image", authController.requireAuth, validateUploadAuth, profileImageUpload.single('profileImage'), uploadProfileImage);
+  app.post("/api/editors/:id/profile-image", authController.requireAuth, validateUploadAuth, profileImageUpload, uploadProfileImage);
   app.delete("/api/editors/:id/profile-image", authController.requireAuth, removeProfileImage);
-  app.post("/api/creators/:id/profile-image", authController.requireAuth, validateUploadAuth, profileImageUpload.single('profileImage'), uploadProfileImage);
+  app.post("/api/creators/:id/profile-image", authController.requireAuth, validateUploadAuth, profileImageUpload, uploadProfileImage);
   app.delete("/api/creators/:id/profile-image", authController.requireAuth, removeProfileImage);
   
   // Director signature status route
