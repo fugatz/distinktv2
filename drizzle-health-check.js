@@ -176,9 +176,8 @@ async function checkEnvironmentVariables() {
     return false;
   } else {
     log('✅ DATABASE_URL: CONFIGURED', 'green');
-    // Mask the connection string for security
-    const maskedUrl = dbUrl.replace(/([^:]+:\/\/[^:]+:)[^@]+(@.+)/, '$1***$2');
-    log(`   Connection: ${maskedUrl}`, 'green');
+    // Don't log connection details for security
+    log('   Using Replit PostgreSQL service', 'green');
     return true;
   }
 }
