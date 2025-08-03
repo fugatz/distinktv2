@@ -183,7 +183,7 @@ export default function RoleSelection() {
                 onClick={() => handleRoleSelect(role.id)}
               >
                 <Card 
-                  className={`cursor-pointer transition-all duration-200 border-2 ${
+                  className={`cursor-pointer transition-all duration-200 border-2 h-full flex flex-col ${
                     isSelected 
                       ? 'border-sage-500 bg-sage-50 shadow-md' 
                       : 'border-gray-200'
@@ -205,8 +205,8 @@ export default function RoleSelection() {
                     <CardTitle className="text-lg mb-1">{role.title}</CardTitle>
                     <CardDescription className="text-xs">{role.description}</CardDescription>
                   </CardHeader>
-                  <CardContent className="pt-0">
-                    <ul className="space-y-1">
+                  <CardContent className="pt-0 flex-1 flex flex-col justify-start">
+                    <ul className="space-y-1 flex-1">
                       {role.features.map((feature, index) => (
                         <li key={index} className="flex items-start text-xs text-gray-600">
                           <CheckCircle className="w-3 h-3 text-sage-500 mr-1.5 mt-0.5 flex-shrink-0" />
