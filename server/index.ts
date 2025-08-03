@@ -418,7 +418,7 @@ if (process.env.NODE_ENV === "development") {
       }
     });
 
-    server.listen(port, "0.0.0.0", () => {
+    server.listen(port, () => {
       log(
         `✅ Server running on port ${port} in ${process.env.NODE_ENV || "development"} mode`,
       );
