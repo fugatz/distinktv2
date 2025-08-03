@@ -129,14 +129,14 @@ export async function register(req: Request, res: Response) {
         // Set user session and use Passport login for consistency
         req.login(updatedUser as any, (loginErr) => {
           if (loginErr) {
-            console.error("❌ Login error for reactivated user:", loginErr);
+            console.error("❌ Login error for reactivated user: [ERROR_DETAILS_REDACTED]");
             return res.status(500).json({ message: "Authentication failed" });
           }
           
           // Force session save for PostgreSQL persistence
           req.session.save(async (saveErr) => {
             if (saveErr) {
-              console.error("❌ Session save error for reactivated user:", saveErr);
+              console.error("❌ Session save error for reactivated user: [ERROR_DETAILS_REDACTED]");
               return res.status(500).json({ message: "Session save failed" });
             }
             
@@ -150,16 +150,16 @@ export async function register(req: Request, res: Response) {
                 const profileRes = {
                   status: () => ({ 
                     json: (data: any) => {
-                      console.log(`Director profile created or found for reactivated user ${updatedUser.id}:`, data);
+                      console.log(`Director profile created or found for reactivated user: [USER_DATA_REDACTED]`);
                     } 
                   })
                 } as unknown as Response;
                 
                 // Initialize the director profile
                 await initDirectorProfile(profileReq, profileRes);
-                console.log(`Director profile initialization complete for reactivated user ${updatedUser.id}`);
+                console.log(`Director profile initialization complete for reactivated user`);
               } catch (profileError) {
-                console.error(`Failed to create director profile for reactivated user ${updatedUser.id}:`, profileError);
+                console.error(`Failed to create director profile for reactivated user: [ERROR_DETAILS_REDACTED]`);
                 // We don't fail the reactivation if profile creation fails, just log it
               }
             }

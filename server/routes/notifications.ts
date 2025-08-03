@@ -4,7 +4,7 @@ import { oneSignalService } from '../services/onesignal-fixed';
 import { availabilityNotificationService } from '../services/availability-notifications-fixed';
 import { db } from '../db';
 import { users, notificationPreferences } from '../../shared/schema';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 
 const router = Router();
 
@@ -25,10 +25,10 @@ router.post('/test', async (req, res) => {
     const { title, message, url, email } = req.body;
 
     console.log('📧 Sending test email notification:', {
-      userId,
+      userId: '[USER_ID_REDACTED]',
       title: title || 'Test Notification',
-      message: (message || 'This is a test notification from Distinkt.co').substring(0, 50) + '...',
-      email
+      message: '[MESSAGE_REDACTED_FOR_SECURITY]',
+      email: '[EMAIL_REDACTED]'
     });
 
     // Get user email if not provided
@@ -82,7 +82,7 @@ router.post('/test', async (req, res) => {
             </div>
             <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;">
             <p style="color: #666; font-size: 14px;">This is a test email from your talent management platform.</p>
-            <p style="color: #666; font-size: 14px;">Sent to: ${targetEmail}</p>
+            <p style="color: #666; font-size: 14px;">Sent to: [EMAIL_PROTECTED]</p>
             <p style="color: #666; font-size: 14px;">Time: ${new Date().toLocaleString()}</p>
           </div>
         `,
@@ -301,12 +301,10 @@ router.post('/player', requireAuth, async (req, res) => {
     }
 
     // Store player ID in user record for OneSignal integration
-    await db
-      .update(users)
-      .set({ 
-        onesignalPlayerIds: [playerId] // Store as array
-      })
-      .where(eq(users.id, userId));
+    // Only update OneSignal fields to avoid schema conflicts
+    await db.execute(
+      sql`UPDATE users SET onesignal_player_ids = ${JSON.stringify([playerId])} WHERE id = ${userId}`
+    );
 
     res.json({
       success: true,
@@ -338,10 +336,9 @@ router.delete('/player/:playerId', requireAuth, async (req, res) => {
       
     if (user && user.onesignalPlayerIds) {
       const updatedIds = user.onesignalPlayerIds.filter(id => id !== playerId);
-      await db
-        .update(users)
-        .set({ onesignalPlayerIds: updatedIds })
-        .where(eq(users.id, userId));
+      await db.execute(
+        sql`UPDATE users SET onesignal_player_ids = ${JSON.stringify(updatedIds)} WHERE id = ${userId}`
+      );
     }
 
     res.json({
@@ -370,11 +367,10 @@ router.post('/external-id', requireAuth, async (req, res) => {
       return res.status(400).json({ error: 'externalId is required' });
     }
 
-    // Store external ID in user record
-    await db
-      .update(users)
-      .set({ onesignalExternalId: externalId })
-      .where(eq(users.id, userId));
+    // Store external ID in user record using raw SQL to avoid schema conflicts
+    await db.execute(
+      sql`UPDATE users SET onesignal_external_id = ${externalId} WHERE id = ${userId}`
+    );
 
     res.json({
       success: true,
@@ -429,7 +425,7 @@ router.get('/preferences', requireAuth, async (req, res) => {
       pushEnabled: preferences.pushEnabled,
       emailEnabled: preferences.emailEnabled,
       smsEnabled: preferences.smsEnabled,
-      inAppEnabled: preferences.inAppEnabled || preferences.in_app_enabled, // Handle both cases
+      inAppEnabled: preferences.inAppEnabled, // Use correct field name
       projectInvitationsEnabled: preferences.projectInvitationsEnabled,
       availabilityRequestsEnabled: preferences.availabilityRequestsEnabled,
       projectAwardsEnabled: preferences.projectAwardsEnabled,
