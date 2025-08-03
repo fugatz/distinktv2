@@ -105,12 +105,29 @@ export function VideoPlayer({
     }
   }, [url, embedCode, iframelyKey, autoplay, muted, controls]);
 
-  // Handle embed code injection with security checks
+  // Handle embed code injection with enhanced security
   React.useEffect(() => {
     if (provider === 'tiktok-iframely' && processedEmbed && embedContainerRef.current) {
       console.log('Injecting sanitized Iframely embed HTML');
-      // Use sanitized HTML instead of direct innerHTML
-      embedContainerRef.current.innerHTML = processedEmbed;
+      
+      // Additional security: Clear container first
+      embedContainerRef.current.innerHTML = '';
+      
+      // Create a temporary container to parse the sanitized HTML safely
+      const tempDiv = document.createElement('div');
+      tempDiv.innerHTML = processedEmbed;
+      
+      // Only append iframe elements (additional filtering)
+      const iframes = tempDiv.querySelectorAll('iframe');
+      iframes.forEach(iframe => {
+        // Validate iframe src before appending
+        const src = iframe.getAttribute('src');
+        if (src && (src.includes('iframe.ly') || src.includes('cdn.iframe.ly'))) {
+          // Clone and append the validated iframe
+          const clonedIframe = iframe.cloneNode(true) as HTMLIFrameElement;
+          embedContainerRef.current?.appendChild(clonedIframe);
+        }
+      });
       
       // Load Iframely script if not already loaded (with integrity check)
       if (!document.querySelector('script[src*="iframe.ly/embed.js"]')) {
