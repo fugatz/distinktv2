@@ -221,14 +221,11 @@ export default function OneSignalAdvancedFeatures() {
   return (
     <AdminLayout title="OneSignal Advanced Features">
       <div className="space-y-6">
-        {/* Header */}
+        {/* Status Badges */}
         <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-3xl font-bold">OneSignal Advanced Features</h1>
-            <p className="text-muted-foreground mt-2">
-              Explore all the advanced capabilities of the React OneSignal package
-            </p>
-          </div>
+          <p className="text-muted-foreground">
+            Explore all the advanced capabilities of the React OneSignal package
+          </p>
           <div className="flex items-center gap-4">
             <Badge variant={isInitialized ? "default" : "secondary"}>
               {isInitialized ? 'React Package Ready' : 'Not Connected'}
