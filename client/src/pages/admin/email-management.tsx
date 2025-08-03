@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
+import { Separator } from "@/components/ui/separator";
 import AdminLayout from "@/components/admin/layout";
 import { Mail, Send, Users, BarChart3, Settings, AlertCircle, CheckCircle2, Loader2, Wifi } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -28,6 +30,23 @@ export default function AdminEmailManagement() {
     message: 'This is a test email using the modern OneSignal React integration to verify our notification system is working correctly.'
   });
   const [isLoading, setIsLoading] = useState(false);
+
+  // Email notification settings
+  const [emailSettings, setEmailSettings] = useState({
+    enableEmails: true,
+    welcomeEmailEnabled: true,
+    matchNotificationsEnabled: true,
+    projectUpdatesEnabled: true,
+    newsletterEnabled: true,
+    emailFooter: "© 2023 Distinkt.co - All rights reserved."
+  });
+
+  const handleEmailSettingChange = (field: string, value: any) => {
+    setEmailSettings(prev => ({
+      ...prev,
+      [field]: value
+    }));
+  };
 
   const sendTestEmail = async () => {
     if (!isInitialized) {
@@ -109,15 +128,15 @@ export default function AdminEmailManagement() {
         )}
 
         {/* Main Content */}
-        <Tabs defaultValue="email-testing" className="space-y-6">
+        <Tabs defaultValue="notifications" className="space-y-6">
           <TabsList className="grid w-full grid-cols-4">
+            <TabsTrigger value="notifications" className="flex items-center gap-2">
+              <Mail className="h-4 w-4" />
+              Email Settings
+            </TabsTrigger>
             <TabsTrigger value="email-testing" className="flex items-center gap-2">
               <Send className="h-4 w-4" />
               Email Testing
-            </TabsTrigger>
-            <TabsTrigger value="notifications" className="flex items-center gap-2">
-              <Mail className="h-4 w-4" />
-              Notifications
             </TabsTrigger>
             <TabsTrigger value="analytics" className="flex items-center gap-2">
               <BarChart3 className="h-4 w-4" />
@@ -201,17 +220,115 @@ export default function AdminEmailManagement() {
             </Alert>
           </TabsContent>
 
-          {/* Notifications Tab */}
+          {/* Email Settings Tab */}
           <TabsContent value="notifications" className="space-y-6">
             <Card>
               <CardHeader>
-                <CardTitle>Notification Templates</CardTitle>
-                <CardDescription>Manage email notification templates</CardDescription>
+                <CardTitle>Email Notifications</CardTitle>
+                <CardDescription>
+                  Configure email settings and notifications.
+                </CardDescription>
               </CardHeader>
-              <CardContent>
-                <div className="text-center py-8 text-muted-foreground">
-                  Notification template management will be implemented here
+              <CardContent className="space-y-4">
+                <div className="flex items-center space-x-2">
+                  <Switch 
+                    id="enableEmails"
+                    checked={emailSettings.enableEmails}
+                    onCheckedChange={(checked) => handleEmailSettingChange('enableEmails', checked)}
+                  />
+                  <Label htmlFor="enableEmails">Enable Email Notifications</Label>
                 </div>
+                
+                <Separator />
+                
+                <div className="space-y-3">
+                  <div className="flex items-center space-x-2">
+                    <Switch 
+                      id="welcomeEmailEnabled"
+                      disabled={!emailSettings.enableEmails}
+                      checked={emailSettings.welcomeEmailEnabled}
+                      onCheckedChange={(checked) => handleEmailSettingChange('welcomeEmailEnabled', checked)}
+                    />
+                    <Label htmlFor="welcomeEmailEnabled">Welcome Emails</Label>
+                  </div>
+                  
+                  <div className="flex items-center space-x-2">
+                    <Switch 
+                      id="matchNotificationsEnabled"
+                      disabled={!emailSettings.enableEmails}
+                      checked={emailSettings.matchNotificationsEnabled}
+                      onCheckedChange={(checked) => handleEmailSettingChange('matchNotificationsEnabled', checked)}
+                    />
+                    <Label htmlFor="matchNotificationsEnabled">Match Notifications</Label>
+                  </div>
+                  
+                  <div className="flex items-center space-x-2">
+                    <Switch 
+                      id="projectUpdatesEnabled"
+                      disabled={!emailSettings.enableEmails}
+                      checked={emailSettings.projectUpdatesEnabled}
+                      onCheckedChange={(checked) => handleEmailSettingChange('projectUpdatesEnabled', checked)}
+                    />
+                    <Label htmlFor="projectUpdatesEnabled">Project Updates</Label>
+                  </div>
+                  
+                  <div className="flex items-center space-x-2">
+                    <Switch 
+                      id="newsletterEnabled"
+                      disabled={!emailSettings.enableEmails}
+                      checked={emailSettings.newsletterEnabled}
+                      onCheckedChange={(checked) => handleEmailSettingChange('newsletterEnabled', checked)}
+                    />
+                    <Label htmlFor="newsletterEnabled">Newsletter</Label>
+                  </div>
+                </div>
+                
+                <Separator />
+                
+                <div className="space-y-2">
+                  <Label htmlFor="emailFooter">Email Footer Text</Label>
+                  <Textarea 
+                    id="emailFooter"
+                    disabled={!emailSettings.enableEmails}
+                    value={emailSettings.emailFooter}
+                    onChange={(e) => handleEmailSettingChange('emailFooter', e.target.value)}
+                  />
+                </div>
+
+                <Separator />
+
+                <div className="space-y-4">
+                  <h3 className="font-medium">Test Email via OneSignal</h3>
+                  <Button
+                    onClick={async () => {
+                      try {
+                        const response = await fetch('/api/test/email', { method: 'POST' });
+                        const result = await response.json();
+                        toast({
+                          title: result.success ? "Email Sent Successfully" : "Email Failed",
+                          description: result.message,
+                          variant: result.success ? "default" : "destructive"
+                        });
+                      } catch (error) {
+                        toast({
+                          title: "Test Failed",
+                          description: "Failed to send test email",
+                          variant: "destructive"
+                        });
+                      }
+                    }}
+                  >
+                    Send Test Email to gibbin@gmail.com
+                  </Button>
+                </div>
+
+                <Alert>
+                  <CheckCircle2 className="h-4 w-4" />
+                  <AlertDescription>
+                    Email notifications are powered by OneSignal with professional HTML templates, 
+                    multi-channel delivery, and comprehensive analytics tracking.
+                  </AlertDescription>
+                </Alert>
               </CardContent>
             </Card>
           </TabsContent>

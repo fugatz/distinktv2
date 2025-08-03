@@ -60,14 +60,7 @@ export default function AdminSettingsPage() {
       allowCustomMatching: true,
       prioritizeCuratorTags: true
     },
-    email: {
-      enableEmails: true,
-      welcomeEmailEnabled: true,
-      matchNotificationsEnabled: true,
-      projectUpdatesEnabled: true,
-      newsletterEnabled: true,
-      emailFooter: "© 2023 Distinkt.co - All rights reserved."
-    },
+
     security: {
       requireEmailVerification: true,
       twoFactorAuthEnabled: false,
