@@ -38,7 +38,7 @@ export default function AboutPage() {
                   </p>
                   
                   <p className="text-lg leading-relaxed">
-                    At Distinkt.co, we bring decades of high-level experience into the AI era—connecting bold brands with exceptional Creative Partners. Directors, photographers, editors, creators. All curated. No hype. Just story.
+                    At Distinkt.co, we bring decades of high-level experience into the AI era—connecting bold brands with exceptional Creative Partners. directors, photographers, editors, creators. All curated. No hype. Just story.
                   </p>
                 </div>
               </div>
