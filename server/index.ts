@@ -330,12 +330,16 @@ if (process.env.NODE_ENV === "development") {
     });
 
     // Setup client serving (Vite in dev, static in prod)
-    if (app.get("env") === "development") {
+    // Temporarily force production mode to bypass Vite compilation issues
+    const forceProductionMode = true; // TODO: Remove this temporary fix once Vite issues are resolved
+    
+    if (app.get("env") === "development" && !forceProductionMode) {
       await setupVite(app, server as any);
       
       // Uploads are already served by middleware registered before Vite setup
     } else {
       // Production: serve static files before error handlers
+      console.log("🏭 Running in production mode - serving built static files");
       serveStatic(app);
     }
 
@@ -423,7 +427,7 @@ if (process.env.NODE_ENV === "development") {
       }
     });
 
-    server.listen(port, () => {
+    server.listen(port, "0.0.0.0", () => {
       log(
         `✅ Server running on port ${port} in ${process.env.NODE_ENV || "development"} mode`,
       );

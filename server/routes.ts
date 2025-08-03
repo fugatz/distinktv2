@@ -31,7 +31,7 @@ import { photoUpload, portfolioImageUpload } from './services/uploads.js';
 import { uploadDirectorPhoto } from './controllers/uploads.js';
 import { profileImageUpload, uploadProfileImage, removeProfileImage } from './controllers/profileImageController.js';
 
-export async function registerRoutes(app: Express): Promise<Server> {
+export async function registerRoutes(app: Express): Promise<any> {
   // Use the existing storage instance instead of creating a new one
   
   // Add API route prioritization middleware
