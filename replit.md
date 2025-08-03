@@ -22,6 +22,8 @@ Distinkt.co is an AI-powered platform connecting clients with creative talent (d
 - **VITE MIDDLEWARE ORDER COMPLETELY RESOLVED (August 2, 2025)**: Fixed the root cause of upload serving issues by repositioning /uploads static middleware in vite.ts before the catch-all route. This prevents Vite from intercepting upload requests with HTML fallbacks. HTTP 200 responses confirmed with proper Content-Type headers (image/jpeg) and actual file content. All LSP errors cleared, ensuring stable deployment pipeline.
 - **DEPLOYMENT ISSUES FULLY RESOLVED (August 2, 2025)**: Fixed all deployment health check failures by: (1) Corrected client build path from `../client/dist` to `../dist/public` to match vite config output, (2) Added production health check endpoints at `/health` and root `/` for deployment monitoring, (3) Updated SPA routing fallback to allow health checks even when client build is missing, (4) Fixed server listen call TypeScript error by using correct HTTP server signature, (5) Successfully built client assets to proper directory structure. All deployment prerequisites now met with working health checks and proper static file serving.
 - **ES MODULE DEPLOYMENT CONFIGURATION FIXED (August 3, 2025)**: Resolved __dirname error in ES module deployment by ensuring proper polyfill implementation throughout codebase. All TypeScript files correctly use `fileURLToPath(import.meta.url)` and `path.dirname(__filename)` pattern for ES module compatibility. Build process successfully generates dist/index.js with proper ES module format. Production server tested and confirmed running without __dirname errors on alternate port with full health check functionality.
+- **VITE CONFIGURATION ARCHITECTURE OVERHAUL (August 3, 2025)**: Completely restructured Vite configuration to resolve circular dependency and import issues. Moved misnamed `vite.config.ts` (containing server setup code) to `server/server-vite-middleware.ts`. Created proper Vite configuration with async defineConfig function, Replit-specific plugins (@replit/vite-plugin-runtime-error-modal, @replit/vite-plugin-cartographer), and correct ES module compatibility using `import.meta.dirname`. Build process now outputs to `dist/public/` directory structure matching server expectations. Resolved security header interference with image serving by removing `X-Content-Type-Options: nosniff` from uploads middleware and implementing conditional security headers that skip `/uploads/` paths in production.
+- **IMAGE SERVING OPTIMIZATION COMPLETE (August 3, 2025)**: Fixed all remaining image serving issues by properly ordering middleware and removing header conflicts. Images now serve with clean `Content-Type: image/jpeg` headers without `X-Content-Type-Options: nosniff` interference. Production build generates optimized assets (2.9MB main bundle) with proper chunking and cache-busting. Upload system fully functional with atomic transactions preventing database/file mismatches.
 
 ## User Preferences
 Preferred communication style: Simple, everyday language.
@@ -32,15 +34,18 @@ The platform follows a multi-role architecture, standardizing processes and AI m
 
 ### Frontend Architecture
 - **Framework**: React 18 with TypeScript
-- **Build Tool**: Vite for fast development and optimized builds
+- **Build Tool**: Vite with Replit-optimized configuration, async defineConfig, and production build output to `dist/public/`
+- **Development Tools**: Replit-specific plugins including runtime error overlay and cartographer for enhanced development experience
 - **Styling**: Tailwind CSS with shadcn/ui for consistent UI components
 - **State Management**: React Query for server state management and caching
 - **Form Handling**: React Hook Form with Zod validation
 - **Interactive Elements**: Custom WebGL animations (AILoadingOrbWebGL, AILoadingModal) for loading states, enhanced animated tabs, and interactive world map for location preferences.
 
 ### Backend Architecture
-- **Technology Stack**: Node.js/Express with TypeScript
+- **Technology Stack**: Node.js/Express with TypeScript and ES module compatibility
 - **Authentication**: Production-grade session-based authentication with PostgreSQL persistence, multi-provider OAuth support (Google, Apple), bcrypt password security, and comprehensive role-based access control.
+- **File Serving**: Optimized static file serving with proper MIME types, conditional security headers, and atomic upload transactions
+- **Security**: Production-grade security headers with conditional application (skipping `/uploads/` paths), CORS configuration, and CSP policies for external service integration
 - **API Design**: RESTful API with structured input/output leveraging GPT-4.1's JSON schema support.
 - **ORM**: Drizzle ORM for type-safe database operations and schema management.
 - **AI Integration**: OpenAI GPT-4.1 for intelligent matching, brief analysis, and document processing.
