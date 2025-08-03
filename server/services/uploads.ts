@@ -9,7 +9,30 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 // Create uploads directory in project root for proper static serving
-const uploadsDir = path.join(__dirname, '../../uploads');
+// Use environment-aware path resolution for different deployment environments
+const getUploadsDir = () => {
+  const potentialPaths = [
+    path.join(__dirname, '../../uploads'),    // Development path
+    path.join(process.cwd(), 'uploads'),      // Production path (current working directory)
+    path.join('/app/uploads'),                // Docker/container path
+    path.join('/tmp/uploads')                 // Alternative deployment path
+  ];
+  
+  // Find existing uploads directory or use the first option for creation
+  for (const uploadPath of potentialPaths) {
+    if (fs.existsSync(uploadPath)) {
+      console.log(`📂 Using existing uploads directory: ${uploadPath}`);
+      return uploadPath;
+    }
+  }
+  
+  // If none exist, use process.cwd() for production compatibility
+  const defaultPath = path.join(process.cwd(), 'uploads');
+  console.log(`📂 Creating new uploads directory: ${defaultPath}`);
+  return defaultPath;
+};
+
+const uploadsDir = getUploadsDir();
 const photosDir = path.join(uploadsDir, 'photos');
 const portfolioDir = path.join(uploadsDir, 'portfolio');
 

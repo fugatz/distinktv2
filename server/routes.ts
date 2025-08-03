@@ -59,17 +59,43 @@ export async function registerRoutes(app: Express): Promise<any> {
   // Dynamic photo serving endpoint for production mode
   app.get('/uploads/photos/:filename', (req, res) => {
     const filename = req.params.filename;
-    const photoPath = path.join(__dirname, '../uploads/photos', filename);
+    
+    // Try multiple potential paths for different deployment environments
+    const potentialPaths = [
+      path.join(__dirname, '../uploads/photos', filename),  // Development path
+      path.join(process.cwd(), 'uploads/photos', filename), // Production path (current working directory)
+      path.join('/app/uploads/photos', filename),           // Docker/container path
+      path.join('/tmp/uploads/photos', filename)            // Alternative deployment path
+    ];
     
     console.log(`📸 Dynamic photo request: ${filename}`);
-    console.log(`📸 Photo path: ${photoPath}`);
-    console.log(`📸 File exists: ${fs.existsSync(photoPath)}`);
+    console.log(`📸 Current working directory: ${process.cwd()}`);
+    console.log(`📸 __dirname: ${__dirname}`);
     
-    // Check if file exists
-    if (!fs.existsSync(photoPath)) {
-      console.log(`❌ Photo not found: ${photoPath}`);
-      return res.status(404).json({ error: 'Photo not found' });
+    let photoPath = null;
+    let pathIndex = -1;
+    
+    // Find the first path where the file exists
+    for (let i = 0; i < potentialPaths.length; i++) {
+      console.log(`📸 Checking path ${i + 1}: ${potentialPaths[i]}`);
+      if (fs.existsSync(potentialPaths[i])) {
+        photoPath = potentialPaths[i];
+        pathIndex = i + 1;
+        break;
+      }
     }
+    
+    if (!photoPath) {
+      console.log(`❌ Photo not found in any of the checked paths:`);
+      potentialPaths.forEach((p, i) => console.log(`   ${i + 1}. ${p}`));
+      return res.status(404).json({ 
+        error: 'Photo not found',
+        filename: filename,
+        checkedPaths: potentialPaths
+      });
+    }
+
+    console.log(`✅ Found photo at path ${pathIndex}: ${photoPath}`);
 
     // Set proper headers for images
     const ext = path.extname(filename).toLowerCase();
@@ -91,17 +117,43 @@ export async function registerRoutes(app: Express): Promise<any> {
   // Dynamic portfolio image serving endpoint for production mode
   app.get('/uploads/portfolio/:filename', (req, res) => {
     const filename = req.params.filename;
-    const imagePath = path.join(__dirname, '../uploads/portfolio', filename);
+    
+    // Try multiple potential paths for different deployment environments
+    const potentialPaths = [
+      path.join(__dirname, '../uploads/portfolio', filename),  // Development path
+      path.join(process.cwd(), 'uploads/portfolio', filename), // Production path (current working directory)
+      path.join('/app/uploads/portfolio', filename),           // Docker/container path
+      path.join('/tmp/uploads/portfolio', filename)            // Alternative deployment path
+    ];
     
     console.log(`🖼️ Dynamic portfolio image request: ${filename}`);
-    console.log(`🖼️ Image path: ${imagePath}`);
-    console.log(`🖼️ File exists: ${fs.existsSync(imagePath)}`);
+    console.log(`🖼️ Current working directory: ${process.cwd()}`);
+    console.log(`🖼️ __dirname: ${__dirname}`);
     
-    // Check if file exists
-    if (!fs.existsSync(imagePath)) {
-      console.log(`❌ Portfolio image not found: ${imagePath}`);
-      return res.status(404).json({ error: 'Portfolio image not found' });
+    let imagePath = null;
+    let pathIndex = -1;
+    
+    // Find the first path where the file exists
+    for (let i = 0; i < potentialPaths.length; i++) {
+      console.log(`🖼️ Checking path ${i + 1}: ${potentialPaths[i]}`);
+      if (fs.existsSync(potentialPaths[i])) {
+        imagePath = potentialPaths[i];
+        pathIndex = i + 1;
+        break;
+      }
     }
+    
+    if (!imagePath) {
+      console.log(`❌ Portfolio image not found in any of the checked paths:`);
+      potentialPaths.forEach((p, i) => console.log(`   ${i + 1}. ${p}`));
+      return res.status(404).json({ 
+        error: 'Portfolio image not found',
+        filename: filename,
+        checkedPaths: potentialPaths
+      });
+    }
+
+    console.log(`✅ Found portfolio image at path ${pathIndex}: ${imagePath}`);
 
     // Set proper headers for images
     const ext = path.extname(filename).toLowerCase();
