@@ -28,7 +28,7 @@ export function VideoPlayer({
   const [processedEmbed, setProcessedEmbed] = React.useState<string>('');
   const embedContainerRef = React.useRef<HTMLDivElement>(null);
 
-  // URL validation function
+  // Enhanced URL validation function with strict security
   const isValidVideoUrl = (url: string): boolean => {
     try {
       const urlObj = new URL(url);
@@ -38,6 +38,13 @@ export function VideoPlayer({
         'cdn.iframe.ly',
         'iframe.ly'
       ];
+      
+      // Additional security: check protocol is HTTPS
+      if (urlObj.protocol !== 'https:') {
+        return false;
+      }
+      
+      // Check against allowed domains
       return allowedDomains.some(domain => urlObj.hostname === domain || urlObj.hostname.endsWith(`.${domain}`));
     } catch {
       return false;
@@ -45,7 +52,7 @@ export function VideoPlayer({
   };
 
   React.useEffect(() => {
-    console.log('VideoPlayer processing URL:', url);
+    console.log('VideoPlayer processing URL: [URL REDACTED FOR SECURITY]');
     
     // Validate that we have an API key for TikTok
     if (url.includes('tiktok.com') && !iframelyKey) {
@@ -100,48 +107,54 @@ export function VideoPlayer({
         setProvider('youtube');
       }
     } else {
-      setEmbedUrl(url);
-      setProvider('direct');
+      // For direct videos, validate URL before setting
+      if (isValidVideoUrl(url) || url.startsWith('/api/')) {
+        setEmbedUrl(url);
+        setProvider('direct');
+      } else {
+        console.error('Invalid direct video URL provided');
+        setProvider('direct');
+        setEmbedUrl(''); // Clear unsafe URL
+      }
     }
   }, [url, embedCode, iframelyKey, autoplay, muted, controls]);
 
-  // Handle embed code injection with enhanced security
+  // Handle embed code injection with strict security controls
   React.useEffect(() => {
     if (provider === 'tiktok-iframely' && processedEmbed && embedContainerRef.current) {
-      console.log('Injecting sanitized Iframely embed HTML');
+      console.log('Processing Iframely embed with security validation');
       
-      // Additional security: Clear container first
-      embedContainerRef.current.innerHTML = '';
+      // Security: Clear container first and remove all children safely
+      while (embedContainerRef.current.firstChild) {
+        embedContainerRef.current.removeChild(embedContainerRef.current.firstChild);
+      }
       
-      // Create a temporary container to parse the sanitized HTML safely
-      const tempDiv = document.createElement('div');
-      tempDiv.innerHTML = processedEmbed;
+      // Security: Use DOMParser instead of innerHTML to prevent XSS
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(processedEmbed, 'text/html');
       
-      // Only append iframe elements (additional filtering)
-      const iframes = tempDiv.querySelectorAll('iframe');
+      // Only process iframe elements with strict validation
+      const iframes = doc.querySelectorAll('iframe');
       iframes.forEach(iframe => {
-        // Validate iframe src before appending
         const src = iframe.getAttribute('src');
-        if (src && (src.includes('iframe.ly') || src.includes('cdn.iframe.ly'))) {
-          // Clone and append the validated iframe
-          const clonedIframe = iframe.cloneNode(true) as HTMLIFrameElement;
-          embedContainerRef.current?.appendChild(clonedIframe);
+        // Strict validation: only allow trusted Iframely domains
+        if (src && (src.startsWith('https://cdn.iframe.ly/') || src.startsWith('https://iframe.ly/'))) {
+          // Create new iframe with controlled attributes
+          const newIframe = document.createElement('iframe');
+          newIframe.src = src;
+          newIframe.title = iframe.getAttribute('title') || 'Video content';
+          newIframe.style.width = '100%';
+          newIframe.style.height = '100%';
+          newIframe.style.border = '0';
+          newIframe.setAttribute('allowfullscreen', '');
+          newIframe.setAttribute('loading', 'lazy');
+          newIframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation');
+          embedContainerRef.current?.appendChild(newIframe);
         }
       });
       
-      // Load Iframely script if not already loaded (with integrity check)
-      if (!document.querySelector('script[src*="iframe.ly/embed.js"]')) {
-        const script = document.createElement('script');
-        script.async = true;
-        script.src = 'https://cdn.iframe.ly/embed.js';
-        script.charset = 'utf-8';
-        script.crossOrigin = 'anonymous';
-        // Add error handling
-        script.onerror = () => {
-          console.error('Failed to load Iframely script');
-        };
-        document.body.appendChild(script);
-      }
+      // SECURITY: Removed automatic script injection for better security
+      // Third-party scripts should be loaded through secure, controlled methods
     }
   }, [provider, processedEmbed]);
 
@@ -201,8 +214,17 @@ export function VideoPlayer({
     );
   }
 
-  // Direct video files
+  // Direct video files with security validation
   if (provider === 'direct') {
+    // Security: Don't render video if URL is empty or invalid
+    if (!embedUrl) {
+      return (
+        <div className={cn("w-full h-full flex items-center justify-center text-gray-500", className)}>
+          Video unavailable
+        </div>
+      );
+    }
+    
     return (
       <video
         src={embedUrl}
