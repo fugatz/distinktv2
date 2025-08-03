@@ -47,6 +47,7 @@ The platform employs a multi-role architecture, standardizing processes and AI m
 - **OneSignal**: For multi-channel push notifications and email delivery.
 - **Google Workspace Email**: For professional email delivery.
 - **PostgreSQL**: Primary database.
+- **TikTok API**: Pending approval for thumbnail and content access (currently blocked by CDN restrictions).
 - **react-phone-number-input**: For international phone number input.
 - **@dnd-kit/core & @dnd-kit/sortable**: For drag-and-drop functionality.
 - **pdf-parse**: For PDF text extraction.
