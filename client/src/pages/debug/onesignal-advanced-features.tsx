@@ -19,7 +19,8 @@ import {
   CheckCircle2, 
   Loader2,
   Plus,
-  Trash2
+  Trash2,
+  Mail
 } from "lucide-react";
 
 export default function OneSignalAdvancedFeatures() {
@@ -272,7 +273,7 @@ export default function OneSignalAdvancedFeatures() {
         </Card>
 
         <Tabs defaultValue="user-tags" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="user-tags" className="flex items-center gap-2">
               <Tags className="h-4 w-4" />
               User Tags
@@ -280,6 +281,10 @@ export default function OneSignalAdvancedFeatures() {
             <TabsTrigger value="privacy-consent" className="flex items-center gap-2">
               <Shield className="h-4 w-4" />
               Privacy & Consent
+            </TabsTrigger>
+            <TabsTrigger value="email-management" className="flex items-center gap-2">
+              <Mail className="h-4 w-4" />
+              Email Management
             </TabsTrigger>
             <TabsTrigger value="configuration" className="flex items-center gap-2">
               <Settings className="h-4 w-4" />
@@ -440,6 +445,102 @@ export default function OneSignalAdvancedFeatures() {
                     </div>
                   </div>
                 </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Email Management Tab */}
+          <TabsContent value="email-management" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Mail className="h-5 w-5" />
+                  Email Notification Settings
+                </CardTitle>
+                <CardDescription>
+                  Configure email notifications and settings through OneSignal
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="space-y-4">
+                    <h3 className="font-medium">Email Notification Types</h3>
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between p-3 border rounded">
+                        <span>Welcome Emails</span>
+                        <Badge variant="default">Active</Badge>
+                      </div>
+                      <div className="flex items-center justify-between p-3 border rounded">
+                        <span>Project Availability Requests</span>
+                        <Badge variant="default">Active</Badge>
+                      </div>
+                      <div className="flex items-center justify-between p-3 border rounded">
+                        <span>Match Notifications</span>
+                        <Badge variant="default">Active</Badge>
+                      </div>
+                      <div className="flex items-center justify-between p-3 border rounded">
+                        <span>Project Updates</span>
+                        <Badge variant="default">Active</Badge>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="space-y-4">
+                    <h3 className="font-medium">Email Settings</h3>
+                    <div className="space-y-3">
+                      <div className="p-3 border rounded">
+                        <div className="text-sm font-medium">From Address</div>
+                        <div className="text-sm text-muted-foreground">noreply@distinkt.co</div>
+                      </div>
+                      <div className="p-3 border rounded">
+                        <div className="text-sm font-medium">From Name</div>
+                        <div className="text-sm text-muted-foreground">Distinkt Projects</div>
+                      </div>
+                      <div className="p-3 border rounded">
+                        <div className="text-sm font-medium">Template Format</div>
+                        <div className="text-sm text-muted-foreground">Professional HTML with branding</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-4">
+                  <h3 className="font-medium">Test Email Delivery</h3>
+                  <div className="flex items-center gap-4">
+                    <Button
+                      onClick={async () => {
+                        try {
+                          const response = await fetch('/api/test/email', { method: 'POST' });
+                          const result = await response.json();
+                          toast({
+                            title: result.success ? "Email Sent Successfully" : "Email Failed",
+                            description: result.message,
+                            variant: result.success ? "default" : "destructive"
+                          });
+                        } catch (error) {
+                          toast({
+                            title: "Test Failed",
+                            description: "Failed to send test email",
+                            variant: "destructive"
+                          });
+                        }
+                      }}
+                    >
+                      Send Test Email
+                    </Button>
+                    <span className="text-sm text-muted-foreground">
+                      Sends a test email to gibbin@gmail.com via OneSignal
+                    </span>
+                  </div>
+                </div>
+
+                <Alert>
+                  <CheckCircle2 className="h-4 w-4" />
+                  <AlertDescription>
+                    Email notifications are powered by OneSignal with professional HTML templates, 
+                    multi-channel delivery, and comprehensive analytics tracking.
+                  </AlertDescription>
+                </Alert>
               </CardContent>
             </Card>
           </TabsContent>

@@ -223,12 +223,9 @@ export default function AdminSettingsPage() {
     <AdminLayout title="Platform Settings">
       <div className="space-y-6">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-          <div>
-            <h2 className="text-2xl font-bold">Platform Settings</h2>
-            <p className="text-muted-foreground">
-              Configure global settings for the Distinkt.co platform.
-            </p>
-          </div>
+          <p className="text-muted-foreground">
+            Configure global settings for the Distinkt.co platform.
+          </p>
           
           <Button onClick={saveSettings} disabled={isSaving}>
             {isSaving ? (
@@ -254,10 +251,7 @@ export default function AdminSettingsPage() {
               <Database className="h-4 w-4 mr-2" />
               Matching
             </TabsTrigger>
-            <TabsTrigger value="email">
-              <Mail className="h-4 w-4 mr-2" />
-              Email
-            </TabsTrigger>
+
             <TabsTrigger value="security">
               <Shield className="h-4 w-4 mr-2" />
               Security
@@ -384,83 +378,7 @@ export default function AdminSettingsPage() {
             </Card>
           </TabsContent>
           
-          {/* Email Settings */}
-          <TabsContent value="email" className="space-y-4">
-            <Card>
-              <CardHeader>
-                <CardTitle>Email Notifications</CardTitle>
-                <CardDescription>
-                  Configure email settings and notifications.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="flex items-center space-x-2">
-                  <Switch 
-                    id="enableEmails"
-                    checked={settings.email.enableEmails}
-                    onCheckedChange={(checked) => handleSettingChange('email', 'enableEmails', checked)}
-                  />
-                  <Label htmlFor="enableEmails">Enable Email Notifications</Label>
-                </div>
-                
-                <Separator />
-                
-                <div className="space-y-3">
-                  <div className="flex items-center space-x-2">
-                    <Switch 
-                      id="welcomeEmailEnabled"
-                      disabled={!settings.email.enableEmails}
-                      checked={settings.email.welcomeEmailEnabled}
-                      onCheckedChange={(checked) => handleSettingChange('email', 'welcomeEmailEnabled', checked)}
-                    />
-                    <Label htmlFor="welcomeEmailEnabled">Welcome Emails</Label>
-                  </div>
-                  
-                  <div className="flex items-center space-x-2">
-                    <Switch 
-                      id="matchNotificationsEnabled"
-                      disabled={!settings.email.enableEmails}
-                      checked={settings.email.matchNotificationsEnabled}
-                      onCheckedChange={(checked) => handleSettingChange('email', 'matchNotificationsEnabled', checked)}
-                    />
-                    <Label htmlFor="matchNotificationsEnabled">Match Notifications</Label>
-                  </div>
-                  
-                  <div className="flex items-center space-x-2">
-                    <Switch 
-                      id="projectUpdatesEnabled"
-                      disabled={!settings.email.enableEmails}
-                      checked={settings.email.projectUpdatesEnabled}
-                      onCheckedChange={(checked) => handleSettingChange('email', 'projectUpdatesEnabled', checked)}
-                    />
-                    <Label htmlFor="projectUpdatesEnabled">Project Updates</Label>
-                  </div>
-                  
-                  <div className="flex items-center space-x-2">
-                    <Switch 
-                      id="newsletterEnabled"
-                      disabled={!settings.email.enableEmails}
-                      checked={settings.email.newsletterEnabled}
-                      onCheckedChange={(checked) => handleSettingChange('email', 'newsletterEnabled', checked)}
-                    />
-                    <Label htmlFor="newsletterEnabled">Newsletter</Label>
-                  </div>
-                </div>
-                
-                <Separator />
-                
-                <div className="space-y-2">
-                  <Label htmlFor="emailFooter">Email Footer Text</Label>
-                  <Textarea 
-                    id="emailFooter"
-                    disabled={!settings.email.enableEmails}
-                    value={settings.email.emailFooter}
-                    onChange={(e) => handleSettingChange('email', 'emailFooter', e.target.value)}
-                  />
-                </div>
-              </CardContent>
-            </Card>
-          </TabsContent>
+
           
           {/* Security Settings */}
           <TabsContent value="security" className="space-y-4">
