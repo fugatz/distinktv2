@@ -5,10 +5,19 @@
  * 
  * This script provides comprehensive diagnostics for Drizzle ORM schema alignment
  * and database connection health. Run it anytime to check for schema drift.
+ * 
+ * SECURITY NOTE: This script executes system commands and should only be run
+ * in development environments by authorized users.
  */
 
 import { spawn } from 'child_process';
 import { readFileSync } from 'fs';
+
+// Security check: Only run in development
+if (process.env.NODE_ENV === 'production') {
+  console.error('🚫 Health check script disabled in production for security reasons');
+  process.exit(1);
+}
 
 console.log('🏥 DRIZZLE HEALTH CHECK STARTING...\n');
 
@@ -28,7 +37,26 @@ function log(message, color = 'reset') {
 
 function runCommand(command, args = []) {
   return new Promise((resolve, reject) => {
-    const process = spawn(command, args, { stdio: ['pipe', 'pipe', 'pipe'] });
+    // Security: Validate command whitelist
+    const allowedCommands = ['npx'];
+    if (!allowedCommands.includes(command)) {
+      reject(new Error(`Security: Command '${command}' not allowed`));
+      return;
+    }
+
+    // Security: Validate drizzle-kit args
+    if (command === 'npx' && args.length > 0) {
+      const allowedDrizzleCommands = ['drizzle-kit'];
+      if (!allowedDrizzleCommands.includes(args[0])) {
+        reject(new Error(`Security: npx command '${args[0]}' not allowed`));
+        return;
+      }
+    }
+
+    const process = spawn(command, args, { 
+      stdio: ['pipe', 'pipe', 'pipe'],
+      timeout: 30000 // 30 second timeout
+    });
     let stdout = '';
     let stderr = '';
 
@@ -140,22 +168,18 @@ async function checkSchemaAlignment() {
 async function checkEnvironmentVariables() {
   log('\n🔧 Checking environment variables...', 'blue');
   
-  const requiredVars = ['DATABASE_URL'];
-  const missing = [];
+  const dbUrl = process.env.DATABASE_URL;
   
-  requiredVars.forEach(varName => {
-    if (!process.env[varName]) {
-      missing.push(varName);
-    }
-  });
-  
-  if (missing.length === 0) {
-    log('✅ Environment variables: ALL PRESENT', 'green');
-    return true;
-  } else {
-    log('❌ Environment variables: MISSING', 'red');
-    missing.forEach(varName => log(`   Missing: ${varName}`, 'red'));
+  if (!dbUrl) {
+    log('❌ DATABASE_URL is not set', 'red');
+    log('   Make sure you\'re using Replit\'s PostgreSQL add-on or set it manually', 'red');
     return false;
+  } else {
+    log('✅ DATABASE_URL: CONFIGURED', 'green');
+    // Mask the connection string for security
+    const maskedUrl = dbUrl.replace(/([^:]+:\/\/[^:]+:)[^@]+(@.+)/, '$1***$2');
+    log(`   Connection: ${maskedUrl}`, 'green');
+    return true;
   }
 }
 
