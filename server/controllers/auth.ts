@@ -20,12 +20,12 @@ async function comparePasswords(supplied: string, stored: string): Promise<boole
       const hashedBuf = Buffer.from(hashed, 'hex');
       const suppliedBuf = (await scryptAsync(supplied, salt, 64)) as Buffer;
       const result = timingSafeEqual(hashedBuf, suppliedBuf);
-      console.log(`Scrypt password verification result: ${result}`);
+      // Security: Never log password verification results
       return result;
     } else {
       // Fall back to bcrypt for other hashes
       const result = bcrypt.compareSync(supplied, stored);
-      console.log(`Bcrypt password verification result: ${result}`);
+      // Security: Never log password verification results
       return result;
     }
   } catch (error) {
@@ -127,7 +127,7 @@ export async function register(req: Request, res: Response) {
         });
         
         // Set user session and use Passport login for consistency
-        req.login(updatedUser, (loginErr) => {
+        req.login(updatedUser as any, (loginErr) => {
           if (loginErr) {
             console.error("❌ Login error for reactivated user:", loginErr);
             return res.status(500).json({ message: "Authentication failed" });
@@ -199,7 +199,7 @@ export async function register(req: Request, res: Response) {
     });
     
     // Use Passport login for consistent authentication handling
-    req.login(user, (loginErr) => {
+    req.login(user as any, (loginErr) => {
       if (loginErr) {
         console.error("❌ Login error for new user:", loginErr);
         return res.status(500).json({ message: "Authentication failed" });
@@ -278,13 +278,13 @@ export async function login(req: Request, res: Response) {
     // Validate request data
     const { email, password } = loginSchema.parse(req.body);
     
-    // Find user by email
-    console.log("🔍 Looking up user with email:", email);
+    // Find user by email (security: mask email in logs)
+    console.log("🔍 Looking up user with email:", email.replace(/(.{2}).*(@.*)/, '$1***$2'));
     const user = await storage.getUserByEmail(email);
     console.log("🔍 User lookup result:", user ? `Found user ID ${user.id}` : "User not found");
     
     if (!user) {
-      console.log("User not found with email:", email);
+      console.log("User not found with email:", email.replace(/(.{2}).*(@.*)/, '$1***$2'));
       return res.status(401).json({ message: "Invalid email or password" });
     }
     
@@ -296,32 +296,25 @@ export async function login(req: Request, res: Response) {
       });
     }
     
-    // Verify password
-    console.log("Login attempt for:", email);
-    console.log("Password format in DB:", user.password);
-    console.log("Testing password:", password);
+    // Verify password (security: never log passwords or hashes)
+    console.log("Login attempt for:", email.replace(/(.{2}).*(@.*)/, '$1***$2'));
     
     try {
       let passwordMatch = false;
       
       // Check if password is bcrypt format (starts with $2b$)
       if (user.password.startsWith('$2b$')) {
-        console.log("Using bcrypt verification");
         passwordMatch = await bcrypt.compare(password, user.password);
       } else if (user.password.includes('.')) {
-        console.log("Using scrypt verification");
         passwordMatch = await comparePasswords(password, user.password);
       } else {
-        console.log("Invalid password format");
         return res.status(401).json({ message: "Invalid email or password" });
       }
       
-      console.log("Password verification completed, result:", passwordMatch);
+      // Security: Never log password verification results
       if (!passwordMatch) {
-        console.log("Password verification failed");
         return res.status(401).json({ message: "Invalid email or password" });
       }
-      console.log("Password verification succeeded");
     } catch (error) {
       console.error("Error during password verification:", error);
       return res.status(401).json({ message: "Invalid email or password" });
@@ -329,7 +322,7 @@ export async function login(req: Request, res: Response) {
     
     // Use Passport's req.login() for proper authentication
     console.log("🔐 Authenticating user with Passport:", user.id);
-    req.login(user, (err) => {
+    req.login(user as any, (err) => {
       if (err) {
         console.error("❌ Passport login error:", err);
         return res.status(500).json({ message: "Authentication failed" });
@@ -526,8 +519,8 @@ export async function requireAdmin(req: Request, res: Response, next: NextFuncti
       return res.status(401).json({ message: "Authentication required" });
     }
     
-    // Check if user is archived
-    if (user.status === "archived") {
+    // Check if user is archived (type guard for admin middleware)
+    if ((user.status as any) === "archived") {
       return res.status(403).json({ 
         message: "This account has been archived. Please contact support for assistance.",
         archived: true
@@ -558,8 +551,8 @@ export async function requirePhotographer(req: Request, res: Response, next: Nex
       return res.status(401).json({ message: "Authentication required" });
     }
     
-    // Check if user is archived
-    if (user.status === "archived") {
+    // Check if user is archived (type guard for photographer middleware)
+    if ((user.status as any) === "archived") {
       return res.status(403).json({ 
         message: "This account has been archived. Please contact support for assistance.",
         archived: true
