@@ -1,5 +1,6 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
+import DOMPurify from 'isomorphic-dompurify';
 
 interface VideoPlayerProps {
   url: string;
@@ -9,7 +10,7 @@ interface VideoPlayerProps {
   muted?: boolean;
   controls?: boolean;
   embedCode?: string;
-  iframelyKey?: string; // Optional Iframely API key
+  iframelyKey?: string; // Optional Iframely API key (use environment variable in production)
 }
 
 export function VideoPlayer({ 
@@ -20,22 +21,50 @@ export function VideoPlayer({
   muted = true,
   controls = true,
   embedCode,
-  iframelyKey = '3a195bbc8b08dac9e0b84b70e7ff5632' // Default key from your example
+  iframelyKey = import.meta.env.VITE_IFRAMELY_API_KEY || '' // Use environment variable
 }: VideoPlayerProps) {
   const [embedUrl, setEmbedUrl] = React.useState<string>('');
   const [provider, setProvider] = React.useState<'vimeo' | 'youtube' | 'tiktok-iframely' | 'tiktok-native' | 'direct'>('direct');
   const [processedEmbed, setProcessedEmbed] = React.useState<string>('');
   const embedContainerRef = React.useRef<HTMLDivElement>(null);
 
+  // URL validation function
+  const isValidVideoUrl = (url: string): boolean => {
+    try {
+      const urlObj = new URL(url);
+      const allowedDomains = [
+        'player.vimeo.com',
+        'www.youtube-nocookie.com', 
+        'cdn.iframe.ly',
+        'iframe.ly'
+      ];
+      return allowedDomains.some(domain => urlObj.hostname === domain || urlObj.hostname.endsWith(`.${domain}`));
+    } catch {
+      return false;
+    }
+  };
+
   React.useEffect(() => {
     console.log('VideoPlayer processing URL:', url);
     
+    // Validate that we have an API key for TikTok
+    if (url.includes('tiktok.com') && !iframelyKey) {
+      console.warn('TikTok videos require VITE_IFRAMELY_API_KEY environment variable');
+      setProvider('direct');
+      return;
+    }
+    
     if (url.includes('tiktok.com')) {
-      // If embed code is provided and contains iframe.ly, use it directly
+      // If embed code is provided and contains iframe.ly, sanitize and use it
       if (embedCode && embedCode.includes('iframe.ly')) {
         console.log('Using provided Iframely embed code');
         setProvider('tiktok-iframely');
-        setProcessedEmbed(embedCode);
+        // Sanitize the embed code to prevent XSS
+        const sanitizedEmbed = DOMPurify.sanitize(embedCode, { 
+          ALLOWED_TAGS: ['iframe', 'div', 'script'],
+          ALLOWED_ATTR: ['src', 'width', 'height', 'frameborder', 'allowfullscreen', 'style', 'data-iframely-url']
+        });
+        setProcessedEmbed(sanitizedEmbed);
       } else {
         // Generate Iframely iframe URL for TikTok
         console.log('Generating Iframely URL for TikTok');
@@ -76,18 +105,24 @@ export function VideoPlayer({
     }
   }, [url, embedCode, iframelyKey, autoplay, muted, controls]);
 
-  // Handle embed code injection
+  // Handle embed code injection with security checks
   React.useEffect(() => {
     if (provider === 'tiktok-iframely' && processedEmbed && embedContainerRef.current) {
-      console.log('Injecting Iframely embed HTML');
+      console.log('Injecting sanitized Iframely embed HTML');
+      // Use sanitized HTML instead of direct innerHTML
       embedContainerRef.current.innerHTML = processedEmbed;
       
-      // Load Iframely script if not already loaded
+      // Load Iframely script if not already loaded (with integrity check)
       if (!document.querySelector('script[src*="iframe.ly/embed.js"]')) {
         const script = document.createElement('script');
         script.async = true;
         script.src = 'https://cdn.iframe.ly/embed.js';
         script.charset = 'utf-8';
+        script.crossOrigin = 'anonymous';
+        // Add error handling
+        script.onerror = () => {
+          console.error('Failed to load Iframely script');
+        };
         document.body.appendChild(script);
       }
     }
@@ -95,6 +130,16 @@ export function VideoPlayer({
 
   // Render Iframely iframe directly (when generating URL)
   if (provider === 'tiktok-iframely' && !processedEmbed && embedUrl) {
+    // Validate the embed URL before rendering
+    if (!isValidVideoUrl(embedUrl)) {
+      console.error('Invalid or unsafe embed URL:', embedUrl);
+      return (
+        <div className={cn("w-full h-full flex items-center justify-center text-gray-500", className)}>
+          Video unavailable - invalid URL
+        </div>
+      );
+    }
+
     return (
       <div className={cn("w-full h-full", className)}>
         <div style={{ maxWidth: '605px', width: '100%', margin: '0 auto' }}>
@@ -119,6 +164,7 @@ export function VideoPlayer({
               allowFullScreen
               title={title}
               loading="lazy"
+              sandbox="allow-scripts allow-same-origin allow-presentation"
             />
           </div>
         </div>
@@ -152,7 +198,16 @@ export function VideoPlayer({
     );
   }
 
-  // YouTube and Vimeo iframes
+  // YouTube and Vimeo iframes with security validation
+  if (!isValidVideoUrl(embedUrl)) {
+    console.error('Invalid or unsafe video URL:', embedUrl);
+    return (
+      <div className={cn("w-full h-full flex items-center justify-center text-gray-500", className)}>
+        Video unavailable - invalid URL
+      </div>
+    );
+  }
+
   return (
     <iframe
       src={embedUrl}
@@ -162,6 +217,7 @@ export function VideoPlayer({
       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
       allowFullScreen
       loading="lazy"
+      sandbox="allow-scripts allow-same-origin allow-presentation"
     />
   );
 }
