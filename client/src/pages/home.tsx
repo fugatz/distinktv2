@@ -66,10 +66,10 @@ export default function Home() {
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
           <div className="mx-auto max-w-4xl">
             <h2 className="text-4xl font-bold text-[#6a8d8d] mb-8">
-              AI-Powered Talent Matching for Creative Projects
+              AI-Powered Creative Talent Matching
             </h2>
             <p className="text-xl text-white leading-relaxed">
-              Discover the smartest way to hire top-tier creative talent. Distinkt.co uses advanced AI to connect brands with the ideal directors, photographers, editors, and creators—based on project goals, visual style, and real creative insight. Whether you're producing a global campaign or a fast-turn branded spot, our system finds the perfect match to bring your vision to life.
+              The fastest, smartest way to hire exceptional creative talent. Distinkt.co uses advanced AI to match brands with the right directors, photographers, editors, and creators—based on your goals, aesthetic, and real creative nuance. Whether you're launching a global campaign or a rapid-turn social spot, we deliver the perfect partner to bring your vision to life.
             </p>
           </div>
         </div>
