@@ -740,57 +740,74 @@ export function LocationPreferenceSelector({
             <div className="space-y-3">
               <div className="flex items-start space-x-3">
                 <RadioGroupItem value="anywhere" id="anywhere" />
-                <Label htmlFor="anywhere" className="cursor-pointer space-y-1">
-                  <div className="flex items-center gap-2 font-medium">
-                    <Globe className="h-4 w-4" />
-                    Anywhere in the world
-                  </div>
+                <div className="space-y-1 flex-1 cursor-pointer" onClick={() => {
+                  console.log("🔧 Direct click on anywhere option");
+                  onStrategyChange("anywhere");
+                }}>
+                  <Label htmlFor="anywhere" className="cursor-pointer">
+                    <div className="flex items-center gap-2 font-medium">
+                      <Globe className="h-4 w-4" />
+                      Anywhere in the world
+                    </div>
+                  </Label>
                   <p className="text-sm text-muted-foreground">
                     I can work in any country (subject to visa requirements)
                   </p>
-                </Label>
+                </div>
               </div>
 
               <div className="flex items-start space-x-3">
                 <RadioGroupItem value="inclusive" id="inclusive" />
-                <Label htmlFor="inclusive" className="cursor-pointer space-y-1">
-                  <div className="flex items-center gap-2 font-medium">
-                    <MapPin className="h-4 w-4" />
-                    Only in specific countries
-                  </div>
+                <div className="space-y-1 flex-1 cursor-pointer" onClick={() => {
+                  console.log("🔧 Direct click on inclusive option");
+                  onStrategyChange("inclusive");
+                }}>
+                  <Label htmlFor="inclusive" className="cursor-pointer">
+                    <div className="flex items-center gap-2 font-medium">
+                      <MapPin className="h-4 w-4" />
+                      Only in specific countries
+                    </div>
+                  </Label>
                   <p className="text-sm text-muted-foreground">
                     I prefer to work in selected countries only
                   </p>
-                </Label>
+                </div>
               </div>
 
               <div className="flex items-start space-x-3">
                 <RadioGroupItem value="exclusive" id="exclusive" />
-                <Label htmlFor="exclusive" className="cursor-pointer space-y-1">
-                  <div className="flex items-center gap-2 font-medium">
-                    <Ban className="h-4 w-4" />
-                    Anywhere except certain countries
-                  </div>
+                <div className="space-y-1 flex-1 cursor-pointer" onClick={() => {
+                  console.log("🔧 Direct click on exclusive option");
+                  onStrategyChange("exclusive");
+                }}>
+                  <Label htmlFor="exclusive" className="cursor-pointer">
+                    <div className="flex items-center gap-2 font-medium">
+                      <Ban className="h-4 w-4" />
+                      Anywhere except certain countries
+                    </div>
+                  </Label>
                   <p className="text-sm text-muted-foreground">
                     I can work anywhere except specific countries
                   </p>
-                </Label>
+                </div>
               </div>
 
               <div className="flex items-start space-x-3">
                 <RadioGroupItem value="home_base_only" id="home_base_only" />
-                <Label
-                  htmlFor="home_base_only"
-                  className="cursor-pointer space-y-1"
-                >
-                  <div className="flex items-center gap-2 font-medium">
-                    <Home className="h-4 w-4" />
-                    Only within my home base region
-                  </div>
+                <div className="space-y-1 flex-1 cursor-pointer" onClick={() => {
+                  console.log("🔧 Direct click on home_base_only option");
+                  onStrategyChange("home_base_only");
+                }}>
+                  <Label htmlFor="home_base_only" className="cursor-pointer">
+                    <div className="flex items-center gap-2 font-medium">
+                      <Home className="h-4 w-4" />
+                      Only within my home base region
+                    </div>
+                  </Label>
                   <p className="text-sm text-muted-foreground">
                     I prefer to work within a certain distance from home
                   </p>
-                </Label>
+                </div>
               </div>
             </div>
           </RadioGroup>
