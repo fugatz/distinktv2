@@ -71,7 +71,7 @@ export function CreatorPortfolio() {
   const [viewMode, setViewMode] = React.useState<'grid' | 'list'>('grid');
 
   const { data: portfolioData, isLoading, refetch } = useQuery({
-    queryKey: ['/api/creators/portfolio', sortBy, filterPlatform, filterType],
+    queryKey: [`/api/creators/portfolio?sort=${sortBy}&platform=${filterPlatform}&type=${filterType}`],
     queryFn: () => apiRequest('GET', `/api/creators/portfolio?sort=${sortBy}&platform=${filterPlatform}&type=${filterType}`)
   });
 

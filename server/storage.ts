@@ -286,7 +286,7 @@ export class DBStorage {
     let finalUser = { ...user };
     if (!finalUser.urlSlug && finalUser.name) {
       // Import the slug utilities here to avoid circular dependencies
-      const { generateUniqueSlug } = await import('../utils/slug');
+      const { generateUniqueSlug } = await import('./utils/slug');
       
       // Get existing slugs to ensure uniqueness
       const existingUsers = await db.select({ urlSlug: users.urlSlug }).from(users);
