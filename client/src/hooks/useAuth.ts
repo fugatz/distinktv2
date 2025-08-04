@@ -15,7 +15,7 @@ interface UseAuthReturn {
 export function useAuth(): UseAuthReturn {
   // Query to fetch the authenticated user from the server
   const { data: user, isLoading, error } = useQuery<ReplitUser>({
-    queryKey: ["/api/auth/me"],
+    queryKey: ["/api/me"],
     retry: false,
     refetchOnWindowFocus: true,
     refetchOnMount: true,

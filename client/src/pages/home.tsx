@@ -4,7 +4,7 @@ import { ROUTES } from "@/lib/constants";
 import { ArrowDown, Play, Users, Target, Zap, Award } from "lucide-react";
 import { useEffect, useState } from "react";
 import { trackEvent } from "@/lib/analytics";
-import { useAuth } from "@/lib/auth";
+import { useAuth } from "@/hooks/useAuth";
 
 export default function Home() {
   const [, navigate] = useLocation();
