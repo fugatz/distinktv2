@@ -20,7 +20,7 @@ export default function PublicTalentPortfolio() {
   const { slug } = useParams<{ slug: string }>();
   
   const { data: portfolioData, isLoading, error } = useQuery<PortfolioData>({
-    queryKey: ['/api/portfolio', slug],
+    queryKey: [`/api/portfolio/${slug}`],
     enabled: !!slug,
   });
 
