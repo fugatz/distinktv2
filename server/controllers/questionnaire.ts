@@ -2447,5 +2447,151 @@ async function updateCreatorCompletionStatus(creatorId: number) {
   }
 }
 
+// Creator questionnaire controller methods
+export async function getCreatorQuestionnaire(req: Request, res: Response) {
+  try {
+    const creatorId = parseInt(req.params.creatorId);
+    if (isNaN(creatorId)) {
+      return sendError(res, 400, "Invalid creator ID");
+    }
+
+    const questionnaire = await storage.getCreatorQuestionnaire(creatorId);
+    if (!questionnaire) {
+      return sendError(res, 404, "Creator questionnaire not found");
+    }
+
+    res.json(questionnaire);
+  } catch (error) {
+    console.error("Error fetching creator questionnaire:", error);
+    sendError(res, 500, "Failed to fetch creator questionnaire");
+  }
+}
+
+export async function saveCreatorBasicInfo(req: Request, res: Response) {
+  try {
+    const creatorId = parseInt(req.params.creatorId);
+    if (isNaN(creatorId)) {
+      return sendError(res, 400, "Invalid creator ID");
+    }
+
+    const data = req.body;
+    await storage.saveCreatorBasicInfo(creatorId, data);
+    await updateCreatorCompletionStatus(creatorId);
+
+    res.json({ success: true, message: "Basic info saved successfully" });
+  } catch (error) {
+    console.error("Error saving creator basic info:", error);
+    sendError(res, 500, "Failed to save basic info");
+  }
+}
+
+export async function saveCreatorCreativeStyle(req: Request, res: Response) {
+  try {
+    const creatorId = parseInt(req.params.creatorId);
+    if (isNaN(creatorId)) {
+      return sendError(res, 400, "Invalid creator ID");
+    }
+
+    const data = req.body;
+    await storage.saveCreatorCreativeStyle(creatorId, data);
+    await updateCreatorCompletionStatus(creatorId);
+
+    res.json({ success: true, message: "Creative style saved successfully" });
+  } catch (error) {
+    console.error("Error saving creator creative style:", error);
+    sendError(res, 500, "Failed to save creative style");
+  }
+}
+
+export async function saveCreatorProjectPreferences(req: Request, res: Response) {
+  try {
+    const creatorId = parseInt(req.params.creatorId);
+    if (isNaN(creatorId)) {
+      return sendError(res, 400, "Invalid creator ID");
+    }
+
+    const data = req.body;
+    await storage.saveCreatorProjectPreferences(creatorId, data);
+    await updateCreatorCompletionStatus(creatorId);
+
+    res.json({ success: true, message: "Project preferences saved successfully" });
+  } catch (error) {
+    console.error("Error saving creator project preferences:", error);
+    sendError(res, 500, "Failed to save project preferences");
+  }
+}
+
+export async function saveCreatorWorkingStyle(req: Request, res: Response) {
+  try {
+    const creatorId = parseInt(req.params.creatorId);
+    if (isNaN(creatorId)) {
+      return sendError(res, 400, "Invalid creator ID");
+    }
+
+    const data = req.body;
+    await storage.saveCreatorWorkingStyle(creatorId, data);
+    await updateCreatorCompletionStatus(creatorId);
+
+    res.json({ success: true, message: "Working style saved successfully" });
+  } catch (error) {
+    console.error("Error saving creator working style:", error);
+    sendError(res, 500, "Failed to save working style");
+  }
+}
+
+export async function saveCreatorCareerDevelopment(req: Request, res: Response) {
+  try {
+    const creatorId = parseInt(req.params.creatorId);
+    if (isNaN(creatorId)) {
+      return sendError(res, 400, "Invalid creator ID");
+    }
+
+    const data = req.body;
+    await storage.saveCreatorCareerDevelopment(creatorId, data);
+    await updateCreatorCompletionStatus(creatorId);
+
+    res.json({ success: true, message: "Career development saved successfully" });
+  } catch (error) {
+    console.error("Error saving creator career development:", error);
+    sendError(res, 500, "Failed to save career development");
+  }
+}
+
+export async function saveCreatorOpenEndedResponses(req: Request, res: Response) {
+  try {
+    const creatorId = parseInt(req.params.creatorId);
+    if (isNaN(creatorId)) {
+      return sendError(res, 400, "Invalid creator ID");
+    }
+
+    const data = req.body;
+    await storage.saveCreatorOpenEndedResponses(creatorId, data);
+    await updateCreatorCompletionStatus(creatorId);
+
+    res.json({ success: true, message: "Open-ended responses saved successfully" });
+  } catch (error) {
+    console.error("Error saving creator open-ended responses:", error);
+    sendError(res, 500, "Failed to save open-ended responses");
+  }
+}
+
+export async function saveCreatorProfessionalLinks(req: Request, res: Response) {
+  try {
+    const creatorId = parseInt(req.params.creatorId);
+    if (isNaN(creatorId)) {
+      return sendError(res, 400, "Invalid creator ID");
+    }
+
+    const data = req.body;
+    await storage.saveCreatorProfessionalLinks(creatorId, data);
+    await updateCreatorCompletionStatus(creatorId);
+
+    res.json({ success: true, message: "Professional links saved successfully" });
+  } catch (error) {
+    console.error("Error saving creator professional links:", error);
+    sendError(res, 500, "Failed to save professional links");
+  }
+}
+
 
 

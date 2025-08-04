@@ -3804,6 +3804,104 @@ export class DBStorage {
     }
   }
 
+  // Creator questionnaire save methods that store data in JSONB fields
+  async saveCreatorBasicInfo(creatorId: number, data: any): Promise<any> {
+    try {
+      console.log(`🔍 Saving creator basic info for creator ${creatorId}`);
+      return await this.updateCreatorQuestionnaire(creatorId, {
+        basicInfoData: data
+      });
+    } catch (error) {
+      console.error("Error saving creator basic info:", error);
+      throw error;
+    }
+  }
+
+  async saveCreatorCreativeStyle(creatorId: number, data: any): Promise<any> {
+    try {
+      console.log(`🔍 Saving creator creative style for creator ${creatorId}`);
+      return await this.updateCreatorQuestionnaire(creatorId, {
+        creativeStyleData: data
+      });
+    } catch (error) {
+      console.error("Error saving creator creative style:", error);
+      throw error;
+    }
+  }
+
+  async saveCreatorProjectPreferences(creatorId: number, data: any): Promise<any> {
+    try {
+      console.log(`🔍 Saving creator project preferences for creator ${creatorId}`);
+      return await this.updateCreatorQuestionnaire(creatorId, {
+        projectPreferencesData: data
+      });
+    } catch (error) {
+      console.error("Error saving creator project preferences:", error);
+      throw error;
+    }
+  }
+
+  async saveCreatorWorkingStyle(creatorId: number, data: any): Promise<any> {
+    try {
+      console.log(`🔍 Saving creator working style for creator ${creatorId}`);
+      return await this.updateCreatorQuestionnaire(creatorId, {
+        workingStyleData: data
+      });
+    } catch (error) {
+      console.error("Error saving creator working style:", error);
+      throw error;
+    }
+  }
+
+  async saveCreatorCareerDevelopment(creatorId: number, data: any): Promise<any> {
+    try {
+      console.log(`🔍 Saving creator career development for creator ${creatorId}`);
+      return await this.updateCreatorQuestionnaire(creatorId, {
+        careerFocusData: data
+      });
+    } catch (error) {
+      console.error("Error saving creator career development:", error);
+      throw error;
+    }
+  }
+
+  async saveCreatorOpenEndedResponses(creatorId: number, data: any): Promise<any> {
+    try {
+      console.log(`🔍 Saving creator open-ended responses for creator ${creatorId}`);
+      return await this.updateCreatorQuestionnaire(creatorId, {
+        openEndedData: data
+      });
+    } catch (error) {
+      console.error("Error saving creator open-ended responses:", error);
+      throw error;
+    }
+  }
+
+  async saveCreatorProfessionalLinks(creatorId: number, data: any): Promise<any> {
+    try {
+      console.log(`🔍 Saving creator professional links for creator ${creatorId}`);
+      return await this.updateCreatorQuestionnaire(creatorId, {
+        professionalLinksData: data
+      });
+    } catch (error) {
+      console.error("Error saving creator professional links:", error);
+      throw error;
+    }
+  }
+
+  async getCreatorQuestionnaire(creatorId: number): Promise<CreatorQuestionnaire | undefined> {
+    try {
+      const result = await db.select()
+        .from(creatorQuestionnaires)
+        .where(eq(creatorQuestionnaires.creatorId, creatorId))
+        .limit(1);
+      return result[0];
+    } catch (error) {
+      console.error("Error getting creator questionnaire:", error);
+      throw error;
+    }
+  }
+
   // === PHOTOGRAPHER TAG METHODS ===
 
   async getPhotographerTags(photographerId: number): Promise<Tag[]> {

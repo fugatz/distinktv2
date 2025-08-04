@@ -2018,7 +2018,15 @@ export async function registerRoutes(app: Express): Promise<any> {
   app.post('/api/photographers/:photographerId/questionnaire/availability', authController.requireAuth, questionnaireController.savePhotographerAvailability);
 
   // Creator-specific questionnaire endpoints (matching director pattern)
+  app.get('/api/creators/:creatorId/questionnaire', authController.requireAuth, questionnaireController.getCreatorQuestionnaire);
+  app.post('/api/creators/:creatorId/questionnaire/basic-info', authController.requireAuth, questionnaireController.saveCreatorBasicInfo);
+  app.post('/api/creators/:creatorId/questionnaire/creative-style', authController.requireAuth, questionnaireController.saveCreatorCreativeStyle);
+  app.post('/api/creators/:creatorId/questionnaire/project-preferences', authController.requireAuth, questionnaireController.saveCreatorProjectPreferences);
+  app.post('/api/creators/:creatorId/questionnaire/working-style', authController.requireAuth, questionnaireController.saveCreatorWorkingStyle);
   app.post('/api/creators/:creatorId/questionnaire/availability', authController.requireAuth, questionnaireController.saveCreatorAvailability);
+  app.post('/api/creators/:creatorId/questionnaire/career-development', authController.requireAuth, questionnaireController.saveCreatorCareerDevelopment);
+  app.post('/api/creators/:creatorId/questionnaire/open-ended', authController.requireAuth, questionnaireController.saveCreatorOpenEndedResponses);
+  app.post('/api/creators/:creatorId/questionnaire/professional-links', authController.requireAuth, questionnaireController.saveCreatorProfessionalLinks);
 
   // Questionnaire skip endpoint
   app.post('/api/users/:userId/questionnaire/skip', authController.requireAuth, async (req, res) => {
