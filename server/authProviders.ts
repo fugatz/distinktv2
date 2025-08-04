@@ -151,7 +151,7 @@ export function setupSocialProviders(app: Express) {
                   case "director":
                     return res.redirect("/director/dashboard");
                   case "client":
-                    return res.redirect("/client/dashboard");
+                    return res.redirect("/client/");
                   case "photographer":
                     return res.redirect("/photographer/dashboard");
                   case "editor":
@@ -270,7 +270,7 @@ export function setupSocialProviders(app: Express) {
                   case "director":
                     return res.redirect("/director/dashboard");
                   case "client":
-                    return res.redirect("/client/dashboard");
+                    return res.redirect("/client/");
                   case "photographer":
                     return res.redirect("/photographer/dashboard");
                   case "editor":
@@ -332,7 +332,7 @@ export function setupSocialProviders(app: Express) {
           redirectTo = "/director/dashboard";
           break;
         case "client":
-          redirectTo = "/client/dashboard";
+          redirectTo = "/client/";
           break;
         case "photographer":
           redirectTo = "/photographer/dashboard";

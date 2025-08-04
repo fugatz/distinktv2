@@ -282,7 +282,7 @@ export async function createClientAgreementSigningUrl(
     signerName: name,
     signerEmail: email,
     signerRole: "Client",
-    redirectUrl: "https://distinkt.co/client/dashboard?agreement=completed",
+    redirectUrl: "https://distinkt.co/client/?agreement=completed",
   });
 }
 

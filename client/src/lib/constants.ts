@@ -33,7 +33,7 @@ export const ROUTES = {
   MESSAGES: '/messages',
   
   // Client routes
-  CLIENT_DASHBOARD: '/client/dashboard',
+  CLIENT_DASHBOARD: '/client/',
   CLIENT_PROFILE: '/client/profile',
   CLIENT_PROFILE_CREATE: '/client-profile/create',
   CLIENT_PROJECTS: '/client/projects',

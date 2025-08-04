@@ -104,7 +104,7 @@ export default function Login() {
           console.log("Dashboard prefetch failed, but continuing with redirect");
         }
         // Direct redirect to dashboard - skip login-success page
-        navigate('/client/dashboard');
+        navigate('/client/');
       } else if (userData.role === "admin") {
         console.log("Redirecting to admin dashboard");
         navigate('/admin');

@@ -20,7 +20,7 @@ export default function CompaniesPage() {
     // In a real implementation, you would:
     // 1. Update the user's client profile to use this company
     // 2. Navigate to the dashboard or wherever is appropriate
-    navigate("/client/dashboard");
+    navigate("/client/");
   };
 
   const handleViewMembers = (company: Company) => {

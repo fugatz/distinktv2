@@ -246,7 +246,7 @@ function getDashboardPath(userRole: string): string {
     case 'photographer':
       return '/photographer/dashboard';
     case 'client':
-      return '/client/dashboard';
+      return '/client/';
     default:
       return '/director/dashboard';
   }

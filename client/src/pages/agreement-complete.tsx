@@ -40,7 +40,7 @@ export default function AgreementComplete() {
         navigate('/editor/dashboard');
         break;
       case 'client':
-        navigate('/client/dashboard');
+        navigate('/client/');
         break;
       default:
         navigate('/dashboard');
