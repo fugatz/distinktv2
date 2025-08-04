@@ -233,17 +233,27 @@ L.Icon.Default.mergeOptions({
 });
 
 // Error Boundary component for map errors
-class ErrorBoundary extends React.Component {
-  constructor(props) {
+interface ErrorBoundaryState {
+  hasError: boolean;
+  error: any;
+}
+
+interface ErrorBoundaryProps {
+  children: React.ReactNode;
+  fallback?: React.ReactNode;
+}
+
+class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoundaryState> {
+  constructor(props: ErrorBoundaryProps) {
     super(props);
     this.state = { hasError: false, error: null };
   }
 
-  static getDerivedStateFromError(error) {
+  static getDerivedStateFromError(error: any): ErrorBoundaryState {
     return { hasError: true, error };
   }
 
-  componentDidCatch(error, errorInfo) {
+  componentDidCatch(error: any, errorInfo: any) {
     console.error("🚨 Map Error Boundary caught error:", error, errorInfo);
   }
 
@@ -276,7 +286,7 @@ function MapError() {
 }
 
 // Component to invalidate map size when dialog opens
-function MapInvalidator({ isOpen }) {
+function MapInvalidator({ isOpen }: { isOpen: boolean }) {
   const map = useMap();
   useEffect(() => {
     if (isOpen) {
@@ -312,70 +322,70 @@ interface CountryData {
   name: string;
 }
 
-// Sample countries data - in production, this would come from an API
+// Sample countries data - alphabetically sorted by country name
 const COUNTRIES: CountryData[] = [
-  { code: "AE", name: "United Arab Emirates" },
   { code: "AR", name: "Argentina" },
-  { code: "AT", name: "Austria" },
   { code: "AU", name: "Australia" },
+  { code: "AT", name: "Austria" },
   { code: "BE", name: "Belgium" },
   { code: "BR", name: "Brazil" },
   { code: "CA", name: "Canada" },
-  { code: "CH", name: "Switzerland" },
   { code: "CL", name: "Chile" },
   { code: "CN", name: "China" },
   { code: "CO", name: "Colombia" },
   { code: "CY", name: "Cyprus" },
   { code: "CZ", name: "Czech Republic" },
-  { code: "DE", name: "Germany" },
   { code: "DK", name: "Denmark" },
-  { code: "EE", name: "Estonia" },
   { code: "EG", name: "Egypt" },
-  { code: "ES", name: "Spain" },
+  { code: "EE", name: "Estonia" },
   { code: "FI", name: "Finland" },
   { code: "FR", name: "France" },
-  { code: "GB", name: "United Kingdom" },
+  { code: "DE", name: "Germany" },
   { code: "GR", name: "Greece" },
   { code: "HK", name: "Hong Kong" },
   { code: "HU", name: "Hungary" },
+  { code: "IS", name: "Iceland" },
+  { code: "IN", name: "India" },
   { code: "ID", name: "Indonesia" },
   { code: "IE", name: "Ireland" },
   { code: "IL", name: "Israel" },
-  { code: "IN", name: "India" },
-  { code: "IS", name: "Iceland" },
   { code: "IT", name: "Italy" },
   { code: "JP", name: "Japan" },
-  { code: "KR", name: "South Korea" },
+  { code: "LV", name: "Latvia" },
   { code: "LT", name: "Lithuania" },
   { code: "LU", name: "Luxembourg" },
-  { code: "LV", name: "Latvia" },
-  { code: "MA", name: "Morocco" },
+  { code: "MY", name: "Malaysia" },
   { code: "MT", name: "Malta" },
   { code: "MX", name: "Mexico" },
-  { code: "MY", name: "Malaysia" },
-  { code: "NG", name: "Nigeria" },
+  { code: "MA", name: "Morocco" },
   { code: "NL", name: "Netherlands" },
-  { code: "NO", name: "Norway" },
   { code: "NZ", name: "New Zealand" },
+  { code: "NG", name: "Nigeria" },
+  { code: "NO", name: "Norway" },
   { code: "PE", name: "Peru" },
   { code: "PH", name: "Philippines" },
   { code: "PL", name: "Poland" },
   { code: "PT", name: "Portugal" },
   { code: "QA", name: "Qatar" },
   { code: "RO", name: "Romania" },
-  { code: "RS", name: "Serbia" },
   { code: "RU", name: "Russia" },
   { code: "SA", name: "Saudi Arabia" },
-  { code: "SE", name: "Sweden" },
+  { code: "RS", name: "Serbia" },
   { code: "SG", name: "Singapore" },
   { code: "SK", name: "Slovakia" },
+  { code: "ZA", name: "South Africa" },
+  { code: "KR", name: "South Korea" },
+  { code: "ES", name: "Spain" },
+  { code: "SE", name: "Sweden" },
+  { code: "CH", name: "Switzerland" },
+  { code: "TW", name: "Taiwan" },
   { code: "TH", name: "Thailand" },
   { code: "TR", name: "Türkiye" },
-  { code: "TW", name: "Taiwan" },
   { code: "UA", name: "Ukraine" },
+  { code: "AE", name: "United Arab Emirates" },
+  { code: "GB", name: "United Kingdom" },
   { code: "US", name: "United States" },
   { code: "VN", name: "Vietnam" },
-  { code: "ZA", name: "South Africa" },
 ];
 
 export function LocationPreferenceSelector({
