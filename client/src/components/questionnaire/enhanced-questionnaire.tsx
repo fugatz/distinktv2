@@ -45,6 +45,11 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
   const [editorId, setEditorId] = useState<number | null>(null);
   const [photographerId, setPhotographerId] = useState<number | null>(null);
   const [creatorId, setCreatorId] = useState<number | null>(null);
+
+  // Helper function to scroll to top smoothly
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
   
   // Define sections based on role
   const getSectionsForRole = (role: QuestionnaireUserRole) => {
@@ -278,6 +283,8 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
       const currentIndex = sections.findIndex(s => s.id === sectionId);
       if (currentIndex < sections.length - 1) {
         setActiveTab(sections[currentIndex + 1].id);
+        // Scroll to top when advancing to next section
+        setTimeout(scrollToTop, 100);
       }
       
       // Check if questionnaire is complete and auto-redirect
@@ -429,7 +436,11 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
       )}
 
       {/* Tabs */}
-      <Tabs value={activeTab} onValueChange={setActiveTab}>
+      <Tabs value={activeTab} onValueChange={(value) => {
+        setActiveTab(value);
+        // Scroll to top when clicking on a tab
+        setTimeout(scrollToTop, 100);
+      }}>
         <TabsList className="grid grid-cols-3 lg:grid-cols-5 gap-2 h-auto p-1">
           {sections.map((section) => (
             <TabsTrigger 
@@ -571,6 +582,8 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
             const currentIndex = sections.findIndex(s => s.id === activeTab);
             if (currentIndex > 0) {
               setActiveTab(sections[currentIndex - 1].id);
+              // Scroll to top when navigating to previous section
+              setTimeout(scrollToTop, 100);
             }
           }}
           disabled={activeTab === sections[0].id}
@@ -607,6 +620,8 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
                 const currentIndex = sections.findIndex(s => s.id === activeTab);
                 if (currentIndex < sections.length - 1) {
                   setActiveTab(sections[currentIndex + 1].id);
+                  // Scroll to top when navigating to next section
+                  setTimeout(scrollToTop, 100);
                 }
               }}
             >
