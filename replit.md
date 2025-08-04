@@ -3,6 +3,9 @@
 ## Overview
 Distinkt.co is an AI-powered platform designed to connect clients with creative talent (directors, photographers, editors, creators) for commercial projects. Its primary goal is to intelligently match project briefs with compatible talent based on creative, technical, practical, and personal criteria. The platform aims to streamline the commercial project workflow from brief analysis and AI-powered matching to talent selection, agreement management, and project completion, offering a significant advantage in the creative industry.
 
+## Recent Changes
+- **August 4, 2025**: Fixed missing director questionnaire availability route (`POST /api/directors/:directorId/questionnaire/availability`) that was causing 404 errors when directors tried to save availability preferences. Added `saveDirectorAvailability` controller function and registered the route properly.
+
 ## User Preferences
 Preferred communication style: Simple, everyday language.
 
