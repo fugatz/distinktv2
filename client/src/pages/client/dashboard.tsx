@@ -205,14 +205,15 @@ export default function ClientDashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-black p-4">
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 h-[calc(100vh-2rem)]">
+    <div className="min-h-screen bg-black p-6">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 h-[calc(100vh-3rem)]">
         {dashboardBlocks.map((block, index) => {
           const Icon = block.icon;
           return (
             <motion.div
               key={block.id}
-              className={`relative bg-gradient-to-br ${block.color} cursor-pointer overflow-hidden group rounded-xl`}
+              className={`relative bg-gradient-to-br ${block.color} cursor-pointer overflow-hidden group rounded-2xl shadow-xl`}
+              style={{ borderRadius: '16px' }}
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.6, delay: index * 0.1 }}
