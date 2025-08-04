@@ -4,6 +4,7 @@
 Distinkt.co is an AI-powered platform designed to connect clients with creative talent (directors, photographers, editors, creators) for commercial projects. Its primary goal is to intelligently match project briefs with compatible talent based on creative, technical, practical, and personal criteria. The platform aims to streamline the commercial project workflow from brief analysis and AI-powered matching to talent selection, agreement management, and project completion, offering a significant advantage in the creative industry.
 
 ## Recent Changes
+- **August 4, 2025**: Fixed authenticated user redirect issue on homepage. Users were landing on homepage instead of their role-specific dashboards due to incorrect authentication hook imports and session domain mismatch. Fixed useAuth import path and corrected API endpoint from `/api/auth/me` to `/api/me`. Authentication redirect now works properly when accessing via the Replit domain URL.
 - **August 4, 2025**: Fixed missing director questionnaire availability route (`POST /api/directors/:directorId/questionnaire/availability`) that was causing 404 errors when directors tried to save availability preferences. Added `saveDirectorAvailability` controller function and registered the route properly.
 
 ## User Preferences
