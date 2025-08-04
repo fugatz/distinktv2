@@ -992,6 +992,50 @@ export async function saveDirectorProjectPreferences(req: Request, res: Response
   }
 }
 
+// Save director availability (modern JSONB schema) 
+export async function saveDirectorAvailability(req: Request, res: Response) {
+  try {
+    const directorId = parseInt(req.params.directorId);
+    if (isNaN(directorId)) {
+      return res.status(400).json({ message: "Invalid director ID" });
+    }
+
+    console.log(`🔍 Director availability save request for director ${directorId}`);
+    console.log(`📝 Request body:`, req.body);
+
+    // Store availability data in JSONB field like other sections
+    const availabilityData = {
+      currentAvailability: req.body.currentAvailability,
+      preferredProjectLength: req.body.preferredProjectLength,
+      willingToTravel: req.body.willingToTravel,
+      dayRate: req.body.dayRate,
+      additionalNotes: req.body.additionalNotes
+    };
+
+    // Save to director_questionnaires JSONB field
+    const result = await storage.updateDirectorQuestionnaire(directorId, {
+      availabilityData: availabilityData
+    });
+
+    console.log(`✅ Availability data saved for director ${directorId}`);
+    
+    // Automatically update completion percentage
+    await updateCompletionStatus(directorId);
+
+    return res.status(200).json({
+      success: true,
+      message: "Availability saved successfully",
+      data: availabilityData
+    });
+  } catch (error) {
+    console.error("Error saving director availability:", error);
+    return res.status(500).json({ 
+      message: "Failed to save availability data",
+      error: error instanceof Error ? error.message : String(error)
+    });
+  }
+}
+
 // Save or update availability section
 export async function saveAvailability(req: Request, res: Response) {
   try {
