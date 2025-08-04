@@ -65,9 +65,9 @@ export default function ClientDashboard() {
   }>({
     queryKey: ["/api/client/dashboard"],
     enabled: isClient,
-    staleTime: 5 * 60 * 1000,
-    refetchOnWindowFocus: false,
-    refetchOnMount: false,
+    staleTime: 2 * 60 * 1000, // Reduced from 5 minutes to 2 minutes
+    refetchOnWindowFocus: true, // Refetch when window regains focus
+    refetchOnMount: true, // Refetch when component mounts
   });
 
   const projects = dashboardData?.projects || [];

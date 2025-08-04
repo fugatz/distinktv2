@@ -1066,6 +1066,7 @@ const CreateProjectPage: React.FC = () => {
       queryClient.invalidateQueries({ queryKey: [API_ROUTES.PROJECT(data.id)] });
       queryClient.invalidateQueries({ queryKey: ['/api/projects', data.id, 'tags'] });
       queryClient.invalidateQueries({ queryKey: ['/api/tags'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/client/dashboard'] });
       setLocation(`/projects/${data.id}`);
     },
     onError: (error: any) => {

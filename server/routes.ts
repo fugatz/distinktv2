@@ -836,7 +836,7 @@ export async function registerRoutes(app: Express): Promise<any> {
       
       const stats = {
         totalProjects: projects.length,
-        activeProjects: projects.filter((p) => ['matching', 'shortlisting', 'selection', 'availability_check'].includes(p.status)).length,
+        activeProjects: projects.filter((p) => ['pending_review', 'matching', 'shortlisting', 'selection', 'availability_check'].includes(p.status)).length,
         completedProjects: projects.filter((p) => p.status === 'completed').length,
         pendingResponses: projects.filter((p) => ['pending_review', 'matching', 'draft'].includes(p.status)).length,
         totalDirectorsMatched: 0, // Calculate from actual data instead of hardcoded
