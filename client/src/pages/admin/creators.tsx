@@ -173,7 +173,7 @@ export default function AdminCreatorsPage() {
       page: currentPage,
       limit: itemsPerPage
     }],
-    keepPreviousData: true,
+    placeholderData: (previousData) => previousData,
     staleTime: 1000 * 60 * 5, // 5 minutes
   });
 
@@ -298,8 +298,8 @@ export default function AdminCreatorsPage() {
   }, []);
 
   // Memoized values
-  const creators = useMemo(() => creatorsData?.creators || [], [creatorsData]);
-  const totalPages = useMemo(() => Math.ceil((creatorsData?.total || 0) / itemsPerPage), [creatorsData]);
+  const creators = useMemo(() => creatorsData?.creators || [], [creatorsData?.creators]);
+  const totalPages = useMemo(() => Math.ceil((creatorsData?.total || 0) / itemsPerPage), [creatorsData?.total, itemsPerPage]);
 
   // Helper functions
   const getExperienceBadgeColor = useCallback((level: string) => {
