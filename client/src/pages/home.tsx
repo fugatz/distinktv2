@@ -15,30 +15,40 @@ export default function Home() {
 
   // Redirect authenticated users to their dashboard
   useEffect(() => {
+    console.log('🔍 Home page auth check:', { user, isLoading, role: user?.role });
+    
     if (!isLoading && user) {
       const role = user.role;
+      console.log('✅ Redirecting user with role:', role);
       
       // Redirect to appropriate dashboard based on user role
       switch (role) {
         case 'director':
+          console.log('📍 Navigating to director dashboard:', ROUTES.DIRECTOR_DASHBOARD);
           navigate(ROUTES.DIRECTOR_DASHBOARD);
           return;
         case 'photographer':
+          console.log('📍 Navigating to photographer dashboard:', ROUTES.PHOTOGRAPHER_DASHBOARD);
           navigate(ROUTES.PHOTOGRAPHER_DASHBOARD);
           return;
         case 'editor':
+          console.log('📍 Navigating to editor dashboard:', ROUTES.EDITOR_DASHBOARD);
           navigate(ROUTES.EDITOR_DASHBOARD);
           return;
         case 'creator':
+          console.log('📍 Navigating to creator dashboard:', ROUTES.CREATOR_DASHBOARD);
           navigate(ROUTES.CREATOR_DASHBOARD);
           return;
         case 'client':
+          console.log('📍 Navigating to client dashboard:', ROUTES.CLIENT_DASHBOARD);
           navigate(ROUTES.CLIENT_DASHBOARD);
           return;
         case 'admin':
+          console.log('📍 Navigating to admin dashboard:', ROUTES.ADMIN);
           navigate(ROUTES.ADMIN);
           return;
         default:
+          console.log('⚠️ Unknown role, staying on home page:', role);
           // Keep on home page for unknown roles
           break;
       }
