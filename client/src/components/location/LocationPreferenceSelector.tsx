@@ -1009,7 +1009,7 @@ export default function App() {
     <div className="max-w-4xl mx-auto p-6">
       <h1 className="text-3xl font-bold mb-6">Location Preferences</h1>
       <LocationPreferenceSelector
-        strategy={strategy}
+        strategy={strategy as "anywhere" | "inclusive" | "exclusive" | "home_base_only"}
         preferredCountries={preferredCountries}
         excludedCountries={excludedCountries}
         homeBaseCountry={homeBaseCountry}

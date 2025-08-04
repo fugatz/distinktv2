@@ -546,26 +546,25 @@ export default function CreatorProfileEdit() {
                 </CardHeader>
                 <CardContent>
                   <LocationPreferenceSelector
-                    locationStrategy={form.watch("locationStrategy")}
+                    strategy={form.watch("locationStrategy")}
                     preferredCountries={form.watch("preferredCountries") || []}
                     excludedCountries={form.watch("excludedCountries") || []}
                     homeBaseCountry={form.watch("homeBaseCountry") || ""}
                     homeBaseCity={form.watch("homeBaseCity") || ""}
-                    homeBaseLat={form.watch("homeBaseLat")}
-                    homeBaseLng={form.watch("homeBaseLng")}
-                    maxTravelDistance={form.watch("maxTravelDistance")}
+                    maxTravelDistance={form.watch("maxTravelDistance") || 500}
                     remoteWorkAvailable={form.watch("remoteWorkAvailable")}
-                    locationNotes={form.watch("locationNotes") || ""}
-                    onLocationStrategyChange={(value) => form.setValue("locationStrategy", value)}
-                    onPreferredCountriesChange={(value) => form.setValue("preferredCountries", value)}
-                    onExcludedCountriesChange={(value) => form.setValue("excludedCountries", value)}
-                    onHomeBaseCountryChange={(value) => form.setValue("homeBaseCountry", value)}
-                    onHomeBaseCityChange={(value) => form.setValue("homeBaseCity", value)}
-                    onHomeBaseLatChange={(value) => form.setValue("homeBaseLat", value)}
-                    onHomeBaseLngChange={(value) => form.setValue("homeBaseLng", value)}
+                    talentType="creator"
+                    onStrategyChange={(value) => form.setValue("locationStrategy", value)}
+                    onCountriesChange={(preferred, excluded) => {
+                      form.setValue("preferredCountries", preferred);
+                      form.setValue("excludedCountries", excluded);
+                    }}
+                    onHomeBaseChange={(country, city) => {
+                      form.setValue("homeBaseCountry", country);
+                      form.setValue("homeBaseCity", city);
+                    }}
                     onMaxTravelDistanceChange={(value) => form.setValue("maxTravelDistance", value)}
-                    onRemoteWorkAvailableChange={(value) => form.setValue("remoteWorkAvailable", value)}
-                    onLocationNotesChange={(value) => form.setValue("locationNotes", value)}
+                    onRemoteWorkChange={(value) => form.setValue("remoteWorkAvailable", value)}
                   />
                 </CardContent>
               </Card>
