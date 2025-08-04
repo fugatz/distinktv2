@@ -4,12 +4,46 @@ import { ROUTES } from "@/lib/constants";
 import { ArrowDown, Play, Users, Target, Zap, Award } from "lucide-react";
 import { useEffect, useState } from "react";
 import { trackEvent } from "@/lib/analytics";
+import { useAuth } from "@/lib/auth";
 
 export default function Home() {
   const [, navigate] = useLocation();
   const [showDirectors, setShowDirectors] = useState(false);
   const [showPhotographers, setShowPhotographers] = useState(false);
   const [showEditors, setShowEditors] = useState(false);
+  const { user, isLoading } = useAuth();
+
+  // Redirect authenticated users to their dashboard
+  useEffect(() => {
+    if (!isLoading && user) {
+      const role = user.role;
+      
+      // Redirect to appropriate dashboard based on user role
+      switch (role) {
+        case 'director':
+          navigate(ROUTES.DIRECTOR_DASHBOARD);
+          return;
+        case 'photographer':
+          navigate(ROUTES.PHOTOGRAPHER_DASHBOARD);
+          return;
+        case 'editor':
+          navigate(ROUTES.EDITOR_DASHBOARD);
+          return;
+        case 'creator':
+          navigate(ROUTES.CREATOR_DASHBOARD);
+          return;
+        case 'client':
+          navigate(ROUTES.CLIENT_DASHBOARD);
+          return;
+        case 'admin':
+          navigate(ROUTES.ADMIN);
+          return;
+        default:
+          // Keep on home page for unknown roles
+          break;
+      }
+    }
+  }, [user, isLoading, navigate]);
 
   useEffect(() => {
     // Start animations after page load
