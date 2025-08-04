@@ -282,7 +282,22 @@ export class DBStorage {
 
   // Users - Core methods needed by routes
   async createUser(user: Omit<User, 'id' | 'createdAt'>): Promise<User> {
-    const [newUser] = await db.insert(users).values(user).returning();
+    // Generate URL slug if not provided
+    let finalUser = { ...user };
+    if (!finalUser.urlSlug && finalUser.name) {
+      // Import the slug utilities here to avoid circular dependencies
+      const { generateUniqueSlug } = await import('../utils/slug');
+      
+      // Get existing slugs to ensure uniqueness
+      const existingUsers = await db.select({ urlSlug: users.urlSlug }).from(users);
+      const existingSlugs = existingUsers
+        .map(u => u.urlSlug)
+        .filter(Boolean) as string[];
+      
+      finalUser.urlSlug = generateUniqueSlug(finalUser.name, existingSlugs);
+    }
+    
+    const [newUser] = await db.insert(users).values(finalUser).returning();
     return newUser;
   }
 

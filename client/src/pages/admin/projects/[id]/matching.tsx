@@ -860,7 +860,13 @@ export default function ProjectMatchingPage() {
                               <Button
                                 variant="outline"
                                 size="sm"
-                                onClick={() => window.open(`/portfolio/director/${director.directorId || director.id}`, '_blank')}
+                                onClick={() => {
+                                  // Use slug-based URL if available, fallback to ID-based legacy URL
+                                  const portfolioUrl = director.urlSlug 
+                                    ? `/portfolio/${director.urlSlug}`
+                                    : `/portfolio/director/${director.directorId || director.id}`;
+                                  window.open(portfolioUrl, '_blank');
+                                }}
                               >
                                 <ExternalLink className="h-3 w-3 mr-1" />
                                 Portfolio
@@ -1087,7 +1093,13 @@ export default function ProjectMatchingPage() {
                               <Button
                                 variant="outline"
                                 size="sm"
-                                onClick={() => window.open(`/portfolio/photographer/${match.photographerId || match.photographer?.id}`, '_blank')}
+                                onClick={() => {
+                                  // Use slug-based URL if available, fallback to ID-based legacy URL
+                                  const portfolioUrl = match.photographer?.urlSlug 
+                                    ? `/portfolio/${match.photographer.urlSlug}`
+                                    : `/portfolio/photographer/${match.photographerId || match.photographer?.id}`;
+                                  window.open(portfolioUrl, '_blank');
+                                }}
                               >
                                 <ExternalLink className="h-3 w-3 mr-1" />
                                 Portfolio
@@ -1188,7 +1200,13 @@ export default function ProjectMatchingPage() {
                               <Button
                                 variant="outline"
                                 size="sm"
-                                onClick={() => window.open(`/portfolio/editor/${match.editorId || match.editor?.id}`, '_blank')}
+                                onClick={() => {
+                                  // Use slug-based URL if available, fallback to ID-based legacy URL
+                                  const portfolioUrl = match.editor?.urlSlug 
+                                    ? `/portfolio/${match.editor.urlSlug}`
+                                    : `/portfolio/editor/${match.editorId || match.editor?.id}`;
+                                  window.open(portfolioUrl, '_blank');
+                                }}
                               >
                                 <ExternalLink className="h-3 w-3 mr-1" />
                                 Portfolio

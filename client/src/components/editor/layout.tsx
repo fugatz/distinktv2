@@ -85,7 +85,7 @@ export default function EditorLayout({ children, title }: EditorLayoutProps) {
       items: [
         {
           title: "Public Portfolio",
-          href: editorId ? `/portfolio/editor/${editorId}` : '#',
+          href: user?.urlSlug ? `/portfolio/${user.urlSlug}` : (editorId ? `/portfolio/editor/${editorId}` : '#'),
           icon: <FileVideo className="h-5 w-5" />,
           description: "View your public portfolio"
         },

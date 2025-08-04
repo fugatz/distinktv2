@@ -95,7 +95,7 @@ export default function DirectorLayout({ children, title }: DirectorLayoutProps)
       items: [
         {
           title: "Public Portfolio",
-          href: directorId ? `/portfolio/director/${directorId}` : '#',
+          href: user?.urlSlug ? `/portfolio/${user.urlSlug}` : (directorId ? `/portfolio/director/${directorId}` : '#'),
           icon: <VideoIcon className="h-5 w-5" />,
           description: "View my public-facing portfolio as others see it"
         },
