@@ -5902,5 +5902,84 @@ export async function registerRoutes(app: Express): Promise<any> {
     }
   });
 
+  // Client Profile Routes
+  app.post('/api/client-profiles', authController.requireAuth, async (req, res) => {
+    try {
+      if (req.user.role !== 'client') {
+        return sendError(res, 403, "Only clients can create client profiles");
+      }
+
+      const { companyName, industry, website, companySize } = req.body;
+
+      if (!companyName) {
+        return sendError(res, 400, "Company name is required");
+      }
+
+      // Check if client profile already exists
+      const existingProfile = await storage.getClientProfileByUserId(req.user.id);
+      if (existingProfile) {
+        return sendError(res, 409, "Client profile already exists");
+      }
+
+      // Create client profile
+      const clientProfile = await storage.createClientProfile({
+        userId: req.user.id,
+        companyId: null,
+        useCompanyResources: false,
+        signatureCompletedAt: null,
+        agreementAccepted: false,
+        agreementAcceptedDate: null,
+        emailNotifications: true,
+        pushNotifications: true,
+        smsNotifications: false,
+        projectUpdates: true,
+        marketingEmails: false,
+        companyName,
+        industry: industry || null,
+        website: website || null,
+        companySize: companySize || null,
+        businessPhone: null,
+        phoneNumber: null,
+        signatureRequestId: null,
+        signatureUrl: null,
+        cellPhone: null,
+        signatureStatus: null
+      });
+
+      res.json({
+        success: true,
+        message: 'Client profile created successfully',
+        profile: clientProfile
+      });
+    } catch (error) {
+      console.error('Error creating client profile:', error);
+      sendError(res, 500, "Failed to create client profile");
+    }
+  });
+
+  app.get('/api/client-profiles/me', authController.requireAuth, async (req, res) => {
+    try {
+      if (req.user.role !== 'client') {
+        return sendError(res, 403, "Only clients can access client profiles");
+      }
+
+      const clientProfile = await storage.getClientProfileByUserId(req.user.id);
+      if (!clientProfile) {
+        return res.json({
+          success: true,
+          profile: null
+        });
+      }
+
+      res.json({
+        success: true,
+        profile: clientProfile
+      });
+    } catch (error) {
+      console.error('Error fetching client profile:', error);
+      sendError(res, 500, "Failed to fetch client profile");
+    }
+  });
+
   return httpServer;
 }

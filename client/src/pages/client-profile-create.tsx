@@ -43,10 +43,10 @@ const ClientProfileCreate: React.FC = () => {
 
   // Check if client profile already exists
   const { data: clientProfile, isError: clientProfileError } = useQuery({
-    queryKey: ['/api/client-profile'],
+    queryKey: ['/api/client-profiles/me'],
     queryFn: async () => {
       try {
-        const response = await fetch('/api/client-profile');
+        const response = await fetch('/api/client-profiles/me');
         console.log('Client profile check response:', response.status);
         
         if (!response.ok) {
