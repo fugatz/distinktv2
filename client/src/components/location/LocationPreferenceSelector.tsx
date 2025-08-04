@@ -730,7 +730,13 @@ export function LocationPreferenceSelector({
           <CardTitle>{getWorkLocationPrompt()}</CardTitle>
         </CardHeader>
         <CardContent>
-          <RadioGroup value={strategy} onValueChange={onStrategyChange}>
+          <RadioGroup 
+            value={strategy} 
+            onValueChange={(value) => {
+              console.log("🔧 RadioGroup onValueChange triggered:", value);
+              onStrategyChange(value);
+            }}
+          >
             <div className="space-y-3">
               <div className="flex items-start space-x-3">
                 <RadioGroupItem value="anywhere" id="anywhere" />

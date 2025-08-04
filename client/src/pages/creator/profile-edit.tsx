@@ -546,7 +546,7 @@ export default function CreatorProfileEdit() {
                 </CardHeader>
                 <CardContent>
                   <LocationPreferenceSelector
-                    strategy={form.watch("locationStrategy")}
+                    strategy={form.watch("locationStrategy") as "anywhere" | "inclusive" | "exclusive" | "home_base_only"}
                     preferredCountries={form.watch("preferredCountries") || []}
                     excludedCountries={form.watch("excludedCountries") || []}
                     homeBaseCountry={form.watch("homeBaseCountry") || ""}
@@ -554,7 +554,7 @@ export default function CreatorProfileEdit() {
                     maxTravelDistance={form.watch("maxTravelDistance") || 500}
                     remoteWorkAvailable={form.watch("remoteWorkAvailable")}
                     talentType="creator"
-                    onStrategyChange={(value) => form.setValue("locationStrategy", value)}
+                    onStrategyChange={(value) => form.setValue("locationStrategy", value as "anywhere" | "inclusive" | "exclusive" | "home_base_only")}
                     onCountriesChange={(preferred, excluded) => {
                       form.setValue("preferredCountries", preferred);
                       form.setValue("excludedCountries", excluded);
