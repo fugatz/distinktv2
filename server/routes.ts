@@ -2014,6 +2014,12 @@ export async function registerRoutes(app: Express): Promise<any> {
   app.post('/api/editors/:editorId/questionnaire/open-ended', authController.requireAuth, questionnaireController.saveEditorOpenEndedResponses);
   app.post('/api/editors/:editorId/questionnaire/professional-links', authController.requireAuth, questionnaireController.saveEditorProfessionalLinks);
 
+  // Photographer-specific questionnaire endpoints (matching director pattern)
+  app.post('/api/photographers/:photographerId/questionnaire/availability', authController.requireAuth, questionnaireController.savePhotographerAvailability);
+
+  // Creator-specific questionnaire endpoints (matching director pattern)
+  app.post('/api/creators/:creatorId/questionnaire/availability', authController.requireAuth, questionnaireController.saveCreatorAvailability);
+
   // Questionnaire skip endpoint
   app.post('/api/users/:userId/questionnaire/skip', authController.requireAuth, async (req, res) => {
     try {

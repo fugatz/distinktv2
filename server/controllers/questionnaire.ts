@@ -1036,6 +1036,94 @@ export async function saveDirectorAvailability(req: Request, res: Response) {
   }
 }
 
+// Save photographer availability (modern JSONB schema)
+export async function savePhotographerAvailability(req: Request, res: Response) {
+  try {
+    const photographerId = parseInt(req.params.photographerId);
+    if (isNaN(photographerId)) {
+      return res.status(400).json({ message: "Invalid photographer ID" });
+    }
+
+    console.log(`🔍 Photographer availability save request for photographer ${photographerId}`);
+    console.log(`📝 Request body:`, req.body);
+
+    // Store availability data in JSONB field like other sections
+    const availabilityData = {
+      currentAvailability: req.body.currentAvailability,
+      preferredProjectLength: req.body.preferredProjectLength,
+      willingToTravel: req.body.willingToTravel,
+      dayRate: req.body.dayRate,
+      additionalNotes: req.body.additionalNotes
+    };
+
+    // Save to photographer_questionnaires JSONB field
+    const result = await storage.updatePhotographerQuestionnaire(photographerId, {
+      availabilityData: availabilityData
+    });
+
+    console.log(`✅ Availability data saved for photographer ${photographerId}`);
+    
+    // Automatically update completion percentage
+    await updatePhotographerCompletionStatus(photographerId);
+
+    return res.status(200).json({
+      success: true,
+      message: "Availability saved successfully",
+      data: availabilityData
+    });
+  } catch (error) {
+    console.error("Error saving photographer availability:", error);
+    return res.status(500).json({ 
+      message: "Failed to save availability data",
+      error: error instanceof Error ? error.message : String(error)
+    });
+  }
+}
+
+// Save creator availability (modern JSONB schema)
+export async function saveCreatorAvailability(req: Request, res: Response) {
+  try {
+    const creatorId = parseInt(req.params.creatorId);
+    if (isNaN(creatorId)) {
+      return res.status(400).json({ message: "Invalid creator ID" });
+    }
+
+    console.log(`🔍 Creator availability save request for creator ${creatorId}`);
+    console.log(`📝 Request body:`, req.body);
+
+    // Store availability data in JSONB field like other sections
+    const availabilityData = {
+      currentAvailability: req.body.currentAvailability,
+      preferredProjectLength: req.body.preferredProjectLength,
+      willingToTravel: req.body.willingToTravel,
+      dayRate: req.body.dayRate,
+      additionalNotes: req.body.additionalNotes
+    };
+
+    // Save to creator_questionnaires JSONB field
+    const result = await storage.updateCreatorQuestionnaire(creatorId, {
+      availabilityData: availabilityData
+    });
+
+    console.log(`✅ Availability data saved for creator ${creatorId}`);
+    
+    // Automatically update completion percentage
+    await updateCreatorCompletionStatus(creatorId);
+
+    return res.status(200).json({
+      success: true,
+      message: "Availability saved successfully",
+      data: availabilityData
+    });
+  } catch (error) {
+    console.error("Error saving creator availability:", error);
+    return res.status(500).json({ 
+      message: "Failed to save availability data",
+      error: error instanceof Error ? error.message : String(error)
+    });
+  }
+}
+
 // Save or update availability section
 export async function saveAvailability(req: Request, res: Response) {
   try {
