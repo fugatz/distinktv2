@@ -118,6 +118,9 @@ export default function ProjectMatchingPage() {
   const { id } = useParams();
   const projectId = parseInt(id);
   const [, navigate] = useLocation();
+  
+  // Debug log to confirm this component is loading
+  console.log("🔵 INDIVIDUAL PROJECT MATCHING PAGE LOADED - Project ID:", projectId);
   const { toast } = useToast();
   const { user } = useAuth();
   const queryClient = useQueryClient();
@@ -676,7 +679,7 @@ export default function ProjectMatchingPage() {
             <Card className="border-2 border-blue-200 bg-blue-50">
               <CardContent className="pt-6">
                 <div className="text-center space-y-4">
-                  <h3 className="text-lg font-semibold text-blue-900">✓ AI MATCHING BUTTON INSIDE TAB ✓</h3>
+                  <h3 className="text-lg font-semibold text-blue-900">✓ INDIVIDUAL PROJECT PAGE - ID: {projectId} ✓</h3>
                   <p className="text-sm text-blue-700">
                     Generate AI-powered talent matches based on project requirements and creative compatibility.
                   </p>

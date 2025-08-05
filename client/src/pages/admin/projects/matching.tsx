@@ -79,6 +79,9 @@ type DirectorMatchDetails = {
 export default function MatchingProjectsPage() {
   const [, navigate] = useLocation();
   const [searchTerm, setSearchTerm] = useState("");
+  
+  // Debug log to confirm this component is loading
+  console.log("🔴 GENERAL MATCHING PROJECTS LIST PAGE LOADED");
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [selectedProject, setSelectedProject] = useState<number | null>(null);
