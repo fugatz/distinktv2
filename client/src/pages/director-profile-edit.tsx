@@ -297,7 +297,7 @@ export default function DirectorProfileEdit() {
       setUploading(true);
 
       const formData = new FormData();
-      formData.append("photo", file);
+      formData.append("profileImage", file);
 
       const res = await fetch(API_ROUTES.DIRECTOR_PHOTO_UPLOAD(typedDirectorProfile.id), {
         method: "POST",
@@ -315,15 +315,7 @@ export default function DirectorProfileEdit() {
       // Set new photo URL
       setProfilePhotoUrl(photoUrl);
 
-      // Optional: Patch DB if not handled server-side
-      await fetch(`/api/directors/${typedDirectorProfile.id}/photo`, {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        credentials: "include",
-        body: JSON.stringify({ photoUrl }),
-      });
+      // Upload handled server-side, no additional DB patch needed
 
       toast({
         title: "Success",

@@ -32,8 +32,9 @@ import oneSignalManagementRoutes from './routes/onesignal-management.js';
 import photographerRoutes from './routes/photographers.js';
 import editorRoutes from './routes/editors.js';
 import creatorRoutes from './routes/creators.js';
-import { photoUpload, portfolioImageUpload } from './services/uploads.js';
-import { uploadDirectorPhoto } from './controllers/uploads.js';
+import { portfolioImageUpload } from './services/uploads.js';
+// import { photoUpload } from './services/uploads.js'; // DEPRECATED - moved to profileImageUpload
+// import { uploadDirectorPhoto } from './controllers/uploads.js'; // DEPRECATED - moved to uploadProfileImage
 import { profileImageUpload, uploadProfileImage, removeProfileImage } from './controllers/profileImageController.js';
 
 export async function registerRoutes(app: Express): Promise<any> {
@@ -931,8 +932,8 @@ export async function registerRoutes(app: Express): Promise<any> {
   app.patch("/api/directors/:id/portfolio/:itemId/visibility", authController.requireAuth, directorsController.togglePortfolioItemVisibility);
   app.patch("/api/directors/:id/portfolio/:itemId/featured", authController.requireAuth, directorsController.togglePortfolioItemFeatured);
   
-  // Director photo upload route
-  app.post("/api/directors/:id/photo", authController.requireAuth, photoUpload.single('photo'), uploadDirectorPhoto);
+  // Director photo upload route (DEPRECATED - use profile-image endpoint instead)
+  // app.post("/api/directors/:id/photo", authController.requireAuth, photoUpload.single('photo'), uploadDirectorPhoto);
   
   // Enhanced auth middleware for uploads - validate before multer processes files
   const validateUploadAuth = (req: any, res: any, next: any) => {

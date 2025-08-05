@@ -109,9 +109,9 @@ export default function DirectorPhotoDialog({
       if (!directorId) throw new Error("Director ID is required");
       
       const formData = new FormData();
-      formData.append('photo', file);
+      formData.append('profileImage', file);
       
-      const response = await fetch(`/api/directors/${directorId}/photo/upload`, {
+      const response = await fetch(`/api/directors/${directorId}/profile-image`, {
         method: 'POST',
         body: formData,
       });

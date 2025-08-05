@@ -105,7 +105,7 @@ export const API_ROUTES = {
   DIRECTOR_PHOTO: (directorId: string | number) => 
     `${API_BASE_URL}/directors/${directorId}/photo`,
   DIRECTOR_PHOTO_UPLOAD: (directorId: string | number) => 
-    `${API_BASE_URL}/directors/${directorId}/photo`,
+    `${API_BASE_URL}/directors/${directorId}/profile-image`,
   DIRECTOR_MUSIC_PREFERENCES: (directorId: string | number) => 
     `${API_BASE_URL}/directors/${directorId}/music-preferences`,
   DIRECTOR_AGREEMENT_STATUS: (directorId: string | number) => 

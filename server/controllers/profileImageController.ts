@@ -45,16 +45,24 @@ const upload = multer({
 });
 
 // Export the multer middleware for use in routes  
-export const profileImageUpload = upload.single("profileImage");
+// Accept both "profileImage" and "photo" field names for backward compatibility
+export const profileImageUpload = upload.fields([
+  { name: "profileImage", maxCount: 1 },
+  { name: "photo", maxCount: 1 }
+]);
 
 // Main upload handler function
 export const uploadProfileImage = async (req: Request, res: Response) => {
-  if (!req.file) {
+  // Handle both multer.single() and multer.fields() formats for backward compatibility
+  const files = req.files as { [fieldname: string]: Express.Multer.File[] } | undefined;
+  const file = req.file || (files?.profileImage?.[0]) || (files?.photo?.[0]);
+  
+  if (!file) {
     console.error("❌ [UPLOAD FAIL] No file received");
     return res.status(400).json({ message: "No file uploaded" });
   }
 
-  const photoUrl = `/uploads/photos/${req.file.filename}`;
+  const photoUrl = `/uploads/photos/${file.filename}`;
   console.log(`✅ [UPLOAD SUCCESS] Saved to ${photoUrl}`);
   res.json({ photoUrl, message: "Profile image uploaded successfully" });
 };
