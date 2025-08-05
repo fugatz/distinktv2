@@ -86,18 +86,26 @@ const photoStorage = multer.diskStorage({
     console.log(`📝 [MULTER] Original size: ${file.size} bytes`);
     console.log(`📝 [MULTER] MIME type: ${file.mimetype}`);
     
-    // Enhanced: Sanitize original filename and preserve extension
-    const ext = path.extname(file.originalname).toLowerCase();
-    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-    const newFilename = 'director-' + uniqueSuffix + ext;
-    
-    console.log(`📝 [MULTER] Extension: ${ext}`);
-    console.log(`📝 [MULTER] Timestamp: ${Date.now()}`);
-    console.log(`📝 [MULTER] Random suffix: ${uniqueSuffix}`);
-    console.log(`📝 [MULTER] Generated filename: ${newFilename}`);
-    console.log(`📝 [MULTER] Full save path: ${path.join(photosDir, newFilename)}`);
-    
-    cb(null, newFilename);
+    try {
+      // Enhanced: Sanitize original filename and preserve extension
+      const ext = path.extname(file.originalname).toLowerCase();
+      const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+      const newFilename = 'director-' + uniqueSuffix + ext;
+      
+      console.log(`📝 [MULTER] Extension: ${ext}`);
+      console.log(`📝 [MULTER] Timestamp: ${Date.now()}`);
+      console.log(`📝 [MULTER] Random suffix: ${uniqueSuffix}`);
+      console.log(`📝 [MULTER] Generated filename: ${newFilename}`);
+      console.log(`📝 [MULTER] Full save path: ${path.join(photosDir, newFilename)}`);
+      
+      // Ensure the uploads directory exists before proceeding
+      ensureDirectoryExists(photosDir);
+      
+      cb(null, newFilename);
+    } catch (error) {
+      console.error(`❌ [MULTER] Error generating filename:`, error);
+      cb(error as Error, '');
+    }
   }
 });
 

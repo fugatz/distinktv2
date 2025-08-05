@@ -133,11 +133,38 @@ export const uploadDirectorPhoto = async (req: Request, res: Response) => {
         filePath = req.file.path;
       } else {
         console.error(`❌ [UPLOAD] File not found at multer path either`);
-        return res.status(500).json({ message: 'File upload failed - file not saved to disk' });
+        console.error(`❌ [UPLOAD] CRITICAL: File upload failed - this prevents database corruption`);
+        return res.status(500).json({ 
+          message: 'File upload failed - file not saved to disk',
+          error: 'UPLOAD_FILE_NOT_FOUND',
+          filename: req.file.filename,
+          checkedPaths: potentialPaths
+        });
       }
     }
     
     console.log(`✅ [UPLOAD] File successfully verified on disk`);
+    
+    // Additional file integrity check
+    try {
+      const stats = fs.statSync(filePath);
+      if (stats.size === 0) {
+        console.error(`❌ [UPLOAD] File has zero size - corrupted upload`);
+        if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
+        return res.status(500).json({ message: 'File upload corrupted - zero size file' });
+      }
+      
+      if (stats.size !== req.file.size) {
+        console.error(`❌ [UPLOAD] File size mismatch: expected ${req.file.size}, got ${stats.size}`);
+        if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
+        return res.status(500).json({ message: 'File upload corrupted - size mismatch' });
+      }
+      
+      console.log(`✅ [UPLOAD] File integrity verified: ${stats.size} bytes`);
+    } catch (integrityError) {
+      console.error(`❌ [UPLOAD] File integrity check failed:`, integrityError);
+      return res.status(500).json({ message: 'File upload corrupted - integrity check failed' });
+    }
     
     // Get the director profile
     console.log(`👤 [UPLOAD] Step 6: Fetching director profile`);
@@ -228,10 +255,11 @@ export const uploadDirectorPhoto = async (req: Request, res: Response) => {
       
     } catch (dbError: any) {
       console.error(`🚨 [UPLOAD] CRITICAL: Database transaction failed, rolling back...`);
+      console.error(`🚨 [UPLOAD] Error details:`, dbError.message);
       
       // ROLLBACK: Remove uploaded file if database operations failed
       try {
-        if (fs.existsSync(filePath)) {
+        if (filePath && fs.existsSync(filePath)) {
           fs.unlinkSync(filePath);
           console.log(`🗑️ [UPLOAD] Rollback complete: Removed uploaded file ${req.file.filename}`);
         }
