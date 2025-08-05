@@ -251,11 +251,17 @@ export default function DirectorProfileEdit() {
   // Initialize form values when director profile data is loaded
   // Initialize profile photo URL when profile data is loaded
   useEffect(() => {
-    if (typedDirectorProfile && typedDirectorProfile.photoUrl) {
-      console.log("🖼️ Setting profile photo URL from database:", typedDirectorProfile.photoUrl);
-      setProfilePhotoUrl(typedDirectorProfile.photoUrl);
+    if (typedDirectorProfile) {
+      // Prioritize user's profileImageUrl over old director photoUrl
+      const imageUrl = user?.profileImageUrl || typedDirectorProfile.photoUrl;
+      console.log("🖼️ Setting profile photo URL from database:", {
+        userProfileImageUrl: user?.profileImageUrl,
+        directorPhotoUrl: typedDirectorProfile.photoUrl,
+        finalSelected: imageUrl
+      });
+      setProfilePhotoUrl(imageUrl || null);
     }
-  }, [typedDirectorProfile]);
+  }, [typedDirectorProfile, user?.profileImageUrl]);
   
   // FIXED: Handle 401 errors and redirect to login
   useEffect(() => {
