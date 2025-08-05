@@ -601,13 +601,28 @@ export default function ProjectMatchingPage() {
           </CardContent>
         </Card>
 
-        {/* AI Matching Action Button - Positioned directly under workflow tracker */}
-        {/* AI Matching Button - Always show for testing */}
+        <div className="flex justify-between items-center">
+          <PageHeader
+            heading={`Matching: ${project.title}`}
+            description="Manage director matching and shortlisting for this project"
+          />
+          <Button 
+            variant="default"
+            size="lg"
+            className="bg-blue-600 hover:bg-blue-700 text-white font-semibold"
+            onClick={() => navigate(`/admin/projects/${projectId}/match-add-all`)}
+          >
+            <UserCheck className="mr-2 h-5 w-5" />
+            Accept All Matches
+          </Button>
+        </div>
+
+        {/* AI Matching Action Button - Positioned under main heading */}
         {true && (
-          <Card className="border-2 border-blue-200 bg-blue-50">
+          <Card className="border-2 border-blue-200 bg-blue-50 mb-6">
             <CardContent className="pt-6">
               <div className="text-center space-y-4">
-                <h3 className="text-lg font-semibold text-blue-900">✓ BUTTON IS HERE ✓</h3>
+                <h3 className="text-lg font-semibold text-blue-900">✓ BUTTON MOVED HERE ✓</h3>
                 <p className="text-sm text-blue-700">
                   Generate AI-powered talent matches based on project requirements and creative compatibility.
                 </p>
@@ -644,22 +659,6 @@ export default function ProjectMatchingPage() {
             </CardContent>
           </Card>
         )}
-        
-        <div className="flex justify-between items-center">
-          <PageHeader
-            heading={`Matching: ${project.title}`}
-            description="Manage director matching and shortlisting for this project"
-          />
-          <Button 
-            variant="default"
-            size="lg"
-            className="bg-blue-600 hover:bg-blue-700 text-white font-semibold"
-            onClick={() => navigate(`/admin/projects/${projectId}/match-add-all`)}
-          >
-            <UserCheck className="mr-2 h-5 w-5" />
-            Accept All Matches
-          </Button>
-        </div>
 
         {/* NEW 8-PHASE WORKFLOW UI */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
