@@ -19,11 +19,10 @@ export class TalentMatchingWorkflow {
   async initiateMatching(projectId: number, adminId: number) {
     // Start transaction
     await db.transaction(async (tx) => {
-      // Update project status
+      // Update project status - use schema-valid status
       await tx.update(projects)
         .set({ 
-          status: 'matching_initiated',
-          matchingStartedAt: new Date() 
+          status: 'matching'  // Use valid ProjectStatus from schema
         })
         .where(eq(projects.id, projectId));
       
@@ -117,9 +116,9 @@ export class TalentMatchingWorkflow {
       .set({ status: 'completed' })
       .where(eq(aiMatchingConfigurations.projectId, projectId));
     
-    // Update project status
+    // Update project status - use schema-valid status for next phase
     await db.update(projects)
-      .set({ status: 'admin_review' })
+      .set({ status: 'availability_check' })  // Use valid ProjectStatus from schema
       .where(eq(projects.id, projectId));
     
     console.log(`AI matching process completed for project ${projectId}`);
@@ -294,58 +293,31 @@ export class TalentMatchingWorkflow {
     let currentPhase = 'draft';
     let phaseNumber = 1;
     
-    // Handle both 'matching' and 'matching_initiated' statuses
-    if (project.status === 'matching_initiated' || project.status === 'matching' || aiConfig) {
-      currentPhase = 'matching_initiated';
+    // Handle 'matching' status from schema
+    if (project.status === 'matching' || aiConfig) {
+      currentPhase = 'matching_initiated';  // Internal phase name for UI
       phaseNumber = 2;
     }
     
-    // Check if we have matches but no shortlist yet - this is admin review phase
-    if (matchesCount > 0 && shortlistRecords.length === 0) {
+    // Map schema statuses to internal phases for UI
+    if (project.status === 'availability_check') {
+      currentPhase = 'availability_pending';
+      phaseNumber = 4;
+    } else if (project.status === 'shortlisting') {
+      currentPhase = 'client_review';
+      phaseNumber = 5;
+    } else if (project.status === 'selection') {
+      currentPhase = 'treatments';
+      phaseNumber = 6;
+    } else if (project.status === 'completed') {
+      currentPhase = 'completed';
+      phaseNumber = 8;
+    } else if (matchesCount > 0 && shortlistRecords.length === 0) {
+      // Check if we have matches but no shortlist yet - this is admin review phase
       currentPhase = 'admin_review';
       phaseNumber = 3;
     }
-    
-    // If we have shortlist but no availability checks, we should be in availability phase
-    if (shortlistRecords.length > 0 && availabilityChecksCount === 0) {
-      currentPhase = 'availability_pending';
-      phaseNumber = 4;
-    }
-    
-    // If we have availability checks, we can progress to client review phase
-    // User should be able to proceed to curation (client_review) without needing ALL directors
-    if (availabilityChecksCount > 0) {
-      // Allow progression to client review phase automatically if we have some availability checks
-      // The admin can manually progress to client review without waiting for all directors
-      if (project.status === 'client_review' || availabilityChecksCount >= 1) {
-        currentPhase = 'client_review';
-        phaseNumber = 5;
-      } else {
-        currentPhase = 'availability_pending';
-        phaseNumber = 4;
-      }
-    }
-    
-    // Explicitly set client review phase
-    if (project.status === 'client_review') {
-      currentPhase = 'client_review';
-      phaseNumber = 5;
-    }
-    
-    if (treatmentRecords.length > 0) {
-      currentPhase = 'treatments_ready';
-      phaseNumber = 6;
-    }
-    
-    if (project.status === 'awarded') {
-      currentPhase = 'awarded';
-      phaseNumber = 7;
-    }
-    
-    if (project.status === 'completed') {
-      currentPhase = 'completed';
-      phaseNumber = 8;
-    }
+
     
     return {
       projectId,
@@ -360,8 +332,7 @@ export class TalentMatchingWorkflow {
       treatmentCount: treatmentRecords.length,
       timestamps: {
         created: project.createdAt,
-        matchingStarted: project.matchingStartedAt,
-        lastUpdated: project.updatedAt
+        lastUpdated: project.createdAt  // Use createdAt as fallback since projects don't have updatedAt in schema
       }
     };
   }
@@ -395,11 +366,10 @@ export class TalentMatchingWorkflow {
         .set({ selected: true })
         .where(eq(treatments.id, treatmentId));
       
-      // Update project
+      // Update project - use schema-valid fields
       await tx.update(projects)
         .set({
-          status: 'awarded',
-          awardedTo: treatment.userId,
+          status: 'completed',  // Use valid ProjectStatus from schema
           awardDate: new Date()
         })
         .where(eq(projects.id, treatment.projectId));
