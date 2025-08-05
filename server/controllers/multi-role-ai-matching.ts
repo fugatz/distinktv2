@@ -520,8 +520,16 @@ export async function generateEnhancedMultiRoleMatches(req: Request, res: Respon
     // Save matches to database for workflow tracking
     console.log(`💾 Saving ${matches.directors.length} director matches to database...`);
     for (const match of matches.directors) {
+      console.log(`🔍 Director match debug:`, JSON.stringify(match, null, 2));
       const reasons = match.matchReasons && Array.isArray(match.matchReasons) ? match.matchReasons.join('; ') : 'AI Generated Match';
-      await storage.saveDirectorMatch(parseInt(projectId), match.creativeId, match.matchScore, reasons);
+      const directorId = match.creativeId || match.id || null;
+      
+      if (!directorId) {
+        console.error(`❌ Missing director ID in match:`, match);
+        continue;
+      }
+      
+      await storage.saveDirectorMatch(parseInt(projectId), directorId, match.matchScore, reasons);
     }
     
     if (matches.photographers.length > 0) {
