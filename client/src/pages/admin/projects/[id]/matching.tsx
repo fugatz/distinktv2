@@ -625,9 +625,9 @@ export default function ProjectMatchingPage() {
           <Card className="border-2 border-blue-200 bg-blue-50 mb-6">
             <CardContent className="pt-6">
               <div className="text-center space-y-4">
-                <h3 className="text-lg font-semibold text-blue-900">✓ BUTTON MOVED HERE ✓</h3>
+                <h3 className="text-lg font-semibold text-blue-900">🧠 Enhanced AI Matching System</h3>
                 <p className="text-sm text-blue-700">
-                  Generate AI-powered talent matches based on project requirements and creative compatibility.
+                  Generate enhanced AI-powered talent matches using OpenAI analysis for deeper compatibility scoring across all creative roles.
                 </p>
                 <Button 
                   onClick={() => {
@@ -655,8 +655,8 @@ export default function ProjectMatchingPage() {
                   size="lg"
                   disabled={generateMatchesMutation.isPending}
                 >
-                  <Users className="h-5 w-5 mr-2" />
-                  {generateMatchesMutation.isPending ? "Processing..." : "Initiate AI Matching"}
+                  <Brain className="h-5 w-5 mr-2" />
+                  {generateMatchesMutation.isPending ? "Processing Enhanced AI..." : "Initiate Enhanced AI Matching"}
                 </Button>
               </div>
             </CardContent>
