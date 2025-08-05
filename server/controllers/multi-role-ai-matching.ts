@@ -119,9 +119,6 @@ function transformDirectorProfile(director: any): multiRoleAI.DirectorProfileMat
 }
 
 function transformPhotographerProfile(photographer: any): multiRoleAI.PhotographerProfileMatchingData {
-  // Debug log for equipment list
-  console.log(`🔍 Photographer ${photographer.id} equipmentList type:`, typeof photographer.equipmentList, 'value:', photographer.equipmentList);
-  
   return {
     id: photographer.id,
     name: photographer.name || "",
@@ -146,8 +143,8 @@ function transformPhotographerProfile(photographer: any): multiRoleAI.Photograph
     
     // Enhanced technical expertise with equipment
     technicalExpertise: {
-      cameras: Array.isArray(photographer.equipmentList) ? photographer.equipmentList : 
-               (typeof photographer.equipmentList === 'string' ? photographer.equipmentList.split(',') : []),
+      cameras: photographer.equipmentList && typeof photographer.equipmentList === 'object' ? 
+               Object.keys(photographer.equipmentList) : [],
       lighting: photographer.lightingEquipment || [],
       software: photographer.editingSoftware || [],
       specialEquipment: photographer.specialEquipment || "",
