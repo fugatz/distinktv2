@@ -48,10 +48,11 @@ export async function handleForgotPassword(req: Request, res: Response) {
       const host = req.get('host');
       const resetUrl = `${protocol}://${host}/reset-password?token=${resetToken}`;
       
-      // Send password reset email
+      // Send password reset email from support@distinkt.co
       const emailSent = await emailService.sendEmail({
         to: email,
         subject: "Reset your Distinkt.co password",
+        replyTo: "support@distinkt.co",
         html: `
           <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
             <div style="background-color: #1a1a1a; color: white; padding: 20px; text-align: center;">

@@ -872,6 +872,12 @@ export class EmailService {
 
 // Export singleton instance
 export const emailService = new EmailService({
+  provider: 'gmail',
+  from: {
+    name: 'Distinkt.co',
+    email: 'support@distinkt.co'
+  },
+  replyTo: 'support@distinkt.co',
   rateLimit: {
     maxPerMinute: 30,
     maxPerHour: 500
