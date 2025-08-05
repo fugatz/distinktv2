@@ -411,7 +411,18 @@ export async function generateEnhancedMultiRoleMatches(req: Request, res: Respon
       });
     }
 
-    const { roleRequirements, filters } = validation.data;
+    let { roleRequirements, filters } = validation.data;
+    
+    // If no role requirements specified, provide sensible defaults for Enhanced AI Matching
+    if (!roleRequirements || Object.keys(roleRequirements).length === 0) {
+      roleRequirements = {
+        directors: 5,
+        photographers: 3,
+        editors: 3,
+        creators: 3
+      };
+      console.log('📋 No role requirements provided, using Enhanced AI defaults');
+    }
     
     console.log('📋 Using role requirements:', JSON.stringify(roleRequirements, null, 2));
 
