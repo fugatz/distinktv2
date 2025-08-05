@@ -932,9 +932,6 @@ export async function registerRoutes(app: Express): Promise<any> {
   app.patch("/api/directors/:id/portfolio/:itemId/visibility", authController.requireAuth, directorsController.togglePortfolioItemVisibility);
   app.patch("/api/directors/:id/portfolio/:itemId/featured", authController.requireAuth, directorsController.togglePortfolioItemFeatured);
   
-  // Director photo upload route (DEPRECATED - use profile-image endpoint instead)
-  // app.post("/api/directors/:id/photo", authController.requireAuth, photoUpload.single('photo'), uploadDirectorPhoto);
-  
   // Enhanced auth middleware for uploads - validate before multer processes files
   const validateUploadAuth = (req: any, res: any, next: any) => {
     console.log('🔐 [SERVER] Validating upload auth:', {
@@ -961,6 +958,9 @@ export async function registerRoutes(app: Express): Promise<any> {
     next();
   };
 
+  // Director photo upload route (TEMPORARY - redirects to new profile-image endpoint)
+  app.post("/api/directors/:id/photo", authController.requireAuth, validateUploadAuth, profileImageUpload, uploadProfileImage);
+  
   // Profile image upload routes for all talent types
   app.post("/api/directors/:id/profile-image", authController.requireAuth, validateUploadAuth, profileImageUpload, uploadProfileImage);
   app.delete("/api/directors/:id/profile-image", authController.requireAuth, removeProfileImage);
