@@ -42,8 +42,31 @@ export function WorkflowStatus({ projectId, onActionClick, demoMode = false }: W
     cacheTime: 0  // Don't cache the results
   });
 
+  // Fetch match data to get accurate counts
+  const { data: matchData } = useQuery({
+    queryKey: [`/api/projects/${projectId}/top-matches`],
+    enabled: !demoMode,
+    staleTime: 0,
+  });
+
+  // Calculate total matches from the match data
+  const totalMatches = matchData ? 
+    (matchData.directors?.length || 0) +
+    (matchData.photographers?.length || 0) + 
+    (matchData.editors?.length || 0) +
+    (matchData.creators?.length || 0) : 0;
+  
   // Use mock data in demo mode or when real data is unavailable
-  const data = demoMode ? mockWorkflowStatus : (workflowStatus || mockWorkflowStatus);
+  let data = demoMode ? mockWorkflowStatus : (workflowStatus || mockWorkflowStatus);
+  
+  // Override match count with accurate data from the matches endpoint
+  if (!demoMode && matchData) {
+    data = {
+      ...data,
+      matchCount: totalMatches,
+      totalMatches: totalMatches
+    };
+  }
 
   // Debug logging to see what data we're getting
   console.log("🔧 WorkflowStatus Debug:", {
@@ -51,9 +74,12 @@ export function WorkflowStatus({ projectId, onActionClick, demoMode = false }: W
     demoMode,
     isLoading,
     workflowStatus,
+    matchData,
+    totalMatches,
     data,
     currentPhase: data?.currentPhase,
-    phase: data?.phase
+    phase: data?.phase,
+    matchCount: data?.matchCount || data?.totalMatches
   });
 
   if (isLoading && !demoMode) {
