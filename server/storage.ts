@@ -1730,14 +1730,24 @@ export class DBStorage {
     .where(eq(photographerProjectMatches.projectId, projectId))
     .orderBy(desc(photographerProjectMatches.matchScore));
 
+    // Remove duplicates by keeping only the highest scoring match per photographer
+    const uniqueMatches = matches.reduce((acc, match) => {
+      const existing = acc.find(m => m.photographerId === match.photographerId);
+      if (!existing || match.matchScore > existing.matchScore) {
+        acc = acc.filter(m => m.photographerId !== match.photographerId);
+        acc.push(match);
+      }
+      return acc;
+    }, [] as any[]);
+
     // Replace Photographer ID references with actual names in match reasoning
-    return matches.map(match => ({
+    return uniqueMatches.map(match => ({
       ...match,
       matchReason: match.matchReason?.replace(
         new RegExp(`Photographer ${match.photographerId}`, 'g'),
         match.name || `Photographer ${match.photographerId}`
       )
-    }));
+    })).sort((a, b) => b.matchScore - a.matchScore);
   }
 
   async getEditorProjectMatches(projectId: number): Promise<any[]> {

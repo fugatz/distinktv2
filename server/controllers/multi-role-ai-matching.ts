@@ -738,11 +738,28 @@ export async function getMultiRoleMatches(req: Request, res: Response) {
     
     console.log(`📊 Found matches: Directors(${directorMatches.length}), Photographers(${photographerMatches.length}), Editors(${editorMatches.length}), Creators(${creatorMatches.length})`);
     
+    // Return data in the format expected by the frontend
     res.json({
+      // Direct access format (for backward compatibility)
       directors: directorMatches,
       photographers: photographerMatches,
       editors: editorMatches,
-      creators: creatorMatches
+      creators: creatorMatches,
+      // Nested matches format (for new frontend expectations)
+      matches: {
+        directors: directorMatches,
+        photographers: photographerMatches,
+        editors: editorMatches,
+        creators: creatorMatches
+      },
+      // Summary statistics
+      summary: {
+        directorsFound: directorMatches.length,
+        photographersFound: photographerMatches.length,
+        editorsFound: editorMatches.length,
+        creatorsFound: creatorMatches.length,
+        totalMatches: directorMatches.length + photographerMatches.length + editorMatches.length + creatorMatches.length
+      }
     });
 
   } catch (error) {
