@@ -664,7 +664,7 @@ async function generateEnhancedCreativeMatches<T>(
     console.log(`📝 Sending enhanced ${role} matching request to OpenAI...`);
     
     const completion = await openai.chat.completions.create({
-      model: "gpt-4-1106-preview",
+      model: "gpt-4o",
       messages: [
         { role: "system", content: systemPrompt },
         { role: "user", content: userPrompt }
@@ -674,11 +674,25 @@ async function generateEnhancedCreativeMatches<T>(
     });
 
     const response = completion.choices[0]?.message?.content;
+    console.log(`🔍 OpenAI response for ${role}:`, response?.substring(0, 200) + '...');
+    
     if (!response) {
       throw new Error(`No response from OpenAI for ${role} matching`);
     }
 
-    const parsedResponse = JSON.parse(response);
+    if (!response.trim()) {
+      console.log(`⚠️ Empty response from OpenAI for ${role}, returning empty matches`);
+      return [];
+    }
+
+    let parsedResponse;
+    try {
+      parsedResponse = JSON.parse(response);
+    } catch (parseError) {
+      console.error(`❌ JSON parse error for ${role}:`, parseError);
+      console.error(`❌ Raw response:`, response);
+      throw new Error(`Invalid JSON response from OpenAI for ${role}: ${parseError}`);
+    }
     const matches = parsedResponse.matches || [];
     
     console.log(`✅ Generated ${matches.length} enhanced ${role} matches`);
