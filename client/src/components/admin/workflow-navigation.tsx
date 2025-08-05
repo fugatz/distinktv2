@@ -121,7 +121,7 @@ export function WorkflowNavigation({
         {/* Progress Header */}
         <div className="mb-6">
           <div className="flex items-center justify-between mb-2">
-            <h3 className="text-lg font-semibold">& Creative Assignment Workflow &</h3>
+            <h3 className="text-lg font-semibold">Creative Assignment Workflow</h3>
             <Badge variant={progressPercentage === 100 ? "default" : "secondary"}>
               {completedSteps}/{workflowSteps.length} Complete
             </Badge>
