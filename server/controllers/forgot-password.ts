@@ -12,6 +12,11 @@ const forgotPasswordSchema = z.object({
 // Store password reset tokens in memory (in production, use Redis or database)
 const resetTokens = new Map<string, { userId: number; expires: Date }>();
 
+// Rate limiting for password reset requests
+const resetRequestRates = new Map<string, { count: number; lastRequest: Date }>();
+const RESET_RATE_LIMIT = 1; // Max 1 request per email
+const RESET_RATE_WINDOW = 15 * 60 * 1000; // 15 minutes window
+
 // Clean up expired tokens periodically
 setInterval(() => {
   const now = new Date();
@@ -28,6 +33,34 @@ export async function handleForgotPassword(req: Request, res: Response) {
     const { email } = forgotPasswordSchema.parse(req.body);
     
     console.log(`🔐 Password reset requested for: ${email}`);
+    
+    // Rate limiting check
+    const now = new Date();
+    const rateData = resetRequestRates.get(email);
+    
+    if (rateData) {
+      const timeSinceLastRequest = now.getTime() - rateData.lastRequest.getTime();
+      
+      if (timeSinceLastRequest < RESET_RATE_WINDOW && rateData.count >= RESET_RATE_LIMIT) {
+        const remainingTime = Math.ceil((RESET_RATE_WINDOW - timeSinceLastRequest) / (60 * 1000));
+        return res.status(429).json({
+          message: `Too many password reset requests. Please wait ${remainingTime} minutes before requesting again.`,
+          rateLimited: true
+        });
+      }
+      
+      // Reset count if window has passed
+      if (timeSinceLastRequest >= RESET_RATE_WINDOW) {
+        rateData.count = 1;
+        rateData.lastRequest = now;
+      } else {
+        rateData.count++;
+        rateData.lastRequest = now;
+      }
+    } else {
+      // First request for this email
+      resetRequestRates.set(email, { count: 1, lastRequest: now });
+    }
     
     // Check if user exists (don't reveal if user exists or not for security)
     const user = await storage.getUserByEmail(email);
@@ -175,10 +208,15 @@ export function consumeResetToken(token: string): boolean {
   return resetTokens.delete(token);
 }
 
-// Schema for password reset submission
+// Schema for password reset submission with enhanced validation
 const resetPasswordSchema = z.object({
   token: z.string().min(1, "Reset token is required"),
-  password: z.string().min(8, "Password must be at least 8 characters")
+  password: z.string()
+    .min(8, "Password must be at least 8 characters")
+    .regex(/[A-Z]/, "Password must contain at least one uppercase letter")
+    .regex(/[a-z]/, "Password must contain at least one lowercase letter") 
+    .regex(/[0-9]/, "Password must contain at least one number")
+    .regex(/[^A-Za-z0-9]/, "Password must contain at least one special character")
 });
 
 export async function handleResetPassword(req: Request, res: Response) {
@@ -220,7 +258,89 @@ export async function handleResetPassword(req: Request, res: Response) {
     // Remove used token
     resetTokens.delete(token);
     
-    console.log(`✅ Password successfully reset for user: ${user.email}`);
+    // Audit logging
+    console.log(`✅ Password successfully reset for user: ${user.email}`, {
+      userId: user.id,
+      email: user.email,
+      timestamp: new Date().toISOString(),
+      ipAddress: req.ip || req.connection.remoteAddress,
+      userAgent: req.get('User-Agent'),
+      action: 'password_reset_completed'
+    });
+    
+    // Send confirmation email
+    const confirmationEmailSent = await emailService.sendEmail({
+      to: user.email,
+      subject: "Password changed successfully - Distinkt.co",
+      replyTo: "support@distinkt.co",
+      html: `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+          <div style="background-color: #1a1a1a; color: white; padding: 20px; text-align: center;">
+            <h1 style="margin: 0; font-size: 24px;">DISTINKT.CO</h1>
+          </div>
+          
+          <div style="padding: 40px 20px; background-color: #f9f9f9;">
+            <h2 style="color: #333; margin-bottom: 20px;">Password Changed Successfully</h2>
+            
+            <p style="color: #666; line-height: 1.6; margin-bottom: 20px;">
+              Your password for <strong>${user.email}</strong> was successfully changed.
+            </p>
+            
+            <div style="background-color: #d4edda; border: 1px solid #c3e6cb; color: #155724; padding: 15px; border-radius: 5px; margin: 20px 0;">
+              <strong>✓ Password updated</strong><br>
+              Changed on: ${new Date().toLocaleString('en-US', { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric', 
+                hour: '2-digit', 
+                minute: '2-digit',
+                timeZoneName: 'short'
+              })}
+            </div>
+            
+            <p style="color: #666; line-height: 1.6; margin-bottom: 20px;">
+              If this wasn't you, please contact our support team immediately to secure your account.
+            </p>
+            
+            <div style="text-align: center; margin: 30px 0;">
+              <a href="mailto:support@distinkt.co" 
+                 style="background-color: #dc3545; color: white; padding: 12px 30px; text-decoration: none; border-radius: 5px; display: inline-block; font-weight: bold;">
+                Report Unauthorized Change
+              </a>
+            </div>
+            
+            <p style="color: #999; font-size: 14px; margin-top: 30px;">
+              Questions? Contact us at <a href="mailto:support@distinkt.co" style="color: #007bff;">support@distinkt.co</a>
+            </p>
+          </div>
+          
+          <div style="background-color: #333; color: #999; padding: 20px; text-align: center; font-size: 12px;">
+            <p style="margin: 0;">© 2025 Distinkt.co. All rights reserved.</p>
+            <p style="margin: 5px 0 0 0;">Connecting Creative Talent with clients through intelligent project matching.</p>
+          </div>
+        </div>
+      `,
+      text: `
+Password Changed Successfully - Distinkt.co
+
+Your password for ${user.email} was successfully changed.
+
+Changed on: ${new Date().toLocaleString()}
+
+If this wasn't you, please contact our support team immediately: support@distinkt.co
+
+© 2025 Distinkt.co. All rights reserved.
+      `,
+      metadata: {
+        type: 'password_changed_confirmation',
+        userId: user.id
+      }
+    });
+    
+    if (confirmationEmailSent) {
+      console.log(`✅ Password change confirmation email sent to: ${user.email}`);
+    }
     
     return res.status(200).json({ 
       message: "Password has been reset successfully. You can now sign in with your new password.",
