@@ -299,33 +299,42 @@ export default function ProjectMatchingPage() {
       });
       return result;
     },
-    onSuccess: (data) => {
+    onSuccess: async (data) => {
       // Complete the loading animation
       updateAIProgress(100, 'Matches generated successfully!');
       const finishTimeout = setTimeout(stopAILoading, 500);
       timeoutRefs.current.push(finishTimeout);
+      
+      // Wait for database writes to complete
+      await new Promise(resolve => setTimeout(resolve, 1500));
+      
+      setWorkflowPhase("admin_review");
+      // Invalidate all talent-related queries and wait for completion
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: [`/api/admin/projects/${projectId}`] }),
+        queryClient.invalidateQueries({ queryKey: [`/api/talent-matching/projects/${projectId}/workflow/status`] }),
+        queryClient.invalidateQueries({ queryKey: [`/api/projects/${projectId}/top-matches`] }),
+        queryClient.invalidateQueries({ queryKey: [`/api/projects/${projectId}/multi-role-matches`] }),
+        queryClient.invalidateQueries({ queryKey: [`/api/projects/${projectId}/director-matches`] }),
+        queryClient.invalidateQueries({ queryKey: [`/api/projects/${projectId}/photographer-matches`] }),
+        queryClient.invalidateQueries({ queryKey: [`/api/projects/${projectId}/editor-matches`] }),
+        queryClient.invalidateQueries({ queryKey: [`/api/projects/${projectId}/creator-matches`] })
+      ]);
+      
+      // Force refetch the matches data
+      await refetchMatches();
       
       const totalMatches = data.summary?.totalMatches || 
         (data.matches?.directors?.length || 0) + 
         (data.matches?.photographers?.length || 0) + 
         (data.matches?.editors?.length || 0) + 
         (data.matches?.creators?.length || 0);
+      
       toast({
         title: "AI Matches Generated",
-        description: `Generated ${totalMatches} total matches successfully`,
+        description: `Generated ${totalMatches} total matches successfully and saved to database`,
       });
       
-      setWorkflowPhase("admin_review");
-      // Invalidate all talent-related queries
-      queryClient.invalidateQueries({ queryKey: [`/api/admin/projects/${projectId}`] });
-      queryClient.invalidateQueries({ queryKey: [`/api/talent-matching/projects/${projectId}/workflow/status`] });
-      queryClient.invalidateQueries({ queryKey: [`/api/projects/${projectId}/top-matches`] });
-      queryClient.invalidateQueries({ queryKey: [`/api/projects/${projectId}/multi-role-matches`] });
-      queryClient.invalidateQueries({ queryKey: [`/api/projects/${projectId}/director-matches`] });
-      queryClient.invalidateQueries({ queryKey: [`/api/projects/${projectId}/photographer-matches`] });
-      queryClient.invalidateQueries({ queryKey: [`/api/projects/${projectId}/editor-matches`] });
-      queryClient.invalidateQueries({ queryKey: [`/api/projects/${projectId}/creator-matches`] });
-      refetchMatches();
       setActiveTab("talent");
     },
     onError: (error: Error) => {

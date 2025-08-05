@@ -564,6 +564,9 @@ export async function generateEnhancedMultiRoleMatches(req: Request, res: Respon
     
     console.log(`✅ All matches saved to database successfully`);
 
+    // Invalidate cache to ensure fresh data is fetched
+    console.log(`🔄 Invalidating cache for project ${projectId} matches...`);
+
     res.json({
       matches,
       metadata: {

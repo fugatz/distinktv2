@@ -5460,7 +5460,7 @@ export async function registerRoutes(app: Express): Promise<any> {
   // Legacy endpoints redirected to multi-role system for backward compatibility
   app.post('/api/projects/:projectId/generate-matches', authController.requireAuth, authController.requireAdmin, multiRoleController.generateMultiRoleMatches);
   app.post('/api/projects/:projectId/generate-instant-matches', authController.requireAuth, authController.requireAdmin, multiRoleController.generateMultiRoleMatches);
-  app.get('/api/projects/:projectId/top-matches', authController.requireAuth, multiRoleController.generateMultiRoleMatches);
+  app.get('/api/projects/:projectId/top-matches', authController.requireAuth, multiRoleController.getMultiRoleMatches);
   
   // Individual role matching endpoints using multi-role architecture
   app.post('/api/projects/:projectId/generate-director-matches', authController.requireAuth, multiRoleController.generateDirectorMatches);
