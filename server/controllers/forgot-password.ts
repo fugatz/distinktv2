@@ -43,10 +43,9 @@ export async function handleForgotPassword(req: Request, res: Response) {
         expires: tokenExpiry
       });
       
-      // Create reset URL - use current domain from request
-      const protocol = req.get('x-forwarded-proto') || req.protocol || 'https';
-      const host = req.get('host');
-      const resetUrl = `${protocol}://${host}/reset-password?token=${resetToken}`;
+      // Create reset URL - use production domain for the real site
+      const baseUrl = process.env.FRONTEND_URL || process.env.REPLIT_DOMAINS || `${req.get('x-forwarded-proto') || req.protocol || 'https'}://${req.get('host')}`;
+      const resetUrl = `${baseUrl}/reset-password?token=${resetToken}`;
       
       // Send password reset email from support@distinkt.co
       const emailSent = await emailService.sendEmail({
@@ -174,4 +173,65 @@ export function verifyResetToken(token: string): { userId: number; isValid: bool
 // Helper function to consume (delete) reset token after use
 export function consumeResetToken(token: string): boolean {
   return resetTokens.delete(token);
+}
+
+// Schema for password reset submission
+const resetPasswordSchema = z.object({
+  token: z.string().min(1, "Reset token is required"),
+  password: z.string().min(8, "Password must be at least 8 characters")
+});
+
+export async function handleResetPassword(req: Request, res: Response) {
+  try {
+    // Validate request data
+    const { token, password } = resetPasswordSchema.parse(req.body);
+    
+    console.log(`🔐 Processing password reset with token: ${token.substring(0, 8)}...`);
+    
+    // Check if token exists and is valid
+    const tokenData = resetTokens.get(token);
+    if (!tokenData) {
+      return res.status(400).json({ 
+        message: "Invalid or expired reset token" 
+      });
+    }
+    
+    // Check if token has expired
+    if (tokenData.expires < new Date()) {
+      resetTokens.delete(token);
+      return res.status(400).json({ 
+        message: "Reset token has expired" 
+      });
+    }
+    
+    // Get user by ID from token
+    const user = await storage.getUserById(tokenData.userId);
+    if (!user || user.status === "archived") {
+      resetTokens.delete(token);
+      return res.status(400).json({ 
+        message: "User not found" 
+      });
+    }
+    
+    // Hash new password and update user
+    const hashedPassword = bcrypt.hashSync(password, 10);
+    await storage.updateUser(tokenData.userId, { password: hashedPassword });
+    
+    // Remove used token
+    resetTokens.delete(token);
+    
+    console.log(`✅ Password successfully reset for user: ${user.email}`);
+    
+    return res.status(200).json({ 
+      message: "Password has been reset successfully. You can now sign in with your new password.",
+      success: true 
+    });
+  } catch (error) {
+    if (error instanceof ZodError) {
+      const validationError = fromZodError(error);
+      return res.status(400).json({ message: validationError.message });
+    }
+    console.error('Reset password error:', error);
+    return res.status(500).json({ message: "Internal server error" });
+  }
 }
