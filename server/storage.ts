@@ -1622,6 +1622,25 @@ export class DBStorage {
     }
   }
 
+  // Get project matches by role
+  async getDirectorProjectMatches(projectId: number): Promise<DirectorProjectMatch[]> {
+    return await db.select().from(directorProjectMatches)
+      .where(eq(directorProjectMatches.projectId, projectId))
+      .orderBy(desc(directorProjectMatches.matchScore));
+  }
+
+  async getPhotographerProjectMatches(projectId: number): Promise<PhotographerProjectMatch[]> {
+    return await db.select().from(photographerProjectMatches)
+      .where(eq(photographerProjectMatches.projectId, projectId))
+      .orderBy(desc(photographerProjectMatches.matchScore));
+  }
+
+  async getEditorProjectMatches(projectId: number): Promise<EditorProjectMatch[]> {
+    return await db.select().from(editorProjectMatches)
+      .where(eq(editorProjectMatches.projectId, projectId))
+      .orderBy(desc(editorProjectMatches.matchScore));
+  }
+
   // Duplicate method removed - getDirectorProfileByUserId already defined above
 
   async getDirectorProfile(directorId: number): Promise<DirectorProfile | undefined> {

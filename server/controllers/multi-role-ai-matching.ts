@@ -730,11 +730,11 @@ export async function getMultiRoleMatches(req: Request, res: Response) {
     const { projectId } = req.params;
     console.log(`🔍 Fetching multi-role matches for project ${projectId}`);
     
-    // Fetch matches from database
-    const directorMatches = await storage.getProjectDirectorMatches(parseInt(projectId));
-    const photographerMatches = await storage.getProjectPhotographerMatches(parseInt(projectId));
-    const editorMatches = await storage.getProjectEditorMatches(parseInt(projectId));
-    const creatorMatches = await storage.getProjectCreatorMatches(parseInt(projectId));
+    // Fetch matches from database using correct function names
+    const directorMatches = await storage.getDirectorProjectMatches(parseInt(projectId));
+    const photographerMatches = await storage.getPhotographerProjectMatches(parseInt(projectId));
+    const editorMatches = await storage.getEditorProjectMatches(parseInt(projectId));
+    const creatorMatches = await storage.getCreatorProjectMatches(parseInt(projectId));
     
     console.log(`📊 Found matches: Directors(${directorMatches.length}), Photographers(${photographerMatches.length}), Editors(${editorMatches.length}), Creators(${creatorMatches.length})`);
     
@@ -757,7 +757,7 @@ export async function getMultiRoleMatches(req: Request, res: Response) {
 export async function getDirectorMatches(req: Request, res: Response) {
   try {
     const { projectId } = req.params;
-    const matches = await storage.getProjectDirectorMatches(parseInt(projectId));
+    const matches = await storage.getDirectorProjectMatches(parseInt(projectId));
     console.log(`🎬 Found ${matches.length} director matches for project ${projectId}`);
     res.json({ matches });
   } catch (error) {
@@ -769,7 +769,7 @@ export async function getDirectorMatches(req: Request, res: Response) {
 export async function getPhotographerMatches(req: Request, res: Response) {
   try {
     const { projectId } = req.params;
-    const matches = await storage.getProjectPhotographerMatches(parseInt(projectId));
+    const matches = await storage.getPhotographerProjectMatches(parseInt(projectId));
     console.log(`📸 Found ${matches.length} photographer matches for project ${projectId}`);
     res.json({ matches });
   } catch (error) {
@@ -781,7 +781,7 @@ export async function getPhotographerMatches(req: Request, res: Response) {
 export async function getEditorMatches(req: Request, res: Response) {
   try {
     const { projectId } = req.params;
-    const matches = await storage.getProjectEditorMatches(parseInt(projectId));
+    const matches = await storage.getEditorProjectMatches(parseInt(projectId));
     console.log(`✂️ Found ${matches.length} editor matches for project ${projectId}`);
     res.json({ matches });
   } catch (error) {
@@ -793,7 +793,7 @@ export async function getEditorMatches(req: Request, res: Response) {
 export async function getCreatorMatches(req: Request, res: Response) {
   try {
     const { projectId } = req.params;
-    const matches = await storage.getProjectCreatorMatches(parseInt(projectId));
+    const matches = await storage.getCreatorProjectMatches(parseInt(projectId));
     console.log(`🎨 Found ${matches.length} creator matches for project ${projectId}`);
     res.json({ matches });
   } catch (error) {
