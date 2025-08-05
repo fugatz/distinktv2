@@ -3,7 +3,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useMutation } from "@tanstack/react-query";
-import { apiRequest } from "@/lib/queryClient";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
@@ -77,6 +77,11 @@ export default function CreativeStyleForm({ role, userId, directorId, editorId, 
       return result;
     },
     onSuccess: () => {
+      // Invalidate questionnaire cache to trigger refetch
+      queryClient.invalidateQueries({
+        queryKey: [`/api/questionnaire`, userId, role]
+      });
+      
       toast({
         title: "Creative style saved",
         description: "Your creative preferences have been updated",
