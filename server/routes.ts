@@ -5206,6 +5206,90 @@ export async function registerRoutes(app: Express): Promise<any> {
     }
   });
 
+  // Admin Project Approval
+  app.post('/api/admin/projects/:id/approve', authController.requireAuth, authController.requireAdmin, async (req, res) => {
+    try {
+      const projectId = parseInt(req.params.id);
+      
+      if (!projectId) {
+        return sendError(res, 400, "Invalid project ID");
+      }
+
+      console.log(`🔍 Admin approving project ID: ${projectId}`);
+
+      const project = await storage.getProject(projectId);
+      
+      if (!project) {
+        return sendError(res, 404, "Project not found");
+      }
+
+      if (project.status !== 'pending_review') {
+        return sendError(res, 400, "Project is not in pending review status");
+      }
+
+      // Update project status to approved
+      const updatedProject = await storage.updateProject(projectId, {
+        status: 'active',
+        approvedAt: new Date(),
+        approvedBy: req.user.id
+      });
+
+      console.log(`✅ Project ${projectId} approved successfully`);
+
+      res.json({
+        success: true,
+        message: "Project approved successfully",
+        project: updatedProject
+      });
+    } catch (error) {
+      console.error('Error approving project:', error);
+      sendError(res, 500, "Internal server error");
+    }
+  });
+
+  // Admin Project Rejection
+  app.post('/api/admin/projects/:id/reject', authController.requireAuth, authController.requireAdmin, async (req, res) => {
+    try {
+      const projectId = parseInt(req.params.id);
+      const { reason } = req.body;
+      
+      if (!projectId) {
+        return sendError(res, 400, "Invalid project ID");
+      }
+
+      console.log(`🔍 Admin rejecting project ID: ${projectId}`);
+
+      const project = await storage.getProject(projectId);
+      
+      if (!project) {
+        return sendError(res, 404, "Project not found");
+      }
+
+      if (project.status !== 'pending_review') {
+        return sendError(res, 400, "Project is not in pending review status");
+      }
+
+      // Update project status to rejected
+      const updatedProject = await storage.updateProject(projectId, {
+        status: 'draft',
+        rejectedAt: new Date(),
+        rejectedBy: req.user.id,
+        rejectionReason: reason || 'No reason provided'
+      });
+
+      console.log(`❌ Project ${projectId} rejected successfully`);
+
+      res.json({
+        success: true,
+        message: "Project rejected successfully",
+        project: updatedProject
+      });
+    } catch (error) {
+      console.error('Error rejecting project:', error);
+      sendError(res, 500, "Internal server error");
+    }
+  });
+
   // Admin Project Update
   app.patch('/api/admin/projects/:id', authController.requireAuth, authController.requireAdmin, async (req, res) => {
     try {
