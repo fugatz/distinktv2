@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocation, Link } from "wouter";
 import { ArrowUpDown, Search, RefreshCw, Brain, Clock, ThumbsUp, Zap, Eye, Tags } from "lucide-react";
@@ -31,7 +31,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import AILoadingModal, { useAILoading } from "@/components/ui/ai-loading-modal";
+
 
 type Tag = {
   id: number;
@@ -84,26 +84,7 @@ export default function MatchingProjectsPage() {
   const [selectedProject, setSelectedProject] = useState<number | null>(null);
   const [isMatchesDialogOpen, setIsMatchesDialogOpen] = useState(false);
   
-  // AI Loading state management
-  const { 
-    isLoading: aiLoading, 
-    progress: aiProgress, 
-    message: aiMessage, 
-    startLoading: startAILoading, 
-    updateProgress: updateAIProgress, 
-    stopLoading: stopAILoading 
-  } = useAILoading();
 
-  // Memory leak prevention: track timeouts
-  const timeoutRefs = useRef<NodeJS.Timeout[]>([]);
-
-  // Clean up timeouts on unmount
-  useEffect(() => {
-    return () => {
-      timeoutRefs.current.forEach(timeout => clearTimeout(timeout));
-      timeoutRefs.current = [];
-    };
-  }, []);
   
   const {
     data: projects = [],
@@ -144,23 +125,13 @@ export default function MatchingProjectsPage() {
     generateMatchesMutation.mutate({ projectId, algorithm });
   };
 
-  // Mutation for generating matches
+  // Mutation for generating matches (instant rules-based - no animation needed)
   const generateMatchesMutation = useMutation({
     mutationFn: async ({ projectId, algorithm = "ai" }: { projectId: number, algorithm?: "ai" | "tags" }) => {
       const result = await apiRequest("POST", `/api/projects/${projectId}/generate-matches`, { algorithm });
-      
-      // Complete the loading animation
-      updateAIProgress(100, 'Matches generated successfully!');
-      const finishTimeout = setTimeout(stopAILoading, 500);
-      timeoutRefs.current.push(finishTimeout);
-      
       return result;
     },
     onSuccess: (data, variables) => {
-      // Clear progress timeouts on success
-      timeoutRefs.current.forEach(timeout => clearTimeout(timeout));
-      timeoutRefs.current = [];
-
       const algorithmName = variables.algorithm === "tags" ? "Tag-based" : "AI";
       toast({
         title: `${algorithmName} Matching Complete`,
@@ -169,19 +140,11 @@ export default function MatchingProjectsPage() {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/projects/matching"] });
       
       // Navigate to the project-specific matching page to review results
-      const navTimeout = setTimeout(() => {
+      setTimeout(() => {
         navigate(`/admin/projects/${variables.projectId}/matching`);
       }, 500);
-      
-      // Track this timeout too
-      timeoutRefs.current.push(navTimeout);
     },
     onError: (error: Error, variables) => {
-      // Clear progress timeouts on error
-      timeoutRefs.current.forEach(timeout => clearTimeout(timeout));
-      timeoutRefs.current = [];
-      
-      stopAILoading(); // Stop loading on error
       const algorithmName = variables.algorithm === "tags" ? "Tag-based" : "AI";
       toast({
         title: `${algorithmName} Matching Failed`,
@@ -514,17 +477,7 @@ export default function MatchingProjectsPage() {
         </DialogContent>
       </Dialog>
 
-      {/* AI Loading Modal with WebGL Orb */}
-      <AILoadingModal
-        isOpen={aiLoading}
-        title="AI Matching in Progress"
-        message={aiMessage}
-        progress={aiProgress}
-        hue={280}
-        size="xl"
-        useWebGL={true}
-        allowClose={false}
-      />
+
     </AdminLayout>
   );
 }
