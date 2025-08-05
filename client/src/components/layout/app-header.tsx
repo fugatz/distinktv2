@@ -101,6 +101,17 @@ const DirectorProfileLink: React.FC<{ userId: number }> = ({ userId }) => {
 const ProfileAvatar: React.FC<{ user: any }> = ({ user }) => {
   const { profileImageUrl } = useProfileImage(user);
 
+  // Debug: Log sidebar profile image data
+  React.useEffect(() => {
+    console.log('🔍 Sidebar Profile Avatar Debug:', {
+      userId: user?.id,
+      userRole: user?.role,
+      userProfileImageUrl: user?.profileImageUrl,
+      hookResult: profileImageUrl,
+      timestamp: Date.now()
+    });
+  }, [user?.profileImageUrl, profileImageUrl]);
+
   const handleLogout = async () => {
     try {
       await fetch('/api/logout', {
