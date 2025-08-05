@@ -601,6 +601,49 @@ export default function ProjectMatchingPage() {
           </CardContent>
         </Card>
         
+        {/* AI Matching Action Button - Moved to top */}
+        {(workflowStatus?.currentPhase === 'draft' || workflowPhase === 'draft') && (
+          <Card className="border-2 border-blue-200 bg-blue-50">
+            <CardContent className="pt-6">
+              <div className="text-center space-y-4">
+                <h3 className="text-lg font-semibold text-blue-900">Ready to Start AI Matching</h3>
+                <p className="text-sm text-blue-700">
+                  Generate AI-powered talent matches based on project requirements and creative compatibility.
+                </p>
+                <Button 
+                  onClick={() => {
+                    console.log("Workflow action clicked:", 'initiate-matching');
+                    console.log("🚀 Generating AI matches with database persistence...");
+                    // Start AI loading animation for the proper workflow action
+                    startAILoading('Initializing AI matching system...');
+                    
+                    // Simulate AI matching progress stages
+                    const progressTimeouts = [
+                      setTimeout(() => updateAIProgress(15, 'Analyzing project requirements...'), 500),
+                      setTimeout(() => updateAIProgress(30, 'Scanning director database...'), 1500),
+                      setTimeout(() => updateAIProgress(50, 'Running compatibility algorithms...'), 3000),
+                      setTimeout(() => updateAIProgress(70, 'Calculating match scores...'), 4500),
+                      setTimeout(() => updateAIProgress(85, 'Ranking candidates...'), 6000),
+                      setTimeout(() => updateAIProgress(95, 'Finalizing matches...'), 7000),
+                    ];
+                    
+                    // Store timeouts for cleanup
+                    timeoutRefs.current = progressTimeouts;
+                    
+                    generateMatchesMutation.mutate();
+                  }}
+                  className="w-full max-w-md bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6"
+                  size="lg"
+                  disabled={generateMatchesMutation.isPending}
+                >
+                  <Users className="h-5 w-5 mr-2" />
+                  {generateMatchesMutation.isPending ? "Processing..." : "Initiate AI Matching"}
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+        
         <div className="flex justify-between items-center">
           <PageHeader
             heading={`Matching: ${project.title}`}
