@@ -552,6 +552,10 @@ export async function registerRoutes(app: Express): Promise<any> {
   app.post("/api/auth/login", authController.login);
   app.post("/api/auth/logout", authController.logout);
   app.post("/api/auth/change-password", authController.requireAuth, authController.changePassword);
+  
+  // Import and add forgot password controller
+  const forgotPasswordController = await import('./controllers/forgot-password.js');
+  app.post("/api/auth/forgot-password", forgotPasswordController.handleForgotPassword);
   app.get("/api/auth/me", authController.getCurrentUser);
   app.get("/api/me", authController.getCurrentUser); // Add unified /api/me endpoint
   
