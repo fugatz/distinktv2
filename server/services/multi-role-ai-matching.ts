@@ -686,6 +686,8 @@ async function generateEnhancedCreativeMatches<T>(
       return [];
     }
 
+    console.log(`🔍 Raw OpenAI response for ${role}:`, response.substring(0, 500) + '...');
+
     let parsedResponse;
     try {
       parsedResponse = JSON.parse(response);
@@ -697,6 +699,15 @@ async function generateEnhancedCreativeMatches<T>(
 
     // Try different response formats
     let matches = parsedResponse.matches || parsedResponse.results || parsedResponse.candidates || [];
+    
+    console.log(`🔍 Parsed response structure for ${role}:`, {
+      hasMatches: !!parsedResponse.matches,
+      hasResults: !!parsedResponse.results,
+      hasCandidates: !!parsedResponse.candidates,
+      isArray: Array.isArray(parsedResponse),
+      responseKeys: Object.keys(parsedResponse),
+      matchesLength: Array.isArray(matches) ? matches.length : 'not array'
+    });
     
     // If no matches array found, check if response is a single match or array of matches
     if (!Array.isArray(matches) || matches.length === 0) {
