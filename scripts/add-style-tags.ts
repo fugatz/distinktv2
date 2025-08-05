@@ -41,7 +41,6 @@ const newStyleTags = [
   "Glossy",
   "Epic",
   "Indie",
-  "Arthouse",
   "VFX",
   "Practical",
   "Motion-capture",

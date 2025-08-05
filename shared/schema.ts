@@ -3654,6 +3654,7 @@ export const creatorProfessionalLinks = pgTable("creator_professional_links", {
   otherLinks: jsonb("other_links"),
   notableBrands: text("notable_brands"),
   awardsRecognition: text("awards_recognition"),
+  selectedAwards: jsonb("selected_awards").$type<string[]>().default([]),
   followerMetrics: jsonb("follower_metrics"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
