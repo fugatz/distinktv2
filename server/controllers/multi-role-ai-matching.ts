@@ -728,13 +728,21 @@ export async function generateEnhancedEditorMatches(req: Request, res: Response)
 export async function getMultiRoleMatches(req: Request, res: Response) {
   try {
     const { projectId } = req.params;
+    console.log(`🔍 Fetching multi-role matches for project ${projectId}`);
     
-    // For now, return empty structure
+    // Fetch matches from database
+    const directorMatches = await storage.getProjectDirectorMatches(parseInt(projectId));
+    const photographerMatches = await storage.getProjectPhotographerMatches(parseInt(projectId));
+    const editorMatches = await storage.getProjectEditorMatches(parseInt(projectId));
+    const creatorMatches = await storage.getProjectCreatorMatches(parseInt(projectId));
+    
+    console.log(`📊 Found matches: Directors(${directorMatches.length}), Photographers(${photographerMatches.length}), Editors(${editorMatches.length}), Creators(${creatorMatches.length})`);
+    
     res.json({
-      directors: [],
-      photographers: [],
-      editors: [],
-      creators: []
+      directors: directorMatches,
+      photographers: photographerMatches,
+      editors: editorMatches,
+      creators: creatorMatches
     });
 
   } catch (error) {
@@ -749,8 +757,11 @@ export async function getMultiRoleMatches(req: Request, res: Response) {
 export async function getDirectorMatches(req: Request, res: Response) {
   try {
     const { projectId } = req.params;
-    res.json({ matches: [] });
+    const matches = await storage.getProjectDirectorMatches(parseInt(projectId));
+    console.log(`🎬 Found ${matches.length} director matches for project ${projectId}`);
+    res.json({ matches });
   } catch (error) {
+    console.error('Get director matches failed:', error);
     res.status(500).json({ message: "Failed to get director matches" });
   }
 }
@@ -758,8 +769,11 @@ export async function getDirectorMatches(req: Request, res: Response) {
 export async function getPhotographerMatches(req: Request, res: Response) {
   try {
     const { projectId } = req.params;
-    res.json({ matches: [] });
+    const matches = await storage.getProjectPhotographerMatches(parseInt(projectId));
+    console.log(`📸 Found ${matches.length} photographer matches for project ${projectId}`);
+    res.json({ matches });
   } catch (error) {
+    console.error('Get photographer matches failed:', error);
     res.status(500).json({ message: "Failed to get photographer matches" });
   }
 }
@@ -767,8 +781,11 @@ export async function getPhotographerMatches(req: Request, res: Response) {
 export async function getEditorMatches(req: Request, res: Response) {
   try {
     const { projectId } = req.params;
-    res.json({ matches: [] });
+    const matches = await storage.getProjectEditorMatches(parseInt(projectId));
+    console.log(`✂️ Found ${matches.length} editor matches for project ${projectId}`);
+    res.json({ matches });
   } catch (error) {
+    console.error('Get editor matches failed:', error);
     res.status(500).json({ message: "Failed to get editor matches" });
   }
 }
@@ -776,8 +793,11 @@ export async function getEditorMatches(req: Request, res: Response) {
 export async function getCreatorMatches(req: Request, res: Response) {
   try {
     const { projectId } = req.params;
-    res.json({ matches: [] });
+    const matches = await storage.getProjectCreatorMatches(parseInt(projectId));
+    console.log(`🎨 Found ${matches.length} creator matches for project ${projectId}`);
+    res.json({ matches });
   } catch (error) {
+    console.error('Get creator matches failed:', error);
     res.status(500).json({ message: "Failed to get creator matches" });
   }
 }
