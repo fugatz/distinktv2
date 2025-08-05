@@ -867,6 +867,42 @@ export default function ProjectMatchingPage() {
 
               {/* DIRECTORS SUB-TAB */}
               <TabsContent value="directors" className="space-y-6">
+                {/* AI Matching Action Button - Right above the directors table */}
+                <Card className="border-2 border-blue-200 bg-blue-50">
+                  <CardContent className="pt-6">
+                    <div className="text-center space-y-4">
+                      <h3 className="text-lg font-semibold text-blue-900">✓ INITIATE AI MATCHING ✓</h3>
+                      <p className="text-sm text-blue-700">
+                        Generate enhanced AI-powered talent matches using OpenAI analysis for deeper compatibility scoring.
+                      </p>
+                      <Button 
+                        onClick={() => {
+                          console.log("Enhanced AI Matching initiated for project:", projectId);
+                          startAILoading('Initializing enhanced AI matching system...');
+                          
+                          const progressTimeouts = [
+                            setTimeout(() => updateAIProgress(15, 'Analyzing project requirements...'), 500),
+                            setTimeout(() => updateAIProgress(30, 'Scanning talent database...'), 1500),
+                            setTimeout(() => updateAIProgress(50, 'Running AI compatibility algorithms...'), 3000),
+                            setTimeout(() => updateAIProgress(70, 'Calculating enhanced match scores...'), 4500),
+                            setTimeout(() => updateAIProgress(85, 'Ranking candidates...'), 6000),
+                            setTimeout(() => updateAIProgress(95, 'Finalizing enhanced matches...'), 7000),
+                          ];
+                          
+                          timeoutRefs.current = progressTimeouts;
+                          generateMatchesMutation.mutate();
+                        }}
+                        className="w-full max-w-md bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6"
+                        size="lg"
+                        disabled={generateMatchesMutation.isPending}
+                      >
+                        <Users className="h-5 w-5 mr-2" />
+                        {generateMatchesMutation.isPending ? "Processing Enhanced AI..." : "Initiate Enhanced AI Matching"}
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+
                 {directorsWithShortlistStatus?.length > 0 ? (
               <Card>
                 <CardHeader>
