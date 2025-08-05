@@ -520,27 +520,31 @@ export async function generateEnhancedMultiRoleMatches(req: Request, res: Respon
     // Save matches to database for workflow tracking
     console.log(`💾 Saving ${matches.directors.length} director matches to database...`);
     for (const match of matches.directors) {
-      await storage.saveDirectorMatch(parseInt(projectId), match.creativeId, match.matchScore, match.matchReasons.join('; ') || '');
+      const reasons = match.matchReasons && Array.isArray(match.matchReasons) ? match.matchReasons.join('; ') : 'AI Generated Match';
+      await storage.saveDirectorMatch(parseInt(projectId), match.creativeId, match.matchScore, reasons);
     }
     
     if (matches.photographers.length > 0) {
       console.log(`💾 Saving ${matches.photographers.length} photographer matches to database...`);
       for (const match of matches.photographers) {
-        await storage.savePhotographerMatch(parseInt(projectId), match.creativeId, match.matchScore, match.matchReasons.join('; ') || '');
+        const reasons = match.matchReasons && Array.isArray(match.matchReasons) ? match.matchReasons.join('; ') : 'AI Generated Match';
+        await storage.savePhotographerMatch(parseInt(projectId), match.creativeId, match.matchScore, reasons);
       }
     }
     
     if (matches.editors.length > 0) {
       console.log(`💾 Saving ${matches.editors.length} editor matches to database...`);
       for (const match of matches.editors) {
-        await storage.saveEditorMatch(parseInt(projectId), match.creativeId, match.matchScore, match.matchReasons.join('; ') || '');
+        const reasons = match.matchReasons && Array.isArray(match.matchReasons) ? match.matchReasons.join('; ') : 'AI Generated Match';
+        await storage.saveEditorMatch(parseInt(projectId), match.creativeId, match.matchScore, reasons);
       }
     }
     
     if (matches.creators.length > 0) {
       console.log(`💾 Saving ${matches.creators.length} creator matches to database...`);
       for (const match of matches.creators) {
-        await storage.saveCreatorMatch(parseInt(projectId), match.creativeId, match.matchScore, match.matchReasons.join('; ') || '');
+        const reasons = match.matchReasons && Array.isArray(match.matchReasons) ? match.matchReasons.join('; ') : 'AI Generated Match';
+        await storage.saveCreatorMatch(parseInt(projectId), match.creativeId, match.matchScore, reasons);
       }
     }
     
