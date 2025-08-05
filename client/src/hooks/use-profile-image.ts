@@ -14,7 +14,7 @@ export function useProfileImage(user: { role: string; id: number; profileImageUr
 
   if (user.role === 'director') {
     return {
-      profileImageUrl: (directorProfile as any)?.photoUrl || user.profileImageUrl,
+      profileImageUrl: user.profileImageUrl || (directorProfile as any)?.photoUrl,
       isLoading: directorLoading,
     };
   }
