@@ -1530,6 +1530,98 @@ export class DBStorage {
       .where(eq(creatorSocialAccounts.creatorId, creatorId));
   }
 
+  // Director project match functions
+  async saveDirectorMatch(projectId: number, directorId: number, matchScore: number, matchReason: string): Promise<void> {
+    try {
+      await db.insert(directorProjectMatches).values({
+        projectId,
+        directorId,
+        matchScore,
+        matchReason,
+        matchStatus: 'pending',
+        initialContactSent: false,
+        directorViewed: false,
+        clientViewedDirector: false,
+        proposalSent: false,
+        proposalAccepted: false,
+        matchedAt: new Date(),
+        updatedAt: new Date()
+      });
+    } catch (error) {
+      console.error('Error saving director match:', error);
+      throw error;
+    }
+  }
+
+  // Photographer project match functions
+  async savePhotographerMatch(projectId: number, photographerId: number, matchScore: number, matchReason: string): Promise<void> {
+    try {
+      await db.insert(photographerProjectMatches).values({
+        projectId,
+        photographerId,
+        matchScore,
+        matchReason,
+        matchStatus: 'pending',
+        initialContactSent: false,
+        photographerViewed: false,
+        clientViewedPhotographer: false,
+        proposalSent: false,
+        proposalAccepted: false,
+        matchedAt: new Date(),
+        updatedAt: new Date()
+      });
+    } catch (error) {
+      console.error('Error saving photographer match:', error);
+      throw error;
+    }
+  }
+
+  // Editor project match functions
+  async saveEditorMatch(projectId: number, editorId: number, matchScore: number, matchReason: string): Promise<void> {
+    try {
+      await db.insert(editorProjectMatches).values({
+        projectId,
+        editorId,
+        matchScore,
+        matchReason,
+        matchStatus: 'pending',
+        initialContactSent: false,
+        editorViewed: false,
+        clientViewedEditor: false,
+        proposalSent: false,
+        proposalAccepted: false,
+        matchedAt: new Date(),
+        updatedAt: new Date()
+      });
+    } catch (error) {
+      console.error('Error saving editor match:', error);
+      throw error;
+    }
+  }
+
+  // Creator project match functions
+  async saveCreatorMatch(projectId: number, creatorId: number, matchScore: number, matchReason: string): Promise<void> {
+    try {
+      await db.insert(creatorProjectMatches).values({
+        projectId,
+        creatorId,
+        matchScore,
+        matchReason,
+        matchStatus: 'pending',
+        initialContactSent: false,
+        creatorViewed: false,
+        clientViewedCreator: false,
+        proposalSent: false,
+        proposalAccepted: false,
+        matchedAt: new Date(),
+        updatedAt: new Date()
+      });
+    } catch (error) {
+      console.error('Error saving creator match:', error);
+      throw error;
+    }
+  }
+
   // Duplicate method removed - getDirectorProfileByUserId already defined above
 
   async getDirectorProfile(directorId: number): Promise<DirectorProfile | undefined> {
