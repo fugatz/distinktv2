@@ -2,6 +2,7 @@ import multer from "multer";
 import path from "path";
 import fs from "fs";
 import { Request, Response } from "express";
+import { storage } from '../storage.js';
 
 // Ensure the uploads/photos directory exists
 const uploadDir = path.resolve("uploads/photos");
@@ -53,18 +54,50 @@ export const profileImageUpload = upload.fields([
 
 // Main upload handler function
 export const uploadProfileImage = async (req: Request, res: Response) => {
-  // Handle both multer.single() and multer.fields() formats for backward compatibility
-  const files = req.files as { [fieldname: string]: Express.Multer.File[] } | undefined;
-  const file = req.file || (files?.profileImage?.[0]) || (files?.photo?.[0]);
-  
-  if (!file) {
-    console.error("❌ [UPLOAD FAIL] No file received");
-    return res.status(400).json({ message: "No file uploaded" });
-  }
+  try {
+    // Handle both multer.single() and multer.fields() formats for backward compatibility
+    const files = req.files as { [fieldname: string]: Express.Multer.File[] } | undefined;
+    const file = req.file || (files?.profileImage?.[0]) || (files?.photo?.[0]);
+    
+    if (!file) {
+      console.error("❌ [UPLOAD FAIL] No file received");
+      return res.status(400).json({ message: "No file uploaded" });
+    }
 
-  const photoUrl = `/uploads/photos/${file.filename}`;
-  console.log(`✅ [UPLOAD SUCCESS] Saved to ${photoUrl}`);
-  res.json({ photoUrl, message: "Profile image uploaded successfully" });
+    const photoUrl = `/uploads/photos/${file.filename}`;
+    console.log(`✅ [UPLOAD SUCCESS] File saved to ${photoUrl}`);
+    
+    // Verify file exists on disk before updating database
+    const filePath = path.join(process.cwd(), 'uploads/photos', file.filename);
+    if (!fs.existsSync(filePath)) {
+      console.error("❌ [UPLOAD FAIL] File not found on disk after upload");
+      return res.status(500).json({ message: "File upload failed - file not saved" });
+    }
+    
+    const fileStats = fs.statSync(filePath);
+    if (fileStats.size === 0) {
+      console.error("❌ [UPLOAD FAIL] Uploaded file is empty");
+      fs.unlinkSync(filePath); // Clean up empty file
+      return res.status(500).json({ message: "File upload failed - empty file" });
+    }
+    
+    console.log(`✅ [FILE VERIFIED] Size: ${fileStats.size} bytes`);
+    
+    // Update the user's profile image URL in the database
+    const userId = req.user?.id || req.session?.userId;
+    if (userId) {
+      console.log(`🔄 [DB UPDATE] Updating profile image for user ${userId} to: ${photoUrl}`);
+      await storage.updateUser(userId, { profileImageUrl: photoUrl });
+      console.log(`✅ [DB UPDATE] Successfully updated profile image URL in database`);
+    } else {
+      console.warn("⚠️ [DB SKIP] No user ID found - skipping database update");
+    }
+    
+    res.json({ photoUrl, message: "Profile image uploaded successfully" });
+  } catch (error) {
+    console.error("❌ [UPLOAD ERROR]", error);
+    res.status(500).json({ message: "Error uploading profile image" });
+  }
 };
 
 // Function to remove profile image
