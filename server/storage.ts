@@ -1624,6 +1624,7 @@ export class DBStorage {
 
   // Get project matches by role
   async getDirectorProjectMatches(projectId: number): Promise<any[]> {
+    // Get unique directors with their highest match score (in case of duplicates)
     const matches = await db.select({
       id: directorProjectMatches.id,
       directorId: directorProjectMatches.directorId,
@@ -1647,14 +1648,24 @@ export class DBStorage {
     .where(eq(directorProjectMatches.projectId, projectId))
     .orderBy(desc(directorProjectMatches.matchScore));
 
+    // Remove duplicates by keeping only the highest scoring match per director
+    const uniqueMatches = matches.reduce((acc, match) => {
+      const existing = acc.find(m => m.directorId === match.directorId);
+      if (!existing || match.matchScore > existing.matchScore) {
+        acc = acc.filter(m => m.directorId !== match.directorId);
+        acc.push(match);
+      }
+      return acc;
+    }, [] as any[]);
+
     // Replace Director ID references with actual names in match reasoning
-    return matches.map(match => ({
+    return uniqueMatches.map(match => ({
       ...match,
       matchReason: match.matchReason?.replace(
         new RegExp(`Director ${match.directorId}`, 'g'),
         match.name || `Director ${match.directorId}`
       )
-    }));
+    })).sort((a, b) => b.matchScore - a.matchScore);
   }
 
   async getPhotographerProjectMatches(projectId: number): Promise<any[]> {
