@@ -5227,9 +5227,9 @@ export async function registerRoutes(app: Express): Promise<any> {
         return sendError(res, 400, "Project is not in pending review status");
       }
 
-      // Update project status to approved
+      // Update project status to matching (ready for AI matching)
       const updatedProject = await storage.updateProject(projectId, {
-        status: 'active',
+        status: 'matching',
         approvedAt: new Date(),
         approvedBy: req.user.id
       });
