@@ -44,7 +44,7 @@ export default function ProfessionalLinksForm({ role, userId, directorId, editor
     queryFn: () => apiRequest('GET', '/api/tags')
   });
 
-  // Filter to get only Award category tags and add "Other" option
+  // Filter to get only Award category tags (role-based filtering is handled by the API) and add "Other" option
   const awardTags = [
     ...allTags.filter((tag: Tag) => tag.category === 'Award').map((tag: Tag) => tag.name),
     "Other"

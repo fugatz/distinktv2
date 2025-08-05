@@ -2134,12 +2134,14 @@ export const tags = pgTable("tags", {
   name: text("name").notNull().unique(),
   category: text("category").notNull(),
   type: text("type").notNull(), // "self" or "curator"
+  visibilityRoles: jsonb("visibility_roles").$type<string[]>().default(["client", "admin", "director", "photographer", "editor", "creator"]),
 });
 
 export const insertTagSchema = createInsertSchema(tags).pick({
   name: true,
   category: true,
   type: true,
+  visibilityRoles: true,
 });
 
 export type InsertTag = z.infer<typeof insertTagSchema>;

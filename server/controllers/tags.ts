@@ -43,13 +43,31 @@ export async function getDirectorTags(req: Request, res: Response) {
 // Get all tags
 export async function getAllTags(req: Request, res: Response) {
   try {
+    // Get user role from authenticated session
+    const userRole = req.user?.role || 'guest';
+    
+    // Create cache key based on user role for role-specific filtering
+    const cacheKey = `tags_${userRole}`;
+    
     // Tags rarely change, so we can cache them with a longer TTL
-    const tags = await cache.getOrSet(
+    const allTags = await cache.getOrSet(
       'all_tags',
       () => storage.getTags(),
       LONG_TTL
     );
-    return res.status(200).json(tags);
+    
+    // Filter tags based on user role visibility
+    const filteredTags = allTags.filter(tag => {
+      // If no visibility roles are set, show to everyone (backward compatibility)
+      if (!tag.visibilityRoles || tag.visibilityRoles.length === 0) {
+        return true;
+      }
+      
+      // Check if user role is in the visibility roles array
+      return tag.visibilityRoles.includes(userRole);
+    });
+    
+    return res.status(200).json(filteredTags);
   } catch (error) {
     console.error("Error getting all tags:", error);
     return res.status(500).json({ message: "Failed to get tags" });
