@@ -1512,10 +1512,48 @@ export class DBStorage {
     return updatedMatch;
   }
 
-  async getCreatorProjectMatches(creatorId: number): Promise<CreatorProjectMatch[]> {
-    return await db.select().from(creatorProjectMatches)
-      .where(eq(creatorProjectMatches.creatorId, creatorId))
-      .orderBy(desc(creatorProjectMatches.updatedAt));
+  async getCreatorProjectMatches(projectId: number): Promise<any[]> {
+    const matches = await db.select({
+      id: creatorProjectMatches.id,
+      creatorId: creatorProjectMatches.creatorId,
+      projectId: creatorProjectMatches.projectId,
+      matchScore: creatorProjectMatches.matchScore,
+      matchReason: creatorProjectMatches.matchReason,
+      matchStatus: creatorProjectMatches.matchStatus,
+      matchedAt: creatorProjectMatches.matchedAt,
+      // Join creator profile and user data
+      name: users.name,
+      profileImageUrl: users.profileImageUrl,
+      // Creator profile data
+      bio: creatorProfiles.bio,
+      location: creatorProfiles.location,
+      experienceLevel: creatorProfiles.experienceLevel,
+      dayRate: creatorProfiles.baseContentRate
+    })
+    .from(creatorProjectMatches)
+    .innerJoin(creatorProfiles, eq(creatorProjectMatches.creatorId, creatorProfiles.id))
+    .innerJoin(users, eq(creatorProfiles.userId, users.id))
+    .where(eq(creatorProjectMatches.projectId, projectId))
+    .orderBy(desc(creatorProjectMatches.matchScore));
+
+    // Remove duplicates by keeping only the highest scoring match per creator
+    const uniqueMatches = matches.reduce((acc, match) => {
+      const existing = acc.find(m => m.creatorId === match.creatorId);
+      if (!existing || match.matchScore > existing.matchScore) {
+        acc = acc.filter(m => m.creatorId !== match.creatorId);
+        acc.push(match);
+      }
+      return acc;
+    }, [] as any[]);
+
+    // Replace Creator ID references with actual names in match reasoning
+    return uniqueMatches.map(match => ({
+      ...match,
+      matchReason: match.matchReason?.replace(
+        new RegExp(`Creator ${match.creatorId}`, 'g'),
+        match.name || `Creator ${match.creatorId}`
+      )
+    })).sort((a, b) => b.matchScore - a.matchScore);
   }
 
   async getProjectCreatorMatches(projectId: number): Promise<CreatorProjectMatch[]> {
@@ -1726,14 +1764,24 @@ export class DBStorage {
     .where(eq(editorProjectMatches.projectId, projectId))
     .orderBy(desc(editorProjectMatches.matchScore));
 
+    // Remove duplicates by keeping only the highest scoring match per editor
+    const uniqueMatches = matches.reduce((acc, match) => {
+      const existing = acc.find(m => m.editorId === match.editorId);
+      if (!existing || match.matchScore > existing.matchScore) {
+        acc = acc.filter(m => m.editorId !== match.editorId);
+        acc.push(match);
+      }
+      return acc;
+    }, [] as any[]);
+
     // Replace Editor ID references with actual names in match reasoning
-    return matches.map(match => ({
+    return uniqueMatches.map(match => ({
       ...match,
       matchReason: match.matchReason?.replace(
         new RegExp(`Editor ${match.editorId}`, 'g'),
         match.name || `Editor ${match.editorId}`
       )
-    }));
+    })).sort((a, b) => b.matchScore - a.matchScore);
   }
 
   // Duplicate method removed - getDirectorProfileByUserId already defined above
