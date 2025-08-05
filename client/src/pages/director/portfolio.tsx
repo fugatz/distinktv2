@@ -106,12 +106,13 @@ export default function DirectorPortfolio() {
     enabled: !!user && user.role === 'director',
   });
 
-  // Update local state when profile data loads
+  // Update local state when profile data loads - prioritize user.profileImageUrl
   React.useEffect(() => {
-    if (directorProfile?.photoUrl) {
-      setProfilePhotoUrl(directorProfile.photoUrl);
+    const imageUrl = user?.profileImageUrl || directorProfile?.photoUrl;
+    if (imageUrl) {
+      setProfilePhotoUrl(imageUrl);
     }
-  }, [directorProfile?.photoUrl]);
+  }, [directorProfile?.photoUrl, user?.profileImageUrl]);
 
   // Get portfolio items for current director
   const { data: portfolioItems = [], isLoading: portfolioLoading, error: portfolioError } = useQuery<PortfolioItem[]>({

@@ -833,9 +833,9 @@ export default function ProjectCurationPage() {
                             <TableCell>
                               <div className="flex items-center gap-3">
                                 <div className="h-10 w-10 rounded-full bg-gray-200 flex items-center justify-center overflow-hidden">
-                                  {(director.director?.photoUrl || director.profileImageUrl) ? (
+                                  {(director.profileImageUrl || director.director?.photoUrl) ? (
                                     <img
-                                      src={director.director?.photoUrl || director.profileImageUrl}
+                                      src={director.profileImageUrl || director.director?.photoUrl}
                                       alt={director.director?.name || director.name}
                                       className="h-full w-full object-cover"
                                     />

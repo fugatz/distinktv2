@@ -27,7 +27,7 @@ export function useProfileImage(user: { role: string; id: number; profileImageUr
 
   if (user.role === 'photographer') {
     return {
-      profileImageUrl: (photographerProfile as any)?.photoUrl || user.profileImageUrl,
+      profileImageUrl: user.profileImageUrl || (photographerProfile as any)?.photoUrl,
       isLoading: photographerLoading,
     };
   }
