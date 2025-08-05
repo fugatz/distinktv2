@@ -413,7 +413,6 @@ export async function generateEnhancedMultiRoleMatches(req: Request, res: Respon
 
     const { roleRequirements, filters } = validation.data;
     
-    console.log('📋 Raw request body:', JSON.stringify(req.body, null, 2));
     console.log('📋 Using role requirements:', JSON.stringify(roleRequirements, null, 2));
 
     // Get project details

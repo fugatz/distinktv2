@@ -670,13 +670,14 @@ async function generateEnhancedCreativeMatches<T>(
         { role: "user", content: userPrompt }
       ],
       temperature: 0.3,
+      max_tokens: 4000,
       response_format: { type: "json_object" }
     });
 
     const response = completion.choices[0]?.message?.content;
-    console.log(`🔍 OpenAI response for ${role}:`, response?.substring(0, 200) + '...');
     
     if (!response) {
+      console.error(`❌ No response from OpenAI for ${role} matching`);
       throw new Error(`No response from OpenAI for ${role} matching`);
     }
 
@@ -693,7 +694,19 @@ async function generateEnhancedCreativeMatches<T>(
       console.error(`❌ Raw response:`, response);
       throw new Error(`Invalid JSON response from OpenAI for ${role}: ${parseError}`);
     }
-    const matches = parsedResponse.matches || [];
+
+    // Try different response formats
+    let matches = parsedResponse.matches || parsedResponse.results || parsedResponse.candidates || [];
+    
+    // If no matches array found, check if response is a single match or array of matches
+    if (!Array.isArray(matches) || matches.length === 0) {
+      if (Array.isArray(parsedResponse)) {
+        matches = parsedResponse;
+      } else if (parsedResponse.ID || parsedResponse.id || parsedResponse.Name) {
+        // Single match object returned directly
+        matches = [parsedResponse];
+      }
+    }
     
     console.log(`✅ Generated ${matches.length} enhanced ${role} matches`);
     
@@ -817,7 +830,6 @@ DIRECTOR-SPECIFIC EVALUATION:
 - Unique directorial qualities and leadership style
 - Technical production expertise and scale comfort
 - Creative influences and artistic development
-- Location strategy compatibility for shoot requirements
 
 DIRECTOR LOCATION LOGIC:
 - Evaluate travel willingness vs project location needs
@@ -825,7 +837,19 @@ DIRECTOR LOCATION LOGIC:
 - Factor in travel day rate multipliers for budget planning
 - Assess remote direction capabilities for pre/post production
 
-OUTPUT: Return top ${topN} director matches with detailed creative profiles focusing on directorial vision, leadership qualities, and project-specific fit analysis.`;
+CRITICAL: Return JSON in this EXACT format:
+{
+  "matches": [
+    {
+      "id": 123,
+      "name": "Director Name",
+      "score": 85,
+      "reasoning": "Detailed explanation of creative and technical fit"
+    }
+  ]
+}
+
+Return top ${topN} director matches with detailed creative profiles focusing on directorial vision, leadership qualities, and project-specific fit analysis.`;
 }
 
 function createEnhancedPhotographerSystemPrompt(topN: number): string {
