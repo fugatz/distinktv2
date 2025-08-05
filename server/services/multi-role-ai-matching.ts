@@ -710,7 +710,21 @@ async function generateEnhancedCreativeMatches<T>(
     
     console.log(`✅ Generated ${matches.length} enhanced ${role} matches`);
     
-    return matches.slice(0, topN);
+    // Map AI response to our CreativeMatchResult schema
+    const mappedMatches = matches.slice(0, topN).map((match: any) => ({
+      creativeId: match.id || match.creativeId || null,
+      role: role,
+      matchScore: match.score || match.matchScore || 0,
+      matchReasons: match.reasoning ? [match.reasoning] : (match.matchReasons || ['AI Generated Match']),
+      matchAreas: {
+        creative: match.creative || match.matchAreas?.creative || 0,
+        technical: match.technical || match.matchAreas?.technical || 0,
+        practical: match.practical || match.matchAreas?.practical || 0,
+        personal: match.personal || match.matchAreas?.personal || 0
+      }
+    }));
+    
+    return mappedMatches;
     
   } catch (error) {
     console.error(`❌ Enhanced ${role} matching failed:`, error);
@@ -842,9 +856,13 @@ CRITICAL: Return JSON in this EXACT format:
   "matches": [
     {
       "id": 123,
-      "name": "Director Name",
+      "name": "Director Name", 
       "score": 85,
-      "reasoning": "Detailed explanation of creative and technical fit"
+      "reasoning": "Detailed explanation of creative and technical fit",
+      "creative": 85,
+      "technical": 78,
+      "practical": 92,
+      "personal": 75
     }
   ]
 }
