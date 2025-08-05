@@ -303,6 +303,12 @@ export class DBStorage {
 
   async getUserById(id: number): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(eq(users.id, id));
+    console.log('🔍 getUserById Debug:', {
+      userId: id,
+      profileImageUrl: user?.profileImageUrl,
+      email: user?.email,
+      timestamp: Date.now()
+    });
     return user;
   }
 
