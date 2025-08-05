@@ -517,6 +517,35 @@ export async function generateEnhancedMultiRoleMatches(req: Request, res: Respon
     console.log(`✅ Enhanced matching completed successfully`);
     console.log(`📊 Results: Directors(${matches.directors.length}), Photographers(${matches.photographers.length}), Editors(${matches.editors.length}), Creators(${matches.creators.length})`);
 
+    // Save matches to database for workflow tracking
+    console.log(`💾 Saving ${matches.directors.length} director matches to database...`);
+    for (const match of matches.directors) {
+      await storage.saveDirectorMatch(parseInt(projectId), match.id, match.overallScore, match.reasoning || '');
+    }
+    
+    if (matches.photographers.length > 0) {
+      console.log(`💾 Saving ${matches.photographers.length} photographer matches to database...`);
+      for (const match of matches.photographers) {
+        await storage.savePhotographerMatch(parseInt(projectId), match.id, match.overallScore, match.reasoning || '');
+      }
+    }
+    
+    if (matches.editors.length > 0) {
+      console.log(`💾 Saving ${matches.editors.length} editor matches to database...`);
+      for (const match of matches.editors) {
+        await storage.saveEditorMatch(parseInt(projectId), match.id, match.overallScore, match.reasoning || '');
+      }
+    }
+    
+    if (matches.creators.length > 0) {
+      console.log(`💾 Saving ${matches.creators.length} creator matches to database...`);
+      for (const match of matches.creators) {
+        await storage.saveCreatorMatch(parseInt(projectId), match.id, match.overallScore, match.reasoning || '');
+      }
+    }
+    
+    console.log(`✅ All matches saved to database successfully`);
+
     res.json({
       matches,
       metadata: {
@@ -533,7 +562,8 @@ export async function generateEnhancedMultiRoleMatches(req: Request, res: Respon
           portfolioMetadata: true,
           tagAssociations: true,
           comprehensiveScoring: true
-        }
+        },
+        savedToDatabase: true
       }
     });
 
