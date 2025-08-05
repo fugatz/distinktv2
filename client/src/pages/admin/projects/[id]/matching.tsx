@@ -189,14 +189,14 @@ export default function ProjectMatchingPage() {
       return topMatchesData; // Old structure
     }
     
-    // New multi-role structure - check matches.directors first
-    if (topMatchesData.matches?.directors && Array.isArray(topMatchesData.matches.directors)) {
-      return topMatchesData.matches.directors;
-    }
-    
-    // Direct directors array fallback
+    // Direct directors array (primary structure from API)
     if (topMatchesData.directors && Array.isArray(topMatchesData.directors)) {
       return topMatchesData.directors;
+    }
+    
+    // Nested structure fallback
+    if (topMatchesData.matches?.directors && Array.isArray(topMatchesData.matches.directors)) {
+      return topMatchesData.matches.directors;
     }
     
     // Fallback for any other structure
@@ -218,7 +218,12 @@ export default function ProjectMatchingPage() {
   const creatorMatches = useMemo(() => {
     if (!topMatchesData) return [];
     
-    // Handle multi-role structure
+    // Direct creators array (primary structure from API)
+    if (topMatchesData.creators && Array.isArray(topMatchesData.creators)) {
+      return topMatchesData.creators;
+    }
+    
+    // Nested structure fallback
     if (topMatchesData.matches?.creators && Array.isArray(topMatchesData.matches.creators)) {
       return topMatchesData.matches.creators;
     }
@@ -231,7 +236,12 @@ export default function ProjectMatchingPage() {
   const photographerMatches = useMemo(() => {
     if (!topMatchesData) return [];
     
-    // Handle multi-role structure
+    // Direct photographers array (primary structure from API)
+    if (topMatchesData.photographers && Array.isArray(topMatchesData.photographers)) {
+      return topMatchesData.photographers;
+    }
+    
+    // Nested structure fallback
     if (topMatchesData.matches?.photographers && Array.isArray(topMatchesData.matches.photographers)) {
       return topMatchesData.matches.photographers;
     }
@@ -244,7 +254,12 @@ export default function ProjectMatchingPage() {
   const editorMatches = useMemo(() => {
     if (!topMatchesData) return [];
     
-    // Handle multi-role structure  
+    // Direct editors array (primary structure from API)
+    if (topMatchesData.editors && Array.isArray(topMatchesData.editors)) {
+      return topMatchesData.editors;
+    }
+    
+    // Nested structure fallback
     if (topMatchesData.matches?.editors && Array.isArray(topMatchesData.matches.editors)) {
       return topMatchesData.matches.editors;
     }
@@ -325,10 +340,10 @@ export default function ProjectMatchingPage() {
       await refetchMatches();
       
       const totalMatches = data.summary?.totalMatches || 
-        (data.matches?.directors?.length || 0) + 
-        (data.matches?.photographers?.length || 0) + 
-        (data.matches?.editors?.length || 0) + 
-        (data.matches?.creators?.length || 0);
+        (data.directors?.length || 0) + 
+        (data.photographers?.length || 0) + 
+        (data.editors?.length || 0) + 
+        (data.creators?.length || 0);
       
       toast({
         title: "AI Matches Generated",
