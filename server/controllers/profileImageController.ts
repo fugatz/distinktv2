@@ -2,7 +2,7 @@ import multer from "multer";
 import path from "path";
 import fs from "fs";
 import { Request, Response } from "express";
-import { storage } from '../storage.js';
+import { storage as dbStorage } from '../storage.js';
 
 // Ensure the uploads/photos directory exists
 const uploadDir = path.resolve("uploads/photos");
@@ -87,7 +87,7 @@ export const uploadProfileImage = async (req: Request, res: Response) => {
     const userId = req.user?.id || req.session?.userId;
     if (userId) {
       console.log(`🔄 [DB UPDATE] Updating profile image for user ${userId} to: ${photoUrl}`);
-      await storage.updateUser(userId, { profileImageUrl: photoUrl });
+      await dbStorage.updateUser(userId, { profileImageUrl: photoUrl });
       console.log(`✅ [DB UPDATE] Successfully updated profile image URL in database`);
     } else {
       console.warn("⚠️ [DB SKIP] No user ID found - skipping database update");
