@@ -9,8 +9,34 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
 import { QuestionnaireUserRole, FormSectionProps } from "@/types/questionnaire";
 import { useToast } from "@/hooks/use-toast";
+import { X } from "lucide-react";
+
+// Award tag options
+const AWARD_TAGS = [
+  "Cannes Lions",
+  "D&AD",
+  "AICP",
+  "CLIO Awards",
+  "One Show",
+  "British Arrows",
+  "Creative Circle",
+  "Cresta",
+  "Kinsale Sharks",
+  "Ciclope",
+  "LIA (London International Awards)",
+  "Webby Awards",
+  "Emmy Awards",
+  "Sundance Film Festival",
+  "Toronto International Film Festival (TIFF)",
+  "Berlin International Film Festival",
+  "Venice Film Festival",
+  "SXSW",
+  "Tribeca Film Festival",
+  "Other"
+] as const;
 
 const professionalLinksSchema = z.object({
   website: z.string().url().optional().or(z.literal("")),
@@ -20,6 +46,7 @@ const professionalLinksSchema = z.object({
   linkedin: z.string().optional(),
   notableBrands: z.string().optional(),
   awardsRecognition: z.string().optional(),
+  selectedAwards: z.array(z.string()).optional(),
 });
 
 type ProfessionalLinksFormData = z.infer<typeof professionalLinksSchema>;
@@ -38,8 +65,22 @@ export default function ProfessionalLinksForm({ role, userId, directorId, editor
       linkedin: initialData?.linkedin || "",
       notableBrands: initialData?.notableBrands || "",
       awardsRecognition: initialData?.awardsRecognition || "",
+      selectedAwards: initialData?.selectedAwards || [],
     },
   });
+
+  const selectedAwards = form.watch("selectedAwards") || [];
+
+  const handleAwardToggle = (award: string) => {
+    const currentAwards = form.getValues("selectedAwards") || [];
+    const isSelected = currentAwards.includes(award);
+    
+    if (isSelected) {
+      form.setValue("selectedAwards", currentAwards.filter(a => a !== award));
+    } else {
+      form.setValue("selectedAwards", [...currentAwards, award]);
+    }
+  };
 
   const saveMutation = useMutation({
     mutationFn: async (data: ProfessionalLinksFormData) => {
@@ -210,25 +251,80 @@ export default function ProfessionalLinksForm({ role, userId, directorId, editor
               )}
             />
 
-            <FormField
-              control={form.control}
-              name="awardsRecognition"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Awards & Recognition</FormLabel>
-                  <FormControl>
-                    <Textarea
-                      placeholder="List any awards, festivals, or industry recognition..."
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormDescription>
-                    Include film festivals, industry awards, or other recognition
-                  </FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            <div className="space-y-4">
+              <FormField
+                control={form.control}
+                name="selectedAwards"
+                render={() => (
+                  <FormItem>
+                    <FormLabel>Awards & Recognition</FormLabel>
+                    <FormDescription>
+                      Select any awards, festivals, or industry recognition you've received
+                    </FormDescription>
+                    <div className="grid grid-cols-2 md:grid-cols-3 gap-2 mt-3">
+                      {AWARD_TAGS.map((award) => {
+                        const isSelected = selectedAwards.includes(award);
+                        return (
+                          <Button
+                            key={award}
+                            type="button"
+                            variant={isSelected ? "default" : "outline"}
+                            size="sm"
+                            className="justify-start text-left h-auto py-2 px-3"
+                            onClick={() => handleAwardToggle(award)}
+                          >
+                            {award}
+                            {isSelected && (
+                              <X className="ml-2 h-3 w-3" />
+                            )}
+                          </Button>
+                        );
+                      })}
+                    </div>
+                    {selectedAwards.length > 0 && (
+                      <div className="mt-3">
+                        <p className="text-sm text-muted-foreground mb-2">Selected awards:</p>
+                        <div className="flex flex-wrap gap-1">
+                          {selectedAwards.map((award) => (
+                            <Badge key={award} variant="secondary" className="text-xs">
+                              {award}
+                              <button
+                                type="button"
+                                onClick={() => handleAwardToggle(award)}
+                                className="ml-1 hover:bg-red-500 hover:text-white rounded-full"
+                              >
+                                <X className="h-3 w-3" />
+                              </button>
+                            </Badge>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="awardsRecognition"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Additional Awards & Recognition Details</FormLabel>
+                    <FormControl>
+                      <Textarea
+                        placeholder="Provide more details about your awards, recognition, or other achievements..."
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormDescription>
+                      Include specific details, years, or any other awards not listed above
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
 
             <div className="flex justify-end pt-4">
               <Button 
