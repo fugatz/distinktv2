@@ -1623,22 +1623,79 @@ export class DBStorage {
   }
 
   // Get project matches by role
-  async getDirectorProjectMatches(projectId: number): Promise<DirectorProjectMatch[]> {
-    return await db.select().from(directorProjectMatches)
-      .where(eq(directorProjectMatches.projectId, projectId))
-      .orderBy(desc(directorProjectMatches.matchScore));
+  async getDirectorProjectMatches(projectId: number): Promise<any[]> {
+    return await db.select({
+      id: directorProjectMatches.id,
+      directorId: directorProjectMatches.directorId,
+      projectId: directorProjectMatches.projectId,
+      matchScore: directorProjectMatches.matchScore,
+      matchReason: directorProjectMatches.matchReason,
+      matchStatus: directorProjectMatches.matchStatus,
+      matchedAt: directorProjectMatches.matchedAt,
+      // Join director profile and user data
+      name: users.name,
+      profileImageUrl: users.profileImageUrl,
+      // Director profile data
+      bio: directorProfiles.bio,
+      location: directorProfiles.location,
+      experienceLevel: directorProfiles.experienceLevel,
+      dayRate: directorProfiles.dayRate
+    })
+    .from(directorProjectMatches)
+    .innerJoin(directorProfiles, eq(directorProjectMatches.directorId, directorProfiles.id))
+    .innerJoin(users, eq(directorProfiles.userId, users.id))
+    .where(eq(directorProjectMatches.projectId, projectId))
+    .orderBy(desc(directorProjectMatches.matchScore));
   }
 
-  async getPhotographerProjectMatches(projectId: number): Promise<PhotographerProjectMatch[]> {
-    return await db.select().from(photographerProjectMatches)
-      .where(eq(photographerProjectMatches.projectId, projectId))
-      .orderBy(desc(photographerProjectMatches.matchScore));
+  async getPhotographerProjectMatches(projectId: number): Promise<any[]> {
+    return await db.select({
+      id: photographerProjectMatches.id,
+      photographerId: photographerProjectMatches.photographerId,
+      projectId: photographerProjectMatches.projectId,
+      matchScore: photographerProjectMatches.matchScore,
+      matchReason: photographerProjectMatches.matchReason,
+      matchStatus: photographerProjectMatches.matchStatus,
+      matchedAt: photographerProjectMatches.matchedAt,
+      // Join photographer profile and user data
+      name: users.name,
+      profileImageUrl: users.profileImageUrl,
+      // Photographer profile data
+      bio: photographerProfiles.bio,
+      location: photographerProfiles.location,
+      experienceLevel: photographerProfiles.experienceLevel,
+      dayRate: photographerProfiles.dayRate
+    })
+    .from(photographerProjectMatches)
+    .innerJoin(photographerProfiles, eq(photographerProjectMatches.photographerId, photographerProfiles.id))
+    .innerJoin(users, eq(photographerProfiles.userId, users.id))
+    .where(eq(photographerProjectMatches.projectId, projectId))
+    .orderBy(desc(photographerProjectMatches.matchScore));
   }
 
-  async getEditorProjectMatches(projectId: number): Promise<EditorProjectMatch[]> {
-    return await db.select().from(editorProjectMatches)
-      .where(eq(editorProjectMatches.projectId, projectId))
-      .orderBy(desc(editorProjectMatches.matchScore));
+  async getEditorProjectMatches(projectId: number): Promise<any[]> {
+    return await db.select({
+      id: editorProjectMatches.id,
+      editorId: editorProjectMatches.editorId,
+      projectId: editorProjectMatches.projectId,
+      matchScore: editorProjectMatches.matchScore,
+      matchReason: editorProjectMatches.matchReason,
+      matchStatus: editorProjectMatches.matchStatus,
+      matchedAt: editorProjectMatches.matchedAt,
+      // Join editor profile and user data
+      name: users.name,
+      profileImageUrl: users.profileImageUrl,
+      // Editor profile data
+      bio: editorProfiles.bio,
+      location: editorProfiles.location,
+      experienceLevel: editorProfiles.experienceLevel,
+      dayRate: editorProfiles.dayRate
+    })
+    .from(editorProjectMatches)
+    .innerJoin(editorProfiles, eq(editorProjectMatches.editorId, editorProfiles.id))
+    .innerJoin(users, eq(editorProfiles.userId, users.id))
+    .where(eq(editorProjectMatches.projectId, projectId))
+    .orderBy(desc(editorProjectMatches.matchScore));
   }
 
   // Duplicate method removed - getDirectorProfileByUserId already defined above
