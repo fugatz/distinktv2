@@ -1546,13 +1546,29 @@ export class DBStorage {
       return acc;
     }, [] as any[]);
 
-    // Replace Creator ID references with actual names in match reasoning
+    // Format data to match frontend expectations with nested creator object
     return uniqueMatches.map(match => ({
-      ...match,
+      id: match.id,
+      creatorId: match.creatorId,
+      projectId: match.projectId,
+      matchScore: match.matchScore,
       matchReason: match.matchReason?.replace(
         new RegExp(`Creator ${match.creatorId}`, 'g'),
         match.name || `Creator ${match.creatorId}`
-      )
+      ),
+      matchStatus: match.matchStatus,
+      matchedAt: match.matchedAt,
+      // Nested creator object as expected by frontend
+      creator: {
+        id: match.creatorId,
+        name: match.name,
+        email: match.email || '',
+        bio: match.bio,
+        location: match.location,
+        experienceLevel: match.experienceLevel,
+        total_followers: 0, // Default value since not stored separately
+        avg_engagement_rate: '0.0' // Default value since not stored separately
+      }
     })).sort((a, b) => b.matchScore - a.matchScore);
   }
 
@@ -1718,6 +1734,7 @@ export class DBStorage {
       // Join photographer profile and user data
       name: users.name,
       profileImageUrl: users.profileImageUrl,
+      email: users.email,
       // Photographer profile data
       bio: photographerProfiles.bio,
       location: photographerProfiles.location,
@@ -1740,13 +1757,28 @@ export class DBStorage {
       return acc;
     }, [] as any[]);
 
-    // Replace Photographer ID references with actual names in match reasoning
+    // Format data to match frontend expectations with nested photographer object
     return uniqueMatches.map(match => ({
-      ...match,
+      id: match.id,
+      photographerId: match.photographerId,
+      projectId: match.projectId,
+      matchScore: match.matchScore,
       matchReason: match.matchReason?.replace(
         new RegExp(`Photographer ${match.photographerId}`, 'g'),
         match.name || `Photographer ${match.photographerId}`
-      )
+      ),
+      matchStatus: match.matchStatus,
+      matchedAt: match.matchedAt,
+      // Nested photographer object as expected by frontend
+      photographer: {
+        id: match.photographerId,
+        name: match.name,
+        email: match.email,
+        bio: match.bio,
+        location: match.location,
+        experienceLevel: match.experienceLevel,
+        dayRate: match.dayRate
+      }
     })).sort((a, b) => b.matchScore - a.matchScore);
   }
 
@@ -1762,6 +1794,7 @@ export class DBStorage {
       // Join editor profile and user data
       name: users.name,
       profileImageUrl: users.profileImageUrl,
+      email: users.email,
       // Editor profile data
       bio: editorProfiles.bio,
       location: editorProfiles.location,
@@ -1784,13 +1817,28 @@ export class DBStorage {
       return acc;
     }, [] as any[]);
 
-    // Replace Editor ID references with actual names in match reasoning
+    // Format data to match frontend expectations with nested editor object
     return uniqueMatches.map(match => ({
-      ...match,
+      id: match.id,
+      editorId: match.editorId,
+      projectId: match.projectId,
+      matchScore: match.matchScore,
       matchReason: match.matchReason?.replace(
         new RegExp(`Editor ${match.editorId}`, 'g'),
         match.name || `Editor ${match.editorId}`
-      )
+      ),
+      matchStatus: match.matchStatus,
+      matchedAt: match.matchedAt,
+      // Nested editor object as expected by frontend
+      editor: {
+        id: match.editorId,
+        name: match.name,
+        email: match.email,
+        bio: match.bio,
+        location: match.location,
+        experienceLevel: match.experienceLevel,
+        dayRate: match.dayRate
+      }
     })).sort((a, b) => b.matchScore - a.matchScore);
   }
 
