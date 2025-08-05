@@ -600,8 +600,8 @@ export default function ProjectMatchingPage() {
             </div>
           </CardContent>
         </Card>
-        
-        {/* AI Matching Action Button - Moved to top */}
+
+        {/* AI Matching Action Button - Positioned directly under workflow tracker */}
         {(workflowStatus?.currentPhase === 'draft' || workflowPhase === 'draft') && (
           <Card className="border-2 border-blue-200 bg-blue-50">
             <CardContent className="pt-6">
