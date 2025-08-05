@@ -521,38 +521,44 @@ export async function generateEnhancedMultiRoleMatches(req: Request, res: Respon
     console.log(`💾 Saving ${matches.directors.length} director matches to database...`);
     for (const match of matches.directors) {
       console.log(`🔍 Director match debug:`, JSON.stringify(match, null, 2));
-      const reasons = match.matchReasons && Array.isArray(match.matchReasons) ? match.matchReasons.join('; ') : 'AI Generated Match';
-      const directorId = match.creativeId || match.id || null;
+      const reason = match.matchReasons && Array.isArray(match.matchReasons) ? match.matchReasons.join('; ') : 'AI Generated Match';
+      const directorId = match.creativeId;
       
       if (!directorId) {
         console.error(`❌ Missing director ID in match:`, match);
         continue;
       }
       
-      await storage.saveDirectorMatch(parseInt(projectId), directorId, match.matchScore, reasons);
+      await storage.saveDirectorMatch(parseInt(projectId), directorId, match.matchScore, reason);
     }
     
     if (matches.photographers.length > 0) {
       console.log(`💾 Saving ${matches.photographers.length} photographer matches to database...`);
       for (const match of matches.photographers) {
-        const reasons = match.matchReasons && Array.isArray(match.matchReasons) ? match.matchReasons.join('; ') : 'AI Generated Match';
-        await storage.savePhotographerMatch(parseInt(projectId), match.creativeId, match.matchScore, reasons);
+        const reason = match.matchReasons && Array.isArray(match.matchReasons) ? match.matchReasons.join('; ') : 'AI Generated Match';
+        if (match.creativeId) {
+          await storage.savePhotographerMatch(parseInt(projectId), match.creativeId, match.matchScore, reason);
+        }
       }
     }
     
     if (matches.editors.length > 0) {
       console.log(`💾 Saving ${matches.editors.length} editor matches to database...`);
       for (const match of matches.editors) {
-        const reasons = match.matchReasons && Array.isArray(match.matchReasons) ? match.matchReasons.join('; ') : 'AI Generated Match';
-        await storage.saveEditorMatch(parseInt(projectId), match.creativeId, match.matchScore, reasons);
+        const reason = match.matchReasons && Array.isArray(match.matchReasons) ? match.matchReasons.join('; ') : 'AI Generated Match';
+        if (match.creativeId) {
+          await storage.saveEditorMatch(parseInt(projectId), match.creativeId, match.matchScore, reason);
+        }
       }
     }
     
     if (matches.creators.length > 0) {
       console.log(`💾 Saving ${matches.creators.length} creator matches to database...`);
       for (const match of matches.creators) {
-        const reasons = match.matchReasons && Array.isArray(match.matchReasons) ? match.matchReasons.join('; ') : 'AI Generated Match';
-        await storage.saveCreatorMatch(parseInt(projectId), match.creativeId, match.matchScore, reasons);
+        const reason = match.matchReasons && Array.isArray(match.matchReasons) ? match.matchReasons.join('; ') : 'AI Generated Match';
+        if (match.creativeId) {
+          await storage.saveCreatorMatch(parseInt(projectId), match.creativeId, match.matchScore, reason);
+        }
       }
     }
     
