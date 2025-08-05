@@ -79,7 +79,22 @@ export function WorkflowStatus({ projectId, onActionClick, demoMode = false }: W
     data,
     currentPhase: data?.currentPhase,
     phase: data?.phase,
-    matchCount: data?.matchCount || data?.totalMatches
+    matchCount: data?.matchCount || data?.totalMatches,
+    finalDisplayValue: data?.matchCount || data?.totalMatches || totalMatches || 0
+  });
+
+  // Add specific logging for match counts
+  console.log("🎯 Match Count Analysis:", {
+    "data.matchCount": data?.matchCount,
+    "data.totalMatches": data?.totalMatches,  
+    "calculated totalMatches": totalMatches,
+    "matchData exists": !!matchData,
+    "matchData structure": matchData ? {
+      directors: matchData.directors?.length,
+      photographers: matchData.photographers?.length,
+      editors: matchData.editors?.length,
+      creators: matchData.creators?.length
+    } : null
   });
 
   if (isLoading && !demoMode) {
@@ -194,7 +209,7 @@ export function WorkflowStatus({ projectId, onActionClick, demoMode = false }: W
               <span className="text-sm font-medium">Matches Found</span>
             </div>
             <p className="text-2xl font-bold text-blue-600">
-              {data?.matchCount || data?.totalMatches || 0}
+              {data?.matchCount || data?.totalMatches || totalMatches || 0}
             </p>
           </div>
           
