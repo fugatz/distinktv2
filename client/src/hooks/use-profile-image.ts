@@ -13,15 +13,8 @@ export function useProfileImage(user: { role: string; id: number; profileImageUr
   });
 
   if (user.role === 'director') {
-    const result = user.profileImageUrl || (directorProfile as any)?.photoUrl;
-    console.log('🖼️ useProfileImage Director Debug:', {
-      userProfileImageUrl: user.profileImageUrl,
-      directorPhotoUrl: (directorProfile as any)?.photoUrl,
-      finalResult: result,
-      isLoading: directorLoading
-    });
     return {
-      profileImageUrl: result,
+      profileImageUrl: user.profileImageUrl || (directorProfile as any)?.photoUrl,
       isLoading: directorLoading,
     };
   }

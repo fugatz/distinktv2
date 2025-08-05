@@ -100,14 +100,6 @@ const DirectorProfileLink: React.FC<{ userId: number }> = ({ userId }) => {
 
 const ProfileAvatar: React.FC<{ user: any }> = ({ user }) => {
   const { profileImageUrl } = useProfileImage(user);
-  
-  // Debug logging to see what's being received
-  console.log('🖼️ ProfileAvatar Debug:', {
-    userId: user?.id,
-    userProfileImageUrl: user?.profileImageUrl,
-    hookResult: profileImageUrl,
-    timestamp: Date.now()
-  });
 
   const handleLogout = async () => {
     try {

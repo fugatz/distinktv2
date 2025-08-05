@@ -322,12 +322,13 @@ export default function DirectorProfileEdit() {
         description: "Your profile photo was updated.",
       });
 
-      // Invalidate and refetch - force immediate refresh
-      await queryClient.invalidateQueries({ queryKey: ["/api/director/profile/current"] });
-      await queryClient.invalidateQueries({ queryKey: ["/api/me"] });
+      // Aggressive cache clearing for immediate UI update
+      queryClient.removeQueries({ queryKey: ["/api/director/profile/current"] });
+      queryClient.removeQueries({ queryKey: ["/api/me"] });
       
-      // Force refetch to ensure UI updates immediately
+      // Force immediate refetch
       await queryClient.refetchQueries({ queryKey: ["/api/me"] });
+      await queryClient.refetchQueries({ queryKey: ["/api/director/profile/current"] });
     } catch (error: any) {
       toast({
         title: "Upload Error",
