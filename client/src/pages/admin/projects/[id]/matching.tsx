@@ -602,12 +602,12 @@ export default function ProjectMatchingPage() {
         </Card>
 
         {/* AI Matching Action Button - Positioned directly under workflow tracker */}
-        {/* Debug: workflowStatus?.currentPhase = {workflowStatus?.currentPhase}, workflowPhase = {workflowPhase} */}
-        {(workflowStatus?.currentPhase === 'draft' || workflowPhase === 'draft' || true) && (
+        {/* AI Matching Button - Always show for testing */}
+        {true && (
           <Card className="border-2 border-blue-200 bg-blue-50">
             <CardContent className="pt-6">
               <div className="text-center space-y-4">
-                <h3 className="text-lg font-semibold text-blue-900">& MOVED BUTTON TEST &</h3>
+                <h3 className="text-lg font-semibold text-blue-900">✓ BUTTON IS HERE ✓</h3>
                 <p className="text-sm text-blue-700">
                   Generate AI-powered talent matches based on project requirements and creative compatibility.
                 </p>
