@@ -1624,7 +1624,7 @@ export class DBStorage {
 
   // Get project matches by role
   async getDirectorProjectMatches(projectId: number): Promise<any[]> {
-    return await db.select({
+    const matches = await db.select({
       id: directorProjectMatches.id,
       directorId: directorProjectMatches.directorId,
       projectId: directorProjectMatches.projectId,
@@ -1646,10 +1646,19 @@ export class DBStorage {
     .innerJoin(users, eq(directorProfiles.userId, users.id))
     .where(eq(directorProjectMatches.projectId, projectId))
     .orderBy(desc(directorProjectMatches.matchScore));
+
+    // Replace Director ID references with actual names in match reasoning
+    return matches.map(match => ({
+      ...match,
+      matchReason: match.matchReason?.replace(
+        new RegExp(`Director ${match.directorId}`, 'g'),
+        match.name || `Director ${match.directorId}`
+      )
+    }));
   }
 
   async getPhotographerProjectMatches(projectId: number): Promise<any[]> {
-    return await db.select({
+    const matches = await db.select({
       id: photographerProjectMatches.id,
       photographerId: photographerProjectMatches.photographerId,
       projectId: photographerProjectMatches.projectId,
@@ -1671,10 +1680,19 @@ export class DBStorage {
     .innerJoin(users, eq(photographerProfiles.userId, users.id))
     .where(eq(photographerProjectMatches.projectId, projectId))
     .orderBy(desc(photographerProjectMatches.matchScore));
+
+    // Replace Photographer ID references with actual names in match reasoning
+    return matches.map(match => ({
+      ...match,
+      matchReason: match.matchReason?.replace(
+        new RegExp(`Photographer ${match.photographerId}`, 'g'),
+        match.name || `Photographer ${match.photographerId}`
+      )
+    }));
   }
 
   async getEditorProjectMatches(projectId: number): Promise<any[]> {
-    return await db.select({
+    const matches = await db.select({
       id: editorProjectMatches.id,
       editorId: editorProjectMatches.editorId,
       projectId: editorProjectMatches.projectId,
@@ -1696,6 +1714,15 @@ export class DBStorage {
     .innerJoin(users, eq(editorProfiles.userId, users.id))
     .where(eq(editorProjectMatches.projectId, projectId))
     .orderBy(desc(editorProjectMatches.matchScore));
+
+    // Replace Editor ID references with actual names in match reasoning
+    return matches.map(match => ({
+      ...match,
+      matchReason: match.matchReason?.replace(
+        new RegExp(`Editor ${match.editorId}`, 'g'),
+        match.name || `Editor ${match.editorId}`
+      )
+    }));
   }
 
   // Duplicate method removed - getDirectorProfileByUserId already defined above
