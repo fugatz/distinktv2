@@ -139,28 +139,8 @@ export default function MatchingProjectsPage() {
     }
   }, [matchingAlgorithm, selectedProject, isMatchesDialogOpen, queryClient]);
 
-  // Handle AI matching with WebGL loading animation
+  // Handle quick matching (rules-based, instant - no animation needed)
   const handleGenerateMatches = (projectId: number, algorithm: "ai" | "tags" = "ai") => {
-    // Clear any existing timeouts
-    timeoutRefs.current.forEach(timeout => clearTimeout(timeout));
-    timeoutRefs.current = [];
-
-    // Start WebGL AI loading animation
-    startAILoading('Initializing AI matching system...');
-    
-    // Simulate AI matching progress stages with cleanup tracking
-    const progressTimeouts = [
-      setTimeout(() => updateAIProgress(15, 'Analyzing project requirements...'), 500),
-      setTimeout(() => updateAIProgress(30, 'Scanning director database...'), 1500),
-      setTimeout(() => updateAIProgress(50, 'Running compatibility algorithms...'), 3000),
-      setTimeout(() => updateAIProgress(70, 'Calculating match scores...'), 4500),
-      setTimeout(() => updateAIProgress(85, 'Ranking candidates...'), 6000),
-      setTimeout(() => updateAIProgress(95, 'Finalizing matches...'), 7000),
-    ];
-    
-    // Store timeouts for cleanup
-    timeoutRefs.current = progressTimeouts;
-    
     generateMatchesMutation.mutate({ projectId, algorithm });
   };
 
@@ -340,10 +320,10 @@ export default function MatchingProjectsPage() {
                               size="sm"
                               className="rounded-r-none"
                               onClick={() => handleGenerateMatches(project.id)}
-                              disabled={generateMatchesMutation.isPending || aiLoading}
+                              disabled={generateMatchesMutation.isPending}
                             >
                               <Zap className="h-4 w-4 mr-2" />
-                              {generateMatchesMutation.isPending || aiLoading ? "Processing..." : "Run AI Match"}
+                              {generateMatchesMutation.isPending ? "Processing..." : "Run AI Match"}
                             </Button>
                             <Button
                               variant="default"

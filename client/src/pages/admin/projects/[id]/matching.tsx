@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useParams, useLocation } from "wouter";
 import { useAuth } from "@/lib/auth";
@@ -20,6 +20,7 @@ import { WorkflowStatus } from "@/components/talent-matching/workflow-status";
 import { Progress } from "@/components/ui/progress";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { WorkflowPhaseAudit } from "@/components/workflow-phase-audit";
+import AILoadingModal, { useAILoading } from "@/components/ui/ai-loading-modal";
 
 // Types
 type Project = {
@@ -122,6 +123,27 @@ export default function ProjectMatchingPage() {
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState("workflow");
   const [workflowPhase, setWorkflowPhase] = useState("draft");
+  
+  // AI Loading state management
+  const { 
+    isLoading: aiLoading, 
+    progress: aiProgress, 
+    message: aiMessage, 
+    startLoading: startAILoading, 
+    updateProgress: updateAIProgress, 
+    stopLoading: stopAILoading 
+  } = useAILoading();
+
+  // Memory leak prevention: track timeouts
+  const timeoutRefs = useRef<NodeJS.Timeout[]>([]);
+
+  // Clean up timeouts on unmount
+  useEffect(() => {
+    return () => {
+      timeoutRefs.current.forEach(timeout => clearTimeout(timeout));
+      timeoutRefs.current = [];
+    };
+  }, []);
   
   // Fetch workflow status
   const {
@@ -275,6 +297,11 @@ export default function ProjectMatchingPage() {
       return result;
     },
     onSuccess: (data) => {
+      // Complete the loading animation
+      updateAIProgress(100, 'Matches generated successfully!');
+      const finishTimeout = setTimeout(stopAILoading, 500);
+      timeoutRefs.current.push(finishTimeout);
+      
       const totalMatches = data.summary?.totalMatches || 
         (data.matches?.directors?.length || 0) + 
         (data.matches?.photographers?.length || 0) + 
@@ -299,6 +326,12 @@ export default function ProjectMatchingPage() {
       setActiveTab("talent");
     },
     onError: (error: Error) => {
+      // Stop loading animation on error
+      stopAILoading();
+      // Clear any pending timeouts
+      timeoutRefs.current.forEach(timeout => clearTimeout(timeout));
+      timeoutRefs.current = [];
+      
       toast({
         title: "Error generating matches",
         description: error.message,
@@ -609,6 +642,23 @@ export default function ProjectMatchingPage() {
               onActionClick={(action) => {
                 console.log("Workflow action clicked:", action);
                 if (action === 'initiate-matching') {
+                  console.log("🚀 Generating AI matches with database persistence...");
+                  // Start AI loading animation for the proper workflow action
+                  startAILoading('Initializing AI matching system...');
+                  
+                  // Simulate AI matching progress stages
+                  const progressTimeouts = [
+                    setTimeout(() => updateAIProgress(15, 'Analyzing project requirements...'), 500),
+                    setTimeout(() => updateAIProgress(30, 'Scanning director database...'), 1500),
+                    setTimeout(() => updateAIProgress(50, 'Running compatibility algorithms...'), 3000),
+                    setTimeout(() => updateAIProgress(70, 'Calculating match scores...'), 4500),
+                    setTimeout(() => updateAIProgress(85, 'Ranking candidates...'), 6000),
+                    setTimeout(() => updateAIProgress(95, 'Finalizing matches...'), 7000),
+                  ];
+                  
+                  // Store timeouts for cleanup
+                  timeoutRefs.current = progressTimeouts;
+                  
                   generateMatchesMutation.mutate();
                 } else if (action === 'review-matches') {
                   // Switch to Talent tab to review AI matches
@@ -1356,6 +1406,13 @@ export default function ProjectMatchingPage() {
           </TabsContent>
         </Tabs>
       </div>
+      
+      {/* AI Loading Modal */}
+      <AILoadingModal 
+        isVisible={aiLoading} 
+        progress={aiProgress} 
+        message={aiMessage} 
+      />
     </AdminLayout>
   );
 }
