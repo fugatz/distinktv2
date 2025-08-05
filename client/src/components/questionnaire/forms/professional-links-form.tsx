@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -14,29 +14,12 @@ import { QuestionnaireUserRole, FormSectionProps } from "@/types/questionnaire";
 import { useToast } from "@/hooks/use-toast";
 import { X } from "lucide-react";
 
-// Award tag options
-const AWARD_TAGS = [
-  "Cannes Lions",
-  "D&AD",
-  "AICP",
-  "CLIO Awards",
-  "One Show",
-  "British Arrows",
-  "Creative Circle",
-  "Cresta",
-  "Kinsale Sharks",
-  "Ciclope",
-  "LIA (London International Awards)",
-  "Webby Awards",
-  "Emmy Awards",
-  "Sundance Film Festival",
-  "Toronto International Film Festival (TIFF)",
-  "Berlin International Film Festival",
-  "Venice Film Festival",
-  "SXSW",
-  "Tribeca Film Festival",
-  "Other"
-] as const;
+interface Tag {
+  id: number;
+  name: string;
+  category: string;
+  type: string;
+}
 
 const professionalLinksSchema = z.object({
   website: z.string().url().optional().or(z.literal("")),
@@ -54,6 +37,18 @@ type ProfessionalLinksFormData = z.infer<typeof professionalLinksSchema>;
 export default function ProfessionalLinksForm({ role, userId, directorId, editorId, photographerId, creatorId, initialData, onComplete }: FormSectionProps) {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Fetch award tags from database
+  const { data: allTags = [], isLoading: tagsLoading } = useQuery({
+    queryKey: ['/api/tags'],
+    queryFn: () => apiRequest('GET', '/api/tags')
+  });
+
+  // Filter to get only Award category tags and add "Other" option
+  const awardTags = [
+    ...allTags.filter((tag: Tag) => tag.category === 'Award').map((tag: Tag) => tag.name),
+    "Other"
+  ];
 
   const form = useForm<ProfessionalLinksFormData>({
     resolver: zodResolver(professionalLinksSchema),
@@ -262,24 +257,34 @@ export default function ProfessionalLinksForm({ role, userId, directorId, editor
                       Select any awards, festivals, or industry recognition you've received
                     </FormDescription>
                     <div className="grid grid-cols-2 md:grid-cols-3 gap-2 mt-3">
-                      {AWARD_TAGS.map((award) => {
-                        const isSelected = selectedAwards.includes(award);
-                        return (
-                          <Button
-                            key={award}
-                            type="button"
-                            variant={isSelected ? "default" : "outline"}
-                            size="sm"
-                            className="justify-start text-left h-auto py-2 px-3"
-                            onClick={() => handleAwardToggle(award)}
-                          >
-                            {award}
-                            {isSelected && (
-                              <X className="ml-2 h-3 w-3" />
-                            )}
-                          </Button>
-                        );
-                      })}
+                      {tagsLoading ? (
+                        <div className="col-span-full text-center text-sm text-muted-foreground">
+                          Loading award options...
+                        </div>
+                      ) : awardTags.length === 0 ? (
+                        <div className="col-span-full text-center text-sm text-muted-foreground">
+                          No award options available
+                        </div>
+                      ) : (
+                        awardTags.map((award) => {
+                          const isSelected = selectedAwards.includes(award);
+                          return (
+                            <Button
+                              key={award}
+                              type="button"
+                              variant={isSelected ? "default" : "outline"}
+                              size="sm"
+                              className="justify-start text-left h-auto py-2 px-3"
+                              onClick={() => handleAwardToggle(award)}
+                            >
+                              {award}
+                              {isSelected && (
+                                <X className="ml-2 h-3 w-3" />
+                              )}
+                            </Button>
+                          );
+                        })
+                      )}
                     </div>
                     {selectedAwards.length > 0 && (
                       <div className="mt-3">
