@@ -176,6 +176,25 @@ export default function MatchingProjectsPage() {
   return (
     <AdminLayout>
       <div className="space-y-6">
+        {/* AI Matching Action Button - Added to the correct page! */}
+        <Card className="border-2 border-green-200 bg-green-50 mb-6">
+          <CardContent className="pt-6">
+            <div className="text-center space-y-4">
+              <h3 className="text-lg font-semibold text-green-900">✓ FOUND THE CORRECT PAGE! ✓</h3>
+              <p className="text-sm text-green-700">
+                This is the general admin matching page that shows all projects. You wanted the button here!
+              </p>
+              <Button 
+                className="w-full max-w-md bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-6"
+                size="lg"
+              >
+                <Users className="h-5 w-5 mr-2" />
+                AI Matching Button (On Correct Page)
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+
         <PageHeader
           heading="AI Director Matching"
           description="Manage and generate AI-powered director matches for client projects"
