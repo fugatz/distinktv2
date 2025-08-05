@@ -36,21 +36,25 @@ export function WorkflowStatus({ projectId, onActionClick, demoMode = false }: W
   };
 
   const { data: workflowStatus, isLoading } = useQuery({
-    queryKey: ['workflow-status', projectId],
-    queryFn: async () => {
-      const response = await fetch(`/api/talent-matching/projects/${projectId}/workflow/status`, {
-        credentials: 'include'
-      });
-      if (!response.ok) {
-        throw new Error('Failed to fetch workflow status');
-      }
-      return response.json();
-    },
-    enabled: !demoMode
+    queryKey: [`/api/talent-matching/projects/${projectId}/workflow/status`],
+    enabled: !demoMode,
+    staleTime: 0, // Always fetch fresh data
+    cacheTime: 0  // Don't cache the results
   });
 
   // Use mock data in demo mode or when real data is unavailable
   const data = demoMode ? mockWorkflowStatus : (workflowStatus || mockWorkflowStatus);
+
+  // Debug logging to see what data we're getting
+  console.log("🔧 WorkflowStatus Debug:", {
+    projectId,
+    demoMode,
+    isLoading,
+    workflowStatus,
+    data,
+    currentPhase: data?.currentPhase,
+    phase: data?.phase
+  });
 
   if (isLoading && !demoMode) {
     return (
@@ -185,21 +189,36 @@ export function WorkflowStatus({ projectId, onActionClick, demoMode = false }: W
           
           {/* Phase 1: Draft - Ready to start matching */}
           {(data?.currentPhase === 'draft' || data?.phase === 'draft') && (
-            <Button 
-              onClick={() => onActionClick?.('initiate-matching')}
-              className="w-full bg-blue-600 hover:bg-blue-700 text-white"
-            >
-              <Users className="h-4 w-4 mr-2" />
-              Initiate AI Matching
-            </Button>
+            <div className="space-y-2">
+              <div className="text-xs text-gray-500 mb-2">
+                DEBUG: Phase={data?.currentPhase || data?.phase} | Status showing Draft
+              </div>
+              <Button 
+                onClick={() => onActionClick?.('initiate-matching')}
+                className="w-full bg-blue-600 hover:bg-blue-700 text-white"
+              >
+                <Users className="h-4 w-4 mr-2" />
+                Initiate AI Matching
+              </Button>
+            </div>
           )}
           
           {/* Phase 2: Matching Initiated - In progress */}
           {(data?.currentPhase === 'matching_initiated' || data?.phase === 'matching_initiated') && (
             <div className="space-y-2">
-              <div className="text-sm text-gray-600 text-center py-2">
-                AI Matching in progress...
+              <div className="text-xs text-gray-500 mb-2">
+                DEBUG: Phase={data?.currentPhase || data?.phase} | Status showing Matching Initiated ✓
               </div>
+              <div className="text-sm text-gray-600 text-center py-2">
+                AI Matching process has been initiated. You can view existing matches or regenerate enhanced AI matches.
+              </div>
+              <Button 
+                onClick={() => onActionClick?.('initiate-matching')}
+                className="w-full bg-green-600 hover:bg-green-700 text-white"
+              >
+                <Users className="h-4 w-4 mr-2" />
+                Generate Enhanced AI Matches
+              </Button>
               <Button 
                 onClick={() => onActionClick?.('view-matches')}
                 variant="outline"

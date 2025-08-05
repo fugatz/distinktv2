@@ -294,7 +294,8 @@ export class TalentMatchingWorkflow {
     let currentPhase = 'draft';
     let phaseNumber = 1;
     
-    if (project.status === 'matching_initiated' || aiConfig) {
+    // Handle both 'matching' and 'matching_initiated' statuses
+    if (project.status === 'matching_initiated' || project.status === 'matching' || aiConfig) {
       currentPhase = 'matching_initiated';
       phaseNumber = 2;
     }
