@@ -53,14 +53,24 @@ export default function AdminAvailabilityCheckPage({ projectId: propProjectId }:
     }
   };
 
+  // Render dashboard even without project ID for general availability view
   if (!projectId) {
     return (
       <AdminLayout>
         <div className="space-y-6">
-          <div className="text-center py-8">
-            <h3 className="text-lg font-medium text-gray-900 mb-2">Project ID Required</h3>
-            <p className="text-gray-500">Please specify a project ID to view availability checks.</p>
+          <div className="flex items-center gap-4 mb-6">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setLocation('/admin/dashboard')}
+              className="flex items-center gap-2"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              Back to Admin
+            </Button>
+            <h1 className="text-2xl font-bold text-gray-900">All Availability Checks</h1>
           </div>
+          <AvailabilityCheckDashboard />
         </div>
       </AdminLayout>
     );

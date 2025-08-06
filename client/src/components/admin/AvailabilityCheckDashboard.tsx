@@ -88,7 +88,7 @@ interface AvailabilityCheck {
 }
 
 interface AvailabilityCheckDashboardProps {
-  projectId: number;
+  projectId?: number;
 }
 
 const AvailabilityCheckDashboard: React.FC<AvailabilityCheckDashboardProps> = ({ projectId }) => {
@@ -97,16 +97,21 @@ const AvailabilityCheckDashboard: React.FC<AvailabilityCheckDashboardProps> = ({
   const [filterStatus, setFilterStatus] = useState<string>('all');
   const [activeTab, setActiveTab] = useState('overview');
 
+  // Determine the correct endpoint based on whether projectId is provided
+  const endpoint = projectId 
+    ? `/api/admin/projects/${projectId}/availability-dashboard`
+    : '/api/admin/availability-dashboard';
+
   // Fetch dashboard data
   const { data: dashboardData, isLoading, refetch } = useQuery<DashboardData>({
-    queryKey: [`/api/admin/projects/${projectId}/availability-dashboard`],
+    queryKey: [endpoint],
     refetchInterval: 30000, // Refresh every 30 seconds
   });
 
   const refreshMutation = useMutation({
     mutationFn: async () => {
       await queryClient.invalidateQueries({ 
-        queryKey: [`/api/admin/projects/${projectId}/availability-dashboard`] 
+        queryKey: [endpoint] 
       });
     },
     onSuccess: () => {

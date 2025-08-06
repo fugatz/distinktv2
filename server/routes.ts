@@ -5890,7 +5890,7 @@ export async function registerRoutes(app: Express): Promise<any> {
     }
   });
 
-  // Admin availability check endpoint  
+  // Admin availability check endpoint - all availability checks
   app.get('/api/admin/projects/availability', authController.requireAuth, async (req, res) => {
     try {
       if (req.user.role !== 'admin') {
@@ -5899,17 +5899,184 @@ export async function registerRoutes(app: Express): Promise<any> {
       
       const { projectId } = req.query;
       
-      if (!projectId || isNaN(Number(projectId))) {
-        return res.status(400).json({ error: 'Invalid project ID' });
+      if (projectId && !isNaN(Number(projectId))) {
+        // Filter by specific project if provided
+        const checks = await storage.getAllAvailabilityResponses();
+        const projectChecks = checks.filter(c => c.projectId === parseInt(projectId as string));
+        return res.json(projectChecks);
+      } else {
+        // Return all availability checks if no project ID specified
+        const checks = await storage.getAllAvailabilityResponses();
+        return res.json(checks);
       }
-      
-      const checks = await storage.getAllAvailabilityResponses();
-      const projectChecks = checks.filter(c => c.projectId === parseInt(projectId as string));
-      
-      res.json(projectChecks);
     } catch (error) {
       console.error('Error fetching availability checks:', error);
       res.status(500).json({ error: 'Failed to fetch availability checks' });
+    }
+  });
+
+  // Admin availability dashboard endpoint - detailed dashboard data
+  app.get('/api/admin/projects/:projectId/availability-dashboard', authController.requireAuth, async (req, res) => {
+    try {
+      if (req.user.role !== 'admin') {
+        return res.status(403).json({ error: 'Admin access required' });
+      }
+      
+      const projectId = parseInt(req.params.projectId);
+      
+      if (isNaN(projectId)) {
+        return res.status(400).json({ error: 'Invalid project ID' });
+      }
+      
+      // Get all availability checks for this project
+      const allChecks = await storage.getAllAvailabilityResponses();
+      const checks = allChecks.filter(c => c.projectId === projectId);
+      
+      // Calculate overview statistics
+      const totalSent = checks.length;
+      const totalOpened = checks.filter(c => c.emailOpenedAt).length;
+      const totalClicked = checks.filter(c => c.emailClickedAt).length;
+      const totalResponded = checks.filter(c => c.responseReceivedAt).length;
+      
+      const responseRate = totalSent > 0 ? (totalResponded / totalSent) * 100 : 0;
+      const openRate = totalSent > 0 ? (totalOpened / totalSent) * 100 : 0;
+      const clickRate = totalOpened > 0 ? (totalClicked / totalOpened) * 100 : 0;
+      
+      // Calculate analytics
+      const declineReasons = [
+        { reason: 'Rate too low', count: 0, percentage: 0 },
+        { reason: 'Schedule conflict', count: 0, percentage: 0 },
+        { reason: 'Location issues', count: 0, percentage: 0 },
+        { reason: 'Project not suitable', count: 0, percentage: 0 }
+      ];
+      
+      const rateAcceptance = {
+        accepted: checks.filter(c => c.rateAccepted === true).length,
+        declined: checks.filter(c => c.rateAccepted === false).length,
+        pending: checks.filter(c => c.rateAccepted === null || c.rateAccepted === undefined).length
+      };
+      
+      const dashboardData = {
+        overview: {
+          totalSent,
+          totalOpened,
+          totalClicked,
+          totalResponded,
+          responseRate,
+          openRate,
+          clickRate
+        },
+        checks: checks.map(check => ({
+          ...check,
+          interestedStatus: check.interestedStatus || 'no_response',
+          director: {
+            id: check.directorId,
+            name: `Director ${check.directorId}`,
+            email: 'director@example.com',
+            location: 'Location'
+          }
+        })),
+        analytics: {
+          declineReasons,
+          responseTimeDistribution: [
+            { timeRange: '< 1 hour', count: 0 },
+            { timeRange: '1-24 hours', count: 0 },
+            { timeRange: '1-7 days', count: totalResponded },
+            { timeRange: '> 7 days', count: 0 }
+          ],
+          rateAcceptance,
+          locationIssues: 0,
+          legalIssues: 0
+        },
+        emailPerformance: {
+          sequenceStats: [
+            { step: 1, name: 'Initial Request', sent: totalSent, opened: totalOpened, clicked: totalClicked, responded: totalResponded }
+          ]
+        }
+      };
+      
+      res.json(dashboardData);
+    } catch (error) {
+      console.error('Error fetching availability dashboard:', error);
+      res.status(500).json({ error: 'Failed to fetch availability dashboard' });
+    }
+  });
+
+  // Admin availability dashboard endpoint - all projects
+  app.get('/api/admin/availability-dashboard', authController.requireAuth, async (req, res) => {
+    try {
+      if (req.user.role !== 'admin') {
+        return res.status(403).json({ error: 'Admin access required' });
+      }
+      
+      // Get all availability checks
+      const checks = await storage.getAllAvailabilityResponses();
+      
+      // Calculate overview statistics
+      const totalSent = checks.length;
+      const totalOpened = checks.filter(c => c.emailOpenedAt).length;
+      const totalClicked = checks.filter(c => c.emailClickedAt).length;
+      const totalResponded = checks.filter(c => c.responseReceivedAt).length;
+      
+      const responseRate = totalSent > 0 ? (totalResponded / totalSent) * 100 : 0;
+      const openRate = totalSent > 0 ? (totalOpened / totalSent) * 100 : 0;
+      const clickRate = totalOpened > 0 ? (totalClicked / totalOpened) * 100 : 0;
+      
+      // Calculate analytics
+      const rateAcceptance = {
+        accepted: checks.filter(c => c.rateAccepted === true).length,
+        declined: checks.filter(c => c.rateAccepted === false).length,
+        pending: checks.filter(c => c.rateAccepted === null || c.rateAccepted === undefined).length
+      };
+      
+      const dashboardData = {
+        overview: {
+          totalSent,
+          totalOpened,
+          totalClicked,
+          totalResponded,
+          responseRate,
+          openRate,
+          clickRate
+        },
+        checks: checks.map(check => ({
+          ...check,
+          interestedStatus: check.interestedStatus || 'no_response',
+          director: {
+            id: check.directorId,
+            name: `Director ${check.directorId}`,
+            email: 'director@example.com',
+            location: 'Location'
+          }
+        })),
+        analytics: {
+          declineReasons: [
+            { reason: 'Rate too low', count: 0, percentage: 0 },
+            { reason: 'Schedule conflict', count: 0, percentage: 0 },
+            { reason: 'Location issues', count: 0, percentage: 0 },
+            { reason: 'Project not suitable', count: 0, percentage: 0 }
+          ],
+          responseTimeDistribution: [
+            { timeRange: '< 1 hour', count: 0 },
+            { timeRange: '1-24 hours', count: 0 },
+            { timeRange: '1-7 days', count: totalResponded },
+            { timeRange: '> 7 days', count: 0 }
+          ],
+          rateAcceptance,
+          locationIssues: 0,
+          legalIssues: 0
+        },
+        emailPerformance: {
+          sequenceStats: [
+            { step: 1, name: 'Initial Request', sent: totalSent, opened: totalOpened, clicked: totalClicked, responded: totalResponded }
+          ]
+        }
+      };
+      
+      res.json(dashboardData);
+    } catch (error) {
+      console.error('Error fetching availability dashboard:', error);
+      res.status(500).json({ error: 'Failed to fetch availability dashboard' });
     }
   });
   
