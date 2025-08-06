@@ -5513,9 +5513,14 @@ export async function registerRoutes(app: Express): Promise<any> {
 
       const availabilityChecks = [];
       const skippedExisting = [];
+      let processedCount = 0;
+      let createdCount = 0;
+      let skippedCount = 0;
       
       // Process each match across all talent types
       for (const match of matches) {
+        processedCount++;
+        console.log(`🔍 Processing match ${processedCount}/${matches.length}: talentType=${match.talentType}, talentId=${match.talentId}`);
         let talentId;
         let existingCheck;
         
@@ -5528,6 +5533,8 @@ export async function registerRoutes(app: Express): Promise<any> {
         }
         
         if (talentId && !existingCheck) {
+          createdCount++;
+          console.log(`✅ Creating availability check for ${match.talentType} ${talentId}`);
           const checkData: any = {
             projectId: projectId,
             role: match.talentType as const,
@@ -5554,9 +5561,15 @@ export async function registerRoutes(app: Express): Promise<any> {
           const check = await storage.createAvailabilityCheck(checkData);
           availabilityChecks.push(check);
         } else if (talentId) {
+          skippedCount++;
+          console.log(`⏭️ Skipping existing check for ${match.talentType} ${talentId}`);
           skippedExisting.push(talentId);
+        } else {
+          console.log(`❌ No talentId found for match: ${JSON.stringify(match)}`);
         }
       }
+      
+      console.log(`📊 SUMMARY: Processed ${processedCount}/${matches.length} matches, Created ${createdCount}, Skipped ${skippedCount}`);
 
       // Update project status to availability_pending if we added any new checks
       if (availabilityChecks.length > 0) {
