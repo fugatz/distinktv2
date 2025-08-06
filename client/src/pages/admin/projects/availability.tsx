@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useLocation } from 'wouter';
 import AdminLayout from '@/components/admin/layout';
 import AvailabilityCheckDashboard from '@/components/admin/AvailabilityCheckDashboard';
-import { ArrowLeft, Users, Send, RefreshCw } from 'lucide-react';
+import { ArrowLeft, Send, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 

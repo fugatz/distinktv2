@@ -5846,6 +5846,65 @@ export async function registerRoutes(app: Express): Promise<any> {
   // Admin Availability Dashboard routes
   app.use('/api/admin', adminAvailabilityDashboardRoutes);
   
+  // Admin project endpoint for availability dashboard
+  app.get('/api/admin/projects/:projectId', authController.requireAuth, async (req, res) => {
+    try {
+      if (req.user.role !== 'admin') {
+        return res.status(403).json({ error: 'Admin access required' });
+      }
+      
+      const projectId = parseInt(req.params.projectId);
+      const project = await storage.getProjectById(projectId);
+      
+      if (!project) {
+        return res.status(404).json({ error: 'Project not found' });
+      }
+      
+      res.json(project);
+    } catch (error) {
+      console.error('Error fetching project:', error);
+      res.status(500).json({ error: 'Failed to fetch project' });
+    }
+  });
+
+  // Admin availability responses endpoint
+  app.get('/api/admin/availability-responses', authController.requireAuth, async (req, res) => {
+    try {
+      if (req.user.role !== 'admin') {
+        return res.status(403).json({ error: 'Admin access required' });
+      }
+      
+      const responses = await storage.getAllAvailabilityResponses();
+      res.json(responses);
+    } catch (error) {
+      console.error('Error fetching availability responses:', error);
+      res.status(500).json({ error: 'Failed to fetch availability responses' });
+    }
+  });
+
+  // Admin availability check endpoint  
+  app.get('/api/admin/projects/availability-check', authController.requireAuth, async (req, res) => {
+    try {
+      if (req.user.role !== 'admin') {
+        return res.status(403).json({ error: 'Admin access required' });
+      }
+      
+      const { projectId } = req.query;
+      
+      if (!projectId) {
+        return res.status(400).json({ error: 'Invalid project ID' });
+      }
+      
+      const checks = await storage.getAllAvailabilityResponses();
+      const projectChecks = checks.filter(c => c.projectId === parseInt(projectId as string));
+      
+      res.json(projectChecks);
+    } catch (error) {
+      console.error('Error fetching availability checks:', error);
+      res.status(500).json({ error: 'Failed to fetch availability checks' });
+    }
+  });
+  
   // Photographer routes
   app.use('/api/photographers', photographerRoutes);
   
