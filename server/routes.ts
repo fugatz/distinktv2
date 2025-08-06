@@ -5498,8 +5498,14 @@ export async function registerRoutes(app: Express): Promise<any> {
         return sendError(res, 404, "Project not found");
       }
 
-      // Get all director matches for this project from the database
+      // Get all matches for this project from the database
       const matches = await storage.getProjectMatches(projectId);
+      
+      console.log(`🔍 DEBUG: Found ${matches.length} total matches for project ${projectId}`);
+      console.log(`🔍 DEBUG: Match types breakdown:`, matches.reduce((acc, m) => {
+        acc[m.talentType] = (acc[m.talentType] || 0) + 1;
+        return acc;
+      }, {}));
       
       if (!matches || matches.length === 0) {
         return sendError(res, 404, "No AI matches found for this project. Please run AI matching first.");
