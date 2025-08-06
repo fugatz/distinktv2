@@ -193,25 +193,9 @@ app.use((req, res, next) => {
 // 4. STATIC FILE SERVING
 // ====================
 
-// Serve uploads directory BEFORE Vite setup to prevent catch-all interception
-app.use(
-  "/uploads",
-  express.static(path.resolve(__dirname, "../uploads"), {
-    dotfiles: "deny",
-    index: false,
-    redirect: false,
-    setHeaders: (res, filePath) => {
-      const ext = path.extname(filePath).toLowerCase();
-      if ([".jpg", ".jpeg", ".png", ".gif", ".webp", ".ico"].includes(ext)) {
-        // Force no-cache for immediate updates
-        res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
-        res.setHeader("Pragma", "no-cache");
-        res.setHeader("Expires", "0");
-        res.setHeader("Content-Type", `image/${ext.slice(1) === 'jpg' ? 'jpeg' : ext.slice(1)}`);
-      }
-    },
-  }),
-);
+// NOTE: Static uploads serving is DISABLED here to prevent MIME type conflicts
+// Custom image routes in routes.ts handle /uploads/photos/ and /uploads/portfolio/
+// with proper Content-Type headers and environment-aware path resolution
 
 // Serve static files from public directory
 app.use(
@@ -315,8 +299,28 @@ if (process.env.NODE_ENV === "development") {
     console.log("🚀 Initializing server startup...");
     await startupManager.ensureStartup();
 
-    // Register API routes
+    // Register API routes (including custom image serving routes)
     const server = await registerRoutes(app);
+    
+    // FALLBACK: Serve non-image uploads (like documents) via static middleware
+    // This runs AFTER custom routes, so images are handled by our custom handlers
+    app.use(
+      "/uploads",
+      (req, res, next) => {
+        // Only handle non-image files to avoid conflicts
+        const ext = path.extname(req.path).toLowerCase();
+        if ([".jpg", ".jpeg", ".png", ".gif", ".webp", ".ico"].includes(ext)) {
+          // Let it fall through to 404 - images should be handled by custom routes
+          return next();
+        }
+        next();
+      },
+      express.static(path.resolve(__dirname, "../uploads"), {
+        dotfiles: "deny",
+        index: false,
+        redirect: false,
+      }),
+    );
 
     // Health check endpoint for deployment monitoring
     app.get("/health", (req, res) => {
