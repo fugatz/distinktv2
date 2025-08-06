@@ -1,3 +1,15 @@
+/*
+ * ⚠️  DEPRECATED FILE - DO NOT USE ⚠️
+ * 
+ * This file contains working version backup with incorrect image priority.
+ * 
+ * ISSUE: Components were checking directorProfile.photoUrl before user.profileImageUrl  
+ * FIXED IN: client/src/pages/director-profile-edit.tsx
+ * 
+ * This file is kept for reference only. All development should use the main file.
+ * Date deprecated: August 5, 2025
+ */
+
 import { useState, useEffect } from "react";
 import { useAuth } from "@/lib/auth";
 import { useQuery, useMutation } from "@tanstack/react-query";

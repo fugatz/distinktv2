@@ -3,6 +3,27 @@
 ## Overview
 Distinkt.co is an AI-powered platform designed to connect clients with creative talent (directors, photographers, editors, creators) for commercial projects. Its primary goal is to intelligently match project briefs with compatible talent based on creative, technical, practical, and personal criteria. The platform aims to streamline the commercial project workflow from brief analysis and AI-powered matching to talent selection, agreement management, and project completion, offering a significant advantage in the creative industry.
 
+## Image System Best Practices
+**Critical Rule**: Always prioritize `user.profileImageUrl` over legacy `*_profiles.photoUrl` fields in all components.
+
+**Correct Pattern:**
+```javascript
+// ✅ CORRECT - Check user field first
+const imageUrl = user?.profileImageUrl || profile?.photoUrl;
+```
+
+**Wrong Pattern (causes bugs):**
+```javascript
+// ❌ WRONG - Don't check profile field first  
+const imageUrl = profile?.photoUrl || user?.profileImageUrl;
+```
+
+**Files to check when adding new image components:**
+- `client/src/hooks/use-profile-image.ts` - Main image priority logic
+- All portfolio pages - Should use corrected priority
+- Admin components - Should prioritize user field
+- Profile edit pages - Must use standardized priority
+
 ## Recent Changes
 - **August 5, 2025**: **Image Priority Fix - System-Wide Profile Photo Display Issue Resolved** - Fixed critical issue where components were displaying old cached profile photos instead of latest uploads. Root cause: Components were checking outdated `directorProfile.photoUrl` field before standardized `user.profileImageUrl` field. Applied priority fix across director profile edit, portfolio pages, photographer hooks, admin curation, and sidebar avatar components. Required fresh build deployment to resolve browser caching. All profile image displays now prioritize the standardized user field containing latest uploads.
 - **August 5, 2025**: **Profile Photo Upload System Completely Standardized** - Fixed critical issue where profile photos weren't loading and standardized all upload systems to use `profileImageUpload` instead of old `photoUpload`. Updated all frontend endpoints from `/api/directors/:id/photo` to `/api/directors/:id/profile-image`, changed form field names from `photo` to `profileImage`, and deprecated old upload routes. Enhanced upload system with comprehensive file verification, atomic transactions, rollback mechanisms, file integrity checks, zero-size detection, and proper error handling to prevent database corruption. Added backward compatibility to accept both field names during transition. System now prevents database updates unless file is successfully saved and verified on disk.
@@ -31,6 +52,7 @@ The platform employs a multi-role architecture, standardizing processes and AI m
 - **State Management**: React Query for server state management.
 - **Form Handling**: React Hook Form with Zod validation.
 - **Interactive Elements**: Custom WebGL animations for loading states and an interactive world map.
+- **Image System**: Standardized profile image management using `user.profileImageUrl` field with proper component priority ordering.
 
 ### Backend Architecture
 - **Technology Stack**: Node.js/Express with TypeScript and ES module compatibility.
@@ -45,6 +67,7 @@ The platform employs a multi-role architecture, standardizing processes and AI m
 - **Database**: PostgreSQL 16.
 - **User System**: Multi-role user system (Client, Director, Photographer, Editor, Admin) with comprehensive profile schemas stored using JSONB.
 - **Key Features**: Geographic matching, tag-based categorization for skills, and detailed questionnaire responses.
+- **Image Storage**: Profile images stored in standardized `users.profileImageUrl` field. Legacy `*_profiles.photoUrl` fields deprecated but maintained for backward compatibility.
 
 ### Key Features and Workflow
 - **AI-Powered Matching**: Unified multi-role AI matching with role-specific prompts, parallel processing, multi-dimensional scoring (Creative, Technical, Practical, Personal), geographic compatibility, intelligent brief analysis, and budget-scope validation.
