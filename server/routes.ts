@@ -103,8 +103,8 @@ export async function registerRoutes(app: Express): Promise<any> {
       console.log(`❌ Photo not found in any of the checked paths:`);
       potentialPaths.forEach((p, i) => console.log(`   ${i + 1}. ${p}`));
       
-      // Development fallback strategies
-      if (environment.isDevelopment && environment.ENABLE_LIVE_PROXY) {
+      // Development fallback strategies (ONLY in development)
+      if (process.env.NODE_ENV === 'development' && environment.ENABLE_LIVE_PROXY) {
         console.log(`🔄 Development fallback: Trying live site proxy...`);
         
         // Strategy 1: Try to proxy from live site

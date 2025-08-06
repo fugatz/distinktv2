@@ -5,7 +5,7 @@
 export const environment = {
   // File storage configuration
   LIVE_SITE_DOMAIN: process.env.LIVE_SITE_DOMAIN || 'https://distinkt.co',
-  ENABLE_LIVE_PROXY: process.env.ENABLE_LIVE_PROXY === 'true' || process.env.NODE_ENV !== 'production',
+  ENABLE_LIVE_PROXY: process.env.NODE_ENV === 'development' && (process.env.ENABLE_LIVE_PROXY !== 'false'),
   
   // Path configuration
   isReplit: !!process.env.REPLIT_ENVIRONMENT,
