@@ -523,7 +523,7 @@ export class OneSignalAvailabilityService {
                 ${data.dayRate ? `
                 <div class="detail-row">
                     <span class="detail-label">Day Rate:</span>
-                    <span>$${(data.dayRate / 100).toLocaleString()}</span>
+                    <span>$${data.dayRate.toLocaleString()}</span>
                 </div>
                 ` : ''}
             </div>
@@ -564,7 +564,7 @@ Project Details:
 - Client: ${data.clientName}
 - Shoot Date: ${formattedShootDate}
 - Location: ${data.location}
-${data.dayRate ? `- Day Rate: $${(data.dayRate / 100).toLocaleString()}` : ''}
+${data.dayRate ? `- Day Rate: $${data.dayRate.toLocaleString()}` : ''}
 
 ${data.message ? `Message from ${data.clientName}: ${data.message}` : ''}
 
