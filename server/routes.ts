@@ -36,7 +36,6 @@ import { portfolioImageUpload } from './services/uploads.js';
 // import { photoUpload } from './services/uploads.js'; // DEPRECATED - moved to profileImageUpload
 // import { uploadDirectorPhoto } from './controllers/uploads.js'; // DEPRECATED - moved to uploadProfileImage
 import { profileImageUpload, uploadProfileImage, removeProfileImage } from './controllers/profileImageController.js';
-import { environment } from './config/environment.js';
 
 export async function registerRoutes(app: Express): Promise<any> {
   // Use the existing storage instance instead of creating a new one
@@ -59,22 +58,11 @@ export async function registerRoutes(app: Express): Promise<any> {
   });
 
   // Dynamic photo serving endpoint for production mode
-  app.get('/uploads/photos/:filename', async (req, res) => {
+  app.get('/uploads/photos/:filename', (req, res) => {
     const filename = req.params.filename;
     
-    // Environment-aware path mapping for Replit
-    const isReplit = !!process.env.REPLIT_ENVIRONMENT;
-    const replitHome = process.env.REPL_HOME || '/home/runner/workspace';
-    
     // Try multiple potential paths for different deployment environments
-    const potentialPaths = isReplit ? [
-      // Replit-specific paths (both dev and live use same structure)
-      path.join(replitHome, 'uploads/photos', filename),     // Standard Replit path
-      path.join(process.cwd(), 'uploads/photos', filename), // Current working directory
-      path.join(__dirname, '../uploads/photos', filename),   // Relative to server directory
-      path.join('/tmp/uploads/photos', filename)             // Temporary fallback
-    ] : [
-      // Non-Replit deployment paths
+    const potentialPaths = [
       path.join(__dirname, '../uploads/photos', filename),  // Development path
       path.join(process.cwd(), 'uploads/photos', filename), // Production path (current working directory)
       path.join('/app/uploads/photos', filename),           // Docker/container path
@@ -82,7 +70,6 @@ export async function registerRoutes(app: Express): Promise<any> {
     ];
     
     console.log(`📸 Dynamic photo request: ${filename}`);
-    console.log(`📸 Environment detection - isReplit: ${isReplit}, replitHome: ${replitHome}`);
     console.log(`📸 Current working directory: ${process.cwd()}`);
     console.log(`📸 __dirname: ${__dirname}`);
     
@@ -102,90 +89,14 @@ export async function registerRoutes(app: Express): Promise<any> {
     if (!photoPath) {
       console.log(`❌ Photo not found in any of the checked paths:`);
       potentialPaths.forEach((p, i) => console.log(`   ${i + 1}. ${p}`));
-      
-      // Development fallback strategies (ONLY in development)
-      if (process.env.NODE_ENV === 'development' && environment.ENABLE_LIVE_PROXY) {
-        console.log(`🔄 Development fallback: Trying live site proxy...`);
-        
-        // Strategy 1: Try to proxy from live site
-        try {
-          const liveImageUrl = `${environment.LIVE_SITE_DOMAIN}/uploads/photos/${filename}`;
-          console.log(`🌐 Attempting to proxy from live site: ${liveImageUrl}`);
-          
-          // Import fetch dynamically
-          const fetch = (await import('node-fetch')).default;
-          const response = await fetch(liveImageUrl, { 
-            method: 'HEAD',
-            timeout: 3000 
-          } as any);
-          
-          if (response.ok) {
-            console.log(`✅ Live site proxy available - redirecting to: ${liveImageUrl}`);
-            return res.redirect(liveImageUrl);
-          } else {
-            console.log(`❌ Live site proxy failed (${response.status}) - trying local fallback...`);
-          }
-        } catch (error) {
-          console.log(`❌ Live site proxy error: ${error.message} - trying local fallback...`);
-        }
-        
-        // Strategy 2: Local fallback with pattern matching
-        console.log(`🔄 Development fallback: Looking for alternative images...`);
-        
-        // Extract user pattern from filename (e.g., directors-60-123456.jpg -> directors-60)
-        const userPattern = filename.match(/^(directors?-\d+|photographers?-\d+|editors?-\d+|creators?-\d+)/);
-        if (userPattern) {
-          const basePattern = userPattern[1];
-          console.log(`🔍 Looking for files matching pattern: ${basePattern}*`);
-          
-          // Check each potential directory for files matching the user pattern
-          for (const basePath of [
-            path.join(__dirname, '../uploads/photos'),
-            path.join(process.cwd(), 'uploads/photos')
-          ]) {
-            try {
-              if (fs.existsSync(basePath)) {
-                const files = fs.readdirSync(basePath);
-                const matchingFiles = files
-                  .filter(file => file.startsWith(basePattern))
-                  .sort((a, b) => {
-                    // Sort by timestamp in filename (newer first)
-                    const aTime = a.match(/-(\d+)\./)?.[1] || '0';
-                    const bTime = b.match(/-(\d+)\./)?.[1] || '0';
-                    return parseInt(bTime) - parseInt(aTime);
-                  });
-                
-                if (matchingFiles.length > 0) {
-                  const fallbackFile = matchingFiles[0];
-                  const fallbackPath = path.join(basePath, fallbackFile);
-                  console.log(`✅ Development fallback found: ${fallbackFile}`);
-                  photoPath = fallbackPath;
-                  pathIndex = 99; // Special marker for fallback
-                  break;
-                }
-              }
-            } catch (err) {
-              console.log(`Could not read directory ${basePath}:`, err.message);
-            }
-          }
-        }
-      }
-      
-      // If still no photo found, return 404
-      if (!photoPath) {
-        return res.status(404).json({ 
-          error: 'Photo not found',
-          filename: filename,
-          checkedPaths: potentialPaths
-        });
-      }
+      return res.status(404).json({ 
+        error: 'Photo not found',
+        filename: filename,
+        checkedPaths: potentialPaths
+      });
     }
 
-    if (pathIndex === 99) {
-      console.log(`✅ Found photo using development fallback: ${photoPath}`);
-    } else {
-      console.log(`✅ Found photo at path ${pathIndex}: ${photoPath}`);
-    }
+    console.log(`✅ Found photo at path ${pathIndex}: ${photoPath}`);
 
     // Set proper headers for images
     const ext = path.extname(filename).toLowerCase();
