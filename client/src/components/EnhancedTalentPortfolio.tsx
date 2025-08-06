@@ -116,6 +116,20 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
     enabled: !!talentId && !!talentType
   });
 
+  // Debug: Log public portfolio image data
+  React.useEffect(() => {
+    if (talentData) {
+      console.log('🔍 Public Portfolio Image Debug:', {
+        talentId: talentData.id,
+        talentType: talentData.talentType,
+        name: talentData.name,
+        photoUrl: talentData.photoUrl,
+        apiEndpoint: `/api/public/${talentType}s/${talentId}/portfolio`,
+        timestamp: Date.now()
+      });
+    }
+  }, [talentData, talentType, talentId]);
+
   // Keyboard navigation for image gallery
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {

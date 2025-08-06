@@ -2455,7 +2455,7 @@ export async function registerRoutes(app: Express): Promise<any> {
         pressContent: director.pressContent,
         contactInfo: director.contactInfo,
         website: director.website,
-        photoUrl: director.photoUrl,
+        photoUrl: user?.profileImageUrl || director.photoUrl,
         portfolioItems: publicPortfolioItems
       });
     } catch (error) {
@@ -3794,7 +3794,7 @@ export async function registerRoutes(app: Express): Promise<any> {
               bio: director.bio,
               website: director.website,
               location: director.location,
-              photoUrl: director.photoUrl,
+              photoUrl: userData.profileImageUrl || director.photoUrl,
               reelUrl: director.reelUrl,
               portfolioItems: portfolioItems || []
             };
