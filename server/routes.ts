@@ -29,6 +29,7 @@ import notificationRoutes from './routes/notifications.js';
 import availabilityWorkflowRoutes from './routes/availability-workflow.js';
 import availabilityResponseRoutes from './routes/availability-responses.js';
 import oneSignalManagementRoutes from './routes/onesignal-management.js';
+import adminAvailabilityDashboardRoutes from './routes/admin-availability-dashboard.js';
 import photographerRoutes from './routes/photographers.js';
 import editorRoutes from './routes/editors.js';
 import creatorRoutes from './routes/creators.js';
@@ -5841,6 +5842,9 @@ export async function registerRoutes(app: Express): Promise<any> {
   
   // OneSignal Management routes
   app.use('/api/onesignal', oneSignalManagementRoutes);
+  
+  // Admin Availability Dashboard routes
+  app.use('/api/admin', adminAvailabilityDashboardRoutes);
   
   // Photographer routes
   app.use('/api/photographers', photographerRoutes);

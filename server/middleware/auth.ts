@@ -1,19 +1,24 @@
 import { Request, Response, NextFunction } from 'express';
 
-// Re-export requireAuth from controllers/auth
-export { requireAuth } from '../controllers/auth';
+export const requireAuth = (req: Request, res: Response, next: NextFunction) => {
+  if (!(req as any).user) {
+    return res.status(401).json({ error: 'Authentication required' });
+  }
+  next();
+};
 
-// Helper function for role-based access control
-export function requireRole(roles: string[]) {
+export const requireAdmin = (req: Request, res: Response, next: NextFunction) => {
+  if (!(req as any).user || (req as any).user.role !== 'admin') {
+    return res.status(403).json({ error: 'Admin access required' });
+  }
+  next();
+};
+
+export const requireRole = (role: string) => {
   return (req: Request, res: Response, next: NextFunction) => {
-    if (!req.user) {
-      return res.status(401).json({ error: 'Authentication required' });
+    if (!(req as any).user || (req as any).user.role !== role) {
+      return res.status(403).json({ error: `${role} access required` });
     }
-    
-    if (!roles.includes(req.user.role)) {
-      return res.status(403).json({ error: 'Insufficient permissions' });
-    }
-    
     next();
   };
-}
+};

@@ -1,139 +1,75 @@
-import React from "react";
-import { useQuery, useMutation } from "@tanstack/react-query";
-import { queryClient } from "@/lib/queryClient";
-import { useToast } from "@/hooks/use-toast";
-import AdminLayout from "@/components/admin/layout";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { 
-  Table, 
-  TableBody, 
-  TableCell, 
-  TableHead, 
-  TableHeader, 
-  TableRow 
-} from "@/components/ui/table";
-import { 
-  Clock, 
-  Users, 
-  CheckCircle, 
-  AlertCircle, 
-  RefreshCw,
-  ArrowRight,
-  MessageSquare
-} from "lucide-react";
-import { Link } from "wouter";
+import React, { useState, useEffect } from 'react';
+import { useLocation } from 'wouter';
+import AdminLayout from '@/components/admin/layout';
+import AvailabilityCheckDashboard from '@/components/admin/AvailabilityCheckDashboard';
+import { ArrowLeft, Users, Send, RefreshCw } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { useToast } from '@/hooks/use-toast';
 
 interface Project {
   id: number;
   title: string;
-  clientName: string;
+  clientName?: string;
   status: string;
-  deadline: string;
-  createdAt: string;
-  availabilityStats?: {
-    totalDirectors: number;
-    responded: number;
-    available: number;
-    unavailable: number;
-    pending: number;
-  };
+  deadline?: string;
 }
 
-interface AvailabilityResponse {
-  id: number;
-  projectId: number;
-  directorId: number;
-  status: "pending" | "available" | "unavailable" | "no_response";
-  responseReceivedAt?: string;
-  requestSentAt?: string;
-  director: {
-    id: number;
-    name: string;
-  };
+interface AvailabilityCheckPageProps {
+  projectId?: string;
 }
 
-export default function AdminAvailabilityCheckPage() {
+export default function AdminAvailabilityCheckPage({ projectId: propProjectId }: AvailabilityCheckPageProps = {}) {
   const { toast } = useToast();
+  const [location, setLocation] = useLocation();
+  const [project, setProject] = useState<Project | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [showSendModal, setShowSendModal] = useState(false);
 
-  // Fetch projects in availability check status
-  const { data: projects = [], isLoading: isLoadingProjects, refetch: refetchProjects } = useQuery<Project[]>({
-    queryKey: ["/api/admin/projects/availability-check"],
-  });
+  // Extract projectId from URL path or props
+  const projectId = propProjectId || location.split('/')[3]; // /admin/projects/[projectId]/availability
 
-  // Fetch all availability responses for summary stats
-  const { data: allResponses = [], isLoading: isLoadingResponses } = useQuery<AvailabilityResponse[]>({
-    queryKey: ["/api/admin/availability-responses"],
-  });
-
-  const refreshMutation = useMutation({
-    mutationFn: async () => {
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["/api/admin/projects/availability-check"] }),
-        queryClient.invalidateQueries({ queryKey: ["/api/admin/availability-responses"] })
-      ]);
-    },
-    onSuccess: () => {
-      toast({
-        title: "Data refreshed",
-        description: "Availability check data has been updated"
-      });
+  useEffect(() => {
+    if (projectId) {
+      fetchProject();
+    } else {
+      setLoading(false);
     }
-  });
+  }, [projectId]);
 
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString();
-  };
-
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case "available": return "bg-green-100 text-green-800";
-      case "unavailable": return "bg-red-100 text-red-800";
-      case "pending": return "bg-yellow-100 text-yellow-800";
-      case "no_response": return "bg-gray-100 text-gray-800";
-      default: return "bg-gray-100 text-gray-800";
+  const fetchProject = async () => {
+    if (!projectId) return;
+    
+    try {
+      const response = await fetch(`/api/admin/projects/${projectId}`);
+      if (response.ok) {
+        const data = await response.json();
+        setProject(data);
+      }
+    } catch (error) {
+      console.error('Error fetching project:', error);
+    } finally {
+      setLoading(false);
     }
   };
 
-  const getStatusIcon = (status: string) => {
-    switch (status) {
-      case "available": return <CheckCircle className="h-4 w-4 text-green-600" />;
-      case "unavailable": return <AlertCircle className="h-4 w-4 text-red-600" />;
-      case "pending": return <Clock className="h-4 w-4 text-yellow-600" />;
-      case "no_response": return <MessageSquare className="h-4 w-4 text-gray-600" />;
-      default: return <Clock className="h-4 w-4 text-gray-600" />;
-    }
-  };
-
-  // Calculate summary statistics
-  const summaryStats = React.useMemo(() => {
-    const totalProjects = projects.length;
-    const totalDirectorsContacted = allResponses.length;
-    const responded = allResponses.filter(r => r.status !== "pending" && r.status !== "no_response").length;
-    const available = allResponses.filter(r => r.status === "available").length;
-    const unavailable = allResponses.filter(r => r.status === "unavailable").length;
-    const pending = allResponses.filter(r => r.status === "pending" || r.status === "no_response").length;
-
-    return {
-      totalProjects,
-      totalDirectorsContacted,
-      responded,
-      available,
-      unavailable,
-      pending,
-      responseRate: totalDirectorsContacted > 0 ? Math.round((responded / totalDirectorsContacted) * 100) : 0
-    };
-  }, [projects, allResponses]);
-
-  if (isLoadingProjects || isLoadingResponses) {
+  if (!projectId) {
     return (
       <AdminLayout>
         <div className="space-y-6">
-          <div className="flex items-center justify-between">
-            <h1 className="text-3xl font-bold">Availability Check</h1>
+          <div className="text-center py-8">
+            <h3 className="text-lg font-medium text-gray-900 mb-2">Project ID Required</h3>
+            <p className="text-gray-500">Please specify a project ID to view availability checks.</p>
           </div>
-          <div className="text-center py-8">Loading availability data...</div>
+        </div>
+      </AdminLayout>
+    );
+  }
+
+  if (loading) {
+    return (
+      <AdminLayout>
+        <div className="flex items-center justify-center min-h-screen">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
         </div>
       </AdminLayout>
     );
@@ -141,164 +77,262 @@ export default function AdminAvailabilityCheckPage() {
 
   return (
     <AdminLayout>
-      <div className="space-y-6">
-        {/* Header */}
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-3xl font-bold">Availability Check</h1>
-            <p className="text-gray-600 mt-1">
-              Monitor director availability responses across all active projects
-            </p>
-          </div>
-          <Button
-            variant="outline"
-            onClick={() => refreshMutation.mutate()}
-            disabled={refreshMutation.isPending}
-          >
-            <RefreshCw className="mr-2 h-4 w-4" />
-            Refresh
-          </Button>
-        </div>
-
-        {/* Summary Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          <Card>
-            <CardContent className="p-4">
-              <div className="flex items-center">
-                <Clock className="h-8 w-8 text-blue-500" />
-                <div className="ml-4">
-                  <p className="text-sm font-medium text-gray-600">Active Projects</p>
-                  <p className="text-2xl font-bold">{summaryStats.totalProjects}</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardContent className="p-4">
-              <div className="flex items-center">
-                <Users className="h-8 w-8 text-purple-500" />
-                <div className="ml-4">
-                  <p className="text-sm font-medium text-gray-600">Directors Contacted</p>
-                  <p className="text-2xl font-bold">{summaryStats.totalDirectorsContacted}</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardContent className="p-4">
-              <div className="flex items-center">
-                <CheckCircle className="h-8 w-8 text-green-500" />
-                <div className="ml-4">
-                  <p className="text-sm font-medium text-gray-600">Available</p>
-                  <p className="text-2xl font-bold text-green-600">{summaryStats.available}</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardContent className="p-4">
-              <div className="flex items-center">
-                <MessageSquare className="h-8 w-8 text-yellow-500" />
-                <div className="ml-4">
-                  <p className="text-sm font-medium text-gray-600">Response Rate</p>
-                  <p className="text-2xl font-bold">{summaryStats.responseRate}%</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Projects Table */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Projects in Availability Check</CardTitle>
-            <CardDescription>
-              Projects currently waiting for director availability responses
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {projects.length === 0 ? (
-              <div className="text-center py-8">
-                <Clock className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                <h3 className="text-lg font-medium text-gray-900 mb-2">No projects in availability check</h3>
-                <p className="text-gray-500">
-                  All projects are either pending matching or have completed availability checks.
+      {/* Header */}
+      <div className="bg-white shadow-sm border-b">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="py-4 flex items-center justify-between">
+            <div className="flex items-center">
+              <button
+                onClick={() => setLocation('/admin/projects')}
+                className="mr-4 p-2 rounded-lg hover:bg-gray-100 transition-colors"
+              >
+                <ArrowLeft className="w-5 h-5 text-gray-600" />
+              </button>
+              <div>
+                <h1 className="text-xl font-semibold text-gray-900">
+                  Availability Checks - {project?.title || 'Loading...'}
+                </h1>
+                <p className="text-sm text-gray-600 mt-1">
+                  Project ID: {projectId} • Status: {project?.status || 'Unknown'}
                 </p>
               </div>
-            ) : (
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Project</TableHead>
-                    <TableHead>Client</TableHead>
-                    <TableHead>Directors</TableHead>
-                    <TableHead>Responses</TableHead>
-                    <TableHead>Available</TableHead>
-                    <TableHead>Deadline</TableHead>
-                    <TableHead>Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {projects.map((project) => {
-                    const projectResponses = allResponses.filter(r => r.projectId === project.id);
-                    const responded = projectResponses.filter(r => r.status !== "pending" && r.status !== "no_response").length;
-                    const available = projectResponses.filter(r => r.status === "available").length;
-                    const pending = projectResponses.filter(r => r.status === "pending" || r.status === "no_response").length;
-
-                    return (
-                      <TableRow key={project.id}>
-                        <TableCell>
-                          <div>
-                            <div className="font-medium">{project.title}</div>
-                            <div className="text-sm text-gray-500">ID: {project.id}</div>
-                          </div>
-                        </TableCell>
-                        <TableCell>{project.clientName}</TableCell>
-                        <TableCell>
-                          <div className="flex items-center gap-2">
-                            <Users className="h-4 w-4" />
-                            <span>{projectResponses.length}</span>
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <div className="flex items-center gap-2">
-                            <span>{responded}/{projectResponses.length}</span>
-                            {pending > 0 && (
-                              <Badge variant="outline" className="text-xs">
-                                {pending} pending
-                              </Badge>
-                            )}
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <div className="flex items-center gap-2">
-                            <CheckCircle className="h-4 w-4 text-green-600" />
-                            <span className="font-medium text-green-600">{available}</span>
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          {project.deadline ? formatDate(project.deadline) : "Not set"}
-                        </TableCell>
-                        <TableCell>
-                          <Link href={`/admin/projects/${project.id}/availability`}>
-                            <Button variant="ghost" size="sm">
-                              <ArrowRight className="h-4 w-4 mr-1" />
-                              Manage
-                            </Button>
-                          </Link>
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })}
-                </TableBody>
-              </Table>
-            )}
-          </CardContent>
-        </Card>
+            </div>
+            
+            <div className="flex items-center gap-3">
+              <button
+                onClick={() => window.location.reload()}
+                className="flex items-center px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
+              >
+                <RefreshCw className="w-4 h-4 mr-2" />
+                Refresh
+              </button>
+              <button
+                onClick={() => setShowSendModal(true)}
+                className="flex items-center px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-700"
+              >
+                <Send className="w-4 h-4 mr-2" />
+                Send New Checks
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
+
+      {/* Dashboard Component */}
+      <AvailabilityCheckDashboard projectId={parseInt(projectId)} />
+
+      {/* Send Modal */}
+      {showSendModal && (
+        <SendAvailabilityModal
+          projectId={parseInt(projectId)}
+          onClose={() => setShowSendModal(false)}
+          onSuccess={() => {
+            setShowSendModal(false);
+            window.location.reload();
+          }}
+        />
+      )}
     </AdminLayout>
   );
 }
+
+// Send Availability Modal Component
+const SendAvailabilityModal = ({ projectId, onClose, onSuccess }: {
+  projectId: number;
+  onClose: () => void;
+  onSuccess: () => void;
+}) => {
+  const [loading, setLoading] = useState(true);
+  const [sending, setSending] = useState(false);
+  const [availableTalent, setAvailableTalent] = useState<any[]>([]);
+  const [selectedTalent, setSelectedTalent] = useState<any[]>([]);
+  const [filter, setFilter] = useState('all');
+
+  useEffect(() => {
+    fetchAvailableTalent();
+  }, [projectId]);
+
+  const fetchAvailableTalent = async () => {
+    try {
+      const response = await fetch(`/api/admin/projects/${projectId}/available-talent`);
+      if (response.ok) {
+        const data = await response.json();
+        setAvailableTalent(data.talent || []);
+      }
+    } catch (error) {
+      console.error('Error fetching available talent:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSend = async () => {
+    if (selectedTalent.length === 0) return;
+
+    setSending(true);
+    try {
+      const response = await fetch(`/api/projects/${projectId}/availability-checks`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          talentList: selectedTalent.map(t => ({
+            id: t.userId,
+            type: t.type,
+            email: t.email,
+            name: t.name,
+            dayRate: t.dayRate
+          }))
+        })
+      });
+
+      if (response.ok) {
+        onSuccess();
+      } else {
+        throw new Error('Failed to send availability checks');
+      }
+    } catch (error) {
+      console.error('Error sending availability checks:', error);
+      alert('Failed to send availability checks. Please try again.');
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const filteredTalent = filter === 'all' 
+    ? availableTalent 
+    : availableTalent.filter(t => t.type === filter);
+
+  return (
+    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+      <div className="bg-white rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-hidden">
+        {/* Modal Header */}
+        <div className="px-6 py-4 border-b border-gray-200">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xl font-semibold text-gray-900">Send Availability Checks</h2>
+            <button
+              onClick={onClose}
+              className="text-gray-400 hover:text-gray-500"
+            >
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        {/* Modal Body */}
+        <div className="px-6 py-4 overflow-y-auto" style={{ maxHeight: 'calc(90vh - 200px)' }}>
+          {loading ? (
+            <div className="flex justify-center py-8">
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600"></div>
+            </div>
+          ) : (
+            <div>
+              {/* Filters */}
+              <div className="mb-4 flex items-center justify-between">
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => setFilter('all')}
+                    className={`px-3 py-1 rounded-lg text-sm font-medium ${
+                      filter === 'all' ? 'bg-indigo-100 text-indigo-700' : 'bg-gray-100 text-gray-700'
+                    }`}
+                  >
+                    All ({availableTalent.length})
+                  </button>
+                  <button
+                    onClick={() => setFilter('director')}
+                    className={`px-3 py-1 rounded-lg text-sm font-medium ${
+                      filter === 'director' ? 'bg-indigo-100 text-indigo-700' : 'bg-gray-100 text-gray-700'
+                    }`}
+                  >
+                    Directors ({availableTalent.filter(t => t.type === 'director').length})
+                  </button>
+                </div>
+                <div className="text-sm text-gray-600">
+                  {selectedTalent.length} selected
+                </div>
+              </div>
+
+              {/* Talent List */}
+              <div className="border rounded-lg divide-y divide-gray-200">
+                {filteredTalent.length === 0 ? (
+                  <div className="px-6 py-8 text-center text-gray-500">
+                    No available talent found for this project
+                  </div>
+                ) : (
+                  filteredTalent.map((talent) => (
+                    <label
+                      key={talent.id}
+                      className="flex items-center px-6 py-4 hover:bg-gray-50 cursor-pointer"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={selectedTalent.some(t => t.id === talent.id)}
+                        onChange={(e) => {
+                          if (e.target.checked) {
+                            setSelectedTalent([...selectedTalent, talent]);
+                          } else {
+                            setSelectedTalent(selectedTalent.filter(t => t.id !== talent.id));
+                          }
+                        }}
+                        className="rounded border-gray-300 text-indigo-600 mr-4"
+                      />
+                      <div className="flex-1">
+                        <div className="flex items-center">
+                          <span className="font-medium text-gray-900">{talent.name}</span>
+                          <span className="ml-2 px-2 py-0.5 text-xs rounded-full bg-gray-100 text-gray-600">
+                            {talent.type}
+                          </span>
+                        </div>
+                        <div className="text-sm text-gray-600 mt-1">
+                          {talent.email} • ${talent.dayRate || 0}/day
+                        </div>
+                        <div className="text-xs text-gray-500 mt-1">
+                          {talent.location} • {talent.matchScore || 0}% match
+                        </div>
+                      </div>
+                    </label>
+                  ))
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Modal Footer */}
+        <div className="px-6 py-4 border-t border-gray-200 bg-gray-50">
+          <div className="flex items-center justify-between">
+            <p className="text-sm text-gray-600">
+              Emails will be sent via OneSignal with automated follow-ups
+            </p>
+            <div className="flex gap-3">
+              <button
+                onClick={onClose}
+                className="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleSend}
+                disabled={selectedTalent.length === 0 || sending}
+                className="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center"
+              >
+                {sending ? (
+                  <>
+                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                    Sending...
+                  </>
+                ) : (
+                  <>
+                    <Send className="w-4 h-4 mr-2" />
+                    Send {selectedTalent.length} Check{selectedTalent.length !== 1 ? 's' : ''}
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
