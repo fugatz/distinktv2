@@ -89,14 +89,65 @@ export async function registerRoutes(app: Express): Promise<any> {
     if (!photoPath) {
       console.log(`❌ Photo not found in any of the checked paths:`);
       potentialPaths.forEach((p, i) => console.log(`   ${i + 1}. ${p}`));
-      return res.status(404).json({ 
-        error: 'Photo not found',
-        filename: filename,
-        checkedPaths: potentialPaths
-      });
+      
+      // Development fallback: Look for any image with similar pattern
+      if (process.env.NODE_ENV !== 'production') {
+        console.log(`🔄 Development fallback: Looking for alternative images...`);
+        
+        // Extract user pattern from filename (e.g., directors-60-123456.jpg -> directors-60)
+        const userPattern = filename.match(/^(directors?-\d+|photographers?-\d+|editors?-\d+|creators?-\d+)/);
+        if (userPattern) {
+          const basePattern = userPattern[1];
+          console.log(`🔍 Looking for files matching pattern: ${basePattern}*`);
+          
+          // Check each potential directory for files matching the user pattern
+          for (const basePath of [
+            path.join(__dirname, '../uploads/photos'),
+            path.join(process.cwd(), 'uploads/photos')
+          ]) {
+            try {
+              if (fs.existsSync(basePath)) {
+                const files = fs.readdirSync(basePath);
+                const matchingFiles = files
+                  .filter(file => file.startsWith(basePattern))
+                  .sort((a, b) => {
+                    // Sort by timestamp in filename (newer first)
+                    const aTime = a.match(/-(\d+)\./)?.[1] || '0';
+                    const bTime = b.match(/-(\d+)\./)?.[1] || '0';
+                    return parseInt(bTime) - parseInt(aTime);
+                  });
+                
+                if (matchingFiles.length > 0) {
+                  const fallbackFile = matchingFiles[0];
+                  const fallbackPath = path.join(basePath, fallbackFile);
+                  console.log(`✅ Development fallback found: ${fallbackFile}`);
+                  photoPath = fallbackPath;
+                  pathIndex = 99; // Special marker for fallback
+                  break;
+                }
+              }
+            } catch (err) {
+              console.log(`Could not read directory ${basePath}:`, err.message);
+            }
+          }
+        }
+      }
+      
+      // If still no photo found, return 404
+      if (!photoPath) {
+        return res.status(404).json({ 
+          error: 'Photo not found',
+          filename: filename,
+          checkedPaths: potentialPaths
+        });
+      }
     }
 
-    console.log(`✅ Found photo at path ${pathIndex}: ${photoPath}`);
+    if (pathIndex === 99) {
+      console.log(`✅ Found photo using development fallback: ${photoPath}`);
+    } else {
+      console.log(`✅ Found photo at path ${pathIndex}: ${photoPath}`);
+    }
 
     // Set proper headers for images
     const ext = path.extname(filename).toLowerCase();
