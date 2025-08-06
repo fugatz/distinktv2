@@ -5532,12 +5532,17 @@ export async function registerRoutes(app: Express): Promise<any> {
             talentType: match.talentType
           };
           
-          // Set directorId for all types - for directors use the actual ID, for others use a default
+          // Set directorId for all types - for directors use the actual ID, for others use first available director
           if (match.talentType === 'director') {
             checkData.directorId = talentId;
           } else {
-            // Use the first director profile as default to satisfy NOT NULL constraint
-            checkData.directorId = 1; // Default director ID for non-director talent types
+            // Use the first available director profile to satisfy NOT NULL constraint
+            const firstDirector = await storage.getAllDirectors();
+            if (firstDirector.length > 0) {
+              checkData.directorId = firstDirector[0].id;
+            } else {
+              throw new Error('No directors found in database');
+            }
           }
           
           const check = await storage.createAvailabilityCheck(checkData);
