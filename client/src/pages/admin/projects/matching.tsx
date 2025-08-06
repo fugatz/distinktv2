@@ -1,7 +1,20 @@
 import React, { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocation, Link } from "wouter";
-import { ArrowUpDown, Search, RefreshCw, Brain, Clock, ThumbsUp, Zap, Eye, Tags, Users, ExternalLink, Trash2 } from "lucide-react";
+import { 
+  ArrowUpDown, 
+  Search, 
+  RefreshCw, 
+  Brain, 
+  Clock, 
+  ThumbsUp, 
+  Zap, 
+  Eye, 
+  Tags, 
+  Users, 
+  ExternalLink, 
+  Trash2 
+} from "lucide-react";
 
 import AdminLayout from "@/components/admin/layout";
 import { Button } from "@/components/ui/button";
