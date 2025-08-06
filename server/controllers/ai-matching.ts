@@ -1145,3 +1145,237 @@ async function updateMatchingMetrics(projectId: number, totalDirectorsMatched: n
     // Don't throw error as this is a background operation
   }
 }
+
+/**
+ * Add photographer to availability check list
+ */
+export async function addPhotographerToAvailabilityCheck(req: Request, res: Response) {
+  try {
+    const { projectId, photographerId } = req.params;
+    const { notes = "" } = req.body;
+
+    if (!projectId || !photographerId) {
+      return res.status(400).json({ 
+        error: "Missing required parameters: projectId and photographerId" 
+      });
+    }
+
+    // Check if project exists
+    const [project] = await db
+      .select()
+      .from(projects)
+      .where(eq(projects.id, parseInt(projectId)));
+
+    if (!project) {
+      return res.status(404).json({ error: "Project not found" });
+    }
+
+    // Check if photographer exists
+    const [photographer] = await db
+      .select()
+      .from(users)
+      .where(and(
+        eq(users.id, parseInt(photographerId)),
+        eq(users.role, 'photographer')
+      ));
+
+    if (!photographer) {
+      return res.status(404).json({ error: "Photographer not found" });
+    }
+
+    // Check if availability check already exists
+    const [existingCheck] = await db
+      .select()
+      .from(availabilityChecks)
+      .where(
+        and(
+          eq(availabilityChecks.projectId, parseInt(projectId)),
+          eq(availabilityChecks.photographerId, parseInt(photographerId))
+        )
+      );
+
+    if (existingCheck) {
+      return res.status(409).json({ 
+        error: "Photographer already in availability check list",
+        availabilityCheck: existingCheck
+      });
+    }
+
+    // Create new availability check entry
+    const [newAvailabilityCheck] = await db.insert(availabilityChecks).values({
+      projectId: parseInt(projectId),
+      photographerId: parseInt(photographerId),
+      role: "photographer",
+      status: "pending",
+      message: notes || `Added to availability check for project ${project.title}`,
+    }).returning();
+
+    res.status(201).json({
+      message: "Photographer added to availability check list",
+      availabilityCheck: newAvailabilityCheck
+    });
+
+  } catch (error) {
+    console.error("Error adding photographer to availability check:", error);
+    res.status(500).json({ 
+      error: "An error occurred while adding to availability check",
+      details: error instanceof Error ? error.message : String(error)
+    });
+  }
+}
+
+/**
+ * Add editor to availability check list
+ */
+export async function addEditorToAvailabilityCheck(req: Request, res: Response) {
+  try {
+    const { projectId, editorId } = req.params;
+    const { notes = "" } = req.body;
+
+    if (!projectId || !editorId) {
+      return res.status(400).json({ 
+        error: "Missing required parameters: projectId and editorId" 
+      });
+    }
+
+    // Check if project exists
+    const [project] = await db
+      .select()
+      .from(projects)
+      .where(eq(projects.id, parseInt(projectId)));
+
+    if (!project) {
+      return res.status(404).json({ error: "Project not found" });
+    }
+
+    // Check if editor exists
+    const [editor] = await db
+      .select()
+      .from(users)
+      .where(and(
+        eq(users.id, parseInt(editorId)),
+        eq(users.role, 'editor')
+      ));
+
+    if (!editor) {
+      return res.status(404).json({ error: "Editor not found" });
+    }
+
+    // Check if availability check already exists
+    const [existingCheck] = await db
+      .select()
+      .from(availabilityChecks)
+      .where(
+        and(
+          eq(availabilityChecks.projectId, parseInt(projectId)),
+          eq(availabilityChecks.editorId, parseInt(editorId))
+        )
+      );
+
+    if (existingCheck) {
+      return res.status(409).json({ 
+        error: "Editor already in availability check list",
+        availabilityCheck: existingCheck
+      });
+    }
+
+    // Create new availability check entry
+    const [newAvailabilityCheck] = await db.insert(availabilityChecks).values({
+      projectId: parseInt(projectId),
+      editorId: parseInt(editorId),
+      role: "editor",
+      status: "pending",
+      message: notes || `Added to availability check for project ${project.title}`,
+    }).returning();
+
+    res.status(201).json({
+      message: "Editor added to availability check list",
+      availabilityCheck: newAvailabilityCheck
+    });
+
+  } catch (error) {
+    console.error("Error adding editor to availability check:", error);
+    res.status(500).json({ 
+      error: "An error occurred while adding to availability check",
+      details: error instanceof Error ? error.message : String(error)
+    });
+  }
+}
+
+/**
+ * Add creator to availability check list
+ */
+export async function addCreatorToAvailabilityCheck(req: Request, res: Response) {
+  try {
+    const { projectId, creatorId } = req.params;
+    const { notes = "" } = req.body;
+
+    if (!projectId || !creatorId) {
+      return res.status(400).json({ 
+        error: "Missing required parameters: projectId and creatorId" 
+      });
+    }
+
+    // Check if project exists
+    const [project] = await db
+      .select()
+      .from(projects)
+      .where(eq(projects.id, parseInt(projectId)));
+
+    if (!project) {
+      return res.status(404).json({ error: "Project not found" });
+    }
+
+    // Check if creator exists
+    const [creator] = await db
+      .select()
+      .from(users)
+      .where(and(
+        eq(users.id, parseInt(creatorId)),
+        eq(users.role, 'creator')
+      ));
+
+    if (!creator) {
+      return res.status(404).json({ error: "Creator not found" });
+    }
+
+    // Check if availability check already exists
+    const [existingCheck] = await db
+      .select()
+      .from(availabilityChecks)
+      .where(
+        and(
+          eq(availabilityChecks.projectId, parseInt(projectId)),
+          eq(availabilityChecks.creatorId, parseInt(creatorId))
+        )
+      );
+
+    if (existingCheck) {
+      return res.status(409).json({ 
+        error: "Creator already in availability check list",
+        availabilityCheck: existingCheck
+      });
+    }
+
+    // Create new availability check entry
+    const [newAvailabilityCheck] = await db.insert(availabilityChecks).values({
+      projectId: parseInt(projectId),
+      creatorId: parseInt(creatorId),
+      role: "creator",
+      status: "pending",
+      message: notes || `Added to availability check for project ${project.title}`,
+    }).returning();
+
+    res.status(201).json({
+      message: "Creator added to availability check list",
+      availabilityCheck: newAvailabilityCheck
+    });
+
+  } catch (error) {
+    console.error("Error adding creator to availability check:", error);
+    res.status(500).json({ 
+      error: "An error occurred while adding to availability check",
+      details: error instanceof Error ? error.message : String(error)
+    });
+  }
+}

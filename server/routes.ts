@@ -5476,6 +5476,9 @@ export async function registerRoutes(app: Express): Promise<any> {
   
   // Availability check routes
   app.post('/api/projects/:projectId/directors/:directorId/availability-check', authController.requireAuth, authController.requireAdmin, aiMatchingController.addToAvailabilityCheck);
+  app.post('/api/projects/:projectId/photographers/:photographerId/availability-check', authController.requireAuth, authController.requireAdmin, aiMatchingController.addPhotographerToAvailabilityCheck);
+  app.post('/api/projects/:projectId/editors/:editorId/availability-check', authController.requireAuth, authController.requireAdmin, aiMatchingController.addEditorToAvailabilityCheck);  
+  app.post('/api/projects/:projectId/creators/:creatorId/availability-check', authController.requireAuth, authController.requireAdmin, aiMatchingController.addCreatorToAvailabilityCheck);
   
   // Bulk availability check route - add all matched talent to availability list
   app.post('/api/projects/:projectId/bulk-availability-check', authController.requireAuth, authController.requireAdmin, async (req, res) => {

@@ -535,6 +535,69 @@ export default function ProjectMatchingPage() {
     },
   });
 
+  // Add photographer to availability check mutation
+  const addPhotographerToAvailabilityCheckMutation = useMutation({
+    mutationFn: async ({ photographerId, notes }: { photographerId: number; notes?: string }) => {
+      return await apiRequest("POST", `/api/projects/${projectId}/photographers/${photographerId}/availability-check`, { notes });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Added to Availability Check",
+        description: "Photographer added to availability check list",
+      });
+      setWorkflowPhase("availability_pending");
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error adding to availability check",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Add editor to availability check mutation
+  const addEditorToAvailabilityCheckMutation = useMutation({
+    mutationFn: async ({ editorId, notes }: { editorId: number; notes?: string }) => {
+      return await apiRequest("POST", `/api/projects/${projectId}/editors/${editorId}/availability-check`, { notes });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Added to Availability Check",
+        description: "Editor added to availability check list",
+      });
+      setWorkflowPhase("availability_pending");
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error adding to availability check",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Add creator to availability check mutation
+  const addCreatorToAvailabilityCheckMutation = useMutation({
+    mutationFn: async ({ creatorId, notes }: { creatorId: number; notes?: string }) => {
+      return await apiRequest("POST", `/api/projects/${projectId}/creators/${creatorId}/availability-check`, { notes });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Added to Availability Check",
+        description: "Creator added to availability check list",
+      });
+      setWorkflowPhase("availability_pending");
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error adding to availability check",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
   if (isLoadingProject) {
     return (
       <AdminLayout>
@@ -1171,14 +1234,13 @@ export default function ProjectMatchingPage() {
                               <Button
                                 size="sm"
                                 className="bg-blue-600 hover:bg-blue-700 text-white"
-                                onClick={() => {
-                                  toast({ 
-                                    title: "Added to Availability Check", 
-                                    description: `${match.creator?.name} added to availability check list` 
-                                  });
-                                }}
+                                onClick={() => addCreatorToAvailabilityCheckMutation.mutate({ 
+                                  creatorId: match.creatorId || match.creator?.id,
+                                  notes: `AI Match: ${match.matchScore}% compatibility` 
+                                })}
+                                disabled={addCreatorToAvailabilityCheckMutation.isPending}
                               >
-                                Add to Availability Check
+                                {addCreatorToAvailabilityCheckMutation.isPending ? "Adding..." : "Add to Availability Check"}
                               </Button>
                               
                               <Button
@@ -1277,14 +1339,13 @@ export default function ProjectMatchingPage() {
                               <Button
                                 size="sm"
                                 className="bg-blue-600 hover:bg-blue-700 text-white"
-                                onClick={() => {
-                                  toast({ 
-                                    title: "Added to Availability Check", 
-                                    description: `${match.photographer?.name} added to availability check list` 
-                                  });
-                                }}
+                                onClick={() => addPhotographerToAvailabilityCheckMutation.mutate({ 
+                                  photographerId: match.photographerId || match.photographer?.id,
+                                  notes: `AI Match: ${match.matchScore}% compatibility` 
+                                })}
+                                disabled={addPhotographerToAvailabilityCheckMutation.isPending}
                               >
-                                Add to Availability Check
+                                {addPhotographerToAvailabilityCheckMutation.isPending ? "Adding..." : "Add to Availability Check"}
                               </Button>
                               
                               <Button
@@ -1384,14 +1445,13 @@ export default function ProjectMatchingPage() {
                               <Button
                                 size="sm"
                                 className="bg-blue-600 hover:bg-blue-700 text-white"
-                                onClick={() => {
-                                  toast({ 
-                                    title: "Added to Availability Check", 
-                                    description: `${match.editor?.name} added to availability check list` 
-                                  });
-                                }}
+                                onClick={() => addEditorToAvailabilityCheckMutation.mutate({ 
+                                  editorId: match.editorId || match.editor?.id,
+                                  notes: `AI Match: ${match.matchScore}% compatibility` 
+                                })}
+                                disabled={addEditorToAvailabilityCheckMutation.isPending}
                               >
-                                Add to Availability Check
+                                {addEditorToAvailabilityCheckMutation.isPending ? "Adding..." : "Add to Availability Check"}
                               </Button>
                               
                               <Button
