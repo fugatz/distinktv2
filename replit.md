@@ -3,6 +3,21 @@
 ## Overview
 Distinkt.co is an AI-powered platform designed to connect clients with creative talent (directors, photographers, editors, creators) for commercial projects. Its primary goal is to intelligently match project briefs with compatible talent based on creative, technical, practical, and personal criteria. The platform aims to streamline the commercial project workflow from brief analysis and AI-powered matching to talent selection, agreement management, and project completion, offering a significant advantage in the creative industry.
 
+## 🚨 WARNING TO REPLIT AI / AUTOMATIONS
+
+**CRITICAL PRODUCTION PROTECTION:**
+Do NOT enable proxy logic in production environments.
+Ensure `ENABLE_LIVE_PROXY` is ONLY true when `NODE_ENV === 'development'`
+
+Any change that enables proxy in live production = breaks image loading system.
+
+Use the DEV_ONLY() function for development-only features:
+```javascript
+function DEV_ONLY(): boolean {
+  return process.env.NODE_ENV === 'development';
+}
+```
+
 ## Image System Best Practices
 **Critical Rule**: Always prioritize `user.profileImageUrl` over legacy `*_profiles.photoUrl` fields in all components.
 
@@ -25,6 +40,7 @@ const imageUrl = profile?.photoUrl || user?.profileImageUrl;
 - Profile edit pages - Must use standardized priority
 
 ## Recent Changes
+- **August 6, 2025**: **Production Protection System Implemented** - Added comprehensive safeguards to prevent automated systems from breaking production functionality. Created `shared/dev-utils.ts` with DEV_ONLY(), PROD_ONLY(), and GUARD_DEV_ONLY() functions to protect critical environment-dependent features. Added prominent warning section in replit.md specifically targeting AI automations. System now blocks proxy enablement in production and provides safe environment variable validation. Essential protection against automated "fixes" that could compromise live systems.
 - **August 5, 2025**: **Image Priority Fix - System-Wide Profile Photo Display Issue Resolved** - Fixed critical issue where components were displaying old cached profile photos instead of latest uploads. Root cause: Components were checking outdated `directorProfile.photoUrl` field before standardized `user.profileImageUrl` field. Applied priority fix across director profile edit, portfolio pages, photographer hooks, admin curation, sidebar avatar components, and public portfolio APIs. Updated both frontend components and backend API endpoints (`/api/portfolio/:slug` and `/api/public/directors/:id/portfolio`) to prioritize `user.profileImageUrl || profile.photoUrl`. Required fresh build deployment to resolve browser caching. All profile image displays now prioritize the standardized user field containing latest uploads.
 - **August 5, 2025**: **Profile Photo Upload System Completely Standardized** - Fixed critical issue where profile photos weren't loading and standardized all upload systems to use `profileImageUpload` instead of old `photoUpload`. Updated all frontend endpoints from `/api/directors/:id/photo` to `/api/directors/:id/profile-image`, changed form field names from `photo` to `profileImage`, and deprecated old upload routes. Enhanced upload system with comprehensive file verification, atomic transactions, rollback mechanisms, file integrity checks, zero-size detection, and proper error handling to prevent database corruption. Added backward compatibility to accept both field names during transition. System now prevents database updates unless file is successfully saved and verified on disk.
 - **August 5, 2025**: **Role-Based Tag Visibility System Implemented** - Implemented sophisticated tag visibility management with role-based filtering. Experience tags (Junior, Mid-level, Senior, Expert, 1-3 Years, 4-7 Years, 8-12 Years, 12+ Years) are now restricted to clients and admins only, since talent users have their own experience dropdown selectors. Added visibilityRoles JSONB field to tags schema, updated API endpoints to filter tags by user role, and enhanced Professional Links form to fetch award tags dynamically from database instead of hardcoded values. System now properly displays 5 new award tags (British Arrows, Creative Circle, Cresta, Kinsale Sharks, Ciclope) with Self categorization. Merged duplicate award categories by moving all "Award" tags into "Awards" category for consistency.
