@@ -26,7 +26,8 @@ export default function AdminAvailabilityCheckPage({ projectId: propProjectId }:
   const [showSendModal, setShowSendModal] = useState(false);
 
   // Extract projectId from URL path or props
-  const projectId = propProjectId || location.split('/')[3]; // /admin/projects/[projectId]/availability
+  const urlProjectId = location.split('/')[3]; // /admin/projects/[projectId]/availability
+  const projectId = propProjectId || (urlProjectId && !isNaN(Number(urlProjectId)) ? urlProjectId : null);
 
   useEffect(() => {
     if (projectId) {

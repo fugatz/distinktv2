@@ -5857,7 +5857,7 @@ export async function registerRoutes(app: Express): Promise<any> {
       }
       
       const projectId = parseInt(req.params.projectId);
-      const project = await storage.getProjectById(projectId);
+      const project = await storage.getProject(projectId);
       
       if (!project) {
         return res.status(404).json({ error: 'Project not found' });
@@ -5886,7 +5886,7 @@ export async function registerRoutes(app: Express): Promise<any> {
   });
 
   // Admin availability check endpoint  
-  app.get('/api/admin/projects/availability-check', authController.requireAuth, async (req, res) => {
+  app.get('/api/admin/projects/availability', authController.requireAuth, async (req, res) => {
     try {
       if (req.user.role !== 'admin') {
         return res.status(403).json({ error: 'Admin access required' });
@@ -5894,7 +5894,7 @@ export async function registerRoutes(app: Express): Promise<any> {
       
       const { projectId } = req.query;
       
-      if (!projectId) {
+      if (!projectId || isNaN(Number(projectId))) {
         return res.status(400).json({ error: 'Invalid project ID' });
       }
       
