@@ -91,6 +91,7 @@ import BulkUploadDemo from "@/pages/bulk-upload-demo";
 const NotificationTest = React.lazy(() => import("@/pages/NotificationTest"));
 const OneSignalTest = React.lazy(() => import("@/pages/test/onesignal-test"));
 const EmailDebugTest = React.lazy(() => import("@/pages/debug/email-test-modern"));
+const AvailabilityResponseForm = React.lazy(() => import("@/pages/AvailabilityResponseForm"));
 import TalentMatchingDemo from "@/pages/talent-matching-demo";
 import TikTokLogo from "@/pages/TikTokLogo";
 import AdminBulkUpload from "@/pages/admin/bulk-upload";
@@ -522,6 +523,13 @@ function Router() {
       </Route>
       {/* Admin-only OneSignal testing routes */}
       <ProtectedRoute path="/test/onesignal" component={OneSignalTest} adminOnly={true} />
+      
+      {/* Public availability response form - no authentication required */}
+      <Route path="/availability-response/:token">
+        <React.Suspense fallback={<div>Loading...</div>}>
+          <AvailabilityResponseForm />
+        </React.Suspense>
+      </Route>
       <ProtectedRoute path="/debug/email-test" component={EmailDebugTest} adminOnly={true} />
       <ProtectedRoute path="/debug/onesignal-advanced" component={React.lazy(() => import('@/pages/debug/onesignal-advanced-features'))} adminOnly={true} />
       <Route path="/demo/agreement">

@@ -741,6 +741,89 @@ export const insertCreatorProfileSchema = createInsertSchema(creatorProfiles).pi
 export type InsertCreatorProfile = z.infer<typeof insertCreatorProfileSchema>;
 export type CreatorProfile = typeof creatorProfiles.$inferSelect;
 
+// OneSignal Availability Check Tables
+
+// OneSignal automation sequences table
+export const availabilityCheckSequences = pgTable("availability_check_sequences", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  description: text("description"),
+  isActive: boolean("is_active").default(true),
+  initialDelayHours: integer("initial_delay_hours").default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Sequence steps for automated follow-ups
+export const availabilityCheckSequenceSteps = pgTable("availability_check_sequence_steps", {
+  id: serial("id").primaryKey(),
+  sequenceId: integer("sequence_id").notNull().references(() => availabilityCheckSequences.id),
+  stepOrder: integer("step_order").notNull(),
+  delayHours: integer("delay_hours").notNull(),
+  notificationType: text("notification_type").notNull(),
+  subject: text("subject"),
+  pushTemplate: text("push_template"),
+  conditionType: text("condition_type"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// OneSignal notification logs
+export const availabilityNotificationLogs = pgTable("availability_notification_logs", {
+  id: serial("id").primaryKey(),
+  availabilityCheckId: integer("availability_check_id").notNull().references(() => availabilityChecks.id),
+  sequenceStepId: integer("sequence_step_id").references(() => availabilityCheckSequenceSteps.id),
+  onesignalId: text("onesignal_id"),
+  notificationType: text("notification_type").notNull(),
+  status: text("status").default("pending"),
+  sentAt: timestamp("sent_at"),
+  deliveredAt: timestamp("delivered_at"),
+  openedAt: timestamp("opened_at"),
+  clickedAt: timestamp("clicked_at"),
+  errorMessage: text("error_message"),
+  metadata: jsonb("metadata"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertAvailabilityCheckSequenceSchema = createInsertSchema(availabilityCheckSequences).pick({
+  name: true,
+  description: true,
+  isActive: true,
+  initialDelayHours: true,
+});
+
+export const insertAvailabilityCheckSequenceStepSchema = createInsertSchema(availabilityCheckSequenceSteps).pick({
+  sequenceId: true,
+  stepOrder: true,
+  delayHours: true,
+  notificationType: true,
+  subject: true,
+  pushTemplate: true,
+  conditionType: true,
+});
+
+export const insertAvailabilityNotificationLogSchema = createInsertSchema(availabilityNotificationLogs).pick({
+  availabilityCheckId: true,
+  sequenceStepId: true,
+  onesignalId: true,
+  notificationType: true,
+  status: true,
+  sentAt: true,
+  deliveredAt: true,
+  openedAt: true,
+  clickedAt: true,
+  errorMessage: true,
+  metadata: true,
+});
+
+export type InsertAvailabilityCheckSequence = z.infer<typeof insertAvailabilityCheckSequenceSchema>;
+export type AvailabilityCheckSequence = typeof availabilityCheckSequences.$inferSelect;
+
+export type InsertAvailabilityCheckSequenceStep = z.infer<typeof insertAvailabilityCheckSequenceStepSchema>;
+export type AvailabilityCheckSequenceStep = typeof availabilityCheckSequenceSteps.$inferSelect;
+
+export type InsertAvailabilityNotificationLog = z.infer<typeof insertAvailabilityNotificationLogSchema>;
+export type AvailabilityNotificationLog = typeof availabilityNotificationLogs.$inferSelect;
+
 // Creator social media accounts
 export const creatorSocialAccounts = pgTable("creator_social_accounts", {
   id: serial("id").primaryKey(),
@@ -2036,7 +2119,15 @@ export const matchingAnalytics = pgTable("matching_analytics", {
   selectedForShortlist: boolean("selected_for_shortlist").default(false),
   clientFeedback: text("client_feedback"),
   directorResponse: text("director_response"),
-  finalOutcome: text("final_outcome"), // hired, declined, no_response, etc.
+  finalOutcome: text("final_outcome"),
+  
+  // OneSignal integration fields
+  onesignalNotificationId: text("onesignal_notification_id"),
+  onesignalEmailId: text("onesignal_email_id"),
+  notificationSequenceStatus: text("notification_sequence_status").default("pending"),
+  lastNotificationSentAt: timestamp("last_notification_sent_at"),
+  notificationOpens: integer("notification_opens").default(0),
+  notificationClicks: integer("notification_clicks").default(0),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

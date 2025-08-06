@@ -6079,5 +6079,9 @@ export async function registerRoutes(app: Express): Promise<any> {
     }
   });
 
+  // Import and register the new availability response routes
+  const availabilityResponseHandler = await import('./routes/availability-response.js');
+  app.use('/api/availability-response', availabilityResponseHandler.default);
+
   return httpServer;
 }
