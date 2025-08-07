@@ -26,7 +26,7 @@ The platform employs a multi-role architecture, standardizing processes and AI m
 - **Security**: Production-grade security headers, CORS configuration, and CSP policies.
 - **API Design**: RESTful API with structured input/output leveraging GPT-4.1's JSON schema support.
 - **ORM**: Drizzle ORM for type-safe database operations.
-- **AI Integration**: OpenAI GPT-5.0 for intelligent matching, brief analysis, and document processing. Upgraded August 7, 2025 with cost-optimized GPT-5-nano variants for high-frequency operations.
+- **AI Integration**: OpenAI GPT-5.0 for intelligent matching, brief analysis, and document processing. Upgraded August 7, 2025 with cost-optimized GPT-5.0-mini variants for high-frequency operations.
 
 ### Database Architecture
 - **Database**: PostgreSQL 16.

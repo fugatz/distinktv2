@@ -345,7 +345,7 @@ Based on this profile, please provide 5 specific, actionable recommendations to 
 
     try {
       const response = await openai.chat.completions.create({
-        model: "gpt-5-nano", // Updated to GPT-5 nano variant
+        model: "gpt-5.0-mini",
         messages: [
           {
             role: "system",
@@ -411,7 +411,7 @@ Based on this project brief, please provide 5 specific suggestions to improve th
 
     try {
       const response = await openai.chat.completions.create({
-        model: "gpt-5-nano", // Updated to GPT-5 nano variant
+        model: "gpt-5.0-mini",
         messages: [
           {
             role: "system",

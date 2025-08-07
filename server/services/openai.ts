@@ -3,7 +3,7 @@ import OpenAI from "openai";
 // Configuration
 const AI_CONFIG = {
   DEFAULT_MODEL: process.env.OPENAI_MODEL || "gpt-5.0",
-  FALLBACK_MODEL: "gpt-5-mini", // Updated fallback model
+  FALLBACK_MODEL: "gpt-5.0-mini",
   MAX_RETRIES: 3,
   BASE_DELAY: 1000,
   TIMEOUT_MS: 45000, // Increased from 30s to 45s based on real OpenAI response times
