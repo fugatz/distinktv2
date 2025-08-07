@@ -149,7 +149,7 @@ export class MusicMatchingService {
   private async generateMusicPersonalityAnalysis(musicData: any): Promise<Partial<InsertDirectorMusicAnalysis>> {
     try {
       const response = await openai.chat.completions.create({
-        model: "gpt-4.1-nano",
+        model: "gpt-5-nano", // Updated to GPT-5 nano variant for cost-optimized performance
         messages: [
           {
             role: "system",
@@ -323,7 +323,7 @@ export class MusicMatchingService {
   ): Promise<Partial<InsertMusicCompatibilityScore>> {
     try {
       const response = await openai.chat.completions.create({
-        model: "gpt-4.1-nano",
+        model: "gpt-5-nano", // Updated to GPT-5 nano variant for cost-optimized performance
         messages: [
           {
             role: "system",

@@ -54,7 +54,7 @@ async function generateContextualSuggestions(context: string, data?: any): Promi
     const prompt = buildContextualPrompt(context, data);
     
     const response = await openai.chat.completions.create({
-      model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+      model: "gpt-5", // the newest OpenAI model is "gpt-5" which was released August 7, 2025
       messages: [
         {
           role: "system",

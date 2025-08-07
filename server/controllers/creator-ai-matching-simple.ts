@@ -10,7 +10,7 @@ const openai = new OpenAI({
 
 // Configuration for JSON mode support
 const AI_CONFIG = {
-  MODEL: "gpt-4o", // Supports JSON mode
+  MODEL: "gpt-5", // Supports JSON mode - newest OpenAI model released August 7, 2025
   TEMPERATURE: 0.3,
   MAX_TOKENS: 2000,
 } as const;

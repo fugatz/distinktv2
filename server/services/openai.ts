@@ -2,8 +2,8 @@ import OpenAI from "openai";
 
 // Configuration
 const AI_CONFIG = {
-  DEFAULT_MODEL: process.env.OPENAI_MODEL || "gpt-4o", // Use gpt-4o for JSON mode support
-  FALLBACK_MODEL: "gpt-4o-mini", // Also supports JSON mode
+  DEFAULT_MODEL: process.env.OPENAI_MODEL || "gpt-5", // Use gpt-5 for enhanced performance
+  FALLBACK_MODEL: "gpt-5-mini", // Updated fallback model
   MAX_RETRIES: 3,
   BASE_DELAY: 1000,
   TIMEOUT_MS: 45000, // Increased from 30s to 45s based on real OpenAI response times

@@ -25,7 +25,7 @@ try {
   console.error("❌ Failed to initialize OpenAI client:", error);
 }
 
-const DEFAULT_MODEL = "gpt-4o";
+const DEFAULT_MODEL = "gpt-5"; // Updated to GPT-5
 const MATCH_TIMEOUT = 45000; // 45 seconds
 const MAX_RETRIES = 3;
 
