@@ -180,7 +180,7 @@ export class AIMatchingService {
     try {
       // Call the OpenAI API to analyze the match with optimized settings
       const response = await openai.chat.completions.create({
-        model: "gpt-5.0",
+        model: "gpt-4o",
         messages: [
           {
             role: "system",
@@ -345,7 +345,7 @@ Based on this profile, please provide 5 specific, actionable recommendations to 
 
     try {
       const response = await openai.chat.completions.create({
-        model: "gpt-5.0-mini",
+        model: "gpt-4o-mini",
         messages: [
           {
             role: "system",
@@ -411,7 +411,7 @@ Based on this project brief, please provide 5 specific suggestions to improve th
 
     try {
       const response = await openai.chat.completions.create({
-        model: "gpt-5.0-mini",
+        model: "gpt-4o-mini",
         messages: [
           {
             role: "system",

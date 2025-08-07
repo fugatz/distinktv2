@@ -371,7 +371,7 @@ Schema:
 Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cinematic techniques (e.g., slow-motion, practical effects, VFX), unique hooks, script examples, and spot concepts. Extract any script examples or creative executions into the notes field.`;
 
     const response = await openai.chat.completions.create({
-      model: "gpt-5.0",
+      model: "gpt-4o",
       messages: [
         {
           role: "system",

@@ -195,7 +195,7 @@ Generate a detailed personality analysis in JSON format with these exact fields:
 Focus on creative traits, working preferences, energy levels, and project recommendations that would help match this director with appropriate commercial projects.`;
 
     const completion = await openai.chat.completions.create({
-      model: "gpt-5.0",
+      model: "gpt-4o",
       messages: [
         {
           role: "system",

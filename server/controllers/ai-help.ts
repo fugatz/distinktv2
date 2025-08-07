@@ -54,7 +54,7 @@ async function generateContextualSuggestions(context: string, data?: any): Promi
     const prompt = buildContextualPrompt(context, data);
     
     const response = await openai.chat.completions.create({
-      model: "gpt-5.0",
+      model: "gpt-4o",
       messages: [
         {
           role: "system",

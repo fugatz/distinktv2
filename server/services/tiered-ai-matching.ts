@@ -294,7 +294,7 @@ Respond with JSON:
 }`;
 
     const response = await openai.chat.completions.create({
-      model: "gpt-5.0",
+      model: "gpt-4o",
       messages: [{ role: "user", content: prompt }],
       response_format: { type: "json_object" },
       temperature: 0.2,

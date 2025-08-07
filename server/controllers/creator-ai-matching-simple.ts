@@ -10,7 +10,7 @@ const openai = new OpenAI({
 
 // Configuration for JSON mode support
 const AI_CONFIG = {
-  MODEL: "gpt-5.0",
+  MODEL: "gpt-4o",
   TEMPERATURE: 0.3,
   MAX_TOKENS: 2000,
 } as const;
