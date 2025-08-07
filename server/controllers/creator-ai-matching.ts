@@ -223,17 +223,17 @@ async function generateCreatorMatches(
   const { limit = 10 } = options;
 
   const systemPrompt = `You are an expert AI assistant specializing in matching creators with brand projects. 
-  Your task is to analyze a project brief and a list of creators to find the best matches.
+  Analyze the project brief and creator profiles provided.
   
-  Consider these factors:
+  Evaluate these factors:
   1. Creative fit (content style, specialties, portfolio)
-  2. Audience alignment (demographics, interests, engagement)
+  2. Audience alignment (demographics, interests, engagement)  
   3. Brand compatibility (values, previous collaborations)
   4. Delivery capability (turnaround time, workload)
   5. Budget compatibility (rates vs budget)
   6. Availability and logistics
   
-  IMPORTANT: Return ONLY valid JSON in the exact format requested, with no additional text, explanations, or apologies.`;
+  Respond with **JSON only** — no markdown, no prose, no comments. Follow the exact schema provided.`;
 
   const userPrompt = `
   PROJECT BRIEF:
@@ -274,51 +274,34 @@ async function generateCreatorMatches(
   Brand Collaborations: ${creator.brandCollaborations.join(", ")}
   `).join("\n")}
 
-  Please analyze each creator and provide a JSON response with the following structure:
+  **Output JSON Schema**:
   {
     "matches": [
       {
-        "creatorId": number,
-        "matchScore": number (0-100),
-        "matchReason": "Brief explanation of why this creator is a good match",
+        "creatorId": number,              // required, use ONLY IDs from creator list: ${creators.map(c => c.creatorId).join(', ')}
+        "matchScore": number,             // required, integer between 0-100
+        "matchReason": string,            // brief explanation (max 40 words)
         "aiAnalysis": {
-          "creativeFit": number (0-100),
-          "audienceAlignment": number (0-100),
-          "brandCompatibility": number (0-100),
-          "deliveryCapability": number (0-100),
-          "budgetCompatibility": number (0-100),
-          "availabilityMatch": number (0-100),
-          "strengths": ["strength1", "strength2", ...],
-          "concerns": ["concern1", "concern2", ...],
-          "recommendations": ["rec1", "rec2", ...]
+          "creativeFit": number,          // 0-100
+          "audienceAlignment": number,    // 0-100
+          "brandCompatibility": number,   // 0-100
+          "deliveryCapability": number,   // 0-100
+          "budgetCompatibility": number,  // 0-100
+          "availabilityMatch": number,    // 0-100
+          "strengths": [string],          // max 3 items
+          "concerns": [string],           // max 3 items
+          "recommendations": [string]     // max 3 items
         },
-        "predictedEngagement": number (estimated engagement rate),
-        "predictedReach": number (estimated reach),
-        "riskFactors": ["risk1", "risk2", ...],
-        "confidenceLevel": "high" | "medium" | "low"
-      }
-    ]
-  }
-
-  IMPORTANT: Use ONLY the Creator IDs from the list above (${creators.map(c => c.creatorId).join(', ')}). Do not create fictional IDs like 123, 456, 789.
-  
-  Return JSON format:
-  {
-    "matches": [
-      {
-        "creatorId": [USE REAL ID FROM LIST],
-        "matchScore": [0-100],
-        "matchReason": "[brief explanation]",
-        "aiAnalysis": "[detailed analysis]",
-        "predictedEngagement": [estimated number],
-        "predictedReach": [estimated number],
-        "riskFactors": ["factor1", "factor2"],
-        "confidenceLevel": "high|medium|low"
+        "predictedEngagement": number,    // estimated engagement rate
+        "predictedReach": number,         // estimated reach
+        "riskFactors": [string],          // max 3 items
+        "confidenceLevel": string         // one of: "high", "medium", "low"
       }
     ]
   }
 
   Return only the top ${limit} matches, sorted by matchScore (highest first).
+  Respond with valid JSON only — no markdown, no prose, no comments.
   `;
 
   try {

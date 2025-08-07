@@ -238,19 +238,27 @@ export class AIMatchingService {
     projectTags: Tag[],
     directorTags: Tag[]
   ): string {
-    return `
-Project: ${project.title}
-Budget: ${project.budget || 'Not specified'}
-Industry: ${projectTags.map(t => t.name).join(', ') || 'General'}
+    return `Evaluate the following director–project pairing and respond with **JSON only**.  
+Do not include any text outside the JSON. Follow the schema exactly.  
 
-Director: ${director.name}
-Experience: ${director.experienceLevel || 'Not specified'}
-Location: ${director.location || 'Not specified'}
-Skills: ${directorTags.map(t => t.name).join(', ') || 'General'}
+PROJECT:
+- Title: ${project.title}
+- Budget: ${project.budget || 'Not specified'}
+- Industry: ${projectTags.map(t => t.name).join(', ') || 'General'}
 
-Rate this match 0-100 and explain briefly.
-Return JSON: {"score": number, "explanation": "brief reason"}
-`;
+DIRECTOR:
+- Name: ${director.name}
+- Experience: ${director.experienceLevel || 'Not specified'}
+- Location: ${director.location || 'Not specified'}
+- Skills: ${directorTags.map(t => t.name).join(', ') || 'General'}
+
+**Output JSON Schema**:
+{
+  "score": number,           // required, integer between 0 and 100
+  "explanation": string      // brief reason (max 30 words)
+}
+
+Respond with valid JSON only — no markdown, no prose, no comments.`;
   }
 
   /**

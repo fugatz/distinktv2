@@ -268,7 +268,8 @@ export class TieredAIMatchingService {
     matchFactors: string[];
   }> {
     
-    const prompt = `Evaluate this director-project match and respond with JSON only:
+    const prompt = `Evaluate the following director–project pairing and respond with **JSON only**.  
+Do not include any text outside the JSON. Follow the schema exactly.  
 
 PROJECT:
 - Title: ${project.title}
@@ -285,13 +286,15 @@ DIRECTOR:
 - Day Rate: ${director.dayRate || 'Not specified'}
 - Tags: ${directorTags.map(t => t.name).join(', ')}
 
-Respond with JSON:
+**Output JSON Schema**:
 {
-  "matchScore": <0.0-1.0>,
-  "confidence": "<high|medium|low>",
-  "reasoning": "<brief explanation>",
-  "matchFactors": ["<factor1>", "<factor2>"]
-}`;
+  "matchScore": number,        // required, float between 0.0 and 1.0
+  "confidence": string,        // one of: "high", "medium", "low"
+  "reasoning": string,         // brief explanation (max 50 words)
+  "matchFactors": [string]     // array of specific factors influencing score
+}
+
+Respond with valid JSON only — no markdown, no prose, no comments.`;
 
     const response = await openai.chat.completions.create({
       model: "gpt-4o",

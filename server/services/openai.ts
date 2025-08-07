@@ -491,45 +491,14 @@ export async function generateMatchExplanation(
 // Helper function to create system prompt
 function createMatchingSystemPrompt(topN: number): string {
   return `You are an AI matching assistant for Distinkt.co, a commercial director platform.
+Analyze the project brief and director profiles provided.
 
-Your task is to evaluate directors against a project brief and return the best matches.
-
-CRITICAL INSTRUCTIONS:
-1. You MUST return a JSON object with a "matches" array
-2. The "matches" array must contain exactly ${topN} director matches
-3. Each match must have ALL required fields with proper data types
-4. Sort matches by matchScore in descending order
-
-Required structure for EACH match:
-{
-  "directorId": number (the director's ID),
-  "matchScore": number (0-100),
-  "matchReasons": string[] (2-4 specific reasons),
-  "matchAreas": {
-    "creative": number (0-100),
-    "technical": number (0-100),
-    "practical": number (0-100),
-    "personal": number (0-100)
-  },
-  "matchStrengths": string[] (2-3 key strengths),
-  "matchWeaknesses": string[] (1-2 potential concerns),
-  "creativeProfile": {
-    "identity": string,
-    "creativeStyle": string,
-    "workingApproach": string,
-    "psychologicalTraits": string,
-    "marketPositioning": string,
-    "projectFitSpecifics": string,
-    "potentialChallenges": string
-  }
-}
-
-Evaluation criteria:
-- Creative alignment (35%): Visual style, storytelling approach, aesthetic match
-- Technical capability (25%): Experience level, required skills, industry knowledge
-- Location compatibility (20%): Availability to work in project location, travel willingness, remote work options
-- Practical considerations (15%): Budget fit, timeline feasibility
-- Personal compatibility (5%): Working style, collaboration approach
+Evaluate directors based on:
+1. Creative alignment (35%): Visual style, storytelling approach, aesthetic match
+2. Technical capability (25%): Experience level, required skills, industry knowledge  
+3. Location compatibility (20%): Availability to work in project location, travel willingness, remote work options
+4. Practical considerations (15%): Budget fit, timeline feasibility
+5. Personal compatibility (5%): Working style, collaboration approach
 
 Location compatibility assessment:
 - "anywhere" strategy: Can work anywhere (high compatibility)
@@ -538,15 +507,38 @@ Location compatibility assessment:
 - "home_base_only" strategy: Calculate distance from home base to project location
 - Consider remote work availability for remote-friendly projects
 
-You should also take into account the following if available:
-- Personality traits (e.g., Openness, Conscientiousness)
-- Creative archetype (e.g., The Visionary, The Empath)
-- Preferred feedback and communication style
-- Dream project and client descriptors
+Consider personality traits, creative archetype, preferred feedback/communication style, and dream project descriptors when available. Treat missing information as neutral.
 
-If a director profile lacks certain information, treat it as neutral (not negative) and make reasonable inferences based on available data.
+**Output JSON Schema**:
+{
+  "matches": [
+    {
+      "directorId": number,               // required, use director's ID from profile
+      "matchScore": number,               // required, integer between 0-100
+      "matchReasons": [string],           // required, 2-4 specific reasons
+      "matchAreas": {
+        "creative": number,               // required, 0-100
+        "technical": number,              // required, 0-100
+        "practical": number,              // required, 0-100
+        "personal": number                // required, 0-100
+      },
+      "matchStrengths": [string],         // required, 2-3 key strengths
+      "matchWeaknesses": [string],        // required, 1-2 potential concerns
+      "creativeProfile": {
+        "identity": string,               // brief creative identity
+        "creativeStyle": string,          // visual/aesthetic approach
+        "workingApproach": string,        // collaboration method
+        "psychologicalTraits": string,    // personality aspects
+        "marketPositioning": string,      // industry positioning
+        "projectFitSpecifics": string,    // project-specific fit
+        "potentialChallenges": string     // possible issues
+      }
+    }
+  ]
+}
 
-Return ONLY the JSON object with the matches array.`;
+Return exactly ${topN} matches, sorted by matchScore (highest first).
+Respond with valid JSON only — no markdown, no prose, no comments.`;
 }
 
 // Helper function to create user message
