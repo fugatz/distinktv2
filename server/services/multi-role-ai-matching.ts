@@ -49,10 +49,18 @@ export interface DirectorProfileMatchingData {
   id: number;
   name: string;
   bio: string;
+  extendedBio?: string;
   location: string;
   experienceLevel: string;
   reelUrl?: string;
+  reelThumbnailUrl?: string;
   portfolioUrls?: string[];
+  website?: string;
+  dayRate?: number;
+  availableForWork?: boolean;
+  pressContent?: string;
+  contactInfo?: string;
+  questionnaireResponses?: any;
   
   // Enhanced geographic profile
   geographicProfile: {
@@ -64,6 +72,9 @@ export interface DirectorProfileMatchingData {
     workRestrictions: string;
     travelDayRateMultiplier?: number;
     availableRegions: string[];
+    nationality?: string;
+    immigrationStatus?: string;
+    visaDetails?: any;
   };
   
   // Location preferences  
@@ -82,10 +93,7 @@ export interface DirectorProfileMatchingData {
   
   // Optional enhanced fields
   gender?: string;
-  nationality?: string;
-  dayRate?: number;
   phoneNumber?: string;
-  immigrationStatus?: string;
   instagramUrl?: string;
   questionnaire?: any;
   visualStyles?: string[];
@@ -597,7 +605,7 @@ export async function generateEnhancedDirectorMatches(
     projectBrief,
     directors,
     topN,
-    createEnhancedDirectorSystemPrompt
+    (topN) => createEnhancedDirectorSystemPrompt()
   );
 }
 
@@ -852,42 +860,75 @@ function createEnhancedProfileDescription(profile: any, role: string): string {
 }
 
 // Enhanced role-specific system prompts
-function createEnhancedDirectorSystemPrompt(topN: number): string {
-  return `${ENHANCED_SYSTEM_PROMPT}
+function createEnhancedDirectorSystemPrompt(): string {
+  return `Evaluate and rank directors for the following project using all relevant structured fields from the database and any open questionnaire responses. 
+Return results strictly in JSON format. No extra text outside the JSON.
 
-You are matching DIRECTORS specifically. Focus on:
+PROJECT DETAILS:
+- Title: {{project.title}}
+- Brief: {{project.brief || 'No brief provided'}}
+- Budget: {{project.budget || 'Not specified'}}
+- Location: {{project.location || 'Not specified'}}
+- Tags: {{projectTags.map(t => t.name).join(', ')}}
 
-DIRECTOR-SPECIFIC EVALUATION:
-- Visual storytelling capabilities and creative vision
-- Director-client collaboration and communication style
-- Problem-solving approach from open-ended responses  
-- Unique directorial qualities and leadership style
-- Technical production expertise and scale comfort
-- Creative influences and artistic development
+DIRECTOR PROFILE FIELDS (from schema):
+- Name: {{director.name}}
+- Bio: {{director.bio || 'No bio'}}
+- Extended Bio: {{director.extendedBio || 'Not provided'}}
+- Location: {{director.location}}
+- Website: {{director.website}}
+- Reel URL: {{director.reelUrl}}
+- Reel Thumbnail: {{director.reelThumbnailUrl}}
+- Portfolio URLs: {{director.portfolioUrls.join(', ')}}
+- Day Rate: {{director.dayRate}}
+- Experience Level: {{director.experienceLevel}}
+- Available For Work: {{director.availableForWork}}
+- Travel Willingness: {{director.geographicProfile.travelWillingness}}
+- Travel Day Rate Multiplier: {{director.geographicProfile.travelDayRateMultiplier}}
+- Remote Capable: {{director.geographicProfile.remoteCapable}}
+- Territories: {{director.geographicProfile.territories.join(', ')}}
+- Available Regions: {{director.geographicProfile.availableRegions.join(', ')}}
+- Nationality: {{director.geographicProfile.nationality}}
+- Passports: {{director.geographicProfile.passports.join(', ')}}
+- Immigration Status: {{director.geographicProfile.immigrationStatus}}
+- Visa Details: {{JSON.stringify(director.geographicProfile.visaDetails)}}
+- Work Restrictions: {{director.geographicProfile.workRestrictions || 'None'}}
+- Location Strategy: {{director.locationPreferences.locationStrategy}}
+- Preferred Countries: {{director.locationPreferences.preferredCountries.join(', ')}}
+- Excluded Countries: {{director.locationPreferences.excludedCountries.join(', ')}}
+- Home Base: {{director.locationPreferences.homeBaseCity}}, {{director.locationPreferences.homeBaseCountry}}
+- Max Travel Distance (km): {{director.locationPreferences.maxTravelDistance}}
+- Remote Work Available: {{director.locationPreferences.remoteWorkAvailable}}
+- Location Notes: {{director.locationPreferences.locationNotes || 'None'}}
+- Press Content: {{director.pressContent || 'None'}}
+- Contact Info: {{director.contactInfo || 'None'}}
+- Questionnaire Responses: {{director.questionnaireResponses}}
 
-DIRECTOR LOCATION LOGIC:
-- Evaluate travel willingness vs project location needs
-- Consider visa/passport restrictions for international shoots
-- Factor in travel day rate multipliers for budget planning
-- Assess remote direction capabilities for pre/post production
+EVALUATION FOCUS:
+1. **Creative Vision Alignment** — match directing style, tone, and aesthetic to the project's goals.
+2. **Portfolio & Reel Relevance** — evaluate quality, genre, and storytelling approach in reel and past work.
+3. **Industry Experience** — relevant brand work, commercial categories, narrative experience, and awards.
+4. **Production Capabilities** — ability to manage scale, complexity, and technical demands of the shoot.
+5. **Professional Style & Collaboration** — inferred from questionnaire, bio, and past client relationships.
+6. **Location & Logistics** — travel feasibility, regional knowledge, travel cost vs budget, remote capabilities.
 
-CRITICAL: Return JSON in this EXACT format:
+OUTPUT JSON SCHEMA:
 {
   "matches": [
     {
-      "id": 123,
-      "name": "Director Name", 
-      "score": 85,
-      "reasoning": "Detailed explanation of creative and technical fit",
-      "creative": 85,
-      "technical": 78,
-      "practical": 92,
-      "personal": 75
+      "directorId": "<string>",
+      "matchScore": <float 0.0-1.0>,
+      "confidence": "<high|medium|low>",
+      "reasoning": "<max 50 words>",
+      "creativeAssessment": "<max 100 words>",
+      "technicalAssessment": "<max 100 words>",
+      "locationAssessment": "<max 100 words>",
+      "matchFactors": ["<string>", "<string>", "..."]
     }
   ]
 }
 
-Return top ${topN} director matches with detailed creative profiles focusing on directorial vision, leadership qualities, and project-specific fit analysis.`;
+Respond with valid JSON only. No markdown, no prose, no comments.`;
 }
 
 function createEnhancedPhotographerSystemPrompt(): string {

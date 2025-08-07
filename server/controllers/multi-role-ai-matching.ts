@@ -66,24 +66,34 @@ function transformDirectorProfile(director: any): multiRoleAI.DirectorProfileMat
     id: director.id,
     name: director.name || `Director ${director.id}`,
     bio: director.bio || "",
+    extendedBio: director.extendedBio || "",
     location: director.location || "",
     experienceLevel: director.experienceLevel || "",
+    website: director.website || "",
+    dayRate: director.dayRate || 0,
+    availableForWork: director.availableForWork || true,
+    pressContent: director.pressContent || "",
+    contactInfo: director.contactInfo || "",
+    questionnaireResponses: director.questionnaireResponses || {},
     geographicProfile: {
       baseLocation: director.location || "",
       territories: Array.isArray(director.territories) ? director.territories : 
                    (director.territories && typeof director.territories === 'string') ? director.territories.split(',') : [],
-      availableRegions: [director.location || ""],
+      availableRegions: Array.isArray(director.availableRegions) ? director.availableRegions : [director.location || ""],
       travelWillingness: director.travelWillingness || "medium",
       remoteCapable: director.remoteCapable || false,
       travelDayRateMultiplier: director.travelDayRateMultiplier || 1.5,
       passports: Array.isArray(director.passports) ? director.passports : 
                 (director.passports && typeof director.passports === 'string') ? director.passports.split(',') : ["US"],
-      workRestrictions: director.workRestrictions || "None"
+      workRestrictions: director.workRestrictions || "None",
+      nationality: director.nationality || "",
+      immigrationStatus: director.immigrationStatus || "",
+      visaDetails: director.visaDetails || {}
     },
     locationPreferences: {
       locationStrategy: director.locationStrategy || "anywhere",
-      preferredCountries: director.preferredCountries || [],
-      excludedCountries: director.excludedCountries || [],
+      preferredCountries: Array.isArray(director.preferredCountries) ? director.preferredCountries : [],
+      excludedCountries: Array.isArray(director.excludedCountries) ? director.excludedCountries : [],
       homeBaseCity: director.homeBaseCity || director.location || "",
       homeBaseCountry: director.homeBaseCountry || "",
       homeLat: director.homeLat,
@@ -96,12 +106,10 @@ function transformDirectorProfile(director: any): multiRoleAI.DirectorProfileMat
   
   // Add optional enhanced fields if they exist
   if (director.reelUrl) transformed.reelUrl = director.reelUrl;
-  if (director.portfolioUrls) transformed.portfolioUrls = director.portfolioUrls;
+  if (director.reelThumbnailUrl) transformed.reelThumbnailUrl = director.reelThumbnailUrl;
+  if (director.portfolioUrls) transformed.portfolioUrls = Array.isArray(director.portfolioUrls) ? director.portfolioUrls : (director.portfolioUrls ? [director.portfolioUrls] : []);
   if (director.gender) transformed.gender = director.gender;
-  if (director.nationality) transformed.nationality = director.nationality;
-  if (director.dayRate) transformed.dayRate = director.dayRate;
   if (director.phoneNumber) transformed.phoneNumber = director.phoneNumber;
-  if (director.immigrationStatus) transformed.immigrationStatus = director.immigrationStatus;
   if (director.instagramUrl) transformed.instagramUrl = director.instagramUrl;
   
   // Add questionnaire data if available
