@@ -99,7 +99,7 @@
     "node-fetch": "^3.3.2",
     "nodemailer": "^7.0.3",
     "ogl": "^1.0.11",
-    "openai": "^5.0.1",
+    "openai": "^5.12.1",
     "openid-client": "^6.6.2",
     "passport": "^0.7.0",
     "passport-apple": "^2.0.2",
