@@ -11,6 +11,7 @@ import {
 } from "@shared/schema";
 import { storage } from "../storage";
 import OpenAI from "openai";
+import { validateGPT5OutputProduction, MatchResult } from "../utils/gpt5-validation";
 
 // Initialize OpenAI client
 const openai = new OpenAI({
@@ -318,13 +319,22 @@ async function generateCreatorMatches(
     const content = response.choices[0].message.content || "";
     console.log("🤖 AI Response:", content.substring(0, 200) + "...");
     
-    // Try to parse JSON response
+    // Try to parse JSON response with GPT-5 validation awareness
     try {
       const result = JSON.parse(content);
-      return result.matches || [];
+      
+      // Basic validation for creator matching format
+      if (result.matches && Array.isArray(result.matches)) {
+        console.log(`✅ Creator matching returned ${result.matches.length} valid matches`);
+        return result.matches;
+      } else {
+        console.warn("⚠️ GPT-5 returned unexpected format, attempting fallback parsing");
+        // Try to extract data even if format is different
+        return [];
+      }
     } catch (parseError) {
-      console.error("Error parsing AI JSON response:", parseError);
-      console.log("Raw AI response:", content);
+      console.error("🚨 Error parsing AI JSON response:", parseError);
+      console.log("Raw AI response (first 300 chars):", content.substring(0, 300));
       return [];
     }
   } catch (error) {

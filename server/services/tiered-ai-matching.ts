@@ -9,6 +9,7 @@ import type {
   InsertAiMatchingResult,
   AiMatchingResult
 } from "@shared/schema";
+import { validateGPT5OutputProduction, MatchResult, GPT5ValidationError } from "../utils/gpt5-validation";
 
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
@@ -304,7 +305,23 @@ Respond with valid JSON only — no markdown, no prose, no comments.`;
       max_completion_tokens: 500,
     });
 
-    const result = JSON.parse(response.choices[0].message.content || "{}");
+    // Use GPT-5 validation with production-ready error handling
+    const validatedResult = validateGPT5OutputProduction(
+      response.choices[0].message.content || "{}",
+      `tiered-matching-project-${project.id}-director-${director.id}`
+    );
+    
+    if (!validatedResult) {
+      console.error(`🚨 GPT-5 validation failed for director ${director.id}, using fallback`);
+      return {
+        matchScore: 0.1,
+        confidence: "low" as const,
+        reasoning: "GPT-5 validation failed - manual review required",
+        matchFactors: ["validation_error"]
+      };
+    }
+    
+    const result = validatedResult;
     
     return {
       matchScore: Math.max(0, Math.min(1, result.matchScore || 0)),

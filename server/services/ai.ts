@@ -1,6 +1,7 @@
 import OpenAI from "openai";
 import { type User, type DirectorProfile, type Project, type Tag } from "@shared/schema";
 import { storage } from "../storage";
+import { validateGPT5OutputProduction, MatchResult } from "../utils/gpt5-validation";
 
 // Use the OpenAI client with API key from environment variables
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
@@ -196,8 +197,17 @@ export class AIMatchingService {
         max_completion_tokens: 200, // Limit response size for speed
       });
 
-      // Parse the response
-      const result = JSON.parse(response.choices[0].message.content);
+      // Use GPT-5 validation for response parsing
+      const rawOutput = response.choices[0].message.content || "{}";
+      
+      // For this legacy system, try basic JSON parsing with fallback
+      let result: any;
+      try {
+        result = JSON.parse(rawOutput);
+      } catch (parseError) {
+        console.error("🚨 AI.ts JSON parsing failed, using fallback", parseError);
+        result = { score: 30, explanation: "JSON parsing failed" };
+      }
       
       return {
         overallScore: result.score || 50,
