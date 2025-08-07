@@ -384,7 +384,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       ],
       response_format: { type: "json_object" },
       temperature: 0.3,
-      max_tokens: 5000
+      max_completion_tokens: 5000
     });
 
     const extractedData = JSON.parse(response.choices[0].message.content || '{}');

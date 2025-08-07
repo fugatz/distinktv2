@@ -12,7 +12,7 @@ const openai = new OpenAI({
 const AI_CONFIG = {
   MODEL: "gpt-4o",
   TEMPERATURE: 0.3,
-  MAX_TOKENS: 2000,
+  MAX_COMPLETION_TOKENS: 2000,
 } as const;
 
 /**
@@ -163,7 +163,7 @@ Return top ${limit} matches.`;
         { role: "user", content: userPrompt }
       ],
       temperature: AI_CONFIG.TEMPERATURE,
-      max_tokens: AI_CONFIG.MAX_TOKENS,
+      max_completion_tokens: AI_CONFIG.MAX_COMPLETION_TOKENS,
       response_format: { type: "json_object" }
     });
 

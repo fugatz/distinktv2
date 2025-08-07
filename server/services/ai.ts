@@ -193,7 +193,7 @@ export class AIMatchingService {
         ],
         response_format: { type: "json_object" },
         temperature: 0.1, // Lower temperature for faster, more consistent results
-        max_tokens: 200, // Limit response size for speed
+        max_completion_tokens: 200, // Limit response size for speed
       });
 
       // Parse the response

@@ -191,7 +191,7 @@ Focus on accuracy and provide confidence scores based on text clarity. For budge
       ],
       response_format: { type: "json_object" },
       temperature: 0.1,
-      max_tokens: 6000
+      max_completion_tokens: 6000
     });
 
     const rawResponse = response.choices[0].message.content;

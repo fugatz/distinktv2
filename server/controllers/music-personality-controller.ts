@@ -207,7 +207,7 @@ Focus on creative traits, working preferences, energy levels, and project recomm
         }
       ],
       response_format: { type: "json_object" },
-      max_tokens: 1500,
+      max_completion_tokens: 1500,
     });
 
     const aiAnalysis = JSON.parse(completion.choices[0].message.content || '{}');

@@ -298,7 +298,7 @@ Respond with JSON:
       messages: [{ role: "user", content: prompt }],
       response_format: { type: "json_object" },
       temperature: 0.2,
-      max_tokens: 500,
+      max_completion_tokens: 500,
     });
 
     const result = JSON.parse(response.choices[0].message.content || "{}");
