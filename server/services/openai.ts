@@ -2,13 +2,13 @@ import OpenAI from "openai";
 
 // Configuration
 const AI_CONFIG = {
-  DEFAULT_MODEL: process.env.OPENAI_MODEL || "gpt-4o", // Latest available model
-  FALLBACK_MODEL: "gpt-4o-mini",
+  DEFAULT_MODEL: process.env.OPENAI_MODEL || "gpt-5", // GPT-5 is now available and configured
+  FALLBACK_MODEL: "gpt-5-mini", // Use GPT-5 mini for fallback instead of GPT-4o-mini
   MAX_RETRIES: 3,
   BASE_DELAY: 1000,
   TIMEOUT_MS: 45000, // Increased from 30s to 45s based on real OpenAI response times
   MAX_DIRECTORS_PER_REQUEST: 5, // Reduced from 15 to 5 for optimal performance
-  TEMPERATURE: 0.5,
+  TEMPERATURE: 1, // GPT-5 only supports default temperature of 1
 } as const;
 
 // Custom error types

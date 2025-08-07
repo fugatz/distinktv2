@@ -54,7 +54,7 @@ async function generateContextualSuggestions(context: string, data?: any): Promi
     const prompt = buildContextualPrompt(context, data);
     
     const response = await openai.chat.completions.create({
-      model: "gpt-4o",
+      model: "gpt-5",
       messages: [
         {
           role: "system",
@@ -77,7 +77,7 @@ Provide 3-5 relevant suggestions. Focus on actionable, specific advice tailored 
         }
       ],
       response_format: { type: "json_object" },
-      temperature: 0.7,
+      temperature: 1, // GPT-5 only supports default temperature
       max_completion_tokens: 1000
     });
 

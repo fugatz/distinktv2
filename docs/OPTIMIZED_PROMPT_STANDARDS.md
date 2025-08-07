@@ -1,9 +1,9 @@
-# Optimized AI Prompt Standards for GPT-4o
+# Optimized AI Prompt Standards for GPT-5
 
 ## Overview
-This document defines the standardized prompt format optimized for GPT-4o consistency and reliability across all Distinkt.co AI matching systems.
+This document defines the standardized prompt format optimized for GPT-5 consistency and reliability across all Distinkt.co AI matching systems.
 
-## GPT-4o Best Practices Applied
+## GPT-5 Best Practices Applied
 
 ### 1. **Structured Role Definition**
 - Clear, specific role description
@@ -127,5 +127,10 @@ Token Usage: 239 prompt + 82 completion = 321 total tokens
 ---
 
 **Last Updated**: January 7, 2025  
-**GPT-4o Optimization**: Complete  
-**Systems Updated**: 4/4 matching systems
+**GPT-5 Upgrade**: Complete  
+**Systems Updated**: 8/8 AI systems across the platform
+
+### GPT-5 Specific Constraints Applied:
+- **Temperature**: Must use default value of 1 (GPT-5 constraint)
+- **Reasoning Tokens**: Enabled for enhanced decision-making
+- **JSON Mode**: Strictly enforced for consistent parsing

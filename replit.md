@@ -26,7 +26,7 @@ The platform employs a multi-role architecture, standardizing processes and AI m
 - **Security**: Production-grade security headers, CORS configuration, and CSP policies.
 - **API Design**: RESTful API with structured input/output leveraging GPT-4.1's JSON schema support.
 - **ORM**: Drizzle ORM for type-safe database operations.
-- **AI Integration**: OpenAI GPT-4o for intelligent matching, brief analysis, and document processing. Uses GPT-4o-mini for cost-optimized high-frequency operations.
+- **AI Integration**: OpenAI GPT-5 for intelligent matching, brief analysis, and document processing. Uses GPT-5-mini for cost-optimized high-frequency operations with reasoning token capabilities.
 
 ### Database Architecture
 - **Database**: PostgreSQL 16.

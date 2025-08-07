@@ -141,7 +141,7 @@ export class DocumentProcessor {
 
   private static async performOpenAIExtraction(textContent: string): Promise<ExtractedBrief> {
     const response = await openai.chat.completions.create({
-      model: "gpt-4o",
+      model: "gpt-5",
       messages: [
         {
           role: "system",
@@ -190,7 +190,7 @@ Focus on accuracy and provide confidence scores based on text clarity. For budge
         }
       ],
       response_format: { type: "json_object" },
-      temperature: 0.1,
+      temperature: 1, // GPT-5 only supports default temperature
       max_completion_tokens: 6000
     });
 

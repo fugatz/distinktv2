@@ -664,12 +664,12 @@ async function generateEnhancedCreativeMatches<T>(
     console.log(`📝 Sending enhanced ${role} matching request to OpenAI...`);
     
     const completion = await openai.chat.completions.create({
-      model: "gpt-4o",
+      model: "gpt-5",
       messages: [
         { role: "system", content: systemPrompt },
         { role: "user", content: userPrompt }
       ],
-      temperature: 0.3,
+      temperature: 1, // GPT-5 only supports default temperature
       max_completion_tokens: 4000,
       response_format: { type: "json_object" }
     });

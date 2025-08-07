@@ -180,7 +180,7 @@ export class AIMatchingService {
     try {
       // Call the OpenAI API to analyze the match with optimized settings
       const response = await openai.chat.completions.create({
-        model: "gpt-4o",
+        model: "gpt-5",
         messages: [
           {
             role: "system",
@@ -192,7 +192,7 @@ export class AIMatchingService {
           }
         ],
         response_format: { type: "json_object" },
-        temperature: 0.1, // Lower temperature for faster, more consistent results
+        temperature: 1, // GPT-5 only supports default temperature
         max_completion_tokens: 200, // Limit response size for speed
       });
 

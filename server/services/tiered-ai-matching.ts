@@ -297,10 +297,10 @@ DIRECTOR:
 Respond with valid JSON only — no markdown, no prose, no comments.`;
 
     const response = await openai.chat.completions.create({
-      model: "gpt-4o",
+      model: "gpt-5",
       messages: [{ role: "user", content: prompt }],
       response_format: { type: "json_object" },
-      temperature: 0.2,
+      temperature: 1, // GPT-5 only supports default temperature
       max_completion_tokens: 500,
     });
 
