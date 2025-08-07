@@ -323,7 +323,7 @@ async function generateCreatorMatches(
 
   try {
     const response = await openai.chat.completions.create({
-      model: "gpt-5", // the newest OpenAI model is "gpt-5" which was released August 7, 2025
+      model: "gpt-5.0",
       messages: [
         { role: "system", content: systemPrompt },
         { role: "user", content: userPrompt }

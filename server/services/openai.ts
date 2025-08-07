@@ -2,7 +2,7 @@ import OpenAI from "openai";
 
 // Configuration
 const AI_CONFIG = {
-  DEFAULT_MODEL: process.env.OPENAI_MODEL || "gpt-5", // Use gpt-5 for enhanced performance
+  DEFAULT_MODEL: process.env.OPENAI_MODEL || "gpt-5.0",
   FALLBACK_MODEL: "gpt-5-mini", // Updated fallback model
   MAX_RETRIES: 3,
   BASE_DELAY: 1000,

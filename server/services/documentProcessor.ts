@@ -141,7 +141,7 @@ export class DocumentProcessor {
 
   private static async performOpenAIExtraction(textContent: string): Promise<ExtractedBrief> {
     const response = await openai.chat.completions.create({
-      model: "gpt-5", // Updated to GPT-5
+      model: "gpt-5.0",
       messages: [
         {
           role: "system",

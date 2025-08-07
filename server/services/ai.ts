@@ -180,7 +180,7 @@ export class AIMatchingService {
     try {
       // Call the OpenAI API to analyze the match with optimized settings
       const response = await openai.chat.completions.create({
-        model: "gpt-5", // Updated to newest OpenAI model gpt-5 for enhanced matching performance
+        model: "gpt-5.0",
         messages: [
           {
             role: "system",
