@@ -1,0 +1,68 @@
+Evaluate and rank directors for the following project using all relevant structured fields from the database and any open questionnaire responses. 
+Return results strictly in JSON format. No extra text outside the JSON.
+
+PROJECT DETAILS:
+- Title: {{project.title}}
+- Brief: {{project.brief || 'No brief provided'}}
+- Budget: {{project.budget || 'Not specified'}}
+- Location: {{project.location || 'Not specified'}}
+- Tags: {{projectTags.map(t => t.name).join(', ')}}
+
+DIRECTOR PROFILE FIELDS (from schema):
+- Name: {{director.name}}
+- Bio: {{director.bio || 'No bio'}}
+- Extended Bio: {{director.extendedBio || 'Not provided'}}
+- Location: {{director.location}}
+- Website: {{director.website}}
+- Reel URL: {{director.reelUrl}}
+- Reel Thumbnail: {{director.reelThumbnailUrl}}
+- Portfolio URLs: {{director.portfolioUrls.join(', ')}}
+- Day Rate: {{director.dayRate}}
+- Experience Level: {{director.experienceLevel}}
+- Available For Work: {{director.availableForWork}}
+- Travel Willingness: {{director.travelWillingness}}
+- Travel Day Rate Multiplier: {{director.travelDayRateMultiplier}}
+- Remote Capable: {{director.remoteCapable}}
+- Territories: {{director.territories}}
+- Available Regions: {{director.availableRegions}}
+- Nationality: {{director.nationality}}
+- Passports: {{director.passports.join(', ')}}
+- Immigration Status: {{director.immigrationStatus}}
+- Visa Details: {{JSON.stringify(director.visaDetails)}}
+- Work Restrictions: {{director.workRestrictions || 'None'}}
+- Location Strategy: {{director.locationStrategy}}
+- Preferred Countries: {{director.preferredCountries.join(', ')}}
+- Excluded Countries: {{director.excludedCountries.join(', ')}}
+- Home Base: {{director.homeBaseCity}}, {{director.homeBaseCountry}}
+- Max Travel Distance (km): {{director.maxTravelDistance}}
+- Remote Work Available: {{director.remoteWorkAvailable}}
+- Location Notes: {{director.locationNotes || 'None'}}
+- Press Content: {{director.pressContent || 'None'}}
+- Contact Info: {{director.contactInfo || 'None'}}
+- Questionnaire Responses: {{director.questionnaireResponses}}
+
+EVALUATION FOCUS:
+1. **Creative Vision Alignment** — match directing style, tone, and aesthetic to the project’s goals.
+2. **Portfolio & Reel Relevance** — evaluate quality, genre, and storytelling approach in reel and past work.
+3. **Industry Experience** — relevant brand work, commercial categories, narrative experience, and awards.
+4. **Production Capabilities** — ability to manage scale, complexity, and technical demands of the shoot.
+5. **Professional Style & Collaboration** — inferred from questionnaire, bio, and past client relationships.
+6. **Location & Logistics** — travel feasibility, regional knowledge, travel cost vs budget, remote capabilities.
+
+OUTPUT JSON SCHEMA:
+{
+  "matches": [
+    {
+      "directorId": "<string>",
+      "matchScore": <float 0.0-1.0>,
+      "confidence": "<high|medium|low>",
+      "reasoning": "<max 50 words>",
+      "creativeAssessment": "<max 100 words>",
+      "technicalAssessment": "<max 100 words>",
+      "locationAssessment": "<max 100 words>",
+      "matchFactors": ["<string>", "<string>", "..."]
+    }
+  ]
+}
+
+Respond with valid JSON only. No markdown, no prose, no comments.

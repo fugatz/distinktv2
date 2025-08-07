@@ -100,9 +100,17 @@ export interface PhotographerProfileMatchingData {
   id: number;
   name: string;
   bio: string;
+  extendedBio?: string;
   location: string;
-  specialty: string;
+  specialty: string[];
   portfolioUrls: string[];
+  portfolioWebsite?: string;
+  experienceLevel?: string;
+  dayRate?: number;
+  territories?: string;
+  brandHistory?: string;
+  visaDetails?: any;
+  questionnaireResponses?: any;
   
   creativeProfile: {
     shootingStyle: string;
@@ -125,11 +133,12 @@ export interface PhotographerProfileMatchingData {
     postProductionCapable: boolean;
     technicalProficiencies: string[];
     equipmentOwnership: string;
+    equipmentList?: any;
   };
   
   professionalBackground: {
     yearsExperience: number;
-    publicationCredits: string;
+    publicationCredits: string[];
     clientTypes: string[];
     industryExperience: string[];
     notableBrands: string[];
@@ -602,7 +611,7 @@ export async function generateEnhancedPhotographerMatches(
     projectBrief,
     photographers,
     topN,
-    createEnhancedPhotographerSystemPrompt
+    (topN) => createEnhancedPhotographerSystemPrompt()
   );
 }
 
@@ -881,26 +890,71 @@ CRITICAL: Return JSON in this EXACT format:
 Return top ${topN} director matches with detailed creative profiles focusing on directorial vision, leadership qualities, and project-specific fit analysis.`;
 }
 
-function createEnhancedPhotographerSystemPrompt(topN: number): string {
-  return `${ENHANCED_SYSTEM_PROMPT}
+function createEnhancedPhotographerSystemPrompt(): string {
+  return `Evaluate and rank photographers for the following project using all relevant data fields and open questionnaire responses.
+Return results as JSON only, strictly following the schema below. No extra text.
 
-You are matching PHOTOGRAPHERS specifically. Focus on:
+PROJECT DETAILS:
+- Title: {{project.title}}
+- Brief: {{project.brief || 'No brief provided'}}
+- Budget: {{project.budget || 'Not specified'}}
+- Location: {{project.location || 'Not specified'}}
+- Tags: {{projectTags.map(t => t.name).join(', ')}}
 
-PHOTOGRAPHER-SPECIFIC EVALUATION:
-- Shooting style and aesthetic alignment with project vision
-- Technical equipment capabilities and studio access
-- Portfolio relevance and creative quality assessment
-- Lighting techniques and post-production skills
-- Client collaboration and professional working style
-- Industry experience and brand relationship history
+PHOTOGRAPHER PROFILE FIELDS (from schema):
+- Name: {{photographer.name}}
+- Bio: {{photographer.bio || 'No bio'}}
+- Extended Bio: {{photographer.extendedBio || 'Not provided'}}
+- Location: {{photographer.location}}
+- Studio Access: {{photographer.technicalExpertise.studioAccess}}
+- Studio Location: {{photographer.technicalExpertise.studioLocation || 'Not specified'}}
+- Shooting Style: {{photographer.creativeProfile.shootingStyle}}
+- Specialty: {{photographer.specialty.join(', ')}}
+- Equipment List: {{JSON.stringify(photographer.technicalExpertise.equipmentList)}}
+- Post-Production Capable: {{photographer.technicalExpertise.postProductionCapable}}
+- Publication Credits: {{photographer.professionalBackground.publicationCredits.join(', ')}}
+- Portfolio URLs: {{photographer.portfolioUrls.join(', ')}}
+- Portfolio Website: {{photographer.portfolioWebsite}}
+- Day Rate: {{photographer.workingPreferences.dayRate}}
+- Experience Level: {{photographer.experienceLevel}}
+- Industry Territories: {{photographer.territories}}
+- Client/Brand Relationships: {{photographer.brandHistory || 'Not specified'}}
+- Location Strategy: {{photographer.locationPreferences.locationStrategy}}
+- Preferred Countries: {{photographer.locationPreferences.preferredCountries.join(', ')}}
+- Excluded Countries: {{photographer.locationPreferences.excludedCountries.join(', ')}}
+- Home Base: {{photographer.locationPreferences.homeBaseCity}}, {{photographer.locationPreferences.homeBaseCountry}}
+- Max Travel Distance (km): {{photographer.locationPreferences.maxTravelDistance}}
+- Remote Work Available: {{photographer.locationPreferences.remoteWorkAvailable}}
+- Location Notes: {{photographer.locationPreferences.locationNotes || 'None'}}
+- Visa Details: {{JSON.stringify(photographer.visaDetails)}}
+- Work Restrictions: {{photographer.geographicProfile.workRestrictions || 'None'}}
+- Questionnaire Responses: {{photographer.questionnaireResponses}}
 
-PHOTOGRAPHER LOCATION LOGIC:
-- Studio location vs project shooting location
-- Equipment transportation considerations
-- Local lighting and venue knowledge
-- Travel costs vs budget allocation
+EVALUATION FOCUS:
+1. **Shooting style & aesthetic alignment** with the project vision.
+2. **Technical capabilities** — equipment list, lighting mastery, post-production.
+3. **Portfolio relevance & creative quality** for the given project type.
+4. **Industry experience & brand history** in relation to project needs.
+5. **Professional style & collaboration ability** based on questionnaire insights.
+6. **Location logic** — studio location, travel feasibility, equipment transport, local knowledge, travel cost impact.
 
-OUTPUT: Return top ${topN} photographer matches with detailed technical and creative assessments focusing on visual expertise and production capabilities.`;
+OUTPUT JSON SCHEMA:
+{
+  "matches": [
+    {
+      "photographerId": "<string>",
+      "matchScore": <float 0.0-1.0>,
+      "confidence": "<high|medium|low>",
+      "reasoning": "<max 50 words>",
+      "creativeAssessment": "<max 100 words>",
+      "technicalAssessment": "<max 100 words>",
+      "locationAssessment": "<max 100 words>",
+      "matchFactors": ["<string>", "<string>", "..."]
+    }
+  ]
+}
+
+Return only valid JSON. No markdown, no extra commentary.`;
 }
 
 function createEnhancedEditorSystemPrompt(topN: number): string {

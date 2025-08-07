@@ -123,9 +123,16 @@ function transformPhotographerProfile(photographer: any): multiRoleAI.Photograph
     id: photographer.id,
     name: photographer.name || "",
     bio: photographer.bio || "",
+    extendedBio: photographer.extendedBio || "",
     location: photographer.location || "",
-    specialty: photographer.specialty || "",
+    specialty: Array.isArray(photographer.specialty) ? photographer.specialty : (photographer.specialty ? [photographer.specialty] : []),
     portfolioUrls: Array.isArray(photographer.portfolioUrls) ? photographer.portfolioUrls : [],
+    portfolioWebsite: photographer.portfolioWebsite || "",
+    experienceLevel: photographer.experienceLevel || "",
+    territories: photographer.territories || "",
+    brandHistory: photographer.brandHistory || "",
+    visaDetails: photographer.visaDetails || {},
+    questionnaireResponses: photographer.questionnaireResponses || {},
     
     // Enhanced creative profile
     creativeProfile: {
@@ -154,12 +161,13 @@ function transformPhotographerProfile(photographer: any): multiRoleAI.Photograph
       // New technical fields
       technicalProficiencies: photographer.technicalProficiencies || [],
       equipmentOwnership: photographer.equipmentOwnership || "partial",
+      equipmentList: photographer.equipmentList || {},
     },
     
     // Enhanced professional background
     professionalBackground: {
       yearsExperience: photographer.yearsExperience || 0,
-      publicationCredits: photographer.publicationCredits || "",
+      publicationCredits: Array.isArray(photographer.publicationCredits) ? photographer.publicationCredits : (photographer.publicationCredits ? [photographer.publicationCredits] : []),
       clientTypes: Array.isArray(photographer.clientTypes) ? photographer.clientTypes : [],
       industryExperience: Array.isArray(photographer.industryExperience) ? photographer.industryExperience : [],
       // New professional fields
