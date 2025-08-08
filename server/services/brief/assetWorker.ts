@@ -2,8 +2,41 @@ import sharp from 'sharp';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'fs';
 import { join } from 'path';
 
-// Use Puppeteer for PDF rendering since it's more reliable in this environment
-const puppeteer = require('puppeteer');
+// Try to import PDF.js components with fallbacks
+let pdfjsLib: any = null;
+let createCanvas: any = null;
+let NodeCanvasFactory: any = null;
+
+try {
+  // Try the standard pdfjs-dist path
+  pdfjsLib = require('pdfjs-dist/build/pdf.js');
+  const canvas = require('canvas');
+  createCanvas = canvas.createCanvas;
+  
+  // Set worker path
+  pdfjsLib.GlobalWorkerOptions.workerSrc = require.resolve('pdfjs-dist/build/pdf.worker.js');
+  
+  // Node Canvas Factory for PDF.js rendering
+  NodeCanvasFactory = class {
+    create(width: number, height: number) {
+      const canvas = createCanvas(width, height);
+      const context = canvas.getContext('2d');
+      return { canvas, context };
+    }
+    reset(canvasAndContext: any, width: number, height: number) {
+      canvasAndContext.canvas.width = width;
+      canvasAndContext.canvas.height = height;
+    }
+    destroy(canvasAndContext: any) {
+      (canvasAndContext.canvas as any) = null;
+      (canvasAndContext.context as any) = null;
+    }
+  };
+  
+  console.log('✅ PDF.js and Canvas loaded successfully');
+} catch (error) {
+  console.log('❌ PDF.js/Canvas not available, using document-style thumbnails only');
+}
 
 // Asset worker implementation for real PDF page thumbnail generation
 export async function generateThumbnails(options: {
@@ -136,36 +169,41 @@ async function generateRealPDFThumbnails(filePath: string, fileName: string, dim
   posterHeight: number;
 }) {
   try {
-    // Use Puppeteer to render PDF to image
-    const browser = await puppeteer.launch({ 
-      headless: true,
-      args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage']
-    });
+    if (!pdfjsLib || !createCanvas || !NodeCanvasFactory) {
+      throw new Error('PDF.js or Canvas dependencies not available');
+    }
     
-    const page = await browser.newPage();
+    // Load PDF document
+    const loadingTask = pdfjsLib.getDocument({ url: filePath });
+    const pdf = await loadingTask.promise;
     
-    // Set viewport for high quality rendering
-    await page.setViewport({ width: 1200, height: 1600, deviceScaleFactor: 2 });
+    // Get first page
+    const page = await pdf.getPage(1);
     
-    // Create a data URL for the PDF
-    const fileBuffer = readFileSync(filePath);
-    const base64 = fileBuffer.toString('base64');
-    const dataUrl = `data:application/pdf;base64,${base64}`;
+    // Calculate scale for high quality rendering (target ~900px width)
+    const viewport = page.getViewport({ scale: 1 });
+    const scale = 900 / viewport.width;
+    const scaledViewport = page.getViewport({ scale });
     
-    // Navigate to PDF
-    await page.goto(dataUrl, { waitUntil: 'networkidle0' });
+    // Create canvas for rendering
+    const canvasFactory = new NodeCanvasFactory();
+    const canvasAndContext = canvasFactory.create(
+      Math.ceil(scaledViewport.width),
+      Math.ceil(scaledViewport.height)
+    );
     
-    // Take screenshot of the first page
-    const screenshotBuffer = await page.screenshot({
-      type: 'png',
-      fullPage: false,
-      clip: { x: 0, y: 0, width: 1200, height: 1600 }
-    });
+    // Render PDF page to canvas
+    await page.render({
+      canvasContext: canvasAndContext.context,
+      viewport: scaledViewport,
+      canvasFactory
+    }).promise;
     
-    await browser.close();
+    // Get raw image buffer from canvas
+    const rawImageBuffer = canvasAndContext.canvas.toBuffer('image/png');
     
     // Generate thumbnail (300x300)
-    const thumbnailBuffer = await sharp(screenshotBuffer)
+    const thumbnailBuffer = await sharp(rawImageBuffer)
       .resize(dimensions.thumbnailWidth, dimensions.thumbnailHeight, {
         fit: 'contain',
         background: { r: 255, g: 255, b: 255, alpha: 1 }
@@ -174,7 +212,7 @@ async function generateRealPDFThumbnails(filePath: string, fileName: string, dim
       .toBuffer();
     
     // Generate poster (800x600)
-    const posterBuffer = await sharp(screenshotBuffer)
+    const posterBuffer = await sharp(rawImageBuffer)
       .resize(dimensions.posterWidth, dimensions.posterHeight, {
         fit: 'contain', 
         background: { r: 255, g: 255, b: 255, alpha: 1 }
@@ -182,9 +220,14 @@ async function generateRealPDFThumbnails(filePath: string, fileName: string, dim
       .png({ quality: 90, compressionLevel: 8 })
       .toBuffer();
     
-    // Extract dominant color using Sharp
-    const stats = await sharp(screenshotBuffer).resize(1, 1).raw().toBuffer();
+    // Extract dominant color from the raw image
+    const stats = await sharp(rawImageBuffer).resize(1, 1).raw().toBuffer();
     const dominantColor = `#${stats[0].toString(16).padStart(2, '0')}${stats[1].toString(16).padStart(2, '0')}${stats[2].toString(16).padStart(2, '0')}`;
+    
+    // Cleanup canvas resources
+    canvasFactory.destroy(canvasAndContext);
+    
+    console.log('✅ Real PDF first page extracted successfully');
     
     return {
       thumbnailBuffer,
@@ -193,7 +236,7 @@ async function generateRealPDFThumbnails(filePath: string, fileName: string, dim
     };
     
   } catch (error) {
-    console.error('❌ Puppeteer PDF thumbnail generation failed:', error);
+    console.error('❌ Real PDF thumbnail generation failed:', error);
     throw error;
   }
 }
