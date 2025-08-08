@@ -663,45 +663,23 @@ const CreateProjectPage: React.FC = () => {
           console.log("🔍 TAG DEBUG - No existing tags to add");
         }
         
-        // Create new tags for any that don't exist yet
+        // Add unmapped tags to Creative Notes instead of creating new tags
         if (tagsToCreate.length > 0) {
-          console.log("🔍 TAG DEBUG - Creating new tags:", tagsToCreate);
-          tagsToCreate.forEach(async (tagName: string) => {
-            try {
-              console.log(`🔍 TAG DEBUG - API call to create tag: ${tagName}`);
-              const newTagResponse = await apiRequest("POST", "/api/tags", {
-                name: tagName,
-                category: "style",
-                type: "style",
-                description: `Auto-detected creative tag: ${tagName}`
-              });
-              
-              if (!newTagResponse.ok) {
-                console.error(`🔍 TAG DEBUG - Failed to create tag ${tagName}:`, newTagResponse.status, newTagResponse.statusText);
-                return;
-              }
-              
-              const newTag = await newTagResponse.json();
-              console.log(`🔍 TAG DEBUG - New tag created:`, newTag);
-              
-              // Add new tag to project tags
-              setProjectTags(prev => {
-                if (!prev.some(pt => pt.id === newTag.id)) {
-                  console.log(`🔍 TAG DEBUG - Adding newly created tag: ${newTag.name}`);
-                  const updatedTags = [...prev, newTag];
-                  console.log("🔍 TAG DEBUG - Project tags after adding new tag:", updatedTags.map(t => t.name));
-                  return updatedTags;
-                } else {
-                  console.log(`🔍 TAG DEBUG - New tag already exists in project: ${newTag.name}`);
-                  return prev;
-                }
-              });
-            } catch (error) {
-              console.error(`🔍 TAG DEBUG - Error creating tag "${tagName}":`, error);
-            }
-          });
+          console.log("🔍 TAG DEBUG - Adding unmapped tags to Creative Notes:", tagsToCreate);
+          
+          const currentNotes = form.getValues("notes") || "";
+          const tagSection = `\n\n--- AI Detected Tags ---\nAdditional style elements identified: ${tagsToCreate.join(", ")}`;
+          
+          // Only append if not already present
+          if (!currentNotes.includes("--- AI Detected Tags ---")) {
+            const updatedNotes = currentNotes + tagSection;
+            form.setValue("notes", updatedNotes);
+            console.log("🔍 TAG DEBUG - Updated Creative Notes with unmapped tags");
+          } else {
+            console.log("🔍 TAG DEBUG - AI tags already added to Creative Notes");
+          }
         } else {
-          console.log("🔍 TAG DEBUG - No new tags to create");
+          console.log("🔍 TAG DEBUG - No unmapped tags to add to Creative Notes");
         }
         
         // Store suggested tags for UI display

@@ -816,31 +816,8 @@ export async function registerRoutes(app: Express): Promise<any> {
     }
   });
 
-  // Import tags controller for POST endpoint
-  const tagsController = await import('./controllers/tags.js');
-  
-  // Create tag endpoint
-  app.post("/api/tags", authController.requireAuth, async (req, res) => {
-    try {
-      // For simple tag creation with just a name, create a basic Self tag
-      if (typeof req.body === 'string' || (req.body.name && !req.body.category && !req.body.type)) {
-        const tagName = typeof req.body === 'string' ? req.body : req.body.name;
-        const tag = await storage.createTag({
-          name: tagName,
-          category: 'Style',
-          type: 'Self',
-          visibilityRoles: ['client', 'admin', 'director', 'photographer', 'editor', 'creator']
-        });
-        return res.status(201).json(tag);
-      }
-      
-      // For complex tag creation, use the full controller
-      return tagsController.createTag(req, res);
-    } catch (error) {
-      console.error("Error creating tag:", error);
-      res.status(500).json({ message: "Failed to create tag" });
-    }
-  });
+  // Note: POST /api/tags endpoint removed - we no longer create new tags
+  // Unmapped AI-discovered tags are added to the Creative Notes field instead
 
   // Client dashboard endpoint
   app.get("/api/client/dashboard", authController.requireAuth, async (req, res) => {
