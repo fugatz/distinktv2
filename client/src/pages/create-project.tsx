@@ -603,6 +603,14 @@ const CreateProjectPage: React.FC = () => {
     });
 
     if (extractedData && !isLoadingTags && allTags.length > 0) {
+      console.log("🔍 TAG DEBUG - ExtractedData in useEffect:", {
+        extractedData: extractedData,
+        mapped_tags: extractedData.mapped_tags,
+        canonicalTags: extractedData.canonicalTags,
+        dataType: typeof extractedData,
+        dataKeys: Object.keys(extractedData)
+      });
+      
       const extractedTags = extractedData.mapped_tags || extractedData.canonicalTags || [];
       
       console.log("🔍 TAG DEBUG - Extracted tags found:", {
