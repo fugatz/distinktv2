@@ -302,7 +302,7 @@ Respond with valid JSON only — no markdown, no prose, no comments.`;
       messages: [{ role: "user", content: prompt }],
       response_format: { type: "json_object" },
       temperature: 1, // GPT-5 only supports default temperature
-      max_completion_tokens: 1200,
+      max_completion_tokens: 2500,
     });
 
     // Use GPT-5 validation with production-ready error handling

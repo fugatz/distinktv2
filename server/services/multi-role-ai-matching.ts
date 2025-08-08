@@ -687,7 +687,7 @@ async function generateEnhancedCreativeMatches<T>(
         { role: "user", content: userPrompt }
       ],
       temperature: 1, // GPT-5 only supports default temperature
-      max_completion_tokens: 1200,
+      max_completion_tokens: 2500,
       response_format: { type: "json_object" }
     });
 

@@ -237,7 +237,7 @@ export async function generateCreatorMatches(
         ],
         response_format: { type: "json_object" },
         temperature: 1,
-        max_completion_tokens: 1200,
+        max_completion_tokens: 2500,
       })
     );
 
