@@ -168,11 +168,11 @@ const ProjectDetailsPage: React.FC = () => {
                     className="w-24 h-24 object-cover rounded-lg border"
                   />
                 ) : (
-                  <Avatar className="w-24 h-24 rounded-lg">
-                    <AvatarFallback className="rounded-lg bg-gradient-to-br from-primary/20 to-primary/5 text-xl font-semibold">
+                  <div className="w-24 h-24 rounded-lg bg-gradient-to-br from-blue-100 to-blue-50 border-2 border-blue-200 flex items-center justify-center">
+                    <span className="text-xl font-bold text-blue-800">
                       {getInitials(project.title)}
-                    </AvatarFallback>
-                  </Avatar>
+                    </span>
+                  </div>
                 )}
               </div>
               
