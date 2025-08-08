@@ -5,6 +5,7 @@ import fs from 'fs';
 import { v4 as uuidv4 } from 'uuid';
 import { storage } from '../storage';
 import { DocumentType, documentTypes, insertProjectDocumentSchema } from '@shared/schema';
+import { generateThumbnails } from '../services/brief/assetWorker';
 
 // Create uploads directory if it doesn't exist
 const uploadsDir = path.join(process.cwd(), 'uploads');
@@ -212,6 +213,31 @@ export const uploadProjectDocument = async (req: Request, res: Response) => {
       requestFileSize: req.file.size,
       requestMimeType: req.file.mimetype
     });
+
+    // Generate thumbnails for PDF documents and update project thumbnail
+    if (req.file.mimetype === 'application/pdf' && documentType === 'creative_deck') {
+      try {
+        console.log('🎨 Generating thumbnails for uploaded creative deck:', req.file.originalname);
+        
+        const thumbnailResult = await generateThumbnails({
+          filePath: req.file.path,
+          fileName: req.file.originalname,
+          outputDir: path.resolve(process.cwd(), 'public/uploads')
+        });
+
+        console.log('✅ Thumbnails generated:', thumbnailResult.thumbnailImageUrl);
+
+        // Update the project with the generated thumbnail
+        await storage.updateProject(parseInt(projectId), {
+          thumbnailImageUrl: thumbnailResult.thumbnailImageUrl
+        });
+
+        console.log('✅ Project thumbnail updated for project:', projectId);
+      } catch (error) {
+        console.warn('⚠️ Thumbnail generation failed, continuing without:', error instanceof Error ? error.message : 'Unknown error');
+        // Don't fail the whole upload if thumbnail generation fails
+      }
+    }
 
     res.status(201).json(document);
   } catch (error) {
