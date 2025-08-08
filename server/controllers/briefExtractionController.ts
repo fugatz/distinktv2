@@ -1,6 +1,9 @@
 import { Request, Response } from "express";
 import { storage } from "../storage";
 import { openai } from "../utils/openaiClient";
+import { buildBriefIntel, buildTagMapping } from '../services/brief/extraction';
+import { generateThumbnails } from '../services/brief/assetWorker';
+import type { Tag } from '../services/brief/types';
 
 // Extract the utility function from routes
 const sendError = (res: any, statusCode: number, message: string, details?: any) => {
