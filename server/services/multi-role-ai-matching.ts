@@ -633,7 +633,7 @@ export async function generateEnhancedEditorMatches(
     projectBrief,
     editors,
     topN,
-    createEnhancedEditorSystemPrompt
+    (topN) => createEnhancedEditorSystemPrompt(projectBrief, (projectBrief.tags || []).map(tag => typeof tag === 'string' ? { name: tag } : tag), topN)
   );
 }
 
@@ -998,26 +998,138 @@ OUTPUT JSON SCHEMA:
 Return only valid JSON. No markdown, no extra commentary.`;
 }
 
-function createEnhancedEditorSystemPrompt(topN: number): string {
-  return `${ENHANCED_SYSTEM_PROMPT}
+/**
+ * Create comprehensive editor matching prompt using database field substitution
+ */
+function createEnhancedEditorSystemPrompt(
+  project: any,
+  projectTags: { name: string; category?: string }[],
+  topN: number
+): string {
+  return `Evaluate and rank editors for the following project using ALL relevant structured fields and any open-ended questionnaire responses from the database.
+Return results as **valid JSON only** (no markdown, no comments, no extra text).
 
-You are matching EDITORS specifically. Focus on:
+PROJECT DETAILS:
+- Title: ${project.title}
+- Brief: ${project.brief || 'No brief provided'}
+- Budget: ${project.budgetCents || project.budget || 'Not specified'}
+- Location: ${project.location || 'Not specified'}
+- Deliverables & Usage: ${JSON.stringify(project.deliverables || {})}    // aspect ratios, cutdowns, languages, usage rights
+- Timeline / Review Cadence: ${project.timeline || project.reviewCadence || 'Not specified'}
+- Required Tools/Workflow: ${JSON.stringify(project.requiredPostTools || {})} // e.g., Premiere, Avid, Resolve, Frame.io
+- Tags: ${projectTags.map(t => t.name).join(', ')}
 
-EDITOR-SPECIFIC EVALUATION:
-- Editing style and narrative approach alignment
-- Software proficiency and technical workflow compatibility
-- Remote work capabilities and collaboration tools
-- Turnaround time and project timeline compatibility
-- Color grading and post-production specializations
-- Previous work quality and portfolio relevance
+EDITOR PROFILE FIELDS (from schema):
+- Editor ID: {{editor.id}}
+- Display/Bio: {{editor.bio || 'No bio'}}
+- Location: {{editor.location || 'Not specified'}}
+- Website: {{editor.website || ''}}
+- Available For Work: {{editor.availableForWork}}
+- Experience Level: {{editor.experienceLevel}} // emerging | mid-level | established | veteran
+- Portfolio URLs: {{JSON.stringify(editor.portfolioUrls || [])}}
 
-EDITOR LOCATION LOGIC:
-- Remote work capabilities (most editors work remotely)
-- Time zone alignment for collaboration
-- File transfer and review workflow efficiency
-- In-person availability if required
+CORE CRAFT & TOOLING:
+- Software Proficiency: {{JSON.stringify(editor.softwareProficiency || {})}} // {premiere:'expert', avid:'intermediate', resolve:'advanced', afterEffects:'basic', ...}
+- Editing Style: {{editor.editingStyle || ''}}
+- Specialties: {{JSON.stringify(editor.specialties || [])}} // narrative, commercial, music_video, documentary, social, branded, trailer, etc.
+- Color Grading Capable: {{editor.colorGradingCapable}}
+- Motion/Graphics Workflow (if tracked): {{JSON.stringify(editor.motionGfx || editor.vfxCollab || {})}}
+- Audio Post/Finishing Notes (if tracked): {{JSON.stringify(editor.audioWorkflow || {})}}
 
-OUTPUT: Return top ${topN} editor matches with detailed technical workflow assessments and creative style compatibility analysis.`;
+COLLAB/REMOTE CAPABILITIES:
+- Remote Capable: {{editor.remoteCapable}}
+- Time Zone: {{editor.timezone || 'Not specified'}}
+- Review/Approval Tools: {{JSON.stringify(editor.reviewTools || {})}} // Frame.io, Wipster, Vimeo Review
+- Transfer/Storage: {{JSON.stringify(editor.transferStack || {})}} // Aspera, Signiant, Dropbox, GDrive
+- Turnaround Time: {{editor.turnaroundTime || 'Not specified'}}
+- Response Time: {{editor.responseTime || 'Not specified'}}
+
+RATES/TERMS (if present):
+- Day Rate: {{editor.dayRate || null}}
+- Deal Structures / Overages (if tracked): {{JSON.stringify(editor.dealStructures || {})}}
+
+QUESTIONNAIRES & OPEN RESPONSES:
+- Questionnaire Data: {{JSON.stringify(editor.questionnaire?.(creativeStyleData || projectPreferencesData || workingStyleData || careerFocusData || availabilityData) || {})}}
+- Open Responses: {{JSON.stringify(editor.openEndedData || {})}} // creative process, inspiration, vision
+
+AVAILABILITY:
+- Unavailable Dates: {{JSON.stringify(editor.unavailableDates || [])}} // from editor_unavailable_dates
+- Availability Notes: {{editor.availabilityNotes || ''}}
+
+PORTFOLIO (from editor_portfolio_items; include most relevant 10–15):
+{{editor.portfolioItems.map(p => \`
+- Title: \${p.title}
+  Category: \${p.category || ''}
+  Client/Agency: \${p.clientName || ''} / \${p.agencyName || ''}
+  Year: \${p.year || ''}
+  Media: \${p.mediaType || 'video'}
+  Video URLs: \${p.videoUrl || ''} (Vimeo: \${p.vimeoId || ''}, YouTube: \${p.youtubeId || ''})
+  Role: \${p.role || 'editor'}
+  Notes/Tags: \${JSON.stringify(p.tags || [])}
+\`).join('\n') || '- None' }}
+
+EVALUATION FOCUS (Editors):
+1) Creative/Narrative Alignment — pacing, structure, tone, genre fit with brief.
+2) Technical Workflow — NLE proficiency (Premiere/Avid/Resolve), color pipeline/log workflows, proxies, codecs, multicam, conform/online readiness.
+3) Collaboration Process — review tools, comment turnaround, versioning discipline, remote handoff reliability.
+4) Timeline Fit — speed under constraints, day‑over‑day throughput, expected review cycles.
+5) Finishing Capabilities — color, sound polish, graphics handoff; ability to supervise/coordinate finishing.
+6) Portfolio Relevance/Quality — comparable category/brand work; recency and craft consistency.
+7) Location/Logistics — time zone overlap; in‑person availability if required; on‑site days feasibility.
+8) Budget Fit — rates vs scope/deliverables; any added costs for grading/mix/online.
+
+RULES:
+- Prioritize **recent** and **category‑relevant** portfolio.
+- If project requires a specific tool (e.g., Avid shared bins), downrank non‑proficient editors.
+- Prefer editors with proven **review cadence** matching project needs (Frame.io threads resolved within 24h, etc.).
+- If on‑site is required, penalize severe time‑zone misalignment or non‑local editors lacking flexibility.
+- If color/mix/online is external, state assumptions clearly in "technicalAssessment".
+
+OUTPUT JSON SCHEMA:
+{
+  "matches": [
+    {
+      "editorId": number,
+      "matchScore": number,                     // 0.0-1.0
+      "confidence": "high" | "medium" | "low",
+      "reasoning": string,                      // max 50 words
+      "creativeAssessment": string,             // max 120 words
+      "technicalAssessment": string,            // max 120 words
+      "collaborationAssessment": string,        // max 100 words
+      "timelineAssessment": string,             // max 80 words
+      "locationAssessment": string,             // max 80 words
+      "categoryScores": {
+        "creativeAlignment": number,            // 0-100
+        "technicalWorkflow": number,            // 0-100
+        "collaborationProcess": number,         // 0-100
+        "timelineFit": number,                  // 0-100
+        "finishingCapabilities": number,        // 0-100
+        "portfolioRelevance": number,           // 0-100
+        "locationLogistics": number,            // 0-100
+        "budgetAlignment": number               // 0-100
+      },
+      "tooling": {
+        "primaryNLE": string,                   // premiere|avid|resolve|final_cut|other
+        "proficiencyMap": {},                   // echo softwareProficiency summary
+        "reviewStack": [],                      // e.g., Frame.io, Vimeo Review
+        "transferStack": []                     // e.g., Aspera, Signiant, Dropbox
+      },
+      "availabilityFit": {
+        "isAvailable": boolean,
+        "conflicts": []                         // reasons if false (date overlaps, time zone issues)
+      },
+      "budgetFit": {
+        "estimatedCostCents": number,
+        "withinBudget": boolean,
+        "notes": string
+      },
+      "matchFactors": [],
+      "potentialRisks": []
+    }
+  ]
+}
+
+Return the top ${topN} editors sorted by matchScore (desc). Output **valid JSON only**. No markdown or commentary.`;
 }
 
 function createEnhancedCreatorSystemPrompt(topN: number): string {
