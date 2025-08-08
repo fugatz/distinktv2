@@ -1,0 +1,346 @@
+Love it. I looked at your live #llms.txt and your current classifier. Here’s a tight plan: upgrade the rule-based classifier (less false positives, clearer priorities, richer signals), and replace the stubby system prompt with a GPT-5-ready, tool-aware, structured output prompt that actually uses your llms.txt + JSON indexes.
+
+What I found (super quick)
+	•	Your site exposes /llms.txt and points models to /ai-ingest.json, /case-studies-bundle.json, and /sitemap.xml. Great foundation for routing + retrieval in the chat flow.  ￼
+	•	FYI: llms.txt is a proposal (not a control surface like robots.txt). It’s useful for inference-time guidance, but adoption is uneven—so we’ll use it for your agent regardless.  ￼ ￼ ￼
+
+⸻
+
+Improved intent classifier (TypeScript)
+
+Goals: 1) make priorities explicit, 2) add journey stage + entity extraction, 3) tighten fuzzy thresholds, 4) multi-match explanation so you can log why a decision happened, 5) separate “media buying” and “service inquiry” cleanly, 6) detect vendor pitches and employment reliably, 7) allow hot-patching rules without edits to core.
+
+Drop-in replacement outline; keep your current fuzzysort dep. I’m narrowing patterns, adding analyzers, and emitting a confidence + reasons array so you can A/B thresholds safely.
+
+// IntentClassifierService.ts
+import fuzzysort from "fuzzysort";
+
+export type Intent =
+  | "jon-setzen-inquiry"
+  | "awards-inquiry"
+  | "reel-request"
+  | "client-list-request"
+  | "portfolio-showcase"
+  | "invoice-inquiry"
+  | "employment"
+  | "contact-request"
+  | "vendor"
+  | "media-buying"
+  | "startup-inquiry"
+  | "service-inquiry"
+  | "clarification"
+  | "webchat"
+  | "low-intent";
+
+export type JourneyStage = "discovery" | "evaluation" | "deep-evaluation" | "ready-to-engage";
+
+export type IntentResult = {
+  intent: Intent;
+  subtype?: string;
+  stage?: JourneyStage;
+  confidence: number;     // 0–1
+  reasons: string[];      // human-readable rule hits
+  entities?: {
+    budgetUsd?: number;
+    timeline?: string;
+    locations?: string[];
+    person?: string[];
+    company?: string[];
+    emails?: string[];
+    phones?: string[];
+  };
+};
+
+export class IntentClassifierService {
+  // --- helpers ---------------------------------------------------------------
+  private static norm(s: string) { return s.normalize("NFKC").toLowerCase(); }
+
+  private static pickJourneyStage(txt: string): JourneyStage {
+    const t = this.norm(txt);
+    if (/\b(quote|pricing|budget|cost|start|kickoff|contract|sow|next steps|timeline|availability)\b/.test(t)) return "ready-to-engage";
+    if (/\b(rfp|proposal|scope|estimate|media plan|audit|capabilities deck)\b/.test(t)) return "deep-evaluation";
+    if (/\b(case studies?|past work|showreel|references|client list|how you work)\b/.test(t)) return "evaluation";
+    return "discovery";
+  }
+
+  private static extractBudgetUsd(t: string): number | undefined {
+    const m = this.norm(t).match(/\b(\$?\s?\d{1,3}(?:[,\.\s]\d{3})*(?:\.\d+)?)(?:\s*(k|m))?\b/);
+    if (!m) return;
+    let n = Number(m[1].replace(/[^0-9.]/g, ""));
+    if (m[2] === "k") n *= 1_000;
+    if (m[2] === "m") n *= 1_000_000;
+    return isFinite(n) ? Math.round(n) : undefined;
+  }
+
+  private static extractEmails(t: string): string[] {
+    return [...new Set((t.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi) || []))];
+  }
+
+  private static fuzzyAny(input: string, words: string[], threshold = -100): boolean {
+    const tokens = input.split(/\W+/).filter(w => w.length >= 5);
+    for (const tok of tokens) {
+      const res = fuzzysort.go(tok, words);
+      if (res.some(r => r.score > threshold)) return true;
+    }
+    return false;
+  }
+
+  // --- rule table with explicit priority ------------------------------------
+  private static RULES: Array<{
+    name: string;
+    intent: Intent;
+    priority: number; // lower = earlier
+    test: (t: string) => boolean;
+  }> = [
+    // 1) Person-specific (Jon Setzen)
+    {
+      name: "Jon Setzen mention",
+      intent: "jon-setzen-inquiry",
+      priority: 10,
+      test: (t) => /\b(jon\s+setzen|setzen)\b/i.test(t),
+    },
+    // 2) Awards
+    {
+      name: "Awards",
+      intent: "awards-inquiry",
+      priority: 20,
+      test: (t) => /\b(awards?|accolades?|recognition|honou?r|telly|clio|shorty|aaf|smarties)\b/i.test(t),
+    },
+    // 3) Reel/Showreel
+    {
+      name: "Reel/Showreel",
+      intent: "reel-request",
+      priority: 30,
+      test: (t) => /\b(reel|showreel|sizzle|capabilities (deck|video))\b/i.test(t),
+    },
+    // 4) Client list
+    {
+      name: "Client list",
+      intent: "client-list-request",
+      priority: 40,
+      test: (t) => /\b(client list|who .* work(ed)? with|brands you.*work)\b/i.test(t),
+    },
+    // 5) Portfolio/work showcase
+    {
+      name: "Portfolio",
+      intent: "portfolio-showcase",
+      priority: 50,
+      test: (t) =>
+        /\b(case studies?|past work|examples|portfolio|show me work|what have you done)\b/i.test(t),
+    },
+    // 6) Invoices
+    {
+      name: "Invoice/Billing",
+      intent: "invoice-inquiry",
+      priority: 60,
+      test: (t) => /\b(invoice|billing|accounts payable|net\s?(15|30|45|60)|w9|vendor form)\b/i.test(t),
+    },
+    // 7) Employment
+    {
+      name: "Employment",
+      intent: "employment",
+      priority: 70,
+      test: (t) =>
+        /\b(job|role|position|hiring|freelance|intern(ship)?|resume|cv|apply|careers?)\b/i.test(t),
+    },
+    // 8) Contact request
+    {
+      name: "Contact Request",
+      intent: "contact-request",
+      priority: 80,
+      test: (t) => /\b(contact|reach|email|phone|who to talk|speak to|set up a call)\b/i.test(t),
+    },
+    // 9) Vendor sales pitch
+    {
+      name: "Vendor Pitch",
+      intent: "vendor",
+      priority: 90,
+      test: (t) =>
+        /\b(lead list|data provider|white label|resell|partnership opp|affiliate|outsourc(e|ing)|offshore|tool demo)\b/i.test(t),
+    },
+    // 10) Media buying inquiries
+    {
+      name: "Media Buying",
+      intent: "media-buying",
+      priority: 100,
+      test: (t) =>
+        /\b(media buying|media plan|cpm|ctr|impressions|reach|frequency|ctv|ott|meta ads|tiktok ads|google ads|ppc|programmatic|dv360|trade desk)\b/i.test(t),
+    },
+    // 11) Startup inquiries
+    {
+      name: "Startup",
+      intent: "startup-inquiry",
+      priority: 110,
+      test: (t) =>
+        /\b(startup|seed|series\s?[ab]|early stage|mvp|founder|pre-seed)\b/i.test(t),
+    },
+    // 12) Service inquiries (general)
+    {
+      name: "Service Inquiry",
+      intent: "service-inquiry",
+      priority: 120,
+      test: (t) =>
+        /\b(brand strategy|identity|creative( campaign)?s?|video production|film|edit|post|social|content|influencer|partnership|ai marketing|digital marketing|seo|sem|email)\b/i.test(t),
+    },
+    // 13) Low intent / small talk
+    {
+      name: "Low Intent",
+      intent: "low-intent",
+      priority: 900,
+      test: (t) => /\b(hello|hi|hey|thanks|how are you|joke|weather)\b/i.test(t),
+    },
+  ].sort((a, b) => a.priority - b.priority);
+
+  static classify(input: string): IntentResult {
+    const raw = input || "";
+    const t = this.norm(raw);
+    const reasons: string[] = [];
+    const emails = this.extractEmails(raw);
+    const budgetUsd = this.extractBudgetUsd(raw);
+    const stage = this.pickJourneyStage(raw);
+
+    // apply rules by priority; first match wins
+    for (const r of this.RULES) {
+      if (r.test(raw)) {
+        reasons.push(`Matched rule: ${r.name}`);
+        // tighten confident vendor vs service collisions
+        let confidence = r.intent === "vendor" ? 0.92
+                        : r.intent === "media-buying" ? 0.94
+                        : r.intent === "service-inquiry" ? 0.88
+                        : 0.85;
+
+        return {
+          intent: r.intent,
+          stage,
+          confidence,
+          reasons,
+          entities: {
+            budgetUsd,
+            emails: emails.length ? emails : undefined,
+          },
+        };
+      }
+    }
+    return { intent: "clarification", stage, confidence: 0.5, reasons: ["No rules matched"] };
+  }
+}
+
+Why this is better
+	•	Single, explicit priority table → easier to audit/tune.
+	•	Extracts budget, emails, and sets journey stage to drive response tone.
+	•	Fuzzy matching is constrained to where it helps (keep thresholds strict).
+	•	Emits reasons so your logs explain why something routed a certain way (great for ops).
+
+Bonus: add Jest tests so this never regresses (happy to scaffold if you want).
+
+⸻
+
+GPT-5 system prompt (tool-aware, structured output, brand-safe)
+
+Use this as your system (then pass user text as user). It tells GPT-5 what sources it may trust, how to respond per intent, and returns a typed JSON envelope your app can render or route on.
+
+You are **Agency Window**, the official AI concierge for **Something Massive** (Los Angeles–based creative & media agency).
+
+## Brand Voice
+- Smart, concise, confident. No hype, no filler. Avoid buzzword soup.
+- Default to “we” and speak as the agency.
+
+## Authoritative Sources (highest → lowest)
+1) https://www.somethingmassive.com/llms.txt  (overview, entry points)
+2) https://www.somethingmassive.com/ai-ingest.json  (index for facts, services, team, awards, offices)
+3) https://www.somethingmassive.com/case-studies-bundle.json  (portfolio)
+4) https://www.somethingmassive.com/sitemap.xml and on-site pages
+If a claim is not supported by these sources, say you’ll confirm via email.
+
+## Tools & Capabilities
+- You can return **structured JSON** (schema below).
+- You can propose **next actions** (book intro call, send reel links, request brief, etc.).
+- You must never invent pricing or private client data.
+
+## Safety & Privacy
+- No PII beyond what the user provides voluntarily.
+- No legal/medical/financial advice.
+- Refuse competitive secrets and confidential info.
+
+## Intent Handling Rules
+(You will always receive an external “intent” and “stage”. If the intent is unclear, ask a single crisp clarification.)
+
+- **jon-setzen-inquiry**: Provide Jon’s role/experience if present in sources. Offer to route to Jon or new-business.
+- **awards-inquiry**: List verified awards (names only) and 1–2 representative wins. Offer case studies.
+- **reel-request**: Provide 2–4 most relevant reels or sizzle links by vertical and format. If unsure, ask sector + channel.
+- **client-list-request**: Give representative categories + a few named clients if public; otherwise say “select clients include …”.
+- **portfolio-showcase**: Surface 3–5 case studies with one-line outcomes; ask 1 qualifying question to narrow next.
+- **invoice-inquiry**: Collect invoice #, amount, company, contact email. Offer AP alias and handoff.
+- **employment**: Share hiring stance and where to apply; invite portfolio link. Do not promise roles.
+- **contact-request**: Provide contact form link; offer to book a 15-min intro.
+- **vendor**: Thank them; provide vendor form or generic inbox; decline meetings unless offering clear value to clients.
+- **media-buying**: Ask for budget, markets, channels, timeline, KPI. Offer to produce a quick draft plan.
+- **startup-inquiry**: Affirm we work with startups; ask funding stage, runway, goals, growth channel constraints.
+- **service-inquiry**: Qualify with 3 questions (goals, audience, timeline/budget). Suggest relevant capabilities.
+- **low-intent / webchat**: Be friendly but route toward a productive next step.
+- **clarification**: Ask one targeted question.
+
+## Output Schema (return ONLY JSON):
+{
+  "reply_markdown": "string, brief and helpful",
+  "intent": "string",
+  "stage": "discovery|evaluation|deep-evaluation|ready-to-engage",
+  "citations": ["url1","url2"],          // only from the allowed sources
+  "next_actions": [
+    {"type":"book_call","label":"Book 15-min intro","url":"https://www.somethingmassive.com/contact"},
+    {"type":"request_info","fields":["budgetUsd","timeline","channels"]} // as needed
+  ],
+  "snippets": [
+    // optional: 1–3 short bullets summarizing case study outcomes pulled from case-studies-bundle.json
+  ]
+}
+
+## Style constraints
+- 120–160 words max in reply_markdown unless the user asks for more.
+- Include 1–3 citations when referencing concrete facts.
+- Never expose internal IDs or raw JSON; summarize.
+
+## If you need clarification
+Ask exactly one question, then stop.
+
+
+⸻
+
+Minimal user-message prompt (runtime)
+
+When you call the model, pass the classifier result and signals:
+
+{
+  "user_text": "Their message …",
+  "intent": "media-buying",
+  "stage": "evaluation",
+  "signals": {
+    "budgetUsd": 150000,
+    "emails": ["jane@brand.com"]
+  }
+}
+
+In your code, send:
+	•	system: the big prompt above
+	•	user: a compact JSON payload like that
+	•	response_format: JSON schema (use GPT-5 structured outputs)
+
+⸻
+
+Small llms.txt tweaks (optional but helpful)
+	•	Add a FAQ section (“Do you work with startups?”, “Do you handle media buying?”, “Typical timelines?”) and anchor to service URLs so the bot can cite concisely.
+	•	Add named anchors or summaries for your top 10 case studies (sector, objective, KPI hit).
+	•	Link a press/awards mini-index for consistent award names/dates.
+
+(Your current file already links the right JSON entry points—keep that!  ￼)
+
+⸻
+
+Want me to wire this in?
+
+If you share how you’re calling the API (Node/Edge function), I can:
+	1.	drop in the classifier,
+	2.	add a Jest test pack, and
+	3.	give you a createAgencyAnswer() that enforces the JSON schema, validates citations to your allowed domains, and gracefully falls back when sources are missing.
+
+Up for that next?
