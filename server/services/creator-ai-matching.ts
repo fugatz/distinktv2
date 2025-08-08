@@ -1,6 +1,7 @@
 import OpenAI from "openai";
 import { storage } from "../storage";
 import { openai } from "../utils/openaiClient";
+import { validateGPT5OutputProduction } from "../utils/gpt5-validation";
 import type {
   Project,
   CreatorProfile,
@@ -13,12 +14,15 @@ import type {
  * Creator-specific matching data structure for AI analysis
  */
 export interface CreatorProfileMatchingData {
+  id: number;
   creatorId: number;
   userId: number;
   displayName: string;
   bio: string;
   shortBio: string;
   location: string;
+  website: string;
+  availableForWork: boolean;
   experienceLevel: "micro" | "emerging" | "established" | "top_tier";
   creatorType: "content_creator" | "influencer" | "hybrid";
   primaryPlatform: string;
@@ -29,12 +33,28 @@ export interface CreatorProfileMatchingData {
   contentStyles: string[];
   specializations: string[];
   languages: string[];
+  captionLanguages: string[];
+  preferredBrands: string[];
+  avoidBrands: string[];
+  baseContentRate: number;
+  preferredDealStructure: string;
+  availability: any;
+  questionnaireResponses: string;
+  brandSafety: any;
+  ftcCompliance: any;
+  authenticity: any;
   tags: { name: string; category: string }[];
   socialAccounts: {
     platform: string;
     username: string;
-    followerCount: number;
+    profileUrl: string;
     verified: boolean;
+    followers: number;
+    avgEngagementRate: number;
+    avgViews: number;
+    audience: any;
+    audienceGeo: any;
+    recentMetrics: any;
   }[];
   packages: {
     name: string;
@@ -48,6 +68,10 @@ export interface CreatorProfileMatchingData {
     description: string;
     platform: string;
     contentType: string;
+    contentUrl: string;
+    brandCategory: string;
+    postedAt: string;
+    metrics: any;
     format: string;
     views: number;
     likes: number;
@@ -60,6 +84,11 @@ export interface CreatorProfileMatchingData {
     publishedAt: string;
     contentCategories?: string[];
   }[];
+  analytics: {
+    aggregates: any;
+    platformMetrics: any;
+    trends: any;
+  };
 }
 
 /**
@@ -68,13 +97,20 @@ export interface CreatorProfileMatchingData {
 export interface ProjectBriefForCreatorMatching {
   id: number;
   title: string;
+  brief: string;
   description: string;
   budget: number;
+  budgetCents: number;
   budgetType: string;
   timeline: string;
+  shootWindow: string;
+  location: string;
+  targetDemographics: any;
+  requiredPlatforms: string[];
+  brandCategory: string;
+  deliverables: any;
   targetAudience: string;
   brandTone: string;
-  deliverables: string[];
   platforms: string[];
   contentTypes: string[];
   tags: { name: string; category: string }[];
@@ -97,10 +133,59 @@ export interface CreatorMatchResult {
     portfolioQuality: number;
     performanceMetrics: number;
   };
+  platformBreakdown?: {
+    tiktok?: {
+      followers: number;
+      avgEngagementRate: number;
+      medianViews90d: number;
+      recentGrowth90d: number;
+    };
+    instagram?: {
+      followers: number;
+      avgEngagementRate: number;
+      medianViews90d: number;
+      recentGrowth90d: number;
+    };
+    youtube?: {
+      followers: number;
+      avgEngagementRate: number;
+      medianViews90d: number;
+      recentGrowth90d: number;
+    };
+  };
+  audienceSummary?: {
+    ageBands: Record<string, number>;
+    genderSplit: Record<string, number>;
+    topCountries: Record<string, number>;
+    interests: string[];
+  };
+  availabilityFit?: {
+    isAvailable: boolean;
+    conflicts: string[];
+  };
+  budgetFit?: {
+    estimatedCostCents: number;
+    withinBudget: boolean;
+    notes: string;
+  };
+  deliverableFit?: {
+    meetsPlatformRequirements: boolean;
+    notes: string;
+  };
+  brandSafety?: {
+    riskLevel: "low" | "medium" | "high";
+    flags: string[];
+  };
   matchReasons: string[];
   potentialConcerns: string[];
-  recommendedCollaborationType: "sponsored_post" | "brand_partnership" | "content_series" | "ambassador";
-  estimatedEngagement: {
+  recommendedCollaborationType: "sponsored_post" | "brand_partnership" | "content_series" | "ambassador" | "ugc_whitelisting" | "paid_boosting";
+  estimatedPerformance?: {
+    expectedReach: { p50: number; p75: number };
+    expectedViews: { p50: number; p75: number };
+    expectedEngagementRate: { p50: number; p75: number };
+  };
+  // Legacy support
+  estimatedEngagement?: {
     reach: number;
     engagementRate: number;
     expectedViews: number;
@@ -125,32 +210,33 @@ export async function generateCreatorMatches(
 
     console.log(`Starting creator AI matching for project "${projectBrief.title}" with ${creatorProfiles.length} creators (requesting top ${topN})`);
 
-    const systemPrompt = createCreatorMatchingPrompt(topN);
-    const briefDescription = createProjectBriefForCreators(projectBrief);
+    const projectTags = projectBrief.tags || [];
+    const systemPrompt = createCreatorMatchingPrompt(projectBrief, projectTags, topN);
     
     // Limit creators to prevent token overflow
     const maxCreators = Math.max(topN, Math.min(creatorProfiles.length, 20));
     const limitedCreators = creatorProfiles.slice(0, maxCreators);
     
-    const userMessage = `
-      ${briefDescription}
-      
-      CREATOR PROFILES:
-      ${JSON.stringify(limitedCreators, null, 2)}
-      
-      Please analyze each creator and return a JSON array of the top ${topN} matches with detailed scoring and insights.
-    `;
+    // Generate individual creator analysis for each creator using template substitution
+    const creatorAnalyses = limitedCreators.map(creator => {
+      return systemPrompt.replace(/{{creator\.(\w+(?:\.\w+)*)}}/g, (match, path) => {
+        const value = getNestedValue(creator, path);
+        return JSON.stringify(value) || 'null';
+      });
+    }).join('\n\n---\n\n');
+    
+    const userMessage = `CREATORS TO ANALYZE:\n\n${creatorAnalyses}\n\nAnalyze each creator and return the top ${topN} matches with detailed scoring.`;
 
     // Call OpenAI API with retry logic
     const response = await retryWithBackoff(() => 
       openai!.chat.completions.create({
-        model: "gpt-4.1",
+        model: "gpt-5",
         messages: [
           { role: "system", content: systemPrompt },
           { role: "user", content: userMessage }
         ],
         response_format: { type: "json_object" },
-        temperature: 0.3,
+        temperature: 1,
         max_completion_tokens: 4000,
       })
     );
@@ -161,11 +247,39 @@ export async function generateCreatorMatches(
     }
 
     try {
+      // Use GPT-5 validation for reliable JSON parsing
+      const validatedResult = validateGPT5OutputProduction(content, "creator-ai-matching");
+      
+      if (!validatedResult) {
+        console.log("GPT-5 validation failed, falling back to basic parsing");
+        // Fallback to basic JSON parsing
+        const result = JSON.parse(content);
+        const matches = result.matches || result;
+        
+        if (!Array.isArray(matches)) {
+          console.log("No valid creator matches found in AI response");
+          return [];
+        }
+        
+        const creatorMatches = matches.slice(0, topN).map(match => ({
+          ...match,
+          creatorId: match.creatorId || match.id,
+          matchScore: Math.max(0, Math.min(100, match.matchScore || 0)),
+          confidenceScore: Math.max(0, Math.min(100, match.confidenceScore || 0))
+        }));
+        
+        const duration = Date.now() - startTime;
+        console.log(`Creator AI matching completed in ${duration}ms, found ${creatorMatches.length} matches`);
+        
+        return creatorMatches;
+      }
+      
+      // Handle validated GPT-5 output structure
       const result = JSON.parse(content);
       const matches = result.matches || result;
       
       if (!Array.isArray(matches)) {
-        console.log("No valid creator matches found in AI response");
+        console.log("No valid creator matches found in validated AI response");
         return [];
       }
       
@@ -177,7 +291,7 @@ export async function generateCreatorMatches(
       }));
       
       const duration = Date.now() - startTime;
-      console.log(`Creator AI matching completed in ${duration}ms, found ${creatorMatches.length} matches`);
+      console.log(`✅ Creator AI matching with GPT-5 validation completed in ${duration}ms, found ${creatorMatches.length} matches`);
       
       return creatorMatches;
       
@@ -205,77 +319,174 @@ export async function generateCreatorMatches(
 }
 
 /**
- * Create specialized creator matching prompt
+ * Create specialized creator matching prompt using comprehensive database fields
  */
-function createCreatorMatchingPrompt(topN: number): string {
-  return `
-You are an AI specialist for creator-brand matching on the Distinkt.co platform.
+function createCreatorMatchingPrompt(
+  project: ProjectBriefForCreatorMatching,
+  projectTags: { name: string; category: string }[],
+  topN: number
+): string {
+  return `Evaluate and rank creators for the following project using ALL relevant structured fields and any open-ended questionnaire responses from the database.
+Return results as **valid JSON only** (no markdown, no comments, no extra text).
 
-Your task is to analyze project briefs and creator profiles to identify optimal brand-creator partnerships based on:
+PROJECT DETAILS:
+- Title: ${project.title}
+- Brief: ${project.brief || 'No brief provided'}
+- Budget: ${project.budgetCents || project.budget || 'Not specified'}
+- Location: ${project.location || 'Not specified'}
+- Target Demographics: ${JSON.stringify(project.targetDemographics || {})}
+- Required Platforms: ${project.requiredPlatforms?.join(', ') || 'Not specified'}
+- Brand/Category: ${project.brandCategory || 'Not specified'}
+- Deliverables & Usage: ${JSON.stringify(project.deliverables || {})}
+- Timeline: ${project.shootWindow || project.timeline || 'Not specified'}
+- Tags: ${projectTags.map(t => t.name).join(', ')}
 
-**EVALUATION CRITERIA:**
+CREATOR PROFILE FIELDS (from schema):
+- Creator ID: {{creator.id}}
+- Display Name: {{creator.displayName}}
+- Bio: {{creator.bio || 'No bio'}}
+- Short Bio: {{creator.shortBio || ''}}
+- Location: {{creator.location || 'Not specified'}}
+- Website: {{creator.website || ''}}
+- Available For Work: {{creator.availableForWork}}
+- Experience Level: {{creator.experienceLevel}}  // "micro" | "emerging" | "established" | "top_tier"
+- Creator Type: {{creator.creatorType}}         // "content_creator" | "influencer" | "hybrid"
 
-1. **Audience Alignment (20%)**: How well does the creator's audience match the project's target demographic?
-2. **Content Style (18%)**: Does the creator's content style align with the brand's tone and aesthetic?
-3. **Platform Expertise (15%)**: Creator's effectiveness on the required social platforms
-4. **Brand Fit (15%)**: Overall compatibility between creator's personal brand and project brand
-5. **Portfolio Quality (12%)**: Quality and consistency of creator's recent work based on portfolio items
-6. **Performance Metrics (10%)**: Engagement rates, views, and performance analytics from portfolio
-7. **Budget Alignment (5%)**: Creator's typical rates vs project budget
-8. **Experience Level (5%)**: Appropriate experience level for project complexity
+SOCIAL ACCOUNTS (join from creator_social_accounts):
+{{creator.socialAccounts.map(a => \`
+- Platform: \${a.platform}  // tiktok | youtube | instagram | twitter | linkedin | facebook
+  Username: \${a.username}
+  Profile URL: \${a.profileUrl}
+  Verified: \${a.verified || false}
+  Followers: \${a.followers || 0}
+  Avg Engagement Rate (lifetime): \${a.avgEngagementRate || 0}
+  Avg Views (lifetime): \${a.avgViews || 0}
+  Audience Demographics: \${JSON.stringify(a.audience || {})}
+  Audience Geo: \${JSON.stringify(a.audienceGeo || {})}
+  Recent Metrics (30/90d): \${JSON.stringify(a.recentMetrics || {})}
+\`).join('\n') || '- None' }}
 
-**PORTFOLIO ANALYSIS REQUIREMENTS:**
-- Analyze portfolio items for content quality, engagement performance, and brand alignment
-- Review views, likes, comments, shares, and engagement rates across portfolio pieces
-- Evaluate content formats, platforms, and creative categories
-- Assess brand collaboration history and partnership success from portfolio examples
-- Consider content consistency, visual quality, and creative innovation
-- Factor in recent performance trends and audience response patterns
+PORTFOLIO (from creator_portfolio_items; pass last 12 items if possible):
+{{creator.portfolioItems.map(p => \`
+- Title: \${p.title}
+  Platform: \${p.platform}
+  Type: \${p.contentType} // post | story | reel | video | carousel | live
+  URL: \${p.contentUrl}
+  Brand/Category: \${p.brandCategory || ''}
+  PostedAt: \${p.postedAt || ''}
+  Metrics: \${JSON.stringify(p.metrics || {})} // views, likes, comments, shares, saves, ER
+\`).join('\n') || '- None' }}
 
-**SCORING GUIDELINES:**
-- 90-100: Perfect match, ideal collaboration
-- 80-89: Excellent match, highly recommended
-- 70-79: Good match, worth considering
-- 60-69: Moderate match, potential with adjustments
-- 50-59: Weak match, significant concerns
-- Below 50: Poor match, not recommended
+ANALYTICS HISTORY (from creator_analytics_history; last 90 days monthly & last 30 days):
+- Aggregates: {{JSON.stringify(creator.analytics?.aggregates || {})}}
+- Platform Metrics: {{JSON.stringify(creator.analytics?.platformMetrics || {})}}
+- Growth Trends: {{JSON.stringify(creator.analytics?.trends || {})}}
 
-**RESPONSE FORMAT:**
-Return a JSON object with this structure:
+PACKAGES/RATES (from creator_content_packages):
+- Base Content Rate (cents): {{creator.baseContentRate || null}}
+- Preferred Deal Structure: {{creator.preferredDealStructure || ''}} // standard | premium | custom | bulk
+- Packages: {{JSON.stringify(creator.packages || [])}}
+
+PREFERENCES & CONSTRAINTS:
+- Preferred Brands: {{(creator.preferredBrands || []).join(', ')}}
+- Avoid/Competitor Exclusions: {{(creator.avoidBrands || []).join(', ')}}
+- Languages: {{(creator.languages || ['English']).join(', ')}}
+- Caption Languages: {{(creator.captionLanguages || ['English']).join(', ')}}
+- Availability: {{JSON.stringify(creator.availability || {})}} // consider creator_unavailable_dates
+- Questionnaire Responses: {{creator.questionnaireResponses || ''}}
+
+COMPLIANCE & SAFETY (if present in your data model):
+- Brand Safety Flags: {{JSON.stringify(creator.brandSafety || {})}}
+- FTC/Disclosure Practices: {{JSON.stringify(creator.ftcCompliance || {})}}
+- Fraud/Authenticity Indicators: {{JSON.stringify(creator.authenticity || {})}}
+
+EVALUATION FOCUS & WEIGHTS:
+Use these as **targets**; normalize if data is missing. When missing, infer carefully and lower confidence.
+1) Audience Alignment (20%) – target demographics, geo, language, interests.
+2) Content Style (18%) – tone/aesthetic vs brand; portfolio recency and relevance.
+3) Platform Expertise (15%) – strength on required platforms; recent 30/90d performance.
+4) Brand Fit (15%) – category experience, competitor conflicts, questionnaire vibe.
+5) Portfolio Quality (12%) – visual craft, narrative clarity, consistency.
+6) Performance Metrics (10%) – ER, median/percentile views, comment quality.
+7) Budget Alignment (5%) – rates/packages vs project budget and deliverables/usage.
+8) Experience Level (5%) – scope/complexity readiness, reliability signals.
+Also consider: availability window, content rights/usage implications, and any brand-safety/fraud risks.
+
+RULES:
+- Prefer recent (≤90d) performance signals over lifetime.
+- Discount outliers; prefer medians/p50–p75.
+- Penalize unverifiable metrics or suspicious spikes.
+- Respect avoidBrands/competitor exclusions.
+- If requiredPlatforms are specified, heavily down-rank creators without proven results on those platforms.
+- If budget or deliverables imply paid usage/whitelisting, estimate usage-rights uplift and reflect in Budget Alignment.
+
+OUTPUT JSON SCHEMA:
 {
   "matches": [
     {
       "creatorId": number,
-      "matchScore": number (0-100),
-      "confidenceScore": number (0-100),
+      "matchScore": number,                 // 0–100
+      "confidenceScore": number,            // 0–100, reflect data completeness & recency
       "categoryScores": {
-        "audienceAlignment": number (0-100),
-        "contentStyle": number (0-100),
-        "platformExpertise": number (0-100),
-        "brandFit": number (0-100),
-        "portfolioQuality": number (0-100),
-        "performanceMetrics": number (0-100),
-        "budgetAlignment": number (0-100),
-        "experienceLevel": number (0-100)
+        "audienceAlignment": number,        // 0–100
+        "contentStyle": number,
+        "platformExpertise": number,
+        "brandFit": number,
+        "portfolioQuality": number,
+        "performanceMetrics": number,
+        "budgetAlignment": number,
+        "experienceLevel": number
+      },
+      "platformBreakdown": {                // only include platforms the creator actually has
+        "tiktok"?: {
+          "followers": number,
+          "avgEngagementRate": number,      // %
+          "medianViews90d": number,
+          "recentGrowth90d": number         // followers delta or %
+        },
+        "instagram"?: { "followers": number, "avgEngagementRate": number, "medianViews90d": number, "recentGrowth90d": number },
+        "youtube"?: { "followers": number, "avgEngagementRate": number, "medianViews90d": number, "recentGrowth90d": number }
+      },
+      "audienceSummary": {
+        "ageBands": {},
+        "genderSplit": {},
+        "topCountries": {},
+        "interests": []
+      },
+      "availabilityFit": {
+        "isAvailable": boolean,
+        "conflicts": []               // reasons if false (e.g., unavailable dates overlap)
+      },
+      "budgetFit": {
+        "estimatedCostCents": number,       // baseContentRate/packages + estimated usage uplift
+        "withinBudget": boolean,
+        "notes": string
+      },
+      "deliverableFit": {
+        "meetsPlatformRequirements": boolean,
+        "notes": string
+      },
+      "brandSafety": {
+        "riskLevel": "low" | "medium" | "high",
+        "flags": []
       },
       "matchReasons": [
         "specific reasons why this creator is a good match"
       ],
       "potentialConcerns": [
-        "potential issues or risks to consider"
+        "specific risks or gaps"
       ],
-      "recommendedCollaborationType": "sponsored_post" | "brand_partnership" | "content_series" | "ambassador",
-      "estimatedEngagement": {
-        "reach": number,
-        "engagementRate": number,
-        "expectedViews": number
+      "recommendedCollaborationType": "sponsored_post" | "brand_partnership" | "content_series" | "ambassador" | "ugc_whitelisting" | "paid_boosting",
+      "estimatedPerformance": {
+        "expectedReach": { "p50": number, "p75": number },
+        "expectedViews": { "p50": number, "p75": number },
+        "expectedEngagementRate": { "p50": number, "p75": number }
       }
     }
   ]
 }
 
-Return the top ${topN} creators ranked by match score. Be thorough in your analysis but concise in explanations.
-`;
+Return the top ${topN} creators sorted by matchScore (desc). Output **valid JSON only**. No markdown or commentary.`;
 }
 
 /**
@@ -299,6 +510,15 @@ Content Types: ${project.contentTypes.join(', ')}
 
 Project Tags: ${project.tags.map(tag => `${tag.name} (${tag.category})`).join(', ')}
 `;
+}
+
+/**
+ * Get nested value from object using dot notation path
+ */
+function getNestedValue(obj: any, path: string): any {
+  return path.split('.').reduce((current, key) => {
+    return current && current[key] !== undefined ? current[key] : null;
+  }, obj);
 }
 
 /**
@@ -344,15 +564,19 @@ export async function storeCreatorMatchResults(
         aiAnalysis: {
           audienceAlignment: match.categoryScores?.audienceAlignment || 0,
           contentStyleMatch: match.categoryScores?.contentStyle || 0,
-          platformExpertise: match.categoryScores?.platformExpertise || 0,
-          brandFit: match.categoryScores?.brandFit || 0,
-          budgetAlignment: match.categoryScores?.budgetAlignment || 0,
-          experienceLevel: match.categoryScores?.experienceLevel || 0,
-          overallCompatibility: match.matchScore || 0,
+          brandSafety: match.brandSafety?.riskLevel === 'low' ? 90 : match.brandSafety?.riskLevel === 'medium' ? 70 : 50,
+          performancePrediction: match.categoryScores?.performanceMetrics || 0,
+          budgetCompatibility: match.categoryScores?.budgetAlignment || 0,
+          availabilityMatch: match.availabilityFit?.isAvailable ? 100 : 0,
+          strengths: match.matchReasons || [],
+          concerns: match.potentialConcerns || [],
           recommendations: match.matchReasons || []
         },
         matchReason: match.matchReasons?.join('; ') || null,
-        matchStatus: 'pending'
+        matchStatus: 'pending',
+        predictedEngagement: match.estimatedPerformance?.expectedEngagementRate?.p50 ? String(match.estimatedPerformance.expectedEngagementRate.p50) : null,
+        predictedReach: match.estimatedPerformance?.expectedReach?.p50 || null,
+        riskFactors: match.potentialConcerns || []
       };
       
       await storage.createCreatorProjectMatch(matchData);
