@@ -1256,7 +1256,7 @@ export const creatorProjectMatches = pgTable("creator_project_matches", {
   projectId: integer("project_id").notNull().references(() => projects.id, { onDelete: "cascade" }),
   
   // Matching metadata
-  matchScore: numeric("match_score", { precision: 5, scale: 2 }).notNull(), // 0.00 to 100.00
+  matchScore: numeric("match_score").notNull(), // 0.00 to 100.00
   matchReason: text("match_reason"),
   aiAnalysis: jsonb("ai_analysis").$type<{
     audienceAlignment: number,
@@ -1288,9 +1288,26 @@ export const creatorProjectMatches = pgTable("creator_project_matches", {
   agreedRate: integer("agreed_rate"), // In cents if selected
   
   // Performance prediction
-  predictedEngagement: numeric("predicted_engagement", { precision: 5, scale: 2 }),
+  predictedEngagement: numeric("predicted_engagement"),
   predictedReach: integer("predicted_reach"),
   riskFactors: text("risk_factors").array().default([]),
+  
+  // Additional database fields to match reality
+  tier: text("tier"),
+  adminNotes: text("admin_notes"),
+  status: text("status"),
+  approvalDate: timestamp("approval_date"),
+  version: integer("version"),
+  confidence: numeric("confidence"),
+  audienceAlignment: numeric("audience_alignment"),
+  contentStyleMatch: numeric("content_style_match"),
+  brandSafety: numeric("brand_safety"),
+  performancePrediction: numeric("performance_prediction"),
+  budgetCompatibility: numeric("budget_compatibility"),
+  availabilityMatch: numeric("availability_match"),
+  strengths: text("strengths"),
+  concerns: text("concerns"),
+  recommendations: text("recommendations"),
   
   // Metadata
   matchedAt: timestamp("matched_at").defaultNow().notNull(),
@@ -1330,7 +1347,7 @@ export const directorProjectMatches = pgTable("director_project_matches", {
   projectId: integer("project_id").notNull().references(() => projects.id, { onDelete: "cascade" }),
   
   // Matching metadata  
-  matchScore: numeric("match_score", { precision: 5, scale: 2 }).notNull(), // 0.00 to 100.00
+  matchScore: numeric("match_score").notNull(), // 0.00 to 100.00
   matchReason: text("match_reason"),
   aiAnalysis: jsonb("ai_analysis").$type<{
     creative: number,
@@ -1406,7 +1423,7 @@ export const photographerProjectMatches = pgTable("photographer_project_matches"
   projectId: integer("project_id").notNull().references(() => projects.id, { onDelete: "cascade" }),
   
   // Matching metadata
-  matchScore: numeric("match_score", { precision: 5, scale: 2 }).notNull(),
+  matchScore: numeric("match_score").notNull(),
   matchReason: text("match_reason"),
   aiAnalysis: jsonb("ai_analysis").$type<{
     creative: number,
@@ -1482,7 +1499,7 @@ export const editorProjectMatches = pgTable("editor_project_matches", {
   projectId: integer("project_id").notNull().references(() => projects.id, { onDelete: "cascade" }),
   
   // Matching metadata
-  matchScore: numeric("match_score", { precision: 5, scale: 2 }).notNull(),
+  matchScore: numeric("match_score").notNull(),
   matchReason: text("match_reason"),
   aiAnalysis: jsonb("ai_analysis").$type<{
     creative: number,
@@ -2089,7 +2106,24 @@ export const availabilityChecks = pgTable("availability_checks", {
   declinedReason: text("declined_reason"),
   
   // Response tracking
-  reminderSentAt: timestamp("reminder_sent_at")
+  reminderSentAt: timestamp("reminder_sent_at"),
+  
+  // Additional fields for database compatibility  
+  workLocation: text("work_location"),
+  grossRate: numeric("gross_rate"),
+  platformCommission: numeric("platform_commission"),
+  netRate: numeric("net_rate"),
+  compatibilityScore: real("compatibility_score"),
+  matchingFactors: jsonb("matching_factors"),
+  selectedForShortlist: boolean("selected_for_shortlist"),
+  clientFeedback: text("client_feedback"),
+  finalOutcome: text("final_outcome"),
+  onesignalNotificationId: text("onesignal_notification_id"),
+  onesignalEmailId: text("onesignal_email_id"),
+  notificationSequenceStatus: text("notification_sequence_status"),
+  lastNotificationSentAt: timestamp("last_notification_sent_at"),
+  notificationOpens: integer("notification_opens"),
+  notificationClicks: integer("notification_clicks")
 });
 
 // Availability check types
