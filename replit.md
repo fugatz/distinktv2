@@ -10,8 +10,9 @@ Preferred communication style: Simple, everyday language.
 - **Tag Extraction System - 100% COMPLETE**: Comprehensive tag detection and creation system fully operational
 - **Enhanced Brief Analysis**: AI successfully extracts 10+ relevant tags from uploaded content and text
 - **Tag Pattern Matching**: Advanced detection for content types like "comedy", "dramatic", "cinematic", "action", "family", "food", "dialogue-heavy", "visual", "emotional"
-- **API Route Completion**: Added missing POST /api/tags endpoint for seamless tag creation from frontend
+- **Tag Processing Architecture Change**: Removed POST /api/tags endpoint - system now only maps AI tags to existing database tags and puts unmapped ones in Creative Notes
 - **Document Processing**: Combined email text and document content analysis instead of relying solely on PDF processing
+- **Project Thumbnail Display - COMPLETE**: Added thumbnail functionality to project detail views with elegant fallback avatars using project initials
 - **OneSignal Availability Check System - 100% Complete**: Full-featured automation system for talent availability management
 - **Enhanced Brief Extraction System**: Comprehensive PDF thumbnail generation and UI components implemented
 - **SpotBriefHelper UI Restructure - COMPLETE**: Successfully separated text input from tabbed components per user requirements
