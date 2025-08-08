@@ -5394,6 +5394,26 @@ export async function registerRoutes(app: Express): Promise<any> {
     }
   });
 
+  // Remove all tags from a project
+  app.delete('/api/projects/:id/tags', authController.requireAuth, async (req, res) => {
+    try {
+      const projectId = parseInt(req.params.id);
+      
+      if (!projectId) {
+        return sendError(res, 400, "Invalid project ID");
+      }
+
+      console.log('🗑️ Removing all tags from project:', projectId);
+
+      await storage.removeProjectTags(projectId);
+      console.log('✅ Successfully removed all tags from project:', projectId);
+      res.status(204).send();
+    } catch (error) {
+      console.error('❌ Error removing all project tags:', error);
+      sendError(res, 500, "Failed to remove all project tags");
+    }
+  });
+
   app.delete('/api/projects/:id/tags/:tagId', authController.requireAuth, async (req, res) => {
     try {
       const projectId = parseInt(req.params.id);
