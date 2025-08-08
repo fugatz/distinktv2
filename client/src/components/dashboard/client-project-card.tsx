@@ -1,9 +1,10 @@
 import { formatDate, formatCurrency } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { type Project, type ProjectStatus } from "@shared/schema";
 import { useLocation } from "wouter";
-import { CalendarIcon, MapPinIcon, DollarSignIcon, Tags } from "lucide-react";
+import { CalendarIcon, MapPinIcon, DollarSignIcon, Tags, FileText } from "lucide-react";
 
 interface ClientProjectCardProps {
   project: Project & {
@@ -76,16 +77,43 @@ export function ClientProjectCard({ project, onViewShortlist }: ClientProjectCar
     }
   };
 
+  // Helper function to get initials from project title for placeholder
+  const getProjectInitials = (title: string) => {
+    return title
+      .split(' ')
+      .map(word => word.charAt(0))
+      .slice(0, 2)
+      .join('')
+      .toUpperCase();
+  };
+
   return (
     <div className="bg-white shadow overflow-hidden rounded-lg mb-6">
       <div className="p-5">
-        <div className="flex justify-between items-center mb-3">
-          <div>
-            <h3 className="text-lg font-medium text-gray-900">{project.title}</h3>
-            <p className="text-sm text-gray-500 mt-1">
-              Created {formatDate(project.createdAt)}
-              {project.deadline && ` · Due by ${formatDate(project.deadline)}`}
-            </p>
+        <div className="flex justify-between items-start mb-3">
+          <div className="flex items-start space-x-3 flex-1">
+            {/* Project Thumbnail */}
+            <Avatar className="h-12 w-12 flex-shrink-0">
+              <AvatarImage 
+                src={project.thumbnailImageUrl} 
+                alt={`${project.title} thumbnail`} 
+              />
+              <AvatarFallback className="bg-gradient-to-br from-blue-500 to-purple-600 text-white text-sm">
+                {project.thumbnailImageUrl ? (
+                  <FileText className="h-6 w-6" />
+                ) : (
+                  getProjectInitials(project.title)
+                )}
+              </AvatarFallback>
+            </Avatar>
+            
+            <div className="flex-1 min-w-0">
+              <h3 className="text-lg font-medium text-gray-900 truncate">{project.title}</h3>
+              <p className="text-sm text-gray-500 mt-1">
+                Created {formatDate(project.createdAt)}
+                {project.deadline && ` · Due by ${formatDate(project.deadline)}`}
+              </p>
+            </div>
           </div>
           <Badge variant={getStatusBadge(project.status)}>
             {getStatusText(project.status)}

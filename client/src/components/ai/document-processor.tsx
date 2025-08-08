@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { useDropzone } from "react-dropzone";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -22,7 +22,7 @@ import {
   Trash2,
   Sparkles
 } from "lucide-react";
-import { apiRequest } from "@/lib/queryClient";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 import type { ExtractedBrief, ProjectDocument } from "@shared/schema";
 
 interface DocumentProcessorProps {
@@ -84,6 +84,13 @@ export function DocumentProcessor({ projectId, onExtractionComplete }: DocumentP
       if (onExtractionComplete) {
         onExtractionComplete(result.extractedData);
       }
+      
+      // Optimistic refresh pattern: Refetch project data after 4 seconds 
+      // to get updated thumbnails that may have been generated during extraction
+      setTimeout(() => {
+        queryClient.invalidateQueries({ queryKey: ['/api/projects'] });
+        queryClient.invalidateQueries({ queryKey: [`/api/projects/${projectId}`] });
+      }, 4000);
     },
     onError: () => {
       setProcessingStatus("failed");

@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import AnimatedTabs from '@/components/ui/animated-tabs';
 import { Badge } from '@/components/ui/badge';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { 
   FilePlus, 
   Briefcase, 
@@ -195,15 +196,42 @@ const ProjectsPage: React.FC = () => {
 };
 
 const ProjectCard: React.FC<{ project: ProjectWithRelations }> = ({ project }) => {
+  // Helper function to get initials from project title for placeholder
+  const getProjectInitials = (title: string) => {
+    return title
+      .split(' ')
+      .map(word => word.charAt(0))
+      .slice(0, 2)
+      .join('')
+      .toUpperCase();
+  };
+
   return (
     <Card>
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between">
-          <div>
-            <CardTitle className="text-xl">{project.title}</CardTitle>
-            <CardDescription className="mt-1 text-sm line-clamp-2">
-              {project.description}
-            </CardDescription>
+          <div className="flex items-start space-x-3 flex-1">
+            {/* Project Thumbnail */}
+            <Avatar className="h-14 w-14 flex-shrink-0">
+              <AvatarImage 
+                src={project.thumbnailImageUrl} 
+                alt={`${project.title} thumbnail`} 
+              />
+              <AvatarFallback className="bg-gradient-to-br from-blue-500 to-purple-600 text-white">
+                {project.thumbnailImageUrl ? (
+                  <FileText className="h-7 w-7" />
+                ) : (
+                  getProjectInitials(project.title)
+                )}
+              </AvatarFallback>
+            </Avatar>
+            
+            <div className="flex-1 min-w-0">
+              <CardTitle className="text-xl truncate">{project.title}</CardTitle>
+              <CardDescription className="mt-1 text-sm line-clamp-2">
+                {project.description}
+              </CardDescription>
+            </div>
           </div>
           <div>{renderStatusBadge(project.status)}</div>
         </div>
