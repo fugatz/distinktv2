@@ -1,150 +1,225 @@
-import express from 'express';
+import { Router } from 'express';
 import jwt from 'jsonwebtoken';
 import { db } from '../db';
-import { availabilityChecks, projects, users } from '../../shared/schema';
-import { eq, sql } from 'drizzle-orm';
+import { availabilityChecks, projects, users, directorProfiles } from '../../shared/schema';
+import { eq } from 'drizzle-orm';
 
-const router = express.Router();
+const router = Router();
 
-// GET /api/availability-response/:token - Fetch availability check data for response form
+// GET /api/availability-response/:token - Get availability check data for response form
 router.get('/:token', async (req, res) => {
   try {
     const { token } = req.params;
     
-    // Verify JWT token
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'default-secret') as {
-      availabilityCheckId: number;
-    };
-    
-    // Fetch availability check data
-    const check = await db.query.availabilityChecks.findFirst({
-      where: eq(availabilityChecks.id, decoded.availabilityCheckId),
-      with: {
-        project: true,
-        // Include related user data based on talentType or directorId
-      }
-    });
-    
-    if (!check) {
+    // Verify and decode JWT token
+    let decoded: any;
+    try {
+      decoded = jwt.verify(token, process.env.JWT_SECRET || 'default-secret');
+    } catch (error) {
+      return res.status(401).json({ 
+        error: 'Invalid or expired response link',
+        expired: true 
+      });
+    }
+
+    const availabilityCheckId = decoded.availabilityCheckId;
+
+    // Get availability check with related data
+    const checkData = await db.select()
+      .from(availabilityChecks)
+      .where(eq(availabilityChecks.id, availabilityCheckId))
+      .limit(1);
+
+    if (!checkData.length) {
       return res.status(404).json({ error: 'Availability check not found' });
     }
 
-    // Get the talent user data - for now we'll use the directorId field
-    // This will be updated to support all talent types
-    let talentUser = null;
-    if (check.directorId) {
-      // Get user from the availability check relationship
-      talentUser = await db.query.users.findFirst({
-        where: eq(users.id, check.directorId) // This assumes directorId is actually the user ID
+    const check = checkData[0];
+
+    // Check if already responded
+    if (check.interestLevel && check.interestLevel !== 'no_response') {
+      return res.status(400).json({ 
+        error: 'You have already responded to this opportunity',
+        alreadyResponded: true,
+        status: check.interestLevel
       });
     }
-    
-    // Return data for the form
-    return res.json({
+
+    // Check if expired
+    if (check.responseDeadline && new Date() > check.responseDeadline) {
+      return res.status(400).json({ 
+        error: 'This opportunity has expired',
+        expired: true 
+      });
+    }
+
+    // Get project data
+    const projectData = await db.select()
+      .from(projects)
+      .where(eq(projects.id, check.projectId))
+      .limit(1);
+
+    // Get talent data
+    const talentData = await db.select()
+      .from(directorProfiles)
+      .leftJoin(users, eq(directorProfiles.userId, users.id))
+      .where(eq(directorProfiles.id, check.directorId))
+      .limit(1);
+
+    if (!projectData.length || !talentData.length) {
+      return res.status(404).json({ error: 'Project or talent data not found' });
+    }
+
+    const project = projectData[0];
+    const talent = {
+      ...talentData[0].director_profiles,
+      user: talentData[0].users
+    };
+
+    // Format response data
+    const responseData = {
+      availabilityCheck: {
+        id: check.id,
+        status: check.status,
+        responseDeadline: check.responseDeadline
+      },
       project: {
-        title: check.project.title,
-        description: check.project.description,
-        clientName: check.project.clientName,
-        location: check.workLocation,
-        country: check.workCountry,
-        city: check.workCity,
-        shootDate: check.project.shootDate,
+        title: project.title,
+        description: project.description,
+        location: check.workLocation || project.location,
+        country: check.workCountry || project.country,
+        city: check.workCity || project.city,
+        shootDates: project.shootDate ? 
+          new Date(project.shootDate).toLocaleDateString() : 'Dates TBD',
+        clientName: project.clientName || 'Client'
       },
-      talent: talentUser,
       rates: {
-        gross: check.grossRate ? Number(check.grossRate) / 100 : null,
-        net: check.netRate ? Number(check.netRate) / 100 : null,
-        commission: check.platformCommission ? Number(check.platformCommission) / 100 : 1000, // 10%
+        gross: check.grossRate || 0,
+        net: check.netRate || 0,
+        platformCommission: check.platformCommission || 1000 // 10% in basis points
       },
-      deadline: check.responseDeadline,
-      workLocation: check.workLocation,
-      requiresWorkAuth: check.requiresWorkAuthorization,
-      message: check.message,
-    });
-    
+      requirements: {
+        requiresWorkAuthorization: check.requiresWorkAuthorization || false,
+        workCountry: check.workCountry || 'US',
+        travelRequired: check.travelRequired || false
+      },
+      talent: {
+        name: talent.user?.name || 'Talent',
+        email: talent.user?.email
+      }
+    };
+
+    res.json(responseData);
+
   } catch (error) {
-    console.error('Token verification error:', error);
-    return res.status(400).json({ error: 'Invalid or expired token' });
+    console.error('Error fetching availability check data:', error);
+    res.status(500).json({ error: 'Failed to fetch availability check data' });
   }
 });
 
-// POST /api/availability-response/:token - Handle form submission
+// POST /api/availability-response/:token - Submit availability response
 router.post('/:token', async (req, res) => {
   try {
     const { token } = req.params;
     const {
       interestedStatus,
-      availabilityNotes,
-      hasCalendarConflict,
-      conflictDates,
       locationAccepted,
-      workLocationPreference,
-      workLocationCountry,
-      workLocationCity,
-      workLocationLat,
-      workLocationLng,
-      locationNotes,
       legalEligibilityConfirmed,
-      legalCountry,
-      workPermitStatus,
-      taxStatus,
-      legalNotes,
       rateAccepted,
-      proposedDayRate,
-      proposedTotalFee,
-      rateNotes,
+      availableFrom,
+      availableTo,
+      partialAvailability,
       declineReason,
-      declineReasonDetails
+      declineReasonDetails,
+      availabilityNotes
     } = req.body;
-    
-    // Verify JWT token
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'default-secret') as {
-      availabilityCheckId: number;
+
+    // Verify and decode JWT token
+    let decoded: any;
+    try {
+      decoded = jwt.verify(token, process.env.JWT_SECRET || 'default-secret');
+    } catch (error) {
+      return res.status(401).json({ 
+        error: 'Invalid or expired response link' 
+      });
+    }
+
+    const availabilityCheckId = decoded.availabilityCheckId;
+
+    // Get availability check
+    const checkData = await db.select()
+      .from(availabilityChecks)
+      .where(eq(availabilityChecks.id, availabilityCheckId))
+      .limit(1);
+
+    if (!checkData.length) {
+      return res.status(404).json({ error: 'Availability check not found' });
+    }
+
+    const check = checkData[0];
+
+    // Check if already responded
+    if (check.interestLevel && check.interestLevel !== 'no_response') {
+      return res.status(400).json({ 
+        error: 'You have already responded to this opportunity' 
+      });
+    }
+
+    // Check if expired
+    if (check.responseDeadline && new Date() > check.responseDeadline) {
+      return res.status(400).json({ 
+        error: 'This opportunity has expired' 
+      });
+    }
+
+    // Validate required fields based on interest status
+    if (!interestedStatus || !['interested', 'not_interested'].includes(interestedStatus)) {
+      return res.status(400).json({ error: 'Valid interest status required' });
+    }
+
+    // Calculate response time
+    const responseTime = check.requestSentAt ? 
+      Math.round((Date.now() - check.requestSentAt.getTime()) / (1000 * 60 * 60)) : null;
+
+    // Update availability check
+    const updates: any = {
+      interestLevel: interestedStatus,
+      responseReceivedAt: new Date(),
+      responseTime,
+      status: interestedStatus === 'interested' ? 'available' : 'unavailable',
+      notificationSequenceStatus: 'completed',
+      formSubmittedAt: new Date()
     };
-    
-    // Update availability check with response
+
+    if (interestedStatus === 'interested') {
+      updates.locationAccepted = locationAccepted || false;
+      updates.legalEligibilityConfirmed = legalEligibilityConfirmed || false;
+      updates.rateAccepted = rateAccepted || false;
+      updates.availableFrom = availableFrom ? new Date(availableFrom) : null;
+      updates.availableTo = availableTo ? new Date(availableTo) : null;
+      updates.partialAvailability = partialAvailability || false;
+      updates.availabilityNotes = availabilityNotes || null;
+      updates.interestConfirmedAt = new Date();
+    } else {
+      updates.declineReason = declineReason || null;
+      updates.declineReasonDetails = declineReasonDetails || null;
+    }
+
     await db.update(availabilityChecks)
-      .set({
-        interestedStatus,
-        availabilityNotes,
-        hasCalendarConflict,
-        conflictDates: conflictDates ? JSON.stringify(conflictDates) : null,
-        locationAccepted,
-        workLocationPreference,
-        workLocationCountry,
-        workLocationCity,
-        workLocationLat,
-        workLocationLng,
-        locationNotes,
-        legalEligibilityConfirmed,
-        legalCountry,
-        workPermitStatus,
-        taxStatus,
-        legalNotes,
-        rateAccepted,
-        proposedDayRate,
-        proposedTotalFee,
-        rateNotes,
-        declineReason,
-        declineReasonDetails,
-        responseReceivedAt: new Date(),
-        formSubmittedAt: new Date(),
-        responseTime: sql`EXTRACT(EPOCH FROM (NOW() - ${availabilityChecks.requestSentAt})) * 1000`,
-        status: interestedStatus === 'interested' ? 'available' : 'unavailable'
-      })
-      .where(eq(availabilityChecks.id, decoded.availabilityCheckId));
-    
-    return res.json({
+      .set(updates)
+      .where(eq(availabilityChecks.id, availabilityCheckId));
+
+    res.json({
       success: true,
-      message: 'Response submitted successfully'
+      message: interestedStatus === 'interested' ? 
+        'Thank you for your interest! The client will review all responses.' :
+        'Thank you for your response. We\'ll keep you in mind for future opportunities.',
+      interestedStatus
     });
-    
+
   } catch (error) {
-    console.error('Response submission error:', error);
-    return res.status(500).json({ 
-      error: 'Failed to submit response',
-      details: error.message 
-    });
+    console.error('Error submitting availability response:', error);
+    res.status(500).json({ error: 'Failed to submit response' });
   }
 });
 

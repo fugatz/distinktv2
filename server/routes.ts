@@ -37,6 +37,11 @@ import { portfolioImageUpload } from './services/uploads.js';
 // import { photoUpload } from './services/uploads.js'; // DEPRECATED - moved to profileImageUpload
 // import { uploadDirectorPhoto } from './controllers/uploads.js'; // DEPRECATED - moved to uploadProfileImage
 import { profileImageUpload, uploadProfileImage, removeProfileImage } from './controllers/profileImageController.js';
+// New OneSignal availability check routes
+import availabilityAdminRoutes from './routes/availability-admin.js';
+import oneSignalWebhookRoutes from './routes/onesignal-webhook.js';
+import availabilityResponseNewRoutes from './routes/availability-response.js';
+import cronFollowupRoutes from './routes/cron-followups.js';
 
 export async function registerRoutes(app: Express): Promise<any> {
   // Use the existing storage instance instead of creating a new one
@@ -5872,6 +5877,12 @@ export async function registerRoutes(app: Express): Promise<any> {
   
   // Admin Availability Dashboard routes
   app.use('/api/admin', adminAvailabilityDashboardRoutes);
+  
+  // New OneSignal availability check routes
+  app.use('/api/admin', availabilityAdminRoutes);
+  app.use('/api/webhooks', oneSignalWebhookRoutes);
+  app.use('/api/availability-response', availabilityResponseNewRoutes);
+  app.use('/api/cron', cronFollowupRoutes);
   
   // Admin project endpoint for availability dashboard
   app.get('/api/admin/projects/:projectId', authController.requireAuth, async (req, res) => {

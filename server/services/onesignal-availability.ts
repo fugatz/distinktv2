@@ -176,7 +176,7 @@ export class OneSignalAvailabilityService {
       }
 
       // Check step condition
-      if (!this.checkStepCondition(step, check, lastLog)) {
+      if (!this.checkStepCondition(step[0], check, lastLog[0])) {
         return;
       }
 
@@ -194,8 +194,8 @@ export class OneSignalAvailabilityService {
       notification.app_id = this.appId;
       notification.target_channel = 'email';
       
-      notification.email_subject = step.subject?.replace(/\{\{(\w+)\}\}/g, (match, key) => templateData[key as keyof TemplateData] || '');
-      notification.email_body = this.getFollowUpEmailHtml(check, templateData, templateData.responseUrl, step);
+      notification.email_subject = step[0]?.subject?.replace(/\{\{(\w+)\}\}/g, (match, key) => templateData[key as keyof TemplateData] || '') || 'Follow-up: Project Opportunity';
+      notification.email_body = this.getFollowUpEmailHtml(check, templateData, templateData.responseUrl, step[0]);
       notification.email_from_name = 'Distinkt.co';
       notification.email_from_address = 'opportunities@distinkt.co';
       
@@ -211,7 +211,7 @@ export class OneSignalAvailabilityService {
       // Log notification
       await this.logNotification(
         availabilityCheckId,
-        step.id,
+        step[0]?.id || 0,
         result.id!,
         'email',
         'sent'
@@ -272,9 +272,9 @@ export class OneSignalAvailabilityService {
   }
 
   private checkStepCondition(step: any, check: any, lastNotification: any): boolean {
-    switch (step.conditionType) {
+    switch (step?.conditionType) {
       case 'no_response':
-        return check.interestedStatus === 'no_response';
+        return check.interestLevel === 'no_response';
       case 'not_opened':
         return !lastNotification?.openedAt;
       case 'not_clicked':
@@ -305,6 +305,81 @@ export class OneSignalAvailabilityService {
     // In production, this would schedule jobs with a queue system
     // For now, the processFollowUps method should be called periodically via cron
     console.log(`Follow-ups scheduled for availability check ${availabilityCheckId}`);
+  }
+
+  // Handle OneSignal webhook events
+  async handleWebhook(eventType: string, eventData: any): Promise<void> {
+    try {
+      const notificationId = eventData.notification_id;
+      
+      // Find the availability check associated with this notification
+      const checkData = await db.select()
+        .from(availabilityChecks)
+        .where(eq(availabilityChecks.onesignalNotificationId, notificationId))
+        .limit(1);
+
+      if (!checkData.length) {
+        console.log(`No availability check found for notification ID: ${notificationId}`);
+        return;
+      }
+
+      const check = checkData[0];
+
+      // Update availability check based on event type
+      const updates: any = {};
+      
+      switch (eventType) {
+        case 'email.delivered':
+          updates.emailSent = true;
+          break;
+          
+        case 'email.opened':
+          updates.emailOpenedAt = new Date();
+          updates.notificationOpens = (check.notificationOpens || 0) + 1;
+          break;
+          
+        case 'email.clicked':
+          updates.emailClickedAt = new Date();
+          updates.notificationClicks = (check.notificationClicks || 0) + 1;
+          break;
+          
+        case 'email.bounced':
+          updates.status = 'email_bounced';
+          updates.notificationSequenceStatus = 'failed';
+          break;
+          
+        case 'notification.opened':
+          updates.notificationOpens = (check.notificationOpens || 0) + 1;
+          break;
+          
+        case 'notification.clicked':
+          updates.notificationClicks = (check.notificationClicks || 0) + 1;
+          break;
+      }
+
+      // Update the availability check if we have updates
+      if (Object.keys(updates).length > 0) {
+        await db.update(availabilityChecks)
+          .set(updates)
+          .where(eq(availabilityChecks.id, check.id));
+      }
+
+      // Log the webhook event
+      await db.insert(availabilityNotificationLogs).values({
+        availabilityCheckId: check.id,
+        onesignalId: notificationId,
+        notificationType: eventType.includes('email') ? 'email' : 'push',
+        status: 'received',
+        webhookData: eventData,
+        receivedAt: new Date()
+      });
+
+      console.log(`Processed ${eventType} for availability check ${check.id}`);
+
+    } catch (error) {
+      console.error(`Error handling OneSignal webhook ${eventType}:`, error);
+      throw error;
+    }
   }
 
   // Email HTML templates
