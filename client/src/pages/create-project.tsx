@@ -296,12 +296,7 @@ const CreateProjectPage: React.FC = () => {
   const isEditMode = Boolean(projectId);
   const { toast } = useToast();
   
-  console.log('🔍 CREATE PROJECT PAGE DEBUG:', {
-    url: location,
-    projectId,
-    isEditMode,
-    params
-  });
+
   
   // State for managing project tags
   const [projectTags, setProjectTags] = useState<Tag[]>([]);
@@ -1252,13 +1247,12 @@ const CreateProjectPage: React.FC = () => {
         <div>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-              {/* Document upload section - temporarily showing always for debugging */}
-              <div className="space-y-6">
-                <div className="p-4 bg-yellow-100 border border-yellow-400 rounded">
-                  <p className="text-sm font-mono">DEBUG: isEditMode={isEditMode.toString()}, projectId={projectId}</p>
+              {/* Document upload section - only in create mode */}
+              {!isEditMode && (
+                <div className="space-y-6">
+                  <SpotBriefHelper onExtractedData={handleExtractedDataRef.current || handleExtractedData} />
                 </div>
-                <SpotBriefHelper onExtractedData={handleExtractedDataRef.current || handleExtractedData} />
-              </div>
+              )}
               
               {/* Reference document uploaders - only in edit mode when we have a valid projectId */}
               {isEditMode && projectId && (

@@ -22,7 +22,7 @@ export const SpotBriefHelper: React.FC<SpotBriefHelperProps> = ({ onExtractedDat
   const [processingStage, setProcessingStage] = useState<string>('');
   const { toast } = useToast();
   
-  console.log('🚀 SpotBriefHelper component loaded with new structure');
+
 
   // File drop zone for brief documents only
   const onDrop = useCallback((acceptedFiles: File[]) => {
