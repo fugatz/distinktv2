@@ -7,7 +7,8 @@ import {
   availabilityCheckSequenceSteps,
   availabilityNotificationLogs,
   projects,
-  users
+  users,
+  directorProfiles
 } from '../../shared/schema';
 import { eq, and, lt, isNull } from 'drizzle-orm';
 
@@ -129,17 +130,13 @@ export class OneSignalAvailabilityService {
   async processFollowUps(): Promise<void> {
     try {
       // Find checks that need follow-up reminders
-      const checksNeedingFollowUp = await db.query.availabilityChecks.findMany({
-        where: and(
+      const checksNeedingFollowUp = await db.select()
+        .from(availabilityChecks)
+        .where(and(
           eq(availabilityChecks.notificationSequenceStatus, 'active'),
-          eq(availabilityChecks.interestedStatus, 'no_response'),
+          eq(availabilityChecks.interestLevel, 'no_response'),
           lt(availabilityChecks.lastNotificationSentAt, new Date(Date.now() - 24 * 60 * 60 * 1000))
-        ),
-        with: {
-          user: true,
-          project: true
-        }
-      });
+        ));
 
       for (const check of checksNeedingFollowUp) {
         await this.sendFollowUpReminder(check.id);
@@ -226,13 +223,31 @@ export class OneSignalAvailabilityService {
   }
 
   private async getAvailabilityCheckData(availabilityCheckId: number) {
-    return await db.query.availabilityChecks.findFirst({
-      where: eq(availabilityChecks.id, availabilityCheckId),
-      with: {
-        project: true,
-        user: true
-      }
-    });
+    const checkData = await db.select()
+      .from(availabilityChecks)
+      .where(eq(availabilityChecks.id, availabilityCheckId))
+      .limit(1);
+    
+    if (!checkData.length) return null;
+    
+    const check = checkData[0];
+    
+    // Get related project and user data
+    const projectData = await db.select()
+      .from(projects)
+      .where(eq(projects.id, check.projectId))
+      .limit(1);
+      
+    const userData = await db.select()
+      .from(users)
+      .where(eq(users.id, check.directorId)) // Note: this should be updated to use talentId for multi-talent support
+      .limit(1);
+    
+    return {
+      ...check,
+      project: projectData[0] || null,
+      user: userData[0] || null
+    };
   }
 
   private generateTemplateData(check: any, responseToken: string): TemplateData {
