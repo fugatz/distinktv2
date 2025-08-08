@@ -238,10 +238,10 @@ const ProjectDetailsPage: React.FC = () => {
               </div>
               <div className="ml-3">
                 <h3 className="text-sm font-medium text-amber-800">
-                  Missing Creative Materials
+                  Add Additional Creative Materials
                 </h3>
                 <div className="mt-2 text-sm text-amber-700">
-                  <p>Your project is missing the creative deck upload. You can still edit your project to add the required materials.</p>
+                  <p>You can edit your project to add additional creative materials like reference videos, mood boards, or style guides.</p>
                 </div>
               </div>
             </div>
