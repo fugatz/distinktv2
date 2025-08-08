@@ -153,6 +153,16 @@ export async function extractBrief(req: Request, res: Response) {
     
     let contentToProcess = text;
     
+    // Initialize documentsByType at function scope
+    const documentsByType: { [key: string]: string[] } = {
+      brief: [],
+      creative_deck: [],
+      schedule: [],
+      budget: [],
+      contract: [],
+      reference: []
+    };
+    
     // Handle file uploads
     if (files && files.length > 0) {
       try {
@@ -167,14 +177,7 @@ export async function extractBrief(req: Request, res: Response) {
           return 'reference'; // Default for other supporting documents
         };
 
-        const documentsByType: { [key: string]: string[] } = {
-          brief: [],
-          creative_deck: [],
-          schedule: [],
-          budget: [],
-          contract: [],
-          reference: []
-        };
+        // documentsByType is now defined at function scope above
 
         for (const file of files) {
           console.log(`Processing file: ${file.originalname} (${file.mimetype})`);
@@ -187,8 +190,8 @@ export async function extractBrief(req: Request, res: Response) {
           if (file.mimetype === 'application/pdf') {
             try {
               // Import pdf-parse using createRequire for ES modules
-              const { createRequire } = await import('module');
-              const require = createRequire(import.meta.url);
+              const module = await import('module');
+              const require = module.createRequire(import.meta.url);
               const pdfParse = require('pdf-parse');
               
               console.log('🔍 PDF DEBUG - About to parse PDF buffer of size:', file.buffer.length);
@@ -220,8 +223,8 @@ export async function extractBrief(req: Request, res: Response) {
               console.log('Continuing with fallback text for PDF processing failure');
             }
           } else if (file.mimetype === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
-            const { createRequire } = await import('module');
-            const require = createRequire(import.meta.url);
+            const module = await import('module');
+            const require = module.createRequire(import.meta.url);
             const mammoth = require('mammoth');
             console.log('🔍 DOCX DEBUG - About to parse DOCX buffer of size:', file.buffer.length);
             const result = await mammoth.extractRawText({ buffer: file.buffer });
@@ -792,7 +795,11 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
           .then(async ({ thumbnailImageUrl, posterImageUrl, assets }) => {
             await storage.updateProject(projectId, {
               thumbnailImageUrl,
-              posterImageUrl
+              posterImageUrl,
+              intel: {
+                ...intel,
+                assets: [{ thumbnailImageUrl, posterImageUrl }]
+              }
             });
             console.log(`📷 Thumbnails saved for project ${projectId}:`, { thumbnailImageUrl, posterImageUrl });
           })

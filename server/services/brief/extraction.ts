@@ -8,7 +8,8 @@ export function buildBriefIntel(emailText: string, deckText: string) {
     signals: {},
     tags: {},
     confidence: {},
-    evidence: []
+    evidence: [],
+    assets: []
   };
 }
 
