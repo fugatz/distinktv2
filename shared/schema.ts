@@ -754,6 +754,19 @@ export const availabilityCheckSequences = pgTable("availability_check_sequences"
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Email templates for availability checks
+export const availabilityEmailTemplates = pgTable("availability_email_templates", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  subject: text("subject").notNull(),
+  htmlContent: text("html_content").notNull(),
+  textContent: text("text_content"),
+  templateType: text("template_type").$type<"initial" | "reminder" | "final">().notNull(),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
 // Sequence steps for automated follow-ups
 export const availabilityCheckSequenceSteps = pgTable("availability_check_sequence_steps", {
   id: serial("id").primaryKey(),
@@ -762,6 +775,7 @@ export const availabilityCheckSequenceSteps = pgTable("availability_check_sequen
   delayHours: integer("delay_hours").notNull(),
   notificationType: text("notification_type").notNull(),
   subject: text("subject"),
+  emailTemplateId: integer("email_template_id").references(() => availabilityEmailTemplates.id),
   pushTemplate: text("push_template"),
   conditionType: text("condition_type"),
   createdAt: timestamp("created_at").defaultNow(),
@@ -791,12 +805,22 @@ export const insertAvailabilityCheckSequenceSchema = createInsertSchema(availabi
   initialDelayHours: true,
 });
 
+export const insertAvailabilityEmailTemplateSchema = createInsertSchema(availabilityEmailTemplates).pick({
+  name: true,
+  subject: true,
+  htmlContent: true,
+  textContent: true,
+  templateType: true,
+  isActive: true,
+});
+
 export const insertAvailabilityCheckSequenceStepSchema = createInsertSchema(availabilityCheckSequenceSteps).pick({
   sequenceId: true,
   stepOrder: true,
   delayHours: true,
   notificationType: true,
   subject: true,
+  emailTemplateId: true,
   pushTemplate: true,
   conditionType: true,
 });
@@ -823,6 +847,9 @@ export type AvailabilityCheckSequenceStep = typeof availabilityCheckSequenceStep
 
 export type InsertAvailabilityNotificationLog = z.infer<typeof insertAvailabilityNotificationLogSchema>;
 export type AvailabilityNotificationLog = typeof availabilityNotificationLogs.$inferSelect;
+
+export type InsertAvailabilityEmailTemplate = z.infer<typeof insertAvailabilityEmailTemplateSchema>;
+export type AvailabilityEmailTemplate = typeof availabilityEmailTemplates.$inferSelect;
 
 // Creator social media accounts
 export const creatorSocialAccounts = pgTable("creator_social_accounts", {
@@ -2178,6 +2205,8 @@ export const insertMatchingAnalyticsSchema = createInsertSchema(matchingAnalytic
 
 export type InsertMatchingAnalytics = z.infer<typeof insertMatchingAnalyticsSchema>;
 export type MatchingAnalytics = typeof matchingAnalytics.$inferSelect;
+
+
 
 export const insertCompanyMemberSchema = createInsertSchema(companyMembers)
   .pick({
