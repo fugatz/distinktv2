@@ -839,26 +839,76 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
         }
       });
 
-      // Fire-and-forget thumbnails (page 1 + hero = page 1 for v1)
-      if (pdfPath) {
-        const fileName = req.files && req.files[0] ? req.files[0].filename : 'unknown.pdf';
-        generateThumbnails({ filePath: pdfPath, fileName })
-          .then(async ({ thumbnailImageUrl, posterImageUrl, assets }) => {
-            await storage.updateProject(projectId, {
-              thumbnailImageUrl,
-              posterImageUrl,
-              intel: {
-                ...intel,
-                assets: {
-                  posterPage: 1,
-                  thumbnails: [{ page: 1, url: thumbnailImageUrl }],
-                  palette: []
-                }
-              }
+      // Save uploaded documents to database and disk for thumbnail generation
+      if (files && files.length > 0) {
+        const fs = await import('fs');
+        const path = await import('path');
+        
+        for (const file of files) {
+          try {
+            // Create a unique filename with timestamp
+            const timestamp = Date.now();
+            const randomSuffix = Math.floor(Math.random() * 1000000);
+            const fileExtension = path.extname(file.originalname);
+            const sanitizedBaseName = file.originalname.replace(fileExtension, '').replace(/[^a-zA-Z0-9\-_\s]/g, '');
+            const uniqueFileName = `${timestamp}-${randomSuffix}-${sanitizedBaseName}${fileExtension}`;
+            const filePath = path.join('uploads', uniqueFileName);
+            
+            // Save file to disk
+            await fs.promises.writeFile(filePath, file.buffer);
+            console.log(`💾 Saved file to disk: ${filePath}`);
+            
+            // Classify document type
+            const classifyDocument = (filename: string) => {
+              const lower = filename.toLowerCase();
+              if (lower.includes('brief') || lower.includes('briefing')) return 'brief';
+              if (lower.includes('creative') || lower.includes('deck') || lower.includes('presentation')) return 'creative_deck';
+              if (lower.includes('calendar') || lower.includes('schedule') || lower.includes('timeline')) return 'schedule';
+              if (lower.includes('budget') || lower.includes('cost')) return 'budget';
+              if (lower.includes('contract') || lower.includes('agreement')) return 'contract';
+              return 'reference';
+            };
+            
+            // Save document to database
+            await storage.createProjectDocument({
+              projectId,
+              fileName: file.originalname,
+              filePath: `/${filePath}`, // Store with leading slash for web serving
+              fileSize: file.size,
+              fileType: file.mimetype,
+              documentType: classifyDocument(file.originalname),
+              description: `Uploaded via AI Brief Analysis - ${classifyDocument(file.originalname)}`,
+              uploadedBy: 160, // Default to site help user for now - should ideally get from req.user
+              textContent: null, // We could store extracted text here if needed
             });
-            console.log(`📷 Thumbnails saved for project ${projectId}:`, { thumbnailImageUrl, posterImageUrl });
-          })
-          .catch(err => console.error('[assets] thumbnail gen failed', err));
+            console.log(`💾 Saved document to database: ${file.originalname}`);
+            
+            // Generate thumbnails for PDF files
+            if (file.mimetype === 'application/pdf') {
+              console.log(`🎨 Generating thumbnails for PDF: ${filePath}`);
+              generateThumbnails({ filePath, fileName: uniqueFileName })
+                .then(async ({ thumbnailImageUrl, posterImageUrl, assets }) => {
+                  await storage.updateProject(projectId, {
+                    thumbnailImageUrl,
+                    posterImageUrl,
+                    intel: {
+                      ...intel,
+                      assets: {
+                        posterPage: 1,
+                        thumbnails: [{ page: 1, url: thumbnailImageUrl }],
+                        palette: []
+                      }
+                    }
+                  });
+                  console.log(`📷 Thumbnails saved for project ${projectId}:`, { thumbnailImageUrl, posterImageUrl });
+                })
+                .catch(err => console.error('[assets] thumbnail gen failed', err));
+            }
+            
+          } catch (fileError) {
+            console.error(`Error saving file ${file.originalname}:`, fileError);
+          }
+        }
       }
     }
 

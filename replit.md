@@ -7,6 +7,7 @@ Distinkt.co is an AI-powered platform designed to connect clients with creative 
 Preferred communication style: Simple, everyday language.
 
 ## Recent Changes (August 8, 2025)
+- **Document Upload & Thumbnail System - FIXED**: Fixed critical issue where documents uploaded via AI Brief Analysis weren't being saved to database or generating thumbnails. Enhanced briefExtractionController to save uploaded files to disk and database, ensuring proper thumbnail generation for PDF documents.
 - **Tag Extraction System - 100% COMPLETE**: Comprehensive tag detection and creation system fully operational
 - **Enhanced Brief Analysis**: AI successfully extracts 10+ relevant tags from uploaded content and text
 - **Tag Pattern Matching**: Advanced detection for content types like "comedy", "dramatic", "cinematic", "action", "family", "food", "dialogue-heavy", "visual", "emotional"
