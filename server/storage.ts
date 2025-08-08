@@ -875,7 +875,7 @@ export class DBStorage {
 
       return shortlistProjects.map(item => ({
         ...item.project,
-        shortlistStatus: item.shortlist.status,
+        shortlistStatus: item.shortlist.selected ? 'selected' : 'pending',
         shortlistCreatedAt: item.shortlist.createdAt
       }));
     } catch (error) {
