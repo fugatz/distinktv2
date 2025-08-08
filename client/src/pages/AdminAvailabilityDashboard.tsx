@@ -17,7 +17,7 @@ import {
   Search,
   Filter
 } from 'lucide-react';
-import { apiRequest } from '../lib/queryClient';
+// Remove unused import
 
 interface AvailabilityCheck {
   id: number;
@@ -72,16 +72,19 @@ const AdminAvailabilityDashboard: React.FC = () => {
   // Fetch dashboard data
   const { data: dashboardData, isLoading, error } = useQuery<DashboardData>({
     queryKey: ['/api/admin/availability-checks', currentPage, statusFilter],
-    queryFn: () => apiRequest(`/api/admin/availability-checks?page=${currentPage}&status=${statusFilter}`)
+    queryFn: () => fetch(`/api/admin/availability-checks?page=${currentPage}&status=${statusFilter}`)
+      .then(res => res.json())
   });
 
   // Bulk action mutation
   const bulkActionMutation = useMutation({
     mutationFn: async ({ action, checkIds }: { action: string; checkIds: number[] }) => {
-      return apiRequest('/api/admin/availability-checks/bulk-action', {
+      const response = await fetch('/api/admin/availability-checks/bulk-action', {
         method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action, checkIds })
       });
+      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/admin/availability-checks'] });
@@ -91,7 +94,10 @@ const AdminAvailabilityDashboard: React.FC = () => {
 
   // Manual follow-up trigger
   const triggerFollowupsMutation = useMutation({
-    mutationFn: () => apiRequest('/api/cron/availability-followups', { method: 'POST' }),
+    mutationFn: async () => {
+      const response = await fetch('/api/cron/availability-followups', { method: 'POST' });
+      return response.json();
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/admin/availability-checks'] });
     }
