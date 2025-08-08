@@ -796,10 +796,18 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     
     // Build intel and tag suggestions using combined content
     const intel = buildBriefIntel(emailText, deckText);
-    const { mapped_tags, canonicalTags, rawTagInsights: intelRawTagInsights } = buildTagMapping(
-      combinedContent,
-      allTags
-    );
+    
+    // TEMPORARILY DISABLED: Don't overwrite existing tags with placeholder data
+    // const { mapped_tags, canonicalTags, rawTagInsights: intelRawTagInsights } = buildTagMapping(
+    //   combinedContent,
+    //   allTags
+    // );
+    
+    // Keep the existing tags that were correctly extracted above
+    console.log("🔍 PRESERVING EXTRACTED TAGS:", {
+      existing_mapped_tags: extractedData.mapped_tags,
+      existing_canonicalTags: extractedData.canonicalTags
+    });
 
     // Store intel in project if projectId provided
     if (projectId > 0) {
