@@ -555,32 +555,49 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       }
     }
 
-    // Add tag analysis directly here
-    console.log("Starting direct tag analysis for content:", contentToProcess.substring(0, 200));
+    // Add tag analysis directly here - analyze BOTH email text AND extracted text
+    const combinedContentForTags = [emailContext, ...Object.values(documentsByType).flat()].filter(Boolean).join('\n\n');
+    console.log("Starting direct tag analysis for content:", combinedContentForTags.substring(0, 200));
     
-    // Enhanced tag analysis
-    const content = contentToProcess.toLowerCase();
+    // Enhanced tag analysis - use combined content, not just contentToProcess
+    const content = combinedContentForTags.toLowerCase();
     const canonicalPatterns = {
-      'cinematic': ['cinematic', 'cinema', 'filmic', 'movie'],
-      'dramatic': ['dramatic', 'drama', 'intense', 'powerful'],
+      'cinematic': ['cinematic', 'cinema', 'filmic', 'movie', 'film'],
+      'dramatic': ['dramatic', 'drama', 'intense', 'powerful', 'fibes'],
       'minimalist': ['minimalist', 'minimal', 'clean', 'simple'],
       'modern': ['modern', 'contemporary', 'current', 'today'],
       'luxury': ['luxury', 'premium', 'high-end', 'upscale'],
       'automotive': ['automotive', 'car', 'vehicle', 'auto'],
-      'commercial': ['commercial', 'advertisement', 'ad', 'marketing'],
+      'commercial': ['commercial', 'advertisement', 'ad', 'marketing', 'spot', 'spots', 'campaigns'],
       'handheld': ['handheld', 'hand-held', 'shaky', 'mobile'],
-      'natural styling': ['natural styling', 'natural', 'organic', 'authentic'],
+      'natural styling': ['natural styling', 'natural', 'organic', 'authentic', 'feel-good'],
       'urban': ['urban', 'city', 'metropolitan', 'street'],
-      'emotional': ['emotional', 'emotion', 'feeling', 'heartfelt'],
-      'storytelling': ['storytelling', 'narrative', 'story', 'tale']
+      'emotional': ['emotional', 'emotion', 'feeling', 'heartfelt', 'feel the'],
+      'storytelling': ['storytelling', 'narrative', 'story', 'tale'],
+      'comedy': ['comedy', 'comedic', 'humor', 'humorous', 'playful', 'fun'],
+      'action': ['action', 'athletic', 'moves', 'practical effects', 'feats'],
+      'slow-motion': ['slow-motion', 'slow motion', 'slo-mo'],
+      'family': ['family', 'parents', 'grandma', 'household'],
+      'food': ['food', 'cereal', 'fiber', 'kellogg', 'nutrition'],
+      'dialogue-heavy': ['dialogue', 'conversation', 'talking'],
+      'visual': ['visual', 'spectacle', 'effects', 'gif', 'shareable']
     };
     
     const mappedTags: any[] = [];
     const rawTagInsights: any[] = [];
     
     // Find canonical tags
+    console.log(`🔍 TAG SEARCH - Content preview: "${content.substring(0, 500)}..."`);
+    console.log(`🔍 TAG SEARCH - Checking patterns:`, Object.keys(canonicalPatterns));
+    
     Object.entries(canonicalPatterns).forEach(([tag, patterns]) => {
-      const foundPattern = patterns.find(pattern => content.includes(pattern));
+      const foundPattern = patterns.find(pattern => {
+        const match = content.includes(pattern.toLowerCase());
+        if (match) {
+          console.log(`✅ MATCH FOUND: "${pattern}" in content for tag: ${tag}`);
+        }
+        return match;
+      });
       if (foundPattern) {
         mappedTags.push(tag);
         console.log(`Found tag: ${tag} via pattern: ${foundPattern}`);
@@ -599,7 +616,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     ];
     
     insightPatterns.forEach(pattern => {
-      const matches = contentToProcess.match(pattern);
+      const matches = combinedContentForTags.match(pattern);
       if (matches) {
         matches.forEach((match: string) => {
           const insight = match.trim();
