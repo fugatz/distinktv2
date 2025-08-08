@@ -762,7 +762,58 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
 
     // --- END ENHANCED INFERENCE LOGIC ---
 
-    res.json(extractedData);
+    // Extract text components for intel processing
+    const emailText = req.body.text || ''; // Email/text content from request body
+    const deckText = briefText || documentsByType.creative_deck.join('\n\n') || ''; // PDF/deck content
+    const projectId = req.body.projectId ? parseInt(req.body.projectId) : 0;
+    const pdfPath = req.files && req.files[0] ? req.files[0].path : '';
+    
+    // Get all tags for mapping
+    const allTags = await storage.getAllTags();
+    
+    // Build intel and tag suggestions
+    const intel = buildBriefIntel(emailText, deckText);
+    const { mapped_tags, canonicalTags, rawTagInsights } = buildTagMapping(
+      [emailText, deckText].filter(Boolean).join('\n'),
+      allTags
+    );
+
+    // Store intel in project if projectId provided
+    if (projectId > 0) {
+      await storage.updateProject(projectId, {
+        intel,
+        // Thumbnail/poster will be updated by worker below
+      });
+
+      // Fire-and-forget thumbnails (page 1 + hero = page 1 for v1)
+      if (pdfPath) {
+        generateThumbnails({ pdfPath, projectId })
+          .then(async ({ thumbnailImageUrl, posterImageUrl, assets }) => {
+            intel.assets = assets;
+            await storage.updateProject(projectId, {
+              thumbnailImageUrl,
+              posterImageUrl,
+              intel
+            });
+          })
+          .catch(err => console.error('[assets] thumbnail gen failed', err));
+      }
+    }
+
+    // Send to client (keeps current API contract + our extras)
+    res.json({
+      ...extractedData,
+      // Add intel fields
+      extracted: intel.extracted,
+      inferred: intel.inferred,
+      signals: intel.signals,
+      confidence: intel.confidence,
+      assets: intel.assets,
+      // Add tag mapping results
+      mapped_tags,
+      canonicalTags,
+      rawTagInsights,
+    });
 
   } catch (error) {
     console.error('AI extraction error:', error);
