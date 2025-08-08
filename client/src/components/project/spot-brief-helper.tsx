@@ -121,22 +121,33 @@ export const SpotBriefHelper: React.FC<SpotBriefHelperProps> = ({ onExtractedDat
     processBrief.mutate({ type: 'text', content: briefText });
   };
 
-  const handleProcessFiles = () => {
-    if (uploadedFiles.length === 0) {
+  const handleCombinedProcess = () => {
+    if (uploadedFiles.length === 0 && !briefText.trim()) {
       toast({
-        title: "No files selected",
-        description: "Please upload a brief document to process.",
+        title: "No content to process",
+        description: "Please upload a document or paste text to process.",
         variant: "destructive",
       });
       return;
     }
 
     const formData = new FormData();
+    
+    // Add text content if provided
+    if (briefText.trim()) {
+      formData.append('text', briefText.trim());
+    }
+    
+    // Add files if provided
     uploadedFiles.forEach(file => {
-      formData.append('files', file);
+      formData.append('file', file);
     });
 
     processBrief.mutate({ type: 'file', content: formData });
+  };
+
+  const handleProcessFiles = () => {
+    handleCombinedProcess();
   };
 
   const handleProcessUrl = () => {
@@ -166,39 +177,53 @@ export const SpotBriefHelper: React.FC<SpotBriefHelperProps> = ({ onExtractedDat
           Upload your creative brief document or paste text for AI-powered field extraction
         </CardDescription>
       </CardHeader>
-      <CardContent>
-        <Tabs defaultValue="paste" className="w-full">
-          <TabsList className="grid w-full grid-cols-3">
-            <TabsTrigger value="paste">Paste Text</TabsTrigger>
+      <CardContent className="space-y-6">
+        {processBrief.isPending && (
+          <div className="space-y-2">
+            <div className="flex items-center gap-2">
+              <Loader2 className="h-4 w-4 animate-spin" />
+              <span className="text-sm">{processingStage}</span>
+            </div>
+            <Progress value={60} />
+          </div>
+        )}
+
+        {/* Email/Brief Text Input - Always Visible Above Tabs */}
+        <div className="space-y-4 mb-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
+          <div className="flex items-center gap-2">
+            <FileText className="h-5 w-5 text-blue-600" />
+            <label className="text-sm font-semibold text-blue-900">Email Context & Brief Details</label>
+            <Badge variant="outline" className="text-xs bg-blue-100 text-blue-700 border-blue-300">Optional</Badge>
+          </div>
+          <Textarea
+            placeholder="Paste email content, producer notes, or brief context here...
+
+Example:
+Date: June 11
+Client: Kellogg's Fiber - 'Feel the Fibes'
+Producer: Tara Wert
+Budget: Max $250K x 1 day
+Shoot Dates: w/o July 21st
+Type: visual comedy + practical effects
+Location: OFFSHORE
+
+This contextual information will be analyzed together with any uploaded documents for much richer AI insights and more accurate field extraction."
+            value={briefText}
+            onChange={(e) => setBriefText(e.target.value)}
+            rows={8}
+            className="min-h-[180px] text-sm bg-white border-blue-200 focus:border-blue-400 focus:ring-blue-200"
+          />
+          <p className="text-xs text-blue-600 flex items-center gap-1">
+            <Wand2 className="h-3 w-3" />
+            This text provides valuable context that enhances AI analysis of your uploaded documents.
+          </p>
+        </div>
+
+        <Tabs defaultValue="upload" className="w-full">
+          <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="upload">Upload Brief</TabsTrigger>
             <TabsTrigger value="url">Google Docs</TabsTrigger>
           </TabsList>
-
-          <TabsContent value="paste" className="space-y-4">
-            <Textarea
-              placeholder="Paste your creative brief text here..."
-              value={briefText}
-              onChange={(e) => setBriefText(e.target.value)}
-              className="min-h-[200px]"
-            />
-            <Button 
-              onClick={handleProcessText} 
-              disabled={processBrief.isPending || !briefText.trim()}
-              className="w-full"
-            >
-              {processBrief.isPending ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  {processingStage}
-                </>
-              ) : (
-                <>
-                  <Wand2 className="mr-2 h-4 w-4" />
-                  Extract Project Details
-                </>
-              )}
-            </Button>
-          </TabsContent>
 
           <TabsContent value="upload" className="space-y-4">
             <div
@@ -246,8 +271,8 @@ export const SpotBriefHelper: React.FC<SpotBriefHelperProps> = ({ onExtractedDat
             )}
 
             <Button 
-              onClick={handleProcessFiles} 
-              disabled={processBrief.isPending || uploadedFiles.length === 0}
+              onClick={handleCombinedProcess} 
+              disabled={processBrief.isPending || (uploadedFiles.length === 0 && !briefText.trim())}
               className="w-full"
             >
               {processBrief.isPending ? (
