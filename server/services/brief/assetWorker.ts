@@ -2,8 +2,10 @@ import sharp from 'sharp';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'fs';
 import { join } from 'path';
 
-// Asset worker implementation for thumbnail generation with PDF support
-// Note: Using Sharp-based PDF thumbnails due to canvas system dependency constraints
+// Use Puppeteer for PDF rendering since it's more reliable in this environment
+const puppeteer = require('puppeteer');
+
+// Asset worker implementation for real PDF page thumbnail generation
 export async function generateThumbnails(options: {
   filePath: string;
   fileName: string;
@@ -32,19 +34,34 @@ export async function generateThumbnails(options: {
     let dominantColor = '#f0f0f5';
     
     if (fileExtension === 'pdf') {
-      // Generate PDF-style document thumbnails using Sharp
-      const pdfResult = await generateDocumentThumbnails(filePath, fileName, {
-        thumbnailWidth: 300,
-        thumbnailHeight: 300,
-        posterWidth: 800,
-        posterHeight: 600
-      });
-      
-      thumbnailBuffer = pdfResult.thumbnailBuffer;
-      posterBuffer = pdfResult.posterBuffer;
-      dominantColor = pdfResult.dominantColor;
-      
-      console.log(`✅ PDF-style document thumbnails generated`);
+      try {
+        // Try to generate real PDF page thumbnails first
+        const pdfResult = await generateRealPDFThumbnails(filePath, fileName, {
+          thumbnailWidth: 300,
+          thumbnailHeight: 300,
+          posterWidth: 800,
+          posterHeight: 600
+        });
+        
+        thumbnailBuffer = pdfResult.thumbnailBuffer;
+        posterBuffer = pdfResult.posterBuffer;
+        dominantColor = pdfResult.dominantColor;
+        
+        console.log(`✅ Real PDF page thumbnails extracted`);
+      } catch (error) {
+        console.log('PDF rendering failed, falling back to document-style thumbnail');
+        // Fallback to document-style thumbnails
+        const pdfResult = await generateDocumentThumbnails(filePath, fileName, {
+          thumbnailWidth: 300,
+          thumbnailHeight: 300,
+          posterWidth: 800,
+          posterHeight: 600
+        });
+        
+        thumbnailBuffer = pdfResult.thumbnailBuffer;
+        posterBuffer = pdfResult.posterBuffer;
+        dominantColor = pdfResult.dominantColor;
+      }
     } else {
       // Create placeholder thumbnails for non-PDF files
       thumbnailBuffer = await sharp({
@@ -109,6 +126,75 @@ export async function generateThumbnails(options: {
       posterImageUrl: null,
       assets: { error: error.message }
     };
+  }
+}
+
+async function generateRealPDFThumbnails(filePath: string, fileName: string, dimensions: {
+  thumbnailWidth: number;
+  thumbnailHeight: number;
+  posterWidth: number;
+  posterHeight: number;
+}) {
+  try {
+    // Use Puppeteer to render PDF to image
+    const browser = await puppeteer.launch({ 
+      headless: true,
+      args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage']
+    });
+    
+    const page = await browser.newPage();
+    
+    // Set viewport for high quality rendering
+    await page.setViewport({ width: 1200, height: 1600, deviceScaleFactor: 2 });
+    
+    // Create a data URL for the PDF
+    const fileBuffer = readFileSync(filePath);
+    const base64 = fileBuffer.toString('base64');
+    const dataUrl = `data:application/pdf;base64,${base64}`;
+    
+    // Navigate to PDF
+    await page.goto(dataUrl, { waitUntil: 'networkidle0' });
+    
+    // Take screenshot of the first page
+    const screenshotBuffer = await page.screenshot({
+      type: 'png',
+      fullPage: false,
+      clip: { x: 0, y: 0, width: 1200, height: 1600 }
+    });
+    
+    await browser.close();
+    
+    // Generate thumbnail (300x300)
+    const thumbnailBuffer = await sharp(screenshotBuffer)
+      .resize(dimensions.thumbnailWidth, dimensions.thumbnailHeight, {
+        fit: 'contain',
+        background: { r: 255, g: 255, b: 255, alpha: 1 }
+      })
+      .png({ quality: 85, compressionLevel: 9 })
+      .toBuffer();
+    
+    // Generate poster (800x600)
+    const posterBuffer = await sharp(screenshotBuffer)
+      .resize(dimensions.posterWidth, dimensions.posterHeight, {
+        fit: 'contain', 
+        background: { r: 255, g: 255, b: 255, alpha: 1 }
+      })
+      .png({ quality: 90, compressionLevel: 8 })
+      .toBuffer();
+    
+    // Extract dominant color using Sharp
+    const stats = await sharp(screenshotBuffer).resize(1, 1).raw().toBuffer();
+    const dominantColor = `#${stats[0].toString(16).padStart(2, '0')}${stats[1].toString(16).padStart(2, '0')}${stats[2].toString(16).padStart(2, '0')}`;
+    
+    return {
+      thumbnailBuffer,
+      posterBuffer,
+      dominantColor
+    };
+    
+  } catch (error) {
+    console.error('❌ Puppeteer PDF thumbnail generation failed:', error);
+    throw error;
   }
 }
 

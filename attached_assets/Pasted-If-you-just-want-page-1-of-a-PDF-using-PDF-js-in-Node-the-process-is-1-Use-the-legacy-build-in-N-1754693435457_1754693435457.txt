@@ -1,0 +1,97 @@
+If you just want page 1 of a PDF using PDF.js in Node, the process is:
+	1.	Use the legacy build in Node (pdfjs-dist/legacy/build/pdf.js)
+	2.	Provide a CanvasFactory (PDF.js needs one to render in Node)
+	3.	Render the page to an image buffer with node-canvas
+
+Here’s a minimal example:
+
+⸻
+
+Install
+
+npm i pdfjs-dist canvas
+
+
+⸻
+
+Code
+
+import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.js';
+import { createCanvas } from 'canvas';
+import { writeFileSync } from 'fs';
+
+// PDF.js in Node requires this
+// @ts-ignore
+pdfjsLib.GlobalWorkerOptions.workerSrc = require('pdfjs-dist/legacy/build/pdf.worker.js');
+
+// Minimal CanvasFactory for Node
+class NodeCanvasFactory {
+  create(width: number, height: number) {
+    const canvas = createCanvas(width, height);
+    const context = canvas.getContext('2d');
+    return { canvas, context };
+  }
+  reset(canvasAndContext: any, width: number, height: number) {
+    canvasAndContext.canvas.width = width;
+    canvasAndContext.canvas.height = height;
+  }
+  destroy(canvasAndContext: any) {
+    (canvasAndContext.canvas as any) = null;
+    (canvasAndContext.context as any) = null;
+  }
+}
+
+async function renderFirstPage(pdfPath: string, targetWidth = 900) {
+  // Load the PDF
+  const loadingTask = pdfjsLib.getDocument({ url: pdfPath });
+  const pdf = await loadingTask.promise;
+
+  // Get the first page
+  const page = await pdf.getPage(1);
+
+  // Calculate scale to target width
+  const viewport = page.getViewport({ scale: 1 });
+  const scale = targetWidth / viewport.width;
+  const scaledViewport = page.getViewport({ scale });
+
+  // Render page to a canvas
+  const canvasFactory = new NodeCanvasFactory();
+  const canvasAndContext = canvasFactory.create(
+    Math.ceil(scaledViewport.width),
+    Math.ceil(scaledViewport.height)
+  );
+
+  await page.render({
+    canvasContext: canvasAndContext.context,
+    viewport: scaledViewport,
+    canvasFactory
+  }).promise;
+
+  // Get image buffer (PNG)
+  const imageBuffer = canvasAndContext.canvas.toBuffer('image/png');
+
+  // Save for testing
+  writeFileSync('first-page.png', imageBuffer);
+
+  // Cleanup
+  canvasFactory.destroy(canvasAndContext);
+
+  return imageBuffer;
+}
+
+// Example usage
+renderFirstPage('myfile.pdf').then(() => console.log('Saved first-page.png'));
+
+
+⸻
+
+Key Points
+	•	pdfjs-dist/legacy/build/pdf.js is required for Node (not the browser build).
+	•	GlobalWorkerOptions.workerSrc must point to the legacy worker.
+	•	You need a Node CanvasFactory (like above) because PDF.js expects a canvas API.
+	•	The scale factor determines resolution; ~900px width is good for thumbnails.
+
+⸻
+
+If you want, I can drop this into your assetWorker.ts so the thumbnail generator we discussed earlier uses it to pull page 1 automatically.
+Do you want me to wire it in so your brief extraction always generates a first-page JPG?
