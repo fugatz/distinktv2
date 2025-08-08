@@ -154,8 +154,13 @@ const ProjectDetailsPage: React.FC = () => {
         <Card>
           <CardHeader>
             <div className="flex items-start space-x-6">
-              {/* Project Thumbnail */}
+              {/* Project Thumbnail Debug */}
               <div className="flex-shrink-0">
+                {console.log('🔍 THUMBNAIL DEBUG:', { 
+                  projectId: project.id, 
+                  thumbnailImageUrl: project.thumbnailImageUrl,
+                  projectTitle: project.title 
+                })}
                 {project.thumbnailImageUrl ? (
                   <img 
                     src={project.thumbnailImageUrl} 
