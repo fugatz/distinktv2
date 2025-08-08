@@ -174,7 +174,7 @@ async function testTalentPrompt(
       ],
       response_format: { type: "json_object" },
       temperature: 1, // GPT-5 only supports temperature=1
-      max_completion_tokens: 800,
+      max_completion_tokens: 1200,
     });
     
     const duration = Date.now() - startTime;

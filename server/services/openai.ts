@@ -455,7 +455,7 @@ export async function generateMatchExplanation(
           { role: "user", content: prompt },
         ],
         temperature: 0.7,
-        max_completion_tokens: 800,
+        max_completion_tokens: 1200,
       }),
     );
 
