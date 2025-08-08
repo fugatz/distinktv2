@@ -106,10 +106,8 @@ export class DocumentProcessor {
 
   private static async extractFromPDF(filePath: string): Promise<{ text: string; images: string[] }> {
     const buffer = await fs.readFile(filePath);
-    // Import pdf-parse using createRequire for ES modules
-    const { createRequire } = await import('module');
-    const require = createRequire(import.meta.url);
-    const pdfParse = require('pdf-parse');
+    // Import pdf-parse using dynamic import
+    const pdfParse = (await import('pdf-parse')).default;
     const data = await pdfParse(buffer);
     
     return {
@@ -366,10 +364,7 @@ When a descriptor matches or is a synonym of one of these, place it in \`canonic
       // Legacy compatibility fields for existing AI tag system
       mapped_tags: tags.mapped_tags?.map((tag: any) => tag.name) || [],
       canonicalTags: tags.canonicalTags || [],
-      rawTagInsights: tags.rawTagInsights || [],
-      raw_tag_insights: tags.rawTagInsights || [], // Duplicate for compatibility
-      // Include BriefIntel data for the intelligence system (as any to avoid type issues)
-      briefIntel: briefIntelData as any
+      raw_tag_insights: tags.rawTagInsights || []
     };
   }
   

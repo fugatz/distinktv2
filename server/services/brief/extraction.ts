@@ -9,7 +9,11 @@ export function buildBriefIntel(emailText: string, deckText: string) {
     tags: {},
     confidence: {},
     evidence: [],
-    assets: []
+    assets: {
+      posterPage: undefined,
+      thumbnails: [],
+      palette: []
+    }
   };
 }
 

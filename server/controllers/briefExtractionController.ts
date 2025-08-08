@@ -190,10 +190,8 @@ export async function extractBrief(req: Request, res: Response) {
           
           if (file.mimetype === 'application/pdf') {
             try {
-              // Import pdf-parse using createRequire for ES modules
-              const module = await import('module');
-              const require = module.createRequire(import.meta.url);
-              const pdfParse = require('pdf-parse');
+              // Import pdf-parse using dynamic import
+              const pdfParse = (await import('pdf-parse')).default;
               
               console.log('🔍 PDF DEBUG - About to parse PDF buffer of size:', file.buffer.length);
               const pdfData = await pdfParse(file.buffer);
@@ -224,9 +222,7 @@ export async function extractBrief(req: Request, res: Response) {
               console.log('Continuing with fallback text for PDF processing failure');
             }
           } else if (file.mimetype === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
-            const module = await import('module');
-            const require = module.createRequire(import.meta.url);
-            const mammoth = require('mammoth');
+            const mammoth = await import('mammoth');
             console.log('🔍 DOCX DEBUG - About to parse DOCX buffer of size:', file.buffer.length);
             const result = await mammoth.extractRawText({ buffer: file.buffer });
             console.log('🔍 DOCX DEBUG - Successfully parsed DOCX, text length:', result.value.length);
@@ -812,8 +808,18 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     // Store intel in project if projectId provided
     if (projectId > 0) {
       await storage.updateProject(projectId, {
-        intel,
-        // Thumbnail/poster will be updated by worker below
+        intel: {
+          extracted: intel.extracted || {},
+          inferred: intel.inferred || {},
+          signals: intel.signals || {},
+          confidence: intel.confidence || {},
+          evidence: intel.evidence || [],
+          assets: {
+            posterPage: undefined,
+            thumbnails: [],
+            palette: []
+          }
+        }
       });
 
       // Fire-and-forget thumbnails (page 1 + hero = page 1 for v1)
@@ -826,7 +832,11 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
               posterImageUrl,
               intel: {
                 ...intel,
-                assets: [{ thumbnailImageUrl, posterImageUrl }]
+                assets: {
+                  posterPage: 1,
+                  thumbnails: [{ page: 1, url: thumbnailImageUrl }],
+                  palette: []
+                }
               }
             });
             console.log(`📷 Thumbnails saved for project ${projectId}:`, { thumbnailImageUrl, posterImageUrl });
