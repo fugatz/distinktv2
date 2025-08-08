@@ -106,6 +106,10 @@ export class DocumentProcessor {
 
   private static async extractFromPDF(filePath: string): Promise<{ text: string; images: string[] }> {
     const buffer = await fs.readFile(filePath);
+    // Import pdf-parse using createRequire for ES modules
+    const { createRequire } = await import('module');
+    const require = createRequire(import.meta.url);
+    const pdfParse = require('pdf-parse');
     const data = await pdfParse(buffer);
     
     return {
@@ -346,7 +350,7 @@ When a descriptor matches or is a synonym of one of these, place it in \`canonic
         } : undefined
       },
       metadata: {
-        extractionQuality: Math.round((Object.values(confidence).reduce((a: number, b: any) => a + (b || 0), 0) / Object.keys(confidence).length) * 100) || 50,
+        extractionQuality: Math.round((Object.values(confidence).reduce((a: number, b: any) => a + (Number(b) || 0), 0) / Math.max(Object.keys(confidence).length, 1)) * 100) || 50,
         ambiguities: signals.fluidityScore > 0.6 ? ["Project appears to be in early stages with flexible requirements"] : [],
         suggestions: [
           ...signals.styleKeywords?.map((style: string) => `Consider ${style} visual style`) || [],
@@ -359,13 +363,13 @@ When a descriptor matches or is a synonym of one of these, place it in \`canonic
           ...(extracted.timelineRaw ? [] : ['timeline'])
         ]
       },
-      // Include BriefIntel data for the intelligence system
-      briefIntel: briefIntelData,
       // Legacy compatibility fields for existing AI tag system
       mapped_tags: tags.mapped_tags?.map((tag: any) => tag.name) || [],
       canonicalTags: tags.canonicalTags || [],
       rawTagInsights: tags.rawTagInsights || [],
-      raw_tag_insights: tags.rawTagInsights || [] // Duplicate for compatibility
+      raw_tag_insights: tags.rawTagInsights || [], // Duplicate for compatibility
+      // Include BriefIntel data for the intelligence system (as any to avoid type issues)
+      briefIntel: briefIntelData as any
     };
   }
   

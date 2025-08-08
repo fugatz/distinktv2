@@ -773,7 +773,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     
     // Build intel and tag suggestions
     const intel = buildBriefIntel(emailText, deckText);
-    const { mapped_tags, canonicalTags, rawTagInsights } = buildTagMapping(
+    const { mapped_tags, canonicalTags, rawTagInsights: intelRawTagInsights } = buildTagMapping(
       [emailText, deckText].filter(Boolean).join('\n'),
       allTags
     );
@@ -812,7 +812,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       // Add tag mapping results
       mapped_tags,
       canonicalTags,
-      rawTagInsights,
+      rawTagInsights: intelRawTagInsights,
     });
 
   } catch (error) {
