@@ -844,10 +844,8 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       signals: intel.signals,
       confidence: intel.confidence,
       assets: intel.assets,
-      // Add tag mapping results
-      mapped_tags,
-      canonicalTags,
-      rawTagInsights: intelRawTagInsights,
+      // Tag results are already in extractedData.mapped_tags and extractedData.canonicalTags
+      // No need to override them since we preserved the correctly extracted values
     });
 
   } catch (error) {
