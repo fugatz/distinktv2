@@ -764,7 +764,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
 
     // Extract text components for intel processing
     const emailText = req.body.text || ''; // Email/text content from request body
-    const deckText = briefText || documentsByType.creative_deck.join('\n\n') || ''; // PDF/deck content
+    const deckText = documentsByType.creative_deck.join('\n\n') || ''; // PDF/deck content
     const projectId = req.body.projectId ? parseInt(req.body.projectId) : 0;
     const pdfPath = req.files && req.files[0] ? req.files[0].path : '';
     
