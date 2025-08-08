@@ -377,6 +377,22 @@ Schema:
 
 Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cinematic techniques (e.g., slow-motion, practical effects, VFX), unique hooks, script examples, and spot concepts. Extract any script examples or creative executions into the notes field.`;
 
+    // Create comprehensive user prompt that explains the content sources
+    let userPrompt = `Analyze the following creative brief content and extract project information:\n\n`;
+    
+    // Add context about what content we're analyzing
+    if (emailContext && emailContext !== contentToProcess) {
+      userPrompt += `=== EMAIL/TEXT INPUT ===\n${emailContext}\n\n`;
+    }
+    
+    if (contentToProcess && contentToProcess !== emailContext) {
+      userPrompt += `=== DOCUMENT CONTENT ===\n${contentToProcess}\n\n`;
+    } else if (!emailContext) {
+      userPrompt += `=== CONTENT ===\n${contentToProcess}\n\n`;
+    }
+    
+    userPrompt += `\nINSTRUCTIONS: Analyze ALL the provided content above. If there are multiple sections, combine insights from both the email/text input AND the document content. Extract project details, budget information, timelines, deliverables, and creative direction from any section where this information appears. Use the document content to enrich and validate details mentioned in the email/text input.`;
+
     const response = await openai.chat.completions.create({
       model: "gpt-5",
       messages: [
@@ -386,7 +402,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
         },
         {
           role: "user",
-          content: `Extract project information from this brief:\n\n${contentToProcess}`
+          content: userPrompt
         }
       ],
       response_format: { type: "json_object" },
