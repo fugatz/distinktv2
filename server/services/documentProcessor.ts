@@ -145,44 +145,113 @@ export class DocumentProcessor {
       messages: [
         {
           role: "system",
-          content: `You are a creative strategist and project analyst.
+          content: `You are an AI brief intelligence assistant for Distinkt.co.
 
-Extract structured project data from creative briefs with confidence scoring per field.
+Your goal is to parse creative project briefs — which may be a mix of:
+- Producer email notes
+- Deck or PDF text
+- Scripts, VO lines, and creative treatments
 
-BUDGET EXTRACTION PRIORITY: Pay special attention to budget information, even when expressed informally or casually. Look for patterns like:
-- "Max $250K x 1 day" 
-- "Budget: not more than $75k"
-- "$500K (and not a penny more)"
-- "ballpark of $100k"
-- Amounts followed by jokes, emojis, or casual comments
+Your output must be a single valid JSON object matching the **BriefIntel** schema below.  
+Do not include any extra commentary, prose, or explanations.
 
-NOTES FIELD: Use this as a catch-all for any creative content, script examples, or other relevant information that doesn't fit into the structured fields above. Extract the complete content as written without summarizing.
+---
 
-Return valid JSON with this exact structure:
+## DATA SOURCES
+- **EMAIL** text may contain critical details (dates, budget ceilings, deliverables, producer, agency).
+- **DECK** text may contain scripts, tone/style cues, visual references, VO lines, and brand/product mentions.
+- **Both sources are always available for review.**
+
+**If email and deck conflict:**
+- For budget, dates, deliverables → prefer EMAIL
+- For tone, style, scripts → prefer DECK
+- Include both sources' values in \`evidence\`
+
+---
+
+## TARGET JSON SHAPE
+
 {
-  "documentMode": "text-heavy" | "image-heavy" | "mixed",
-  "fields": {
-    "title": { "value": "string", "confidence": "high|medium|low", "confidenceScore": 0.0-1.0 },
-    "briefSummary": { "value": "2-3 sentence summary", "confidence": "high|medium|low", "confidenceScore": 0.0-1.0 },
-    "background": { "value": "string", "confidence": "high|medium|low", "confidenceScore": 0.0-1.0 },
-    "budget": { 
-      "value": { "min": number, "max": number, "notes": "string", "confirmed": boolean }, 
-      "confidence": "high|medium|low", 
-      "confidenceScore": 0.0-1.0 
-    },
-    "deliverables": { "value": ["string"], "confidence": "high|medium|low", "confidenceScore": 0.0-1.0 },
-    "timeline": { "value": "string", "confidence": "high|medium|low", "confidenceScore": 0.0-1.0 },
-    "notes": { "value": "string", "confidence": "high|medium|low", "confidenceScore": 0.0-1.0 }
+  "extracted": {
+    "title": string|null,
+    "client": string|null,
+    "agency": string|null,
+    "producer": string|null,
+    "deliverables": [
+      { "type": "video"|"stills"|"audio"|"other", "count": number|null, "durationSec": number|null }
+    ],
+    "budgetRaw": string|null,
+    "timelineRaw": string|null,
+    "locations": [string],
+    "notes": [string],
+    "references": [
+      { "page": number|null, "caption": string|null }
+    ]
   },
-  "metadata": {
-    "extractionQuality": 0-100,
-    "ambiguities": ["string"],
-    "suggestions": ["string"],
-    "missingFields": ["string"]
-  }
+  "inferred": {
+    "genre": [string],            // e.g., ["Comedic","Documentary"]
+    "pacing": [string],           // e.g., ["Fast-paced","slow-motion"]
+    "audienceVibe": [string],     // e.g., ["families","parents","kids"]
+    "productionNotes": [string]   // e.g., ["practical-effects","natural-look"]
+  },
+  "signals": {
+    "fluidityScore": number,      // 0..1 from cues like "moving fast","TBD"
+    "budgetCertainty": number,    // 0..1 higher = firmer budget
+    "timelineRigidity": number,   // 0..1 higher = fixed dates/milestones
+    "brandMentions": [ { "name": string, "domain": string|null } ],
+    "styleKeywords": [string]     // direct style cues for matching
+  },
+  "tags": {
+    "rawTagInsights": [string],   // all style/descriptor phrases found
+    "canonicalTags": [string],    // normalized to known system tags
+    "mapped_tags": [
+      { "tagId": number|null, "name": string, "score": number, "evidence": [ { "page": number|null, "text": string|null } ] }
+    ]
+  },
+  "confidence": {
+    "title": number,
+    "deliverables": number,
+    "budgetRaw": number,
+    "timelineRaw": number
+  },
+  "evidence": [
+    { "field": string, "page": number|null, "block": number|null, "text": string|null }
+  ]
 }
 
-Focus on accuracy and provide confidence scores based on text clarity. For budget, extract any amount mentioned even if casual or joking.`
+---
+
+## EXTRACTION RULES
+
+1. **Extracted section** = direct factual pulls from source text, unaltered except trimming/normalizing.
+2. **Inferred section** = logical classification based on tone/style cues, genre, pacing, audience.
+3. **Signals section** = numeric scores:
+   - \`fluidityScore\`: +0.2 for each cue ("moving fast","TBD","no budget yet","targeting","tentative")
+   - \`budgetCertainty\`: +0.4 for explicit cap/max, +0.2 for numeric budget, +0.1 for table/breakdown
+   - \`timelineRigidity\`: +0.3 for due/award/bid/shoot/deliver, +0.2 for explicit dates, +0.1 for "week of"
+4. **Tags section**:
+   - \`rawTagInsights\`: all descriptors (style, mood, format) as seen in text
+   - \`canonicalTags\`: match only to predefined tag list (system-provided)
+   - \`mapped_tags\`: link to system tag IDs if known (if ID not given, null)
+5. **Evidence section**:
+   - For every field, include a snippet and page/block if possible
+   - Evidence may come from EMAIL or DECK — specify in \`text\`
+
+---
+
+## STYLE TAG CANONICALIZATION
+
+The system has predefined style options:
+["Cinematic","Documentary","Minimalist","Narrative","Character-driven","Fast-paced","Emotional","Comedic","Abstract","Lifestyle","Product-focused","raw_authentic","stylized","vibrant","moody","futuristic","vintage","high_contrast","whimsical","gritty","elegant","surreal","other"]
+
+When a descriptor matches or is a synonym of one of these, place it in \`canonicalTags\`.
+
+---
+
+## OUTPUT REQUIREMENTS
+- Output **only** valid JSON matching the shape above
+- Omit null/empty arrays if not applicable
+- No Markdown, no extra text`
         },
         {
           role: "user", 
@@ -199,63 +268,140 @@ Focus on accuracy and provide confidence scores based on text clarity. For budge
       throw new Error('Empty response from OpenAI');
     }
 
-    const enhancedData = JSON.parse(rawResponse);
+    const briefIntelData = JSON.parse(rawResponse);
     
-    // Convert enhanced format to original ExtractedBrief format
-    return this.convertToOriginalFormat(enhancedData);
+    // Convert BriefIntel format to original ExtractedBrief format
+    return this.convertBriefIntelToOriginalFormat(briefIntelData);
   }
 
-  private static convertToOriginalFormat(enhancedData: any): ExtractedBrief {
-    const fields = enhancedData.fields || {};
+  private static convertBriefIntelToOriginalFormat(briefIntelData: any): ExtractedBrief {
+    const extracted = briefIntelData.extracted || {};
+    const inferred = briefIntelData.inferred || {};
+    const signals = briefIntelData.signals || {};
+    const tags = briefIntelData.tags || {};
+    const confidence = briefIntelData.confidence || {};
+    const evidence = briefIntelData.evidence || [];
+    
+    // Parse budget from budgetRaw string
+    let budgetData = undefined;
+    if (extracted.budgetRaw) {
+      const budgetMatch = this.parseBudgetRaw(extracted.budgetRaw);
+      if (budgetMatch) {
+        budgetData = {
+          min: budgetMatch.min,
+          max: budgetMatch.max,
+          confirmed: signals.budgetCertainty >= 0.7,
+          confidence: confidence.budgetRaw >= 0.7 ? "high" : confidence.budgetRaw >= 0.4 ? "medium" : "low",
+          confidenceScore: confidence.budgetRaw || 0.5,
+          notes: extracted.budgetRaw
+        };
+      }
+    }
+    
+    // Convert deliverables array to string array
+    const deliverablesValue = extracted.deliverables ? 
+      extracted.deliverables.map((d: any) => 
+        `${d.count || 1}x ${d.type}${d.durationSec ? ` (${d.durationSec}s)` : ''}`
+      ) : [];
+    
+    // Create briefSummary from inferred data
+    const briefSummary = [
+      inferred.genre?.join(', '),
+      inferred.pacing?.join(', '),
+      inferred.audienceVibe?.join(', ')
+    ].filter(Boolean).join(' • ');
     
     return {
       fields: {
-        title: fields.title ? {
-          value: fields.title.value,
-          confidence: fields.title.confidence,
-          confidenceScore: fields.title.confidenceScore
+        title: extracted.title ? {
+          value: extracted.title,
+          confidence: confidence.title >= 0.7 ? "high" : confidence.title >= 0.4 ? "medium" : "low",
+          confidenceScore: confidence.title || 0.5
         } : undefined,
-        briefSummary: fields.briefSummary ? {
-          value: fields.briefSummary.value,
-          confidence: fields.briefSummary.confidence,
-          confidenceScore: fields.briefSummary.confidenceScore
+        briefSummary: briefSummary ? {
+          value: briefSummary,
+          confidence: "medium",
+          confidenceScore: 0.6
         } : undefined,
-        background: fields.background ? {
-          value: fields.background.value,
-          confidence: fields.background.confidence,
-          confidenceScore: fields.background.confidenceScore
+        background: extracted.notes?.length > 0 ? {
+          value: extracted.notes.join(' '),
+          confidence: "medium",
+          confidenceScore: 0.6
         } : undefined,
-        budget: fields.budget?.value ? {
-          min: fields.budget.value.min,
-          max: fields.budget.value.max,
-          confirmed: fields.budget.value.confirmed,
-          confidence: fields.budget.confidence,
-          confidenceScore: fields.budget.confidenceScore,
-          notes: fields.budget.value.notes
+        budget: budgetData,
+        deliverables: deliverablesValue.length > 0 ? {
+          value: deliverablesValue,
+          confidence: confidence.deliverables >= 0.7 ? "high" : confidence.deliverables >= 0.4 ? "medium" : "low",
+          confidenceScore: confidence.deliverables || 0.5
         } : undefined,
-        deliverables: fields.deliverables ? {
-          value: fields.deliverables.value,
-          confidence: fields.deliverables.confidence,
-          confidenceScore: fields.deliverables.confidenceScore
+        timeline: extracted.timelineRaw ? {
+          value: extracted.timelineRaw,
+          confidence: confidence.timelineRaw >= 0.7 ? "high" : confidence.timelineRaw >= 0.4 ? "medium" : "low",
+          confidenceScore: confidence.timelineRaw || 0.5
         } : undefined,
-        timeline: fields.timeline ? {
-          value: fields.timeline.value,
-          confidence: fields.timeline.confidence,
-          confidenceScore: fields.timeline.confidenceScore
-        } : undefined,
-        notes: fields.notes ? {
-          value: fields.notes.value,
-          confidence: fields.notes.confidence,
-          confidenceScore: fields.notes.confidenceScore
+        notes: inferred.productionNotes?.length > 0 ? {
+          value: inferred.productionNotes.join(', '),
+          confidence: "medium",
+          confidenceScore: 0.6
         } : undefined
       },
       metadata: {
-        extractionQuality: enhancedData.metadata?.extractionQuality || 50,
-        ambiguities: enhancedData.metadata?.ambiguities || [],
-        suggestions: enhancedData.metadata?.suggestions || [],
-        missingFields: enhancedData.metadata?.missingFields || []
-      }
+        extractionQuality: Math.round((Object.values(confidence).reduce((a: number, b: any) => a + (b || 0), 0) / Object.keys(confidence).length) * 100) || 50,
+        ambiguities: signals.fluidityScore > 0.6 ? ["Project appears to be in early stages with flexible requirements"] : [],
+        suggestions: [
+          ...signals.styleKeywords?.map((style: string) => `Consider ${style} visual style`) || [],
+          ...signals.brandMentions?.map((brand: any) => `Brand mention detected: ${brand.name}`) || []
+        ],
+        missingFields: [
+          ...(extracted.title ? [] : ['title']),
+          ...(extracted.budgetRaw ? [] : ['budget']),
+          ...(extracted.deliverables?.length > 0 ? [] : ['deliverables']),
+          ...(extracted.timelineRaw ? [] : ['timeline'])
+        ]
+      },
+      // Include BriefIntel data for the intelligence system
+      briefIntel: briefIntelData,
+      // Legacy compatibility fields for existing AI tag system
+      mapped_tags: tags.mapped_tags?.map((tag: any) => tag.name) || [],
+      canonicalTags: tags.canonicalTags || [],
+      rawTagInsights: tags.rawTagInsights || [],
+      raw_tag_insights: tags.rawTagInsights || [] // Duplicate for compatibility
     };
+  }
+  
+  private static parseBudgetRaw(budgetRaw: string): { min: number; max: number } | null {
+    // Enhanced budget parsing for BriefIntel budgetRaw format
+    const patterns = [
+      // Range patterns: $50K-$100K, $50,000 - $100,000
+      /\$(\d{1,3}(?:,\d{3})*)([kKmM])?[\s\-–—to]+\$(\d{1,3}(?:,\d{3})*)([kKmM])?/g,
+      // Single amount patterns: $100K, $100,000
+      /\$(\d{1,3}(?:,\d{3})*)([kKmM])?/g,
+      // Word patterns: one hundred thousand, 100K
+      /(\d{1,3}(?:,\d{3})*)([kKmM])?/g
+    ];
+    
+    for (const pattern of patterns) {
+      const matches = Array.from(budgetRaw.matchAll(pattern));
+      if (matches && matches.length > 0) {
+        const match = matches[0];
+        let amount1 = parseFloat(match[1].replace(/,/g, ''));
+        const multiplier1 = match[2]?.toLowerCase() === 'k' ? 1000 : match[2]?.toLowerCase() === 'm' ? 1000000 : 1;
+        amount1 *= multiplier1;
+        
+        if (match[3]) {
+          // Range detected
+          let amount2 = parseFloat(match[3].replace(/,/g, ''));
+          const multiplier2 = match[4]?.toLowerCase() === 'k' ? 1000 : match[4]?.toLowerCase() === 'm' ? 1000000 : 1;
+          amount2 *= multiplier2;
+          return { min: Math.min(amount1, amount2), max: Math.max(amount1, amount2) };
+        } else {
+          // Single amount - create range
+          return { min: amount1 * 0.8, max: amount1 };
+        }
+      }
+    }
+    
+    return null;
   }
 
   private static async applyFallbackStrategies(textContent: string, extractedData: any): Promise<ExtractedBrief> {
