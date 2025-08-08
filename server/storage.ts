@@ -72,7 +72,9 @@ import {
   editorOpenEndedResponses,
   // Creator questionnaire tables
   creatorQuestionnaires,
-  creatorBasicInfo
+  creatorBasicInfo,
+  // AI analytics tables
+  aiExtractionAnalytics
 } from '../shared/schema';
 
 import type {
@@ -2294,6 +2296,33 @@ export class DBStorage {
     const [document] = await db.select().from(projectDocuments)
       .where(eq(projectDocuments.id, id));
     return document;
+  }
+
+  async updateProjectDocument(id: number, updates: Partial<any>): Promise<any | undefined> {
+    try {
+      const [updatedDocument] = await db
+        .update(projectDocuments)
+        .set(updates)
+        .where(eq(projectDocuments.id, id))
+        .returning();
+      return updatedDocument;
+    } catch (error) {
+      console.error('Error updating project document:', error);
+      throw error;
+    }
+  }
+
+  async createAiExtractionAnalytics(data: any): Promise<any> {
+    try {
+      const [analytics] = await db
+        .insert(aiExtractionAnalytics)
+        .values(data)
+        .returning();
+      return analytics;
+    } catch (error) {
+      console.error('Error creating AI extraction analytics:', error);
+      throw error;
+    }
   }
 
   async removeProjectTags(projectId: number): Promise<void> {

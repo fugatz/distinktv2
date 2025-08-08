@@ -200,8 +200,8 @@ const ProjectDetailsPage: React.FC = () => {
             {(project.status === 'draft' || 
               project.status === 'pending_review' ||
               project.status === 'matching' || 
-              (!project.creativeLinks || project.creativeLinks.length === 0) && 
-              !Array.isArray(documents) || !documents.some((doc: any) => doc.documentType === 'creative_deck')) && (
+              ((!project.creativeLinks || project.creativeLinks.length === 0) && 
+              (!Array.isArray(documents) || !documents.some((doc: any) => doc.documentType === 'creative_deck')))) && (
               <Button asChild>
                 <Link href={`/projects/${project.id}/edit`}>
                   <Pencil className="mr-2 h-4 w-4" /> Edit Project
