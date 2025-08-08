@@ -2730,6 +2730,62 @@ export interface BenchmarkData {
   }[];
 }
 
+// Enhanced Brief Intelligence structure for projects.intel JSONB field
+export interface BriefIntel {
+  extracted: {
+    title?: string;
+    client?: string;
+    agency?: string;
+    producer?: string;
+    deliverables?: Array<{
+      type: string;
+      count: number;
+      durationSec?: number;
+    }>;
+    budgetRaw?: string;
+    timelineRaw?: string;
+    locations?: string[];
+    notes?: string[];
+    references?: Array<{
+      page: number;
+      caption: string;
+    }>;
+  };
+  inferred: {
+    genre?: string[];
+    pacing?: string[];
+    audienceVibe?: string[];
+    productionNotes?: string[];
+  };
+  signals: {
+    fluidityScore?: number;
+    budgetCertainty?: number;
+    timelineRigidity?: number;
+    brandMentions?: Array<{
+      name: string;
+    }>;
+    styleKeywords?: string[];
+  };
+  assets: {
+    posterPage?: number;
+    thumbnails?: Array<{
+      page: number;
+      url: string;
+    }>;
+    palette?: string[];
+  };
+  confidence: {
+    title?: number;
+    deliverables?: number;
+    budgetRaw?: number;
+    timelineRaw?: number;
+  };
+  evidence: Array<{
+    field: string;
+    page: number;
+  }>;
+}
+
 // Projects table
 export const projects = pgTable("projects", {
   id: serial("id").primaryKey(),
@@ -2783,6 +2839,10 @@ export const projects = pgTable("projects", {
   // Project thumbnail images (from PDF/document processing)
   thumbnailImageUrl: text("thumbnail_image_url"), // Small thumbnail for cards
   posterImageUrl: text("poster_image_url"), // Larger poster image for detail views
+  brandLogoUrl: text("brand_logo_url"), // Optional brand logo for future use
+  
+  // Enhanced AI extraction results
+  intel: jsonb("intel").$type<BriefIntel>(), // Full AI/deterministic extraction blob
   
   // Production location fields
   shootCountry: text("shoot_country"),
@@ -2856,9 +2916,11 @@ export const insertProjectSchema = createInsertSchema(projects)
     rolesNeeded: true,
     roleSelectionCompleted: true,
     
-    // Project thumbnail images
+    // Project thumbnail images and enhanced extraction
     thumbnailImageUrl: true,
     posterImageUrl: true,
+    brandLogoUrl: true,
+    intel: true,
   })
   .extend({
     // Make deadline accept ISO string format as well

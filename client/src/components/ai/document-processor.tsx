@@ -298,7 +298,7 @@ export function DocumentProcessor({ projectId, onExtractionComplete }: DocumentP
               </p>
               <Button 
                 onClick={handleProcessDocument}
-                disabled={processingStatus === "processing"}
+                disabled={processingStatus !== "pending"}
                 className="bg-blue-600 hover:bg-blue-700"
               >
                 <Sparkles className="h-4 w-4 mr-2" />
@@ -355,9 +355,17 @@ export function DocumentProcessor({ projectId, onExtractionComplete }: DocumentP
 
             {/* Extracted Fields */}
             <div className="grid gap-6">
-              {Object.entries(extractionResults.fields).map(([fieldName, field]) => 
-                renderField(fieldName, field)
-              )}
+              {Object.entries(extractionResults.fields).map(([fieldName, field]) => {
+                // Handle different field types by normalizing to ExtractionField format
+                const normalizedField: ExtractionField = 'value' in field 
+                  ? field as ExtractionField
+                  : {
+                      value: field,
+                      confidence: (field as any).confidence || 'medium',
+                      confidenceScore: (field as any).confidenceScore || 0.5
+                    };
+                return renderField(fieldName, normalizedField);
+              })}
             </div>
 
             <Separator />
