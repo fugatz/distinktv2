@@ -787,14 +787,14 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
 
       // Fire-and-forget thumbnails (page 1 + hero = page 1 for v1)
       if (pdfPath) {
-        generateThumbnails({ pdfPath, projectId })
+        const fileName = req.files && req.files[0] ? req.files[0].filename : 'unknown.pdf';
+        generateThumbnails({ filePath: pdfPath, fileName })
           .then(async ({ thumbnailImageUrl, posterImageUrl, assets }) => {
-            intel.assets = assets;
             await storage.updateProject(projectId, {
               thumbnailImageUrl,
-              posterImageUrl,
-              intel
+              posterImageUrl
             });
+            console.log(`📷 Thumbnails saved for project ${projectId}:`, { thumbnailImageUrl, posterImageUrl });
           })
           .catch(err => console.error('[assets] thumbnail gen failed', err));
       }

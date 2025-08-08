@@ -2780,6 +2780,10 @@ export const projects = pgTable("projects", {
   creativeDecks: jsonb("creative_decks").$type<{id: string, name: string, size: number, type: string, thumbnail?: string}[]>().default([]),
   productionDocs: jsonb("production_docs").$type<{id: string, name: string, size: number, type: string, thumbnail?: string}[]>().default([]),
   
+  // Project thumbnail images (from PDF/document processing)
+  thumbnailImageUrl: text("thumbnail_image_url"), // Small thumbnail for cards
+  posterImageUrl: text("poster_image_url"), // Larger poster image for detail views
+  
   // Production location fields
   shootCountry: text("shoot_country"),
   shootCity: text("shoot_city"),  
@@ -2851,6 +2855,10 @@ export const insertProjectSchema = createInsertSchema(projects)
     // Multi-role selection fields
     rolesNeeded: true,
     roleSelectionCompleted: true,
+    
+    // Project thumbnail images
+    thumbnailImageUrl: true,
+    posterImageUrl: true,
   })
   .extend({
     // Make deadline accept ISO string format as well
