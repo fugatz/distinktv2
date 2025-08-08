@@ -59,6 +59,7 @@ interface ProjectWithRelations {
   deadline: string | null;
   createdAt: string;
   status: string;
+  thumbnailImageUrl: string | null;
   client: {
     id: number;
     name: string;
@@ -149,11 +150,49 @@ const ProjectDetailsPage: React.FC = () => {
   return (
     <ClientLayout title={`${project.title} - ${project.status ? PROJECT_STATUS_LABELS[project.status as keyof typeof PROJECT_STATUS_LABELS] || project.status : 'Draft'}`}>
       <div className="space-y-8">
+        {/* Project Header with Thumbnail */}
+        <Card>
+          <CardHeader>
+            <div className="flex items-start space-x-6">
+              {/* Project Thumbnail */}
+              <div className="flex-shrink-0">
+                {project.thumbnailImageUrl ? (
+                  <img 
+                    src={project.thumbnailImageUrl} 
+                    alt={project.title}
+                    className="w-24 h-24 object-cover rounded-lg border"
+                  />
+                ) : (
+                  <Avatar className="w-24 h-24 rounded-lg">
+                    <AvatarFallback className="rounded-lg bg-gradient-to-br from-primary/20 to-primary/5 text-xl font-semibold">
+                      {getInitials(project.title)}
+                    </AvatarFallback>
+                  </Avatar>
+                )}
+              </div>
+              
+              {/* Project Title and Status */}
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-3 mb-2">
+                  <CardTitle className="text-2xl">{project.title}</CardTitle>
+                  <Badge className={getBadgeClasses(project.status)}>
+                    {PROJECT_STATUS_LABELS[project.status as keyof typeof PROJECT_STATUS_LABELS] || project.status}
+                  </Badge>
+                </div>
+                <CardDescription className="text-base">
+                  {project.description}
+                </CardDescription>
+                <p className="text-sm text-muted-foreground mt-2">
+                  Created {formatDate(new Date(project.createdAt))}
+                </p>
+              </div>
+            </div>
+          </CardHeader>
+        </Card>
+
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between">
           <div>
-            <p className="text-muted-foreground">
-              Created {formatDate(new Date(project.createdAt))}
-            </p>
+            {/* This space is now used by the header above */}
           </div>
           
           <div className="flex gap-2 mt-4 md:mt-0">
