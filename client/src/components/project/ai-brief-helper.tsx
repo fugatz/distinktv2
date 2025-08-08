@@ -311,24 +311,34 @@ export const AIBriefHelper: React.FC<AIBriefHelperProps> = ({ onExtractedData })
           </div>
         )}
 
-        {/* Email/Brief Text Input - Always Visible */}
-        <div className="space-y-3">
+        {/* Email/Brief Text Input - Always Visible Above Tabs */}
+        <div className="space-y-4 mb-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
           <div className="flex items-center gap-2">
-            <FileText className="h-4 w-4 text-blue-600" />
-            <label className="text-sm font-medium">Email Context & Brief Text</label>
-            <Badge variant="outline" className="text-xs">Optional</Badge>
+            <FileText className="h-5 w-5 text-blue-600" />
+            <label className="text-sm font-semibold text-blue-900">Email Context & Brief Details</label>
+            <Badge variant="outline" className="text-xs bg-blue-100 text-blue-700 border-blue-300">Optional</Badge>
           </div>
           <Textarea
-            placeholder="Paste email content, brief context, or additional project details here...
+            placeholder="Paste email content, producer notes, or brief context here...
 
-Example: Producer notes, budget constraints, timeline details, creative preferences, or any contextual information that complements the uploaded documents."
+Example:
+Date: June 11
+Client: Kellogg's Fiber - 'Feel the Fibes'
+Producer: Tara Wert
+Budget: Max $250K x 1 day
+Shoot Dates: w/o July 21st
+Type: visual comedy + practical effects
+Location: OFFSHORE
+
+This contextual information will be analyzed together with any uploaded documents for much richer AI insights and more accurate field extraction."
             value={briefText}
             onChange={(e) => setBriefText(e.target.value)}
-            rows={6}
-            className="min-h-[150px] text-sm"
+            rows={8}
+            className="min-h-[180px] text-sm bg-white border-blue-200 focus:border-blue-400 focus:ring-blue-200"
           />
-          <p className="text-xs text-gray-500">
-            This text will be analyzed alongside any uploaded documents for richer AI insights.
+          <p className="text-xs text-blue-600 flex items-center gap-1">
+            <Wand2 className="h-3 w-3" />
+            This text provides valuable context that enhances AI analysis of your uploaded documents.
           </p>
         </div>
 
