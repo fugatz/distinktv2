@@ -299,28 +299,44 @@ if (process.env.NODE_ENV === "development") {
     console.log("🚀 Initializing server startup...");
     await startupManager.ensureStartup();
 
-    // Register API routes (including custom image serving routes)
-    const server = await registerRoutes(app);
-    
-    // FALLBACK: Serve non-image uploads (like documents) via static middleware
-    // This runs AFTER custom routes, so images are handled by our custom handlers
+    // PRIORITY: Serve generated thumbnails and documents BEFORE API routes
+    // Generated thumbnails go to public/uploads, uploaded files go to uploads
     app.use(
       "/uploads",
-      (req, res, next) => {
-        // Only handle non-image files to avoid conflicts
-        const ext = path.extname(req.path).toLowerCase();
-        if ([".jpg", ".jpeg", ".png", ".gif", ".webp", ".ico"].includes(ext)) {
-          // Let it fall through to 404 - images should be handled by custom routes
-          return next();
+      express.static(path.resolve(__dirname, "../public/uploads"), {
+        dotfiles: "deny",
+        index: false,
+        redirect: false,
+        fallthrough: false,  // Don't fall through to SPA - return 404 for missing files
+        maxAge: "30d",       // Cache thumbnails since they have timestamped names
+        etag: true,
+        setHeaders: (res, filePath) => {
+          const ext = path.extname(filePath).toLowerCase();
+          // Set proper MIME types for generated images
+          if (ext === ".png") {
+            res.setHeader("Content-Type", "image/png");
+          } else if (ext === ".jpg" || ext === ".jpeg") {
+            res.setHeader("Content-Type", "image/jpeg");
+          } else if (ext === ".pdf") {
+            res.setHeader("Content-Type", "application/pdf");
+          }
         }
-        next();
-      },
+      }),
+    );
+
+    // Also serve original uploaded files from the uploads directory
+    app.use(
+      "/uploads",
       express.static(path.resolve(__dirname, "../uploads"), {
         dotfiles: "deny",
         index: false,
         redirect: false,
+        fallthrough: true,  // Allow fallthrough to try other middlewares
       }),
     );
+
+    // Register API routes (including custom image serving routes)
+    const server = await registerRoutes(app);
 
     // Health check endpoint for deployment monitoring
     app.get("/health", (req, res) => {
