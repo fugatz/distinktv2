@@ -190,47 +190,56 @@ export const SpotBriefHelper: React.FC<SpotBriefHelperProps> = ({ onExtractedDat
           </div>
         )}
 
-        {/* Standalone Text Input Container */}
-        <Card className="border-blue-200">
-          <CardContent className="p-4">
-            <Textarea
-              placeholder="Paste your creative brief text here..."
-              value={briefText}
-              onChange={(e) => setBriefText(e.target.value)}
-              rows={6}
-              className="min-h-[150px] text-sm resize-none"
-            />
-          </CardContent>
-        </Card>
+        {/* Email/Brief Text Input - Always Visible Above Tabs */}
+        <div className="space-y-4 mb-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
+          <div className="flex items-center gap-2">
+            <FileText className="h-5 w-5 text-blue-600" />
+            <label className="text-sm font-semibold text-blue-900">Email Context & Brief Details</label>
+            <Badge variant="outline" className="text-xs bg-blue-100 text-blue-700 border-blue-300">Optional</Badge>
+          </div>
+          <Textarea
+            placeholder="Paste your creative brief text here..."
+            value={briefText}
+            onChange={(e) => setBriefText(e.target.value)}
+            rows={6}
+            className="min-h-[150px] text-sm bg-white border-blue-200 focus:border-blue-400 focus:ring-blue-200"
+          />
+          <p className="text-xs text-blue-600 flex items-center gap-1">
+            <Wand2 className="h-3 w-3" />
+            This text provides valuable context that enhances AI analysis of your uploaded documents.
+          </p>
+        </div>
 
-        {/* Separate Tabbed Container for Upload Options */}
-        <Card>
-          <CardContent className="p-4">
-            <Tabs defaultValue="upload" className="w-full">
-              <TabsList className="grid w-full grid-cols-2">
-                <TabsTrigger value="upload">Upload Brief</TabsTrigger>
-                <TabsTrigger value="url">Google Docs</TabsTrigger>
-              </TabsList>
+        <Tabs defaultValue="upload" className="w-full">
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="upload">
+              <Upload className="h-4 w-4 mr-2" />
+              Upload Brief
+            </TabsTrigger>
+            <TabsTrigger value="url">
+              <Link className="h-4 w-4 mr-2" />
+              Google Docs
+            </TabsTrigger>
+          </TabsList>
 
           <TabsContent value="upload" className="space-y-4">
             <div
               {...getRootProps()}
               className={`border-2 border-dashed rounded-lg p-6 text-center cursor-pointer transition-colors ${
-                isDragActive ? 'border-primary bg-primary/5' : 'border-gray-300 hover:border-gray-400'
+                isDragActive ? 'border-blue-500 bg-blue-50' : 'border-gray-300 hover:border-gray-400'
               }`}
             >
               <input {...getInputProps()} />
-              <Upload className="mx-auto h-12 w-12 text-gray-400 mb-4" />
-              {isDragActive ? (
-                <p>Drop your brief document here...</p>
-              ) : (
-                <div>
-                  <p className="text-lg font-medium">Drop your brief document here</p>
-                  <p className="text-sm text-gray-500 mt-1">
-                    or click to select (PDF, Word, or text files)
-                  </p>
-                </div>
-              )}
+              <Upload className="h-8 w-8 mx-auto mb-2 text-gray-400" />
+              <p className="text-sm text-gray-600">
+                {isDragActive ? 
+                  'Drop files here...' : 
+                  'Drag & drop files here, or click to select'
+                }
+              </p>
+              <p className="text-xs text-gray-500 mt-1">
+                Supports: PDF (50MB), Word (25MB), Text (5MB)
+              </p>
             </div>
 
             {uploadedFiles.length > 0 && (
@@ -302,10 +311,8 @@ export const SpotBriefHelper: React.FC<SpotBriefHelperProps> = ({ onExtractedDat
                 </>
               )}
             </Button>
-              </TabsContent>
-            </Tabs>
-          </CardContent>
-        </Card>
+          </TabsContent>
+        </Tabs>
       </CardContent>
     </Card>
   );
