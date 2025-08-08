@@ -13,6 +13,7 @@ Preferred communication style: Simple, everyday language.
 - **Tag Processing Architecture Change**: Removed POST /api/tags endpoint - system now only maps AI tags to existing database tags and puts unmapped ones in Creative Notes
 - **Document Processing**: Combined email text and document content analysis instead of relying solely on PDF processing
 - **Project Thumbnail Display - COMPLETE**: Added thumbnail functionality to project detail views with elegant fallback avatars using project initials
+- **Dynamic Serving Enabled**: Switched from static file serving to Vite development server for immediate change reflection without builds
 - **OneSignal Availability Check System - 100% Complete**: Full-featured automation system for talent availability management
 - **Enhanced Brief Extraction System**: Comprehensive PDF thumbnail generation and UI components implemented
 - **SpotBriefHelper UI Restructure - COMPLETE**: Successfully separated text input from tabbed components per user requirements

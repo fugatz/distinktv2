@@ -334,8 +334,8 @@ if (process.env.NODE_ENV === "development") {
     });
 
     // Setup client serving (Vite in dev, static in prod)
-    // Temporarily force production mode to bypass Vite compilation issues
-    const forceProductionMode = true; // TODO: Remove this temporary fix once Vite issues are resolved
+    // Temporarily revert to production mode until Vite path issues are resolved
+    const forceProductionMode = true; // Revert to static serving to ensure functionality
     
     if (app.get("env") === "development" && !forceProductionMode) {
       await setupVite(app, server as any);
