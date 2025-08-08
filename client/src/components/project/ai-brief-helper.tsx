@@ -59,6 +59,10 @@ interface ExtractedBrief {
     relevance: 'high' | 'medium' | 'low';
   }[];
   documentMode: 'text-heavy' | 'image-heavy' | 'mixed';
+  mapped_tags?: string[];
+  canonicalTags?: string[];
+  rawTagInsights?: string[];
+  raw_tag_insights?: string[];
 }
 
 interface AIBriefHelperProps {
@@ -227,22 +231,33 @@ export const AIBriefHelper: React.FC<AIBriefHelperProps> = ({ onExtractedData })
     processDocument.mutate({ type: 'text', content: briefText });
   };
 
-  const handleFileProcess = () => {
-    if (uploadedFiles.length === 0) {
+  const handleCombinedProcess = () => {
+    if (uploadedFiles.length === 0 && !briefText.trim()) {
       toast({
-        title: "No files selected",
-        description: "Please upload a document to process.",
+        title: "No content to process",
+        description: "Please upload a document or paste text to process.",
         variant: "destructive",
       });
       return;
     }
 
     const formData = new FormData();
+    
+    // Add text content if provided
+    if (briefText.trim()) {
+      formData.append('text', briefText.trim());
+    }
+    
+    // Add files if provided
     uploadedFiles.forEach((file) => {
       formData.append('file', file);
     });
     
     processDocument.mutate({ type: 'file', content: formData });
+  };
+  
+  const handleFileProcess = () => {
+    handleCombinedProcess();
   };
 
   const handleUrlProcess = () => {
@@ -296,48 +311,38 @@ export const AIBriefHelper: React.FC<AIBriefHelperProps> = ({ onExtractedData })
           </div>
         )}
 
-        <Tabs defaultValue="text" className="w-full">
-          <TabsList className="grid w-full grid-cols-3">
-            <TabsTrigger value="text">
-              <FileText className="h-4 w-4 mr-2" />
-              Paste Text
-            </TabsTrigger>
+        {/* Email/Brief Text Input - Always Visible */}
+        <div className="space-y-3">
+          <div className="flex items-center gap-2">
+            <FileText className="h-4 w-4 text-blue-600" />
+            <label className="text-sm font-medium">Email Context & Brief Text</label>
+            <Badge variant="outline" className="text-xs">Optional</Badge>
+          </div>
+          <Textarea
+            placeholder="Paste email content, brief context, or additional project details here...
+
+Example: Producer notes, budget constraints, timeline details, creative preferences, or any contextual information that complements the uploaded documents."
+            value={briefText}
+            onChange={(e) => setBriefText(e.target.value)}
+            rows={6}
+            className="min-h-[150px] text-sm"
+          />
+          <p className="text-xs text-gray-500">
+            This text will be analyzed alongside any uploaded documents for richer AI insights.
+          </p>
+        </div>
+
+        <Tabs defaultValue="upload" className="w-full">
+          <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="upload">
               <Upload className="h-4 w-4 mr-2" />
-              Upload Files
+              Upload Brief
             </TabsTrigger>
             <TabsTrigger value="link">
               <Link className="h-4 w-4 mr-2" />
               Google Docs
             </TabsTrigger>
           </TabsList>
-
-          <TabsContent value="text" className="space-y-4">
-            <Textarea
-              placeholder="Paste your creative brief, email, or project document text here..."
-              value={briefText}
-              onChange={(e) => setBriefText(e.target.value)}
-              rows={8}
-              className="min-h-[200px]"
-            />
-            <Button 
-              onClick={handleTextProcess}
-              disabled={processDocument.isPending || !briefText.trim()}
-              className="w-full"
-            >
-              {processDocument.isPending ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Processing...
-                </>
-              ) : (
-                <>
-                  <FileText className="mr-2 h-4 w-4" />
-                  Extract from Text
-                </>
-              )}
-            </Button>
-          </TabsContent>
 
           <TabsContent value="upload" className="space-y-4">
             <div
@@ -378,8 +383,8 @@ export const AIBriefHelper: React.FC<AIBriefHelperProps> = ({ onExtractedData })
             )}
 
             <Button 
-              onClick={handleFileProcess}
-              disabled={processDocument.isPending || uploadedFiles.length === 0}
+              onClick={handleCombinedProcess}
+              disabled={processDocument.isPending || (uploadedFiles.length === 0 && !briefText.trim())}
               className="w-full"
             >
               {processDocument.isPending ? (
@@ -389,8 +394,8 @@ export const AIBriefHelper: React.FC<AIBriefHelperProps> = ({ onExtractedData })
                 </>
               ) : (
                 <>
-                  <Upload className="mr-2 h-4 w-4" />
-                  Process Files
+                  <Wand2 className="mr-2 h-4 w-4" />
+                  Extract Project Details
                 </>
               )}
             </Button>

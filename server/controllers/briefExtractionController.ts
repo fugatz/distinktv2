@@ -152,6 +152,7 @@ export async function extractBrief(req: Request, res: Response) {
     console.log('Request body:', { text: text ? 'provided' : 'missing', url, uploadMethod, filesCount: files.length });
     
     let contentToProcess = text;
+    let emailContext = text; // Store original text as email context
     
     // Initialize documentsByType at function scope
     const documentsByType: { [key: string]: string[] } = {
@@ -766,18 +767,21 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     // --- END ENHANCED INFERENCE LOGIC ---
 
     // Extract text components for intel processing
-    const emailText = req.body.text || ''; // Email/text content from request body
+    const emailText = emailContext || ''; // Email/text content from request body
     const deckText = documentsByType.creative_deck.join('\n\n') || ''; // PDF/deck content
+    
+    // Combine email context and document text for comprehensive AI analysis
+    const combinedContent = [emailText, deckText].filter(Boolean).join('\n\n--- DOCUMENT CONTENT ---\n\n');
     const projectId = req.body.projectId ? parseInt(req.body.projectId) : 0;
     const pdfPath = req.files && req.files[0] ? req.files[0].path : '';
     
     // Get all tags for mapping
     const allTags = await storage.getAllTags();
     
-    // Build intel and tag suggestions
+    // Build intel and tag suggestions using combined content
     const intel = buildBriefIntel(emailText, deckText);
     const { mapped_tags, canonicalTags, rawTagInsights: intelRawTagInsights } = buildTagMapping(
-      [emailText, deckText].filter(Boolean).join('\n'),
+      combinedContent,
       allTags
     );
 
