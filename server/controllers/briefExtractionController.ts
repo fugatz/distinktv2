@@ -905,7 +905,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
             // Generate thumbnails for PDF files
             if (file.mimetype === 'application/pdf') {
               console.log(`🎨 Generating thumbnails for PDF: ${filePath}`);
-              generateThumbnails({ filePath, fileName: uniqueFileName })
+              generateThumbnails({ filePath, fileName: uniqueFileName, outputDir: 'public/uploads' })
                 .then(async ({ thumbnailImageUrl, posterImageUrl, assets }) => {
                   await storage.updateProject(projectIdNum, {
                     thumbnailImageUrl,
