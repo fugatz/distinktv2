@@ -6444,18 +6444,18 @@ export async function registerRoutes(app: Express): Promise<any> {
       
       console.log('📄 PDF Test - Thumbnail generation result:', thumbnailResult);
 
-      if (thumbnailResult.success && thumbnailResult.thumbnailPath) {
-        // Convert absolute paths to URLs
-        const thumbnailUrl = thumbnailResult.thumbnailPath.replace(/^.*\/uploads\//, '/uploads/');
-        const posterUrl = thumbnailResult.posterPath ? thumbnailResult.posterPath.replace(/^.*\/uploads\//, '/uploads/') : null;
-        
-        console.log('📄 PDF Test - Success! Returning URLs:', { thumbnailUrl, posterUrl });
+      if (thumbnailResult.thumbnailImageUrl && thumbnailResult.posterImageUrl) {
+        console.log('📄 PDF Test - Success! Returning URLs:', { 
+          thumbnailUrl: thumbnailResult.thumbnailImageUrl, 
+          posterUrl: thumbnailResult.posterImageUrl 
+        });
         
         res.json({
           success: true,
           filename: file.originalname,
-          thumbnailPath: thumbnailUrl,
-          posterPath: posterUrl,
+          thumbnailPath: thumbnailResult.thumbnailImageUrl,
+          posterPath: thumbnailResult.posterImageUrl,
+          dominantColor: thumbnailResult.assets?.dominantColor,
           debug: {
             originalFile: {
               name: file.originalname,
@@ -6464,8 +6464,8 @@ export async function registerRoutes(app: Express): Promise<any> {
             },
             thumbnailResult,
             generatedPaths: {
-              thumbnail: thumbnailResult.thumbnailPath,
-              poster: thumbnailResult.posterPath
+              thumbnail: thumbnailResult.assets?.thumbnailPath,
+              poster: thumbnailResult.assets?.posterPath
             }
           }
         });
@@ -6473,7 +6473,7 @@ export async function registerRoutes(app: Express): Promise<any> {
         console.log('📄 PDF Test - Thumbnail generation failed:', thumbnailResult);
         res.status(500).json({
           success: false,
-          error: thumbnailResult.error || 'Failed to generate thumbnail',
+          error: thumbnailResult.assets?.error || 'Failed to generate thumbnail',
           debug: {
             thumbnailResult,
             originalFile: {
