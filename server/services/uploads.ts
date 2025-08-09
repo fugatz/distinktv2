@@ -12,10 +12,10 @@ const __dirname = path.dirname(__filename);
 // Use environment-aware path resolution for different deployment environments
 const getUploadsDir = () => {
   const potentialPaths = [
-    path.join(__dirname, '../../uploads'),    // Development path
-    path.join(process.cwd(), 'uploads'),      // Production path (current working directory)
-    path.join('/app/uploads'),                // Docker/container path
-    path.join('/tmp/uploads')                 // Alternative deployment path
+    path.join(__dirname, '../../public/uploads'),    // Development path (corrected to public/uploads)
+    path.join(process.cwd(), 'public/uploads'),      // Production path (corrected to public/uploads)
+    path.join('/app/public/uploads'),                // Docker/container path (corrected)
+    path.join('/tmp/public/uploads')                 // Alternative deployment path (corrected)
   ];
   
   // Find existing uploads directory or use the first option for creation
@@ -27,7 +27,7 @@ const getUploadsDir = () => {
   }
   
   // If none exist, use process.cwd() for production compatibility
-  const defaultPath = path.join(process.cwd(), 'uploads');
+  const defaultPath = path.join(process.cwd(), 'public/uploads');
   console.log(`📂 Creating new uploads directory: ${defaultPath}`);
   return defaultPath;
 };
