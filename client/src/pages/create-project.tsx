@@ -1236,7 +1236,10 @@ const CreateProjectPage: React.FC = () => {
               {/* Document upload section - only in create mode */}
               {!isEditMode && (
                 <div className="space-y-6">
-                  <SpotBriefHelper onExtractedData={handleExtractedDataRef.current || handleExtractedData} />
+                  <SpotBriefHelper 
+                    onExtractedData={handleExtractedDataRef.current || handleExtractedData} 
+                    projectId={savedProject?.id}
+                  />
                 </div>
               )}
               

@@ -130,7 +130,8 @@ function performBudgetScopeAnalysis(extractedData: any) {
 export async function extractBrief(req: Request, res: Response) {
   const requestStartTime = Date.now();
   try {
-    const { text, url, uploadMethod } = req.body;
+    const { text, url, uploadMethod, projectId } = req.body;
+    const projectIdNum = projectId ? parseInt(projectId, 10) : null;
     
     // Handle both single files array and multiple field names
     let files: Express.Multer.File[] = [];
@@ -801,7 +802,6 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     
     // Combine email context and document text for comprehensive AI analysis
     const combinedContent = [emailText, deckText].filter(Boolean).join('\n\n--- DOCUMENT CONTENT ---\n\n');
-    const projectId = req.body.projectId ? parseInt(req.body.projectId) : 0;
     const pdfPath = req.files && req.files[0] ? req.files[0].path : '';
     
     // Get all tags for mapping
@@ -823,8 +823,8 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     });
 
     // Store intel in project if projectId provided
-    if (projectId > 0) {
-      await storage.updateProject(projectId, {
+    if (projectIdNum && projectIdNum > 0) {
+      await storage.updateProject(projectIdNum, {
         intel: {
           extracted: intel.extracted || {},
           inferred: intel.inferred || {},
@@ -840,7 +840,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       });
 
       // Save uploaded documents to database and disk for thumbnail generation
-      console.log(`🔍 DEBUG - Files to process: ${files?.length || 0}, ProjectId: ${projectId}`);
+      console.log(`🔍 DEBUG - Files to process: ${files?.length || 0}, ProjectId: ${projectIdNum}`);
       if (files && files.length > 0) {
         const fs = await import('fs');
         const path = await import('path');
@@ -873,7 +873,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
             
             // Save document to database
             await storage.createProjectDocument({
-              projectId,
+              projectId: projectIdNum,
               fileName: file.originalname,
               filePath: `/${filePath}`, // Store with leading slash for web serving
               fileSize: file.size,
@@ -890,7 +890,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
               console.log(`🎨 Generating thumbnails for PDF: ${filePath}`);
               generateThumbnails({ filePath, fileName: uniqueFileName })
                 .then(async ({ thumbnailImageUrl, posterImageUrl, assets }) => {
-                  await storage.updateProject(projectId, {
+                  await storage.updateProject(projectIdNum, {
                     thumbnailImageUrl,
                     posterImageUrl,
                     intel: {
@@ -902,7 +902,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
                       }
                     }
                   });
-                  console.log(`📷 Thumbnails saved for project ${projectId}:`, { thumbnailImageUrl, posterImageUrl });
+                  console.log(`📷 Thumbnails saved for project ${projectIdNum}:`, { thumbnailImageUrl, posterImageUrl });
                 })
                 .catch(err => console.error('[assets] thumbnail gen failed', err));
             }

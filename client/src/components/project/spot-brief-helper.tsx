@@ -13,9 +13,10 @@ import { Loader2, FileText, Wand2, Upload, Link } from 'lucide-react';
 
 interface SpotBriefHelperProps {
   onExtractedData: (data: any) => void;
+  projectId?: number;
 }
 
-export const SpotBriefHelper: React.FC<SpotBriefHelperProps> = ({ onExtractedData }) => {
+export const SpotBriefHelper: React.FC<SpotBriefHelperProps> = ({ onExtractedData, projectId }) => {
   const [briefText, setBriefText] = useState('');
   const [googleDocsUrl, setGoogleDocsUrl] = useState('');
   const [uploadedFiles, setUploadedFiles] = useState<File[]>([]);
@@ -144,6 +145,11 @@ export const SpotBriefHelper: React.FC<SpotBriefHelperProps> = ({ onExtractedDat
     uploadedFiles.forEach(file => {
       formData.append('file', file);
     });
+
+    // Add project ID if available
+    if (projectId) {
+      formData.append('projectId', projectId.toString());
+    }
 
     processBrief.mutate({ type: 'file', content: formData });
   };
