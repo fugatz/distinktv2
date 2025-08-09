@@ -840,12 +840,14 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       });
 
       // Save uploaded documents to database and disk for thumbnail generation
+      console.log(`🔍 DEBUG - Files to process: ${files?.length || 0}, ProjectId: ${projectId}`);
       if (files && files.length > 0) {
         const fs = await import('fs');
         const path = await import('path');
         
         for (const file of files) {
           try {
+            console.log(`🔍 DEBUG - Processing file: ${file.originalname}, size: ${file.size}, type: ${file.mimetype}`);
             // Create a unique filename with timestamp
             const timestamp = Date.now();
             const randomSuffix = Math.floor(Math.random() * 1000000);
@@ -878,7 +880,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
               fileType: file.mimetype,
               documentType: classifyDocument(file.originalname),
               description: `Uploaded via AI Brief Analysis - ${classifyDocument(file.originalname)}`,
-              uploadedBy: 160, // Default to site help user for now - should ideally get from req.user
+              uploadedBy: req.user?.id || 160, // Use authenticated user or default to site help
               textContent: null, // We could store extracted text here if needed
             });
             console.log(`💾 Saved document to database: ${file.originalname}`);
