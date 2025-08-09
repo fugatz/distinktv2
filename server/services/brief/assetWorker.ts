@@ -57,8 +57,8 @@ export async function generateThumbnails(options: {
     // Generate filenames with timestamp
     const timestamp = Date.now();
     const baseFileName = fileName.replace(/\.[^/.]+$/, ''); // Remove extension
-    const thumbnailFileName = `${baseFileName}_thumb_${timestamp}.png`;
-    const posterFileName = `${baseFileName}_poster_${timestamp}.png`;
+    const thumbnailFileName = `${baseFileName}_thumb_${timestamp}.jpg`;
+    const posterFileName = `${baseFileName}_poster_${timestamp}.jpg`;
     
     // Detect file type and generate appropriate thumbnails
     const fileExtension = fileName.toLowerCase().split('.').pop();
@@ -101,22 +101,22 @@ export async function generateThumbnails(options: {
         create: {
           width: 300,
           height: 300,
-          channels: 4,
-          background: { r: 240, g: 240, b: 245, alpha: 1 }
+          channels: 3,
+          background: { r: 240, g: 240, b: 245 }
         }
       })
-      .png({ quality: 85, compressionLevel: 9 })
+      .jpeg({ quality: 85 })
       .toBuffer();
       
       posterBuffer = await sharp({
         create: {
           width: 800,
           height: 600,
-          channels: 4,
-          background: { r: 245, g: 245, b: 250, alpha: 1 }
+          channels: 3,
+          background: { r: 245, g: 245, b: 250 }
         }
       })
-      .png({ quality: 90, compressionLevel: 8 })
+      .jpeg({ quality: 90 })
       .toBuffer();
       
       console.log(`✅ Placeholder thumbnails created for ${fileExtension} file`);
@@ -206,18 +206,18 @@ async function generateRealPDFThumbnails(filePath: string, fileName: string, dim
     const thumbnailBuffer = await sharp(rawImageBuffer)
       .resize(dimensions.thumbnailWidth, dimensions.thumbnailHeight, {
         fit: 'contain',
-        background: { r: 255, g: 255, b: 255, alpha: 1 }
+        background: { r: 255, g: 255, b: 255 }
       })
-      .png({ quality: 85, compressionLevel: 9 })
+      .jpeg({ quality: 85 })
       .toBuffer();
     
     // Generate poster (800x600)
     const posterBuffer = await sharp(rawImageBuffer)
       .resize(dimensions.posterWidth, dimensions.posterHeight, {
         fit: 'contain', 
-        background: { r: 255, g: 255, b: 255, alpha: 1 }
+        background: { r: 255, g: 255, b: 255 }
       })
-      .png({ quality: 90, compressionLevel: 8 })
+      .jpeg({ quality: 90 })
       .toBuffer();
     
     // Extract dominant color from the raw image
@@ -332,13 +332,13 @@ async function generateDocumentThumbnails(filePath: string, fileName: string, di
       </svg>
     `;
     
-    // Convert SVG to PNG using Sharp
+    // Convert SVG to JPG using Sharp
     const thumbnailBuffer = await sharp(Buffer.from(thumbnailSvg))
-      .png({ quality: 85, compressionLevel: 9 })
+      .jpeg({ quality: 85 })
       .toBuffer();
     
     const posterBuffer = await sharp(Buffer.from(posterSvg))
-      .png({ quality: 90, compressionLevel: 8 })
+      .jpeg({ quality: 90 })
       .toBuffer();
     
     return {
