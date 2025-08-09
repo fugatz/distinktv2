@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, FileText, Wand2, Upload, Link } from 'lucide-react';
+import { queryClient } from '@/lib/queryClient';
 
 interface SpotBriefHelperProps {
   onExtractedData: (data: any) => void;
@@ -100,6 +101,15 @@ export const SpotBriefHelper: React.FC<SpotBriefHelperProps> = ({ onExtractedDat
         title: "Brief processed successfully",
         description: "Project information has been extracted and populated in the form.",
       });
+      
+      // If we uploaded a PDF file and have a projectId, refresh project data after thumbnails should be generated
+      const hasPdfFile = uploadedFiles.some(file => file.type === 'application/pdf');
+      if (hasPdfFile && projectId) {
+        setTimeout(() => {
+          queryClient.invalidateQueries(['api', 'projects', projectId.toString()]);
+          queryClient.invalidateQueries([`/api/projects/${projectId}`]);
+        }, 3000); // Wait 3 seconds for thumbnail generation to complete
+      }
     },
     onError: (error) => {
       console.error('Brief processing error:', error);
