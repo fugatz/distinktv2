@@ -552,7 +552,20 @@ export async function registerRoutes(app: Express): Promise<any> {
   app.post('/api/ai/extract-brief', briefUpload.fields([
     { name: 'file', maxCount: 5 },
     { name: 'files', maxCount: 5 }
-  ]), extractBrief);
+  ]), (req, res, next) => {
+    console.log('🔍 MULTER DEBUG - Files received:', {
+      filesCount: req.files ? Object.keys(req.files).length : 0,
+      fileFields: req.files ? Object.keys(req.files) : [],
+      bodyKeys: Object.keys(req.body)
+    });
+    if (req.files) {
+      const fileFields = req.files as { [fieldname: string]: Express.Multer.File[] };
+      Object.entries(fileFields).forEach(([fieldName, files]) => {
+        console.log(`🔍 Field "${fieldName}":`, files.map(f => ({ name: f.originalname, size: f.size, type: f.mimetype })));
+      });
+    }
+    next();
+  }, extractBrief);
 
   // Authentication routes
   app.post("/api/auth/register", authController.register);
