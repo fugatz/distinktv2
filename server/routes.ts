@@ -6439,7 +6439,7 @@ export async function registerRoutes(app: Express): Promise<any> {
       const thumbnailResult = await generateThumbnails({
         filePath: file.path,
         fileName: file.originalname,
-        outputDir: 'uploads'
+        outputDir: 'public/uploads'
       });
       
       console.log('📄 PDF Test - Thumbnail generation result:', thumbnailResult);
