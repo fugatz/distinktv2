@@ -6432,11 +6432,15 @@ export async function registerRoutes(app: Express): Promise<any> {
       }
 
       // Import the asset worker for thumbnail generation
-      const { generateThumbnailsFromPDF } = await import('./services/brief/assetWorker.js');
+      const { generateThumbnails } = await import('./services/brief/assetWorker.js');
       
-      console.log('📄 PDF Test - Calling generateThumbnailsFromPDF');
+      console.log('📄 PDF Test - Calling generateThumbnails');
       
-      const thumbnailResult = await generateThumbnailsFromPDF(file.path, file.originalname);
+      const thumbnailResult = await generateThumbnails({
+        filePath: file.path,
+        fileName: file.originalname,
+        outputDir: 'uploads'
+      });
       
       console.log('📄 PDF Test - Thumbnail generation result:', thumbnailResult);
 
