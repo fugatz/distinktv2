@@ -45,7 +45,7 @@ export async function generateThumbnails(options: {
   outputDir?: string;
 }) {
   try {
-    const { filePath, fileName, outputDir = 'public/uploads' } = options;
+    const { filePath, fileName, outputDir = 'uploads' } = options;
     
     console.log(`🎨 Generating thumbnails for: ${fileName}`);
     
