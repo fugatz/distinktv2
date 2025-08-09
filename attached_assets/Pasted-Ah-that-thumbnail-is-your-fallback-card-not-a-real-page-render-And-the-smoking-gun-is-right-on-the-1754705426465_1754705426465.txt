@@ -1,0 +1,90 @@
+Ah—that thumbnail is your fallback card, not a real page render. And the smoking gun is right on the card: Document • 0KB. You’re trying to thumbnail a zero‑byte “PDF,” so the rasterizer bails and your “generic document” template kicks in. 😅
+
+Here’s how to fix this cleanly.
+
+1) Block zero‑byte uploads at the door
+
+In your upload controller/middleware, reject files with size === 0 and surface a friendly error.
+
+// documents.ts (or wherever multer hands you req.file)
+if (!req.file || !req.file.size) {
+  return res.status(400).json({ error: 'Upload failed: file is empty (0 bytes).' });
+}
+if (req.file.mimetype !== 'application/pdf') {
+  // optionally allow docx/pptx etc; this is just a guardrail
+  console.warn('[upload] unexpected mimetype', req.file.mimetype);
+}
+
+Also log the absolute save path so you’re 100% sure what you’re about to process:
+
+console.log('Saved PDF:', { path: req.file.path, size: req.file.size });
+
+2) Read the PDF from disk → bytes (don’t pass a path URL)
+
+PDF.js in Node is happier if you feed it bytes. Update your worker to read the file and pass { data }, and short‑circuit if the file is empty.
+
+import { readFileSync } from 'fs';
+import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.js';
+// @ts-ignore
+pdfjsLib.GlobalWorkerOptions.workerSrc = require('pdfjs-dist/legacy/build/pdf.worker.js');
+
+async function renderFirstPageToPngBuffer(pdfPath: string, targetWidth = 900) {
+  const fileBytes = readFileSync(pdfPath);
+  if (!fileBytes || fileBytes.length === 0) {
+    throw new Error(`PDF is empty: ${pdfPath}`);
+  }
+
+  const loadingTask = pdfjsLib.getDocument({ data: fileBytes }); // <-- bytes, not url
+  const pdf = await loadingTask.promise;
+  const page = await pdf.getPage(1);
+
+  const viewport = page.getViewport({ scale: 1 });
+  const scale = targetWidth / viewport.width;
+  const scaledViewport = page.getViewport({ scale });
+
+  const { createCanvas } = await import('canvas');
+  const factory = new (class {
+    create(w: number, h: number) { const c = createCanvas(w, h); return { canvas: c, context: c.getContext('2d') }; }
+    reset(x: any, w: number, h: number) { x.canvas.width = w; x.canvas.height = h; }
+    destroy(x: any) { (x.canvas as any) = null; (x.context as any) = null; }
+  })();
+
+  const cc = factory.create(Math.ceil(scaledViewport.width), Math.ceil(scaledViewport.height));
+  await page.render({ canvasContext: cc.context, viewport: scaledViewport, canvasFactory: factory }).promise;
+  const png = (cc.canvas as any).toBuffer('image/png');
+  factory.destroy(cc);
+  return png;
+}
+
+Why this helps:
+	•	If the path was wrong or unreadable, you’ll now throw a clear error.
+	•	If the file is 0 KB, you’ll catch it before rendering and can surface a useful message.
+
+3) Keep the graceful fallback, but only after logging the reason
+
+If PDF.js/canvas isn’t available (or file is empty), log the root cause and generate your simple “document‑style” thumbnail on purpose, not by accident.
+
+try {
+  const png = await renderFirstPageToPngBuffer(pdfPath, 900);
+  // …write thumb/poster with sharp
+} catch (err) {
+  console.warn('[thumbs] PDF render failed, using fallback:', (err as Error).message);
+  await generateSimpleThumbFromMeta({ title, filename, outPath }); // your existing fallback
+}
+
+4) Double‑check the static serving path
+
+You already saw “Unhandled route.” Make sure your static mount is before the SPA fallback and points to the same on‑disk path where you wrote:
+
+app.use('/uploads', express.static(path.join(process.cwd(), 'uploads'), { fallthrough: false, maxAge: '30d' }));
+app.get('*', (req, res) => res.sendFile(path.join(process.cwd(), 'dist/public/index.html')));
+
+5) Sanity checklist (quick wins)
+	•	⛳️ Confirm the uploaded PDF is not 0 KB (ls -l or log req.file.size).
+	•	🧭 Ensure the exact path you pass to the worker exists (fs.existsSync(pdfPath)).
+	•	📦 Use { data: readFileSync(pdfPath) } with PDF.js.
+	•	🧹 If the environment still lacks canvas deps, you’ll get that palette of errors again—fallback will kick in by design. That’s fine for now.
+
+⸻
+
+If you want, paste your upload handler (the multer route) and your current asset worker call site. I’ll drop in the 0‑byte guard + the { data } change exactly where it belongs so your first‑page thumbnails show up the moment a real PDF lands.

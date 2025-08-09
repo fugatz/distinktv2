@@ -68,6 +68,7 @@ export async function generateThumbnails(options: {
     
     if (fileExtension === 'pdf') {
       try {
+        console.log(`🎨 Attempting real PDF page render for: ${fileName}`);
         // Try to generate real PDF page thumbnails first
         const pdfResult = await generateRealPDFThumbnails(filePath, fileName, {
           thumbnailWidth: 300,
@@ -82,7 +83,7 @@ export async function generateThumbnails(options: {
         
         console.log(`✅ Real PDF page thumbnails extracted`);
       } catch (error) {
-        console.log('PDF rendering failed, falling back to document-style thumbnail');
+        console.warn('[thumbs] PDF render failed, using fallback:', (error as Error).message);
         // Fallback to document-style thumbnails
         const pdfResult = await generateDocumentThumbnails(filePath, fileName, {
           thumbnailWidth: 300,
@@ -173,8 +174,21 @@ async function generateRealPDFThumbnails(filePath: string, fileName: string, dim
       throw new Error('PDF.js or Canvas dependencies not available');
     }
     
-    // Load PDF document
-    const loadingTask = pdfjsLib.getDocument({ url: filePath });
+    // Read PDF from disk as bytes (don't pass path URL)
+    const { readFileSync, existsSync } = await import('fs');
+    if (!existsSync(filePath)) {
+      throw new Error(`PDF file not found: ${filePath}`);
+    }
+    
+    const fileBytes = readFileSync(filePath);
+    if (!fileBytes || fileBytes.length === 0) {
+      throw new Error(`PDF is empty: ${filePath}`);
+    }
+    
+    console.log(`📄 PDF bytes loaded: ${fileBytes.length} bytes from ${filePath}`);
+    
+    // Load PDF document with bytes data, not URL
+    const loadingTask = pdfjsLib.getDocument({ data: fileBytes });
     const pdf = await loadingTask.promise;
     
     // Get first page

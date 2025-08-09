@@ -848,6 +848,18 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
         for (const file of files) {
           try {
             console.log(`🔍 DEBUG - Processing file: ${file.originalname}, size: ${file.size}, type: ${file.mimetype}`);
+            
+            // Block zero-byte or tiny uploads
+            if (!file.size || file.size < 100) {
+              console.error(`❌ Upload rejected: ${file.originalname} is too small (${file.size} bytes)`);
+              continue; // Skip this file but don't fail the whole request
+            }
+            
+            // Validate PDF mimetype
+            if (file.mimetype !== 'application/pdf') {
+              console.warn('[upload] unexpected mimetype', file.mimetype);
+            }
+            
             // Create a unique filename with timestamp
             const timestamp = Date.now();
             const randomSuffix = Math.floor(Math.random() * 1000000);
@@ -859,6 +871,11 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
             // Save file to disk
             await fs.promises.writeFile(filePath, file.buffer);
             console.log(`💾 Saved file to disk: ${filePath}`);
+            console.log('Saved PDF:', { 
+              path: path.resolve(filePath), 
+              size: file.size,
+              bufferSize: file.buffer.length 
+            });
             
             // Classify document type
             const classifyDocument = (filename: string) => {
