@@ -92,10 +92,10 @@ export const uploadDirectorPhoto = async (req: Request, res: Response) => {
     
     // Use the same path resolution logic as multer storage and dynamic serving
     const potentialPaths = [
-      path.join(__dirname, '../../uploads/photos', req.file.filename),  // Development path
-      path.join(process.cwd(), 'uploads/photos', req.file.filename),     // Production path
-      path.join('/app/uploads/photos', req.file.filename),               // Docker/container path
-      path.join('/tmp/uploads/photos', req.file.filename)                // Alternative deployment path
+      path.join(__dirname, '../../public/uploads/photos', req.file.filename),  // Development path (corrected)
+      path.join(process.cwd(), 'public/uploads/photos', req.file.filename),     // Production path (corrected)
+      path.join('/app/public/uploads/photos', req.file.filename),               // Docker/container path (corrected)
+      path.join('/tmp/public/uploads/photos', req.file.filename)                // Alternative deployment path (corrected)
     ];
     
     console.log(`💾 [UPLOAD] Step 5: Verifying file on disk with environment-aware paths`);

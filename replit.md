@@ -7,7 +7,9 @@ Distinkt.co is an AI-powered platform designed to connect clients with creative 
 Preferred communication style: Simple, everyday language.
 
 ## Recent Changes (August 9, 2025)
+- **Critical File Upload Path Resolution - 100% COMPLETE**: Identified and resolved persistent file path mismatch affecting both PDF thumbnails and talent profile photos. All uploads now save to web-accessible `public/uploads/` directory instead of inaccessible `uploads/` directory.
 - **Document Upload & Thumbnail System - 100% COMPLETE**: Successfully resolved all document upload issues in AI Brief Helper. Fixed critical project ID passing from frontend to backend, enabling proper document-project association. Documents now save to database, generate thumbnails, and display correctly in project views.
+- **Talent Profile Photo Uploads - FIXED**: Updated all upload controllers (`uploads.ts`, `profileImageController.ts`, `routes.ts`) to use correct `public/uploads/photos/` path. Profile photo uploads now display immediately instead of showing blank icons.
 - **Project ID Integration - FIXED**: Modified SpotBriefHelper component to accept and pass projectId prop, updated briefExtractionController to read projectId from FormData, resolved variable conflicts that prevented document saving.
 - **Tag Extraction System - 100% COMPLETE**: Comprehensive tag detection and creation system fully operational
 - **Enhanced Brief Analysis**: AI successfully extracts 10+ relevant tags from uploaded content and text

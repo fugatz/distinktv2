@@ -69,10 +69,10 @@ export async function registerRoutes(app: Express): Promise<any> {
     
     // Try multiple potential paths for different deployment environments
     const potentialPaths = [
-      path.join(__dirname, '../uploads/photos', filename),  // Development path
-      path.join(process.cwd(), 'uploads/photos', filename), // Production path (current working directory)
-      path.join('/app/uploads/photos', filename),           // Docker/container path
-      path.join('/tmp/uploads/photos', filename)            // Alternative deployment path
+      path.join(__dirname, '../public/uploads/photos', filename),  // Development path (corrected)
+      path.join(process.cwd(), 'public/uploads/photos', filename), // Production path (corrected)
+      path.join('/app/public/uploads/photos', filename),           // Docker/container path (corrected)
+      path.join('/tmp/public/uploads/photos', filename)            // Alternative deployment path (corrected)
     ];
     
     console.log(`📸 Dynamic photo request: ${filename}`);

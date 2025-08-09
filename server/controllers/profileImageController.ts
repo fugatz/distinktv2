@@ -4,8 +4,8 @@ import fs from "fs";
 import { Request, Response } from "express";
 import { storage as dbStorage } from '../storage.js';
 
-// Ensure the uploads/photos directory exists
-const uploadDir = path.resolve("uploads/photos");
+// Ensure the public/uploads/photos directory exists
+const uploadDir = path.resolve("public/uploads/photos");
 fs.mkdirSync(uploadDir, { recursive: true });
 
 const storage = multer.diskStorage({
@@ -68,7 +68,7 @@ export const uploadProfileImage = async (req: Request, res: Response) => {
     console.log(`✅ [UPLOAD SUCCESS] File saved to ${photoUrl}`);
     
     // Verify file exists on disk before updating database
-    const filePath = path.join(process.cwd(), 'uploads/photos', file.filename);
+    const filePath = path.join(process.cwd(), 'public/uploads/photos', file.filename);
     if (!fs.existsSync(filePath)) {
       console.error("❌ [UPLOAD FAIL] File not found on disk after upload");
       return res.status(500).json({ message: "File upload failed - file not saved" });
