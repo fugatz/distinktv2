@@ -6383,6 +6383,121 @@ export async function registerRoutes(app: Express): Promise<any> {
     }
   });
 
+  // PDF Thumbnail Test Endpoint
+  const pdfTestUpload = multer({
+    dest: 'uploads/',
+    limits: { fileSize: 50 * 1024 * 1024 }, // 50MB limit
+    fileFilter: (req, file, cb) => {
+      console.log('📄 PDF Test - File filter check:', { 
+        filename: file.originalname, 
+        mimetype: file.mimetype 
+      });
+      
+      if (file.mimetype === 'application/pdf') {
+        cb(null, true);
+      } else {
+        cb(new Error('Only PDF files are allowed'));
+      }
+    }
+  });
+
+  app.post('/api/test/pdf-thumbnail', pdfTestUpload.single('pdf'), async (req, res) => {
+    console.log('📄 PDF Test - Starting endpoint with file:', req.file);
+    
+    try {
+      if (!req.file) {
+        console.log('📄 PDF Test - No file received');
+        return res.status(400).json({
+          success: false,
+          error: 'No PDF file uploaded'
+        });
+      }
+
+      const file = req.file;
+      console.log('📄 PDF Test - File details:', {
+        originalname: file.originalname,
+        filename: file.filename,
+        path: file.path,
+        size: file.size,
+        mimetype: file.mimetype
+      });
+
+      // Check file size (reject tiny files)
+      if (file.size < 100) {
+        console.log('📄 PDF Test - File too small:', file.size);
+        return res.status(400).json({
+          success: false,
+          error: `File too small: ${file.size} bytes. Please upload a real PDF file.`
+        });
+      }
+
+      // Import the asset worker for thumbnail generation
+      const { generateThumbnailsFromPDF } = await import('./services/brief/assetWorker.js');
+      
+      console.log('📄 PDF Test - Calling generateThumbnailsFromPDF');
+      
+      const thumbnailResult = await generateThumbnailsFromPDF(file.path, file.originalname);
+      
+      console.log('📄 PDF Test - Thumbnail generation result:', thumbnailResult);
+
+      if (thumbnailResult.success && thumbnailResult.thumbnailPath) {
+        // Convert absolute paths to URLs
+        const thumbnailUrl = thumbnailResult.thumbnailPath.replace(/^.*\/uploads\//, '/uploads/');
+        const posterUrl = thumbnailResult.posterPath ? thumbnailResult.posterPath.replace(/^.*\/uploads\//, '/uploads/') : null;
+        
+        console.log('📄 PDF Test - Success! Returning URLs:', { thumbnailUrl, posterUrl });
+        
+        res.json({
+          success: true,
+          filename: file.originalname,
+          thumbnailPath: thumbnailUrl,
+          posterPath: posterUrl,
+          debug: {
+            originalFile: {
+              name: file.originalname,
+              size: file.size,
+              path: file.path
+            },
+            thumbnailResult,
+            generatedPaths: {
+              thumbnail: thumbnailResult.thumbnailPath,
+              poster: thumbnailResult.posterPath
+            }
+          }
+        });
+      } else {
+        console.log('📄 PDF Test - Thumbnail generation failed:', thumbnailResult);
+        res.status(500).json({
+          success: false,
+          error: thumbnailResult.error || 'Failed to generate thumbnail',
+          debug: {
+            thumbnailResult,
+            originalFile: {
+              name: file.originalname,
+              size: file.size,
+              path: file.path
+            }
+          }
+        });
+      }
+
+    } catch (error) {
+      console.error('📄 PDF Test - Error in endpoint:', error);
+      res.status(500).json({
+        success: false,
+        error: error.message,
+        debug: {
+          stack: error.stack,
+          originalFile: req.file ? {
+            name: req.file.originalname,
+            size: req.file.size,
+            path: req.file.path
+          } : null
+        }
+      });
+    }
+  });
+
   // Import and register the new availability response routes
   const availabilityResponseHandler = await import('./routes/availability-response.js');
   app.use('/api/availability-response', availabilityResponseHandler.default);

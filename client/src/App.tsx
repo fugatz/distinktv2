@@ -165,6 +165,7 @@ import PublicCreatorPortfolio from "./pages/PublicCreatorPortfolio";
 import PublicTalentPortfolio from "./pages/PublicTalentPortfolio";
 import PublicEditorPortfolio from "./pages/PublicEditorPortfolio";
 import PublicPhotographerPortfolio from "./pages/PublicPhotographerPortfolio";
+import PDFTestPage from "./pages/pdf-test";
 
 function Router() {
   // Track page views when routes change
@@ -509,6 +510,11 @@ function Router() {
       {/* REMOVED: EmailTest route moved to old-test-files */}
       
       {/* Demo Pages */}
+      <Route path="/test/pdf-thumbnail">
+        <PublicLayout>
+          <PDFTestPage />
+        </PublicLayout>
+      </Route>
       <Route path="/demo/ai-loading">
         <PublicLayout>
           <AILoadingDemo />
