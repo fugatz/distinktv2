@@ -1,7 +1,7 @@
 import sharp from 'sharp';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'fs';
 import { join } from 'path';
-import { uploadFileToStorage, isObjectStorageConfigured } from '../object-storage.js';
+import { uploadFileToStorage, isObjectStorageConfigured, isProductionEnvironment } from '../object-storage.js';
 
 // Try to import PDF.js components with fallbacks
 let pdfjsLib: any = null;
@@ -130,7 +130,7 @@ export async function generateThumbnails(options: {
     let thumbnailPath: string;
     let posterPath: string;
 
-    if (isObjectStorageConfigured() && process.env.NODE_ENV === 'production') {
+    if (isObjectStorageConfigured() && isProductionEnvironment()) {
       console.log(`☁️ [THUMBNAILS] Using Object Storage for persistent thumbnails`);
       
       try {

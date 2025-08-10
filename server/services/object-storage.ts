@@ -67,6 +67,46 @@ export function isObjectStorageConfigured(): boolean {
 }
 
 /**
+ * Check if running in a production environment (Replit deployment)
+ * @returns true if in production mode
+ */
+export function isProductionEnvironment(): boolean {
+  // Check for explicit production flag
+  if (process.env.NODE_ENV === 'production') {
+    console.log('🚀 [PROD DETECT] Production via NODE_ENV');
+    return true;
+  }
+  
+  // Check for Replit deployment indicators
+  if (process.env.REPL_DEPLOYMENT === 'true' || process.env.REPLIT_DEPLOYMENT) {
+    console.log('🚀 [PROD DETECT] Production via REPL_DEPLOYMENT');
+    return true;
+  }
+  
+  // Check if running on Replit domains (indicates deployment)
+  if (process.env.REPLIT_DOMAINS && process.env.REPLIT_DOMAINS.includes('.replit.dev')) {
+    console.log('🚀 [PROD DETECT] Production via REPLIT_DOMAINS');
+    return true;
+  }
+  
+  // Check if running on a .replit.app domain (deployment URL pattern)
+  const hostname = process.env.REPLIT_URL || process.env.HOST || '';
+  if (hostname.includes('.replit.app')) {
+    console.log('🚀 [PROD DETECT] Production via .replit.app domain');
+    return true;
+  }
+  
+  // For Replit environment with Object Storage, assume production use
+  if (isObjectStorageConfigured() && process.env.REPLIT_DOMAINS) {
+    console.log('🚀 [PROD DETECT] Production via Object Storage + Replit environment');
+    return true;
+  }
+  
+  console.log('📍 [PROD DETECT] Development mode detected');
+  return false;
+}
+
+/**
  * Extract filename from a full Object Storage URL
  * @param url - Full Object Storage URL
  * @returns filename only

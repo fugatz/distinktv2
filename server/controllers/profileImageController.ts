@@ -3,7 +3,7 @@ import path from "path";
 import fs from "fs";
 import { Request, Response } from "express";
 import { storage as dbStorage } from '../storage.js';
-import { uploadFileToStorage, isObjectStorageConfigured } from '../services/object-storage.js';
+import { uploadFileToStorage, isObjectStorageConfigured, isProductionEnvironment } from '../services/object-storage.js';
 
 // Ensure the public/uploads/photos directory exists
 const uploadDir = path.resolve("public/uploads/photos");
@@ -69,7 +69,7 @@ export const uploadProfileImage = async (req: Request, res: Response) => {
     let uploadSuccess = false;
 
     // Check if Object Storage is configured for production deployments
-    if (isObjectStorageConfigured() && process.env.NODE_ENV === 'production') {
+    if (isObjectStorageConfigured() && isProductionEnvironment()) {
       console.log(`☁️ [OBJECT STORAGE] Using Object Storage for persistent file upload`);
       
       try {
