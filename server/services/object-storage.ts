@@ -27,8 +27,38 @@ export async function uploadFileToStorage(
   const client = getClient();
   
   try {
-    // Upload the file to Object Storage - simple upload without options
-    await client.uploadFromBytes(filename, buffer);
+    console.log(`📤 [OBJECT STORAGE] Uploading ${filename} - Size: ${buffer.length} bytes`);
+    
+    // WORKAROUND: Due to a bug in Replit Object Storage where uploadFromBytes only stores 1 byte,
+    // we store binary files as base64-encoded text and decode them when serving
+    const base64Data = buffer.toString('base64');
+    const metadataKey = `${filename}.meta`;
+    
+    // Store the base64-encoded image as text
+    const uploadResult = await client.uploadFromText(filename, base64Data);
+    
+    if (!uploadResult.ok) {
+      throw new Error(`Upload failed: ${uploadResult.error || 'Unknown error'}`);
+    }
+    
+    // Store metadata about the file
+    const metadata = JSON.stringify({
+      contentType,
+      originalSize: buffer.length,
+      encoding: 'base64',
+      uploadedAt: new Date().toISOString()
+    });
+    await client.uploadFromText(metadataKey, metadata);
+    
+    // Verify the upload by downloading it back
+    const verifyResult = await client.downloadAsText(filename);
+    if (verifyResult.ok && verifyResult.value) {
+      const decodedSize = Buffer.from(verifyResult.value, 'base64').length;
+      console.log(`✅ [OBJECT STORAGE] Upload verified - Original size: ${buffer.length}, Decoded size: ${decodedSize}`);
+      if (decodedSize !== buffer.length) {
+        console.error(`⚠️ [OBJECT STORAGE] WARNING: Size mismatch after encoding/decoding!`);
+      }
+    }
     
     // Generate URL using our proxy endpoint since Object Storage doesn't provide public URLs
     // We need to determine the base URL based on environment
