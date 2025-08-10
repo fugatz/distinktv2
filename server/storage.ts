@@ -439,9 +439,18 @@ export class DBStorage {
   }
 
   async getClientProjects(clientId: number): Promise<Project[]> {
-    return await db.select().from(projects)
+    const rawProjects = await db.select().from(projects)
       .where(eq(projects.clientId, clientId))
       .orderBy(desc(projects.createdAt));
+    
+    console.log('🔍 Raw DB projects sample:', rawProjects.slice(0, 2).map(p => ({
+      id: p.id,
+      thumbnail_image_url: p.thumbnail_image_url,
+      poster_image_url: p.poster_image_url,
+      hasThumb: !!p.thumbnail_image_url
+    })));
+    
+    return rawProjects;
   }
 
   async markPasswordResetTokenAsUsed(token: string): Promise<boolean> {
