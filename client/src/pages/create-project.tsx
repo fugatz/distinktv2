@@ -16,6 +16,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Separator } from '@/components/ui/separator';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Switch } from '@/components/ui/switch';
+import { Badge } from '@/components/ui/badge';
 import { insertProjectSchema, ProjectDocument } from '@shared/schema';
 import { Loader2, FileText, Upload, ChevronLeft, ChevronRight } from 'lucide-react';
 import { TagSelector } from '@/components/tags/tag-selector';
@@ -1802,6 +1803,85 @@ const CreateProjectPage: React.FC = () => {
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6">
+                  {/* Project Brief PDF Upload - Available for all projects */}
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <h4 className="text-sm font-medium">Project Brief Document</h4>
+                      <Badge variant="secondary" className="text-xs">
+                        PDF thumbnails auto-generated
+                      </Badge>
+                    </div>
+                    <div className="border-2 border-dashed border-gray-300 rounded-lg p-6">
+                      <div className="text-center">
+                        <div className="mx-auto h-12 w-12 text-gray-400">
+                          <svg className="mx-auto h-12 w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48" aria-hidden="true">
+                            <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+                          </svg>
+                        </div>
+                        <div className="mt-4">
+                          <label htmlFor="brief-pdf-upload" className="cursor-pointer">
+                            <span className="mt-2 block text-sm font-medium text-gray-900">
+                              Upload project brief PDF to auto-generate thumbnails
+                            </span>
+                            <span className="mt-1 block text-xs text-gray-500">
+                              PDF files up to 50MB will be processed to create project thumbnails
+                            </span>
+                          </label>
+                          <input
+                            id="brief-pdf-upload"
+                            name="brief-pdf-upload"
+                            type="file"
+                            accept=".pdf"
+                            className="sr-only"
+                            onChange={async (e) => {
+                              const file = e.target.files?.[0];
+                              if (file && file.type === 'application/pdf') {
+                                try {
+                                  // Trigger the same AI extraction workflow as SpotBriefHelper
+                                  console.log("🔍 MANUAL PDF UPLOAD - Processing file:", file.name);
+                                  
+                                  const formData = new FormData();
+                                  formData.append('file', file);
+                                  formData.append('text', 'Manual PDF upload for thumbnail generation');
+                                  formData.append('projectId', (savedProject?.id || projectId || 0).toString());
+                                  
+                                  const response = await fetch('/api/ai/extract-brief', {
+                                    method: 'POST',
+                                    body: formData,
+                                  });
+                                  
+                                  if (response.ok) {
+                                    const result = await response.json();
+                                    console.log("🔍 MANUAL PDF UPLOAD - Success:", result);
+                                    
+                                    // Store the uploaded file info for processing after project creation
+                                    if (result.uploadedFiles) {
+                                      setUploadedFilesFromExtraction(prev => [...prev, ...result.uploadedFiles]);
+                                    }
+                                    
+                                    toast({
+                                      title: "PDF Uploaded Successfully",
+                                      description: "Project thumbnail will be generated from your PDF",
+                                    });
+                                  } else {
+                                    throw new Error('Upload failed');
+                                  }
+                                } catch (error) {
+                                  console.error("❌ MANUAL PDF UPLOAD - Error:", error);
+                                  toast({
+                                    title: "Upload Failed",
+                                    description: "Failed to process PDF. Please try again.",
+                                    variant: "destructive",
+                                  });
+                                }
+                              }
+                            }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
                   {/* Show upload components immediately - they'll handle the project creation automatically */}
                   <CreativeDecksUploader 
                     onDocumentsChange={setCreativeDecks}
