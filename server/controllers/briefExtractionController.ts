@@ -129,6 +129,7 @@ function performBudgetScopeAnalysis(extractedData: any) {
 
 export async function extractBrief(req: Request, res: Response) {
   const requestStartTime = Date.now();
+  console.log('🚨 BRIEF EXTRACTION CALLED - Function entry point reached');
   try {
     const { text, url, uploadMethod, projectId } = req.body;
     const projectIdNum = projectId ? parseInt(projectId, 10) : null;
