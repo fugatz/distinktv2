@@ -50,7 +50,7 @@ import {
   Archive, ArchiveRestore, Image, Tag as TagIcon, Eye, Music
 } from "lucide-react";
 import { useLocation } from "wouter";
-import DirectorPhotoDialog from "./director-photo-dialog";
+import { AdminProfileImageUpload } from "./admin-profile-image-upload";
 import TagManagement from "./tag-management";
 import { useTags, type Tag } from "@/hooks/use-tags";
 import { 
@@ -88,6 +88,7 @@ export default function UserManagement() {
   const [isArchiveDialogOpen, setIsArchiveDialogOpen] = useState(false);
   const [isPhotoDialogOpen, setIsPhotoDialogOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
+  // Legacy state - can be removed after testing
   const [selectedDirectorId, setSelectedDirectorId] = useState<number | null>(null);
   const [selectedDirectorName, setSelectedDirectorName] = useState<string>("");
   const [currentPhotoUrl, setCurrentPhotoUrl] = useState<string | null>(null);
@@ -669,26 +670,9 @@ export default function UserManagement() {
                               variant="ghost"
                               size="sm"
                               onClick={() => {
-                                // Fetch director profile
-                                const fetchDirectorProfile = async () => {
-                                  try {
-                                    const response = await fetch(`/api/users/${user.id}/director-profile`);
-                                    if (!response.ok) throw new Error("Failed to fetch profile");
-                                    
-                                    const profile = await response.json();
-                                    setSelectedDirectorId(profile.id);
-                                    setSelectedDirectorName(user.name);
-                                    setCurrentPhotoUrl(profile.photoUrl);
-                                    setIsPhotoDialogOpen(true);
-                                  } catch (error) {
-                                    toast({
-                                      title: "Error",
-                                      description: "Could not load director profile",
-                                      variant: "destructive",
-                                    });
-                                  }
-                                };
-                                fetchDirectorProfile();
+                                setSelectedUser(user);
+                                setCurrentPhotoUrl(user.profileImageUrl);
+                                setIsPhotoDialogOpen(true);
                               }}
                             >
                               <Image className="h-4 w-4" />
@@ -791,26 +775,9 @@ export default function UserManagement() {
                               variant="ghost"
                               size="sm"
                               onClick={() => {
-                                // Fetch creator profile
-                                const fetchCreatorProfile = async () => {
-                                  try {
-                                    const response = await fetch(`/api/users/${user.id}/creator-profile`);
-                                    if (!response.ok) throw new Error("Failed to fetch profile");
-                                    
-                                    const profile = await response.json();
-                                    setSelectedDirectorId(profile.id);
-                                    setSelectedDirectorName(user.name);
-                                    setCurrentPhotoUrl(profile.photoUrl);
-                                    setIsPhotoDialogOpen(true);
-                                  } catch (error) {
-                                    toast({
-                                      title: "Error",
-                                      description: "Could not load creator profile",
-                                      variant: "destructive",
-                                    });
-                                  }
-                                };
-                                fetchCreatorProfile();
+                                setSelectedUser(user);
+                                setCurrentPhotoUrl(user.profileImageUrl);
+                                setIsPhotoDialogOpen(true);
                               }}
                             >
                               <Image className="h-4 w-4" />
@@ -935,26 +902,9 @@ export default function UserManagement() {
                               variant="ghost"
                               size="sm"
                               onClick={() => {
-                                // Fetch photographer profile
-                                const fetchPhotographerProfile = async () => {
-                                  try {
-                                    const response = await fetch(`/api/users/${user.id}/photographer-profile`);
-                                    if (!response.ok) throw new Error("Failed to fetch profile");
-                                    
-                                    const profile = await response.json();
-                                    setSelectedDirectorId(profile.id);
-                                    setSelectedDirectorName(user.name);
-                                    setCurrentPhotoUrl(profile.photoUrl);
-                                    setIsPhotoDialogOpen(true);
-                                  } catch (error) {
-                                    toast({
-                                      title: "Error",
-                                      description: "Could not load photographer profile",
-                                      variant: "destructive",
-                                    });
-                                  }
-                                };
-                                fetchPhotographerProfile();
+                                setSelectedUser(user);
+                                setCurrentPhotoUrl(user.profileImageUrl);
+                                setIsPhotoDialogOpen(true);
                               }}
                             >
                               <Image className="h-4 w-4" />
@@ -1385,14 +1335,19 @@ export default function UserManagement() {
         </DialogContent>
       </Dialog>
       
-      {/* Director Photo Dialog */}
-      <DirectorPhotoDialog
-        open={isPhotoDialogOpen}
-        onOpenChange={setIsPhotoDialogOpen}
-        directorId={selectedDirectorId}
-        directorName={selectedDirectorName}
-        currentPhotoUrl={currentPhotoUrl}
-      />
+      {/* Admin Profile Image Upload Dialog */}
+      {selectedUser && (
+        <AdminProfileImageUpload
+          open={isPhotoDialogOpen}
+          onOpenChange={setIsPhotoDialogOpen}
+          user={selectedUser}
+          onImageUpdated={(newImageUrl) => {
+            // Update the local user data and refresh the query
+            queryClient.invalidateQueries({ queryKey: ['/api/admin/users'] });
+            setCurrentPhotoUrl(newImageUrl);
+          }}
+        />
+      )}
       
       {/* Archive User Dialog */}
       <Dialog open={isArchiveDialogOpen} onOpenChange={setIsArchiveDialogOpen}>

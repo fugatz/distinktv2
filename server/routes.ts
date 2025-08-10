@@ -5813,6 +5813,10 @@ export async function registerRoutes(app: Express): Promise<any> {
   app.post('/api/admin/users', authController.requireAuth, authController.requireAdmin, adminController.createUser);
   app.get('/api/admin/users/:id', authController.requireAuth, authController.requireAdmin, adminController.getUserById);
   app.patch('/api/admin/users/:id/status', authController.requireAuth, authController.requireAdmin, adminController.updateUserStatus);
+  
+  // Admin profile image management endpoints
+  app.post('/api/admin/users/:id/profile-image', authController.requireAuth, authController.requireAdmin, profileImageUpload, uploadProfileImage);
+  app.delete('/api/admin/users/:id/profile-image', authController.requireAuth, authController.requireAdmin, removeProfileImage);
 
   // Admin messaging routes
   app.get('/api/admin/conversations', authController.requireAuth, authController.requireAdmin, messagingController.getAllConversations);
