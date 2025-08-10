@@ -1519,7 +1519,7 @@ const CreateProjectPage: React.FC = () => {
                                   form.setValue('projectTags', tags);
                                 }}
                                 allTags={allTags}
-                                projectId={currentProjectId || 0}
+                                projectId={currentProjectId}
                                 saveProject={saveProject}
                                 aiSuggestedTags={aiSuggestedTags}
                               />

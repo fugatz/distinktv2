@@ -104,7 +104,7 @@ export const SpotBriefHelper: React.FC<SpotBriefHelperProps> = ({ onExtractedDat
       
       // If we uploaded a PDF file and have a projectId, refresh project data after thumbnails should be generated
       const hasPdfFile = uploadedFiles.some(file => file.type === 'application/pdf');
-      if (hasPdfFile && projectId) {
+      if (hasPdfFile && projectId && projectId > 0) {
         setTimeout(() => {
           queryClient.invalidateQueries(['api', 'projects', projectId.toString()]);
           queryClient.invalidateQueries([`/api/projects/${projectId}`]);
