@@ -101,6 +101,7 @@ import ProjectsPage from "@/pages/projects";
 import ProjectDetailsPage from "@/pages/project-details";
 import ProjectHistoryPage from "@/pages/project-history";
 import CreateProjectPage from "@/pages/create-project";
+import SimpleCreateProject from "@/pages/simple-create-project";
 import ProjectDirectorsPage from "@/pages/projects/[id]/directors";
 import ClientProfileCreate from "@/pages/client-profile-create";
 import CompaniesPage from "@/pages/companies";
@@ -498,7 +499,7 @@ function Router() {
       <ProtectedRoute path="/projects" component={ProjectsPage} requiresClientProfile={true} />
       <ProtectedRoute path="/projects/history" component={ProjectHistoryPage} requiresClientProfile={true} />
       <ProtectedRoute path="/projects/creator-discovery" component={CreatorDiscovery} requiresClientProfile={true} />
-      <ProtectedRoute path="/projects/new" component={CreateProjectPage} requiresClientProfile={true} />
+      <ProtectedRoute path="/projects/new" component={SimpleCreateProject} requiresClientProfile={true} />
       <ProtectedRoute path="/create-project" component={CreateProjectPage} requiresClientProfile={true} />
       <ProtectedRoute path="/projects/:id/edit" component={CreateProjectPage} requiresClientProfile={true} />
       <ProtectedRoute path="/projects/:id/directors" component={ProjectDirectorsPage} requiresClientProfile={true} />
