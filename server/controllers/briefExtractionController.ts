@@ -378,7 +378,7 @@ Schema:
 Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cinematic techniques (e.g., slow-motion, practical effects, VFX), unique hooks, script examples, and spot concepts. Extract any script examples or creative executions into the notes field.`;
 
     // Create comprehensive user prompt that explains the content sources
-    let userPrompt = `Analyze the following creative brief content and extract project information:\n\n`;
+    let userPrompt = `TASK: Thoroughly analyze ALL the provided content below to extract complete project information. Read through EVERYTHING carefully before extracting data.\n\n`;
     
     // Add context about what content we're analyzing
     if (emailContext && emailContext !== contentToProcess) {
@@ -391,7 +391,29 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       userPrompt += `=== CONTENT ===\n${contentToProcess}\n\n`;
     }
     
-    userPrompt += `\nINSTRUCTIONS: Analyze ALL the provided content above. If there are multiple sections, combine insights from both the email/text input AND the document content. Extract project details, budget information, timelines, deliverables, and creative direction from any section where this information appears. Use the document content to enrich and validate details mentioned in the email/text input.`;
+    userPrompt += `\n=== CRITICAL INSTRUCTIONS ===
+STEP 1: Read through ALL content above completely before starting extraction
+STEP 2: Look for information in BOTH sections (email/text AND document content) 
+STEP 3: Extract ALL available details - do not skip partial or implicit information
+STEP 4: For each field, search the entire content thoroughly
+STEP 5: Combine and validate details from all sources
+STEP 6: Be comprehensive - extract everything available on first pass
+
+EXTRACTION FOCUS:
+- Project titles, names, or campaign names anywhere in the content
+- Budget ranges, costs, or financial information (even if mentioned casually)
+- Dates, timelines, deadlines, award dates, shoot dates
+- Deliverables like "2x :15s", "TV commercial", "digital assets"
+- Target audiences, demographics, or customer descriptions  
+- Creative directions, styles, tones (comedic, dramatic, natural, etc.)
+- Locations, shooting locations, or geographic preferences
+- Business challenges, objectives, or campaign goals
+- Brand propositions, key messages, or insights
+- Technical requirements, specifications, or creative notes
+
+Do not leave fields null if ANY relevant information exists in the content. Extract even partial or inferred information with appropriate confidence levels.`;
+
+    console.log("🎯 COMPREHENSIVE USER PROMPT LENGTH:", userPrompt.length);
 
     const response = await openai.chat.completions.create({
       model: "gpt-5",
@@ -926,23 +948,27 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
               return 'reference';
             };
             
-            // Save document to database with Object Storage URL
-            await storage.createProjectDocument({
-              projectId: projectIdNum,
-              fileName: file.originalname,
-              filePath: documentUrl, // Store the Object Storage URL or filesystem path
-              fileSize: file.size,
-              fileType: file.mimetype,
-              documentType: classifyDocument(file.originalname),
-              description: `Uploaded via AI Brief Analysis - ${classifyDocument(file.originalname)}`,
-              uploadedBy: req.user?.id || 160, // Use authenticated user or default to site help
-              textContent: null, // We could store extracted text here if needed
-            });
-            console.log(`💾 Saved document to database: ${file.originalname} -> ${documentUrl}`);
+            // Only save document to database if we have a valid projectId
+            if (projectIdNum && projectIdNum > 0) {
+              await storage.createProjectDocument({
+                projectId: projectIdNum,
+                fileName: file.originalname,
+                filePath: documentUrl,
+                fileSize: file.size,
+                fileType: file.mimetype,
+                documentType: classifyDocument(file.originalname),
+                description: `Uploaded via AI Brief Analysis - ${classifyDocument(file.originalname)}`,
+                uploadedBy: req.user?.id || 160,
+                textContent: null,
+              });
+              console.log(`💾 Saved document to database: ${file.originalname} -> ${documentUrl}`);
+            } else {
+              console.log(`📋 Document stored temporarily (no projectId): ${file.originalname} -> ${documentUrl}`);
+            }
             
-            // Generate thumbnails for PDF files
-            if (file.mimetype === 'application/pdf') {
-              console.log(`🎨 Generating thumbnails for PDF: ${filePath}`);
+            // Generate thumbnails for PDF files only if we have a project to attach them to
+            if (file.mimetype === 'application/pdf' && projectIdNum && projectIdNum > 0) {
+              console.log(`🎨 Generating thumbnails for PDF: ${filePath} (projectId: ${projectIdNum})`);
               generateThumbnails({ filePath, fileName: uniqueFileName, outputDir: 'public/uploads' })
                 .then(async ({ thumbnailImageUrl, posterImageUrl, assets }) => {
                   // Thumbnails are already uploaded to Object Storage by generateThumbnails
@@ -966,6 +992,8 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
                   });
                 })
                 .catch(err => console.error('[assets] thumbnail gen failed', err));
+            } else if (file.mimetype === 'application/pdf') {
+              console.log(`📋 PDF stored temporarily (thumbnail generation deferred until project creation): ${filePath}`);
             }
             
           } catch (fileError) {
