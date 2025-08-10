@@ -1,0 +1,51 @@
+I can see from the console logs that there are still "projectId is not defined" errors even with the simple test component, which means the issue is coming from somewhere else in the application - likely from another component that's always loaded.
+The error suggests there's a component being rendered that still has the old undefined projectId reference, and it's not from the page we're testing. This could be from a sidebar, header, or other always-rendered component.
+Let me search for any remaining projectId references that aren't properly defined:
+
+Executed find client/src -name "*.tsx" -o -name "*.ts" | xargs grep -l "projectId" | xargs grep -n "projectId" | grep -v "currentProjectId\|existingProjectId\|props\.projectId\|projectId?\|projectId:\|projectId =\|projectId,\|projectId}\|projectId)\|{projectId\|\.projectId\|projectId\[\]"
+
+Perfect! I found the issue. The error is coming from the original create-project.tsx file which is still being loaded in some way (likely through imports or lazy loading). The error is on lines 88, 141, and 186 where projectId is being used directly instead of the corrected currentProjectId.
+Even though I temporarily changed the routing to use SimpleCreateProject, the original CreateProjectPage file might still be loaded due to other route imports. Let me fix those remaining projectId references:
+
+Opened client/src/pages/create-project.tsx
+
+
+Opened client/src/pages/create-project.tsx
+
+
+Opened client/src/pages/create-project.tsx
+
+Now I can see the exact issue. The projectId variable is being used directly in lines 88, 141, and 186, but it's not defined in the component's scope. Let me fix these three specific instances:
+The issue is that I need to change projectId to the parameter that's actually passed to the TagSelectorUI component. Looking at the component signature, it receives projectId as a prop, so that should be working. Let me check if there's something wrong with the component parameters being passed. But first, let me fix all three instances simultaneously:
+Wait, the issue is that I'm looking at the wrong place. Let me check where these TagSelectorUI components are being called and see what's being passed as the projectId prop. The error is occurring because projectId is undefined in the scope where it's being called, not within the TagSelectorUI component itself.
+
+Executed grep -n -A5 -B5 "TagSelectorUI" client/src/pages/create-project.tsx
+
+Let me continue searching to find where the TagSelectorUI is called with the projectId parameter:
+
+Executed grep -n -A10 -B5 "projectId=" client/src/pages/create-project.tsx | head -30
+
+Found it! Now let me see where the TagSelectorUI is called:
+
+Executed grep -n -A15 "TagSelectorUI" client/src/pages/create-project.tsx | tail -20
+
+Perfect! Now I can see the issue clearly. The TagSelectorUI is being called with projectId={currentProjectId} on line 1522, which means the TagSelectorUI component receives the correct currentProjectId value as its projectId prop. This should work correctly.
+However, the error suggests that somewhere else in the code, there's still a reference to an undefined projectId. Since we temporarily replaced the route with SimpleCreateProject and we're still getting the error, it might be that the original CreateProjectPage is still being imported and parsed even though it's not being used for the route.
+Let me now change the route back to use the original CreateProjectPage and ensure all the fixes are complete, then restart the workflow:
+
+ou're absolutely right to be concerned about that. Let me stop and analyze what's happening without making any more changes.
+Looking at the issue, I can see that:
+	1	The PDF thumbnail system is actually working correctly - the server logs show PDF.js and Canvas are loading successfully, and we can see in the recent logs that projects with thumbnails are being generated (like project 139 with its thumbnail URL).
+	2	The projectId errors are a separate frontend issue - they're occurring because there are references to projectId variables that aren't properly defined in the component scope. This is a JavaScript runtime error, not a logical flow issue.
+	3	The cascade concern is valid - projectId is indeed tied to many processes:
+	•	Tag management (adding/removing tags from projects)
+	•	Document uploads and associations
+	•	AI brief extraction workflows
+	•	Project state management throughout the form
+The real issue seems to be that when the TagSelectorUI component renders, somewhere in the component tree there's a reference to an undefined projectId variable. But since the component receives projectId as a prop (which we pass as currentProjectId), this suggests there might be a scoping issue or the component is being rendered before the proper state is established.
+Rather than making more changes that could break the interconnected systems, would you like me to:
+	1	Just focus on identifying exactly where the undefined projectId is coming from without changing anything
+	2	Or would you prefer to test if the PDF thumbnail functionality is actually working despite the frontend error (since the backend seems healthy)?
+The PDF rendering system appears to be functional based on the server logs showing successful Canvas initialization and existing projects with generated thumbnails.
+
+
