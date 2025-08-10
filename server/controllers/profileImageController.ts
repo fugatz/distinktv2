@@ -3,6 +3,7 @@ import path from "path";
 import fs from "fs";
 import { Request, Response } from "express";
 import { storage as dbStorage } from '../storage.js';
+import { uploadFileToStorage, isObjectStorageConfigured } from '../services/object-storage.js';
 
 // Ensure the public/uploads/photos directory exists
 const uploadDir = path.resolve("public/uploads/photos");
@@ -64,33 +65,62 @@ export const uploadProfileImage = async (req: Request, res: Response) => {
       return res.status(400).json({ message: "No file uploaded" });
     }
 
-    const photoUrl = `/uploads/photos/${file.filename}`;
-    console.log(`✅ [UPLOAD SUCCESS] File saved to ${photoUrl}`);
-    
-    // Verify file exists on disk before updating database
-    const filePath = path.join(process.cwd(), 'public/uploads/photos', file.filename);
-    if (!fs.existsSync(filePath)) {
-      console.error("❌ [UPLOAD FAIL] File not found on disk after upload");
-      return res.status(500).json({ message: "File upload failed - file not saved" });
+    let photoUrl: string;
+    let uploadSuccess = false;
+
+    // Check if Object Storage is configured for production deployments
+    if (isObjectStorageConfigured() && process.env.NODE_ENV === 'production') {
+      console.log(`☁️ [OBJECT STORAGE] Using Object Storage for persistent file upload`);
+      
+      try {
+        // Read the uploaded file buffer
+        const fileBuffer = fs.readFileSync(file.path);
+        
+        // Upload to Object Storage with the same filename format
+        photoUrl = await uploadFileToStorage(file.filename, fileBuffer, file.mimetype);
+        uploadSuccess = true;
+        
+        console.log(`✅ [OBJECT STORAGE SUCCESS] File uploaded to: ${photoUrl}`);
+        
+        // Clean up temporary local file
+        fs.unlinkSync(file.path);
+      } catch (storageError) {
+        console.error("❌ [OBJECT STORAGE FAIL] Falling back to filesystem:", storageError);
+        // Fall back to filesystem storage
+        photoUrl = `/uploads/photos/${file.filename}`;
+      }
+    } else {
+      console.log(`📁 [FILESYSTEM] Using filesystem storage (development mode)`);
+      photoUrl = `/uploads/photos/${file.filename}`;
     }
-    
-    const fileStats = fs.statSync(filePath);
-    if (fileStats.size === 0) {
-      console.error("❌ [UPLOAD FAIL] Uploaded file is empty");
-      fs.unlinkSync(filePath); // Clean up empty file
-      return res.status(500).json({ message: "File upload failed - empty file" });
+
+    // For filesystem storage, verify file exists and is valid
+    if (!uploadSuccess) {
+      const filePath = path.join(process.cwd(), 'public/uploads/photos', file.filename);
+      if (!fs.existsSync(filePath)) {
+        console.error("❌ [UPLOAD FAIL] File not found on disk after upload");
+        return res.status(500).json({ message: "File upload failed - file not saved" });
+      }
+      
+      const fileStats = fs.statSync(filePath);
+      if (fileStats.size === 0) {
+        console.error("❌ [UPLOAD FAIL] Uploaded file is empty");
+        fs.unlinkSync(filePath); // Clean up empty file
+        return res.status(500).json({ message: "File upload failed - empty file" });
+      }
+      
+      console.log(`✅ [FILE VERIFIED] Size: ${fileStats.size} bytes`);
+      uploadSuccess = true;
     }
-    
-    console.log(`✅ [FILE VERIFIED] Size: ${fileStats.size} bytes`);
     
     // Update the user's profile image URL in the database
     const userId = req.user?.id || req.session?.userId;
-    if (userId) {
+    if (userId && uploadSuccess) {
       console.log(`🔄 [DB UPDATE] Updating profile image for user ${userId} to: ${photoUrl}`);
       await dbStorage.updateUser(userId, { profileImageUrl: photoUrl });
       console.log(`✅ [DB UPDATE] Successfully updated profile image URL in database`);
     } else {
-      console.warn("⚠️ [DB SKIP] No user ID found - skipping database update");
+      console.warn("⚠️ [DB SKIP] No user ID found or upload failed - skipping database update");
     }
     
     res.json({ photoUrl, message: "Profile image uploaded successfully" });

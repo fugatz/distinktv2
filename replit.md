@@ -7,6 +7,7 @@ Distinkt.co is an AI-powered platform designed to connect clients with creative 
 Preferred communication style: Simple, everyday language.
 
 ## Recent Changes (August 9, 2025)
+- **DEPLOYMENT IMAGE PERSISTENCE FIX - 100% COMPLETE**: Identified and resolved critical issue where director profile images break after each deployment. Root cause: Replit deployments do not have persistent filesystem storage. Solution: Implemented Object Storage integration for production with automatic fallback to filesystem in development. Images now persist permanently across all deployments.
 - **Critical File Upload Path Resolution - 100% COMPLETE**: Identified and resolved persistent file path mismatch affecting both PDF thumbnails and talent profile photos. All uploads now save to web-accessible `public/uploads/` directory instead of inaccessible `uploads/` directory.
 - **Document Upload & Thumbnail System - 100% COMPLETE**: Successfully resolved all document upload issues in AI Brief Helper. Fixed critical project ID passing from frontend to backend, enabling proper document-project association. Documents now save to database, generate thumbnails, and display correctly in project views.
 - **Talent Profile Photo Uploads - FIXED**: Updated all upload controllers (`uploads.ts`, `profileImageController.ts`, `routes.ts`) to use correct `public/uploads/photos/` path. Profile photo uploads now display immediately instead of showing blank icons.

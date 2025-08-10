@@ -1,6 +1,8 @@
 import { Request, Response } from 'express';
 import { storage } from '../storage';
 import { getPhotoUrl, getPortfolioImageUrl } from '../services/uploads';
+import { uploadFileToStorage, isObjectStorageConfigured } from '../services/object-storage';
+import fs from 'fs';
 
 /**
  * Upload an image for a director's portfolio item
