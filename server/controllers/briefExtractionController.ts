@@ -1013,10 +1013,10 @@ Do not leave fields null if ANY relevant information exists in the content. Extr
                 console.log(`🎨 Thumbnail generation completed:`, result);
                 
                 if (result.thumbnailImageUrl && result.posterImageUrl) {
-                  // Update project with the thumbnail URLs
+                  // Update project with the thumbnail URLs - use snake_case field names to match database schema
                   await storage.updateProject(projectIdNum, {
-                    thumbnailImageUrl: result.thumbnailImageUrl,
-                    posterImageUrl: result.posterImageUrl,
+                    thumbnail_image_url: result.thumbnailImageUrl,
+                    poster_image_url: result.posterImageUrl,
                     intel: {
                       ...intel,
                       assets: {
