@@ -818,6 +818,20 @@ export async function registerRoutes(app: Express): Promise<any> {
       console.log(`   File buffer length: ${req.file.buffer?.length || 'undefined'} bytes`);
       console.log(`   Document type: ${documentType}`);
 
+      // Enhanced MIME type detection - fix for wrong MIME types
+      let detectedMimeType = req.file.mimetype;
+      const fileExt = req.file.originalname.toLowerCase().split('.').pop();
+      
+      console.log(`🔍 MIME Detection - Original: ${req.file.mimetype}, Extension: ${fileExt}`);
+      
+      // Fix common MIME type issues using file extension as backup
+      if (fileExt === 'pdf' && req.file.mimetype !== 'application/pdf') {
+        console.log(`🔧 MIME Fix - Correcting ${req.file.mimetype} to application/pdf based on .pdf extension`);
+        detectedMimeType = 'application/pdf';
+      }
+      
+      console.log(`🔍 MIME Detection Result - Final: ${detectedMimeType}`);
+
       let finalFilePath = `/uploads/${req.file.filename}`;
 
       // Handle Object Storage for production environments
@@ -832,7 +846,7 @@ export async function registerRoutes(app: Express): Promise<any> {
           console.log(`🔍 DOCUMENT DEBUG - Converting buffer (${req.file.buffer.length} bytes) to base64 (${base64Content.length} chars)`);
           
           // Upload to Object Storage with base64 encoding
-          finalFilePath = await uploadFileToStorage(req.file.filename, req.file.buffer, req.file.mimetype);
+          finalFilePath = await uploadFileToStorage(req.file.filename, req.file.buffer, detectedMimeType);
           console.log(`✅ [OBJECT STORAGE] Document uploaded with base64 encoding: ${finalFilePath}`);
         }
       } catch (storageError) {
@@ -845,7 +859,7 @@ export async function registerRoutes(app: Express): Promise<any> {
         fileName: req.file.originalname,
         filePath: finalFilePath,
         fileSize: req.file.size,
-        fileType: req.file.mimetype,
+        fileType: detectedMimeType, // Use corrected MIME type
         documentType: documentType || 'reference',
         description: description || '',
         uploadedBy: req.user.id,
@@ -854,8 +868,8 @@ export async function registerRoutes(app: Express): Promise<any> {
 
       console.log(`💾 Document saved to database: ${req.file.originalname} -> ${finalFilePath}`);
 
-      // Generate thumbnails for PDF files - check both MIME type and file extension
-      const isPDF = req.file.mimetype === 'application/pdf' || 
+      // Generate thumbnails for PDF files - use enhanced detection
+      const isPDF = detectedMimeType === 'application/pdf' || 
                    req.file.originalname.toLowerCase().endsWith('.pdf');
       
       if (isPDF) {
