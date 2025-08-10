@@ -879,6 +879,7 @@ Do not leave fields null if ANY relevant information exists in the content. Extr
       for (const file of files) {
         try {
           console.log(`🔍 DEBUG - Processing file: ${file.originalname}, size: ${file.size}, type: ${file.mimetype}`);
+          console.log(`🔍 DEBUG - File buffer length: ${file.buffer?.length || 'undefined'} bytes`);
             
             // Block zero-byte or tiny uploads
             if (!file.size || file.size < 100) {
@@ -886,9 +887,23 @@ Do not leave fields null if ANY relevant information exists in the content. Extr
               continue; // Skip this file but don't fail the whole request
             }
             
+            // Enhanced MIME type detection - fix for wrong MIME types
+            let detectedMimeType = file.mimetype;
+            const fileExt = file.originalname.toLowerCase().split('.').pop();
+            
+            console.log(`🔍 MIME Detection - Original: ${file.mimetype}, Extension: ${fileExt}`);
+            
+            // Fix common MIME type issues using file extension as backup
+            if (fileExt === 'pdf' && file.mimetype !== 'application/pdf') {
+              console.log(`🔧 MIME Fix - Correcting ${file.mimetype} to application/pdf based on .pdf extension`);
+              detectedMimeType = 'application/pdf';
+            }
+            
+            console.log(`🔍 MIME Detection Result - Final: ${detectedMimeType}`);
+            
             // Validate PDF mimetype
-            if (file.mimetype !== 'application/pdf') {
-              console.warn('[upload] unexpected mimetype', file.mimetype);
+            if (detectedMimeType !== 'application/pdf') {
+              console.warn('[upload] unexpected mimetype', detectedMimeType);
             }
             
             // Create a unique filename with timestamp
@@ -913,8 +928,8 @@ Do not leave fields null if ANY relevant information exists in the content. Extr
                 const base64Content = file.buffer.toString('base64');
                 console.log(`🔍 PDF DEBUG - Converting buffer (${file.buffer.length} bytes) to base64 (${base64Content.length} chars)`);
                 
-                // Upload document to Object Storage with base64 encoding
-                documentUrl = await uploadFileToStorage(uniqueFileName, base64Content, file.mimetype);
+                // Upload document to Object Storage with base64 encoding using uploadFromText method for base64
+                documentUrl = await uploadFileToStorage(uniqueFileName, file.buffer, detectedMimeType);
                 console.log(`✅ [OBJECT STORAGE] Document uploaded with base64 encoding: ${documentUrl}`);
                 
                 // For thumbnail generation, we still need a local file temporarily
@@ -958,7 +973,7 @@ Do not leave fields null if ANY relevant information exists in the content. Extr
               fileName: file.originalname,
               filePath: documentUrl,
               fileSize: file.size,
-              fileType: file.mimetype,
+              fileType: detectedMimeType, // Use corrected MIME type
               documentType: classifyDocument(file.originalname),
               description: `Uploaded via AI Brief Analysis - ${classifyDocument(file.originalname)}`,
               uploadedBy: req.user?.id || 160,
@@ -966,8 +981,11 @@ Do not leave fields null if ANY relevant information exists in the content. Extr
             });
             console.log(`💾 Saved document to database: ${file.originalname} -> ${documentUrl}`);
             
-            // Generate thumbnails for PDF files
-            if (file.mimetype === 'application/pdf') {
+            // Generate thumbnails for PDF files - use enhanced detection
+            const isPDF = detectedMimeType === 'application/pdf' || 
+                         file.originalname.toLowerCase().endsWith('.pdf');
+            
+            if (isPDF) {
               console.log(`🎨 Starting thumbnail generation for PDF: ${filePath} (projectId: ${projectIdNum})`);
               
               try {
