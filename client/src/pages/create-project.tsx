@@ -807,11 +807,11 @@ const CreateProjectPage: React.FC = () => {
     }
   }, [isEditMode, currentProjectId, createDraftProject]);
 
-  // Query to fetch project documents if in edit mode
+  // Query to fetch project documents when we have a valid project ID
   const { data: projectDocuments } = useQuery({
-    queryKey: ['/api/projects', projectId, 'documents'],
-    queryFn: () => apiRequest('GET', `/api/projects/${projectId}/documents`),
-    enabled: isEditMode && !!projectId,
+    queryKey: ['/api/projects', currentProjectId, 'documents'],
+    queryFn: () => apiRequest('GET', `/api/projects/${currentProjectId}/documents`),
+    enabled: !!currentProjectId && currentProjectId > 0,
   });
 
   // Update project tags when data is loaded
@@ -2099,8 +2099,8 @@ const CreateProjectPage: React.FC = () => {
             </form>
           </Form>
           
-          {/* Document upload section - only shown when in edit mode or after successful save */}
-          {(isEditMode || savedProject) && (
+          {/* Document upload section - shown when we have a valid project ID */}
+          {currentProjectId > 0 && (
             <Card className="mt-8">
               <CardHeader>
                 <CardTitle>Project Documents</CardTitle>
@@ -2112,14 +2112,14 @@ const CreateProjectPage: React.FC = () => {
                 <div className="border-b pb-6">
                   <h3 className="text-lg font-medium mb-3">Add More Documents/References</h3>
                   <DocumentUpload 
-                    projectId={isEditMode && existingProject?.id ? existingProject.id : (savedProject?.id || 0)} 
+                    projectId={currentProjectId || 0} 
                   />
                 </div>
                 
                 <div>
                   <h3 className="text-lg font-medium mb-3">All Project Documents</h3>
                   <ProjectDocumentList 
-                    projectId={isEditMode && existingProject?.id ? existingProject.id : (savedProject?.id || 0)}
+                    projectId={currentProjectId || 0}
                   />
                 </div>
               </CardContent>
