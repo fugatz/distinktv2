@@ -77,8 +77,19 @@ export const uploadProfileImage = async (req: Request, res: Response) => {
         const fileBuffer = fs.readFileSync(file.path);
         
         // Upload to Object Storage with the same filename format
-        photoUrl = await uploadFileToStorage(file.filename, fileBuffer, file.mimetype);
+        const objectKey = file.filename; // The key we're saving in Object Storage
+        photoUrl = await uploadFileToStorage(objectKey, fileBuffer, file.mimetype);
         uploadSuccess = true;
+        
+        // TEST #1 LOGGING: Track exact key saved vs URL rendered
+        console.log('[TEST #1 - UPLOAD] Saved profile image to Object Storage', {
+          objectKey,                 // e.g., 'directors-60-1754838421198.jpg'
+          publicUrl: photoUrl,       // e.g., 'https://replit-objstore-.../directors-60-1754...jpg'
+          userId: req.user?.id || req.session?.userId,
+          filename: file.filename,
+          mimetype: file.mimetype,
+          fileSize: fileBuffer.length
+        });
         
         console.log(`✅ [OBJECT STORAGE SUCCESS] File uploaded to: ${photoUrl}`);
         
@@ -116,8 +127,25 @@ export const uploadProfileImage = async (req: Request, res: Response) => {
     // Update the user's profile image URL in the database
     const userId = req.user?.id || req.session?.userId;
     if (userId && uploadSuccess) {
+      // TEST #1 LOGGING: Track what we're writing to DB
+      console.log('[TEST #1 - DB WRITE] About to update database', {
+        userId,
+        photoUrlToWrite: photoUrl,
+        uploadSuccess
+      });
+      
       console.log(`🔄 [DB UPDATE] Updating profile image for user ${userId} to: ${photoUrl}`);
       await dbStorage.updateUser(userId, { profileImageUrl: photoUrl });
+      
+      // Verify what was actually written
+      const updatedUser = await dbStorage.getUser(userId);
+      console.log('[TEST #1 - DB VERIFY] After database update', {
+        userId,
+        actualDbValue: updatedUser?.profileImageUrl,
+        expectedValue: photoUrl,
+        valuesMatch: updatedUser?.profileImageUrl === photoUrl
+      });
+      
       console.log(`✅ [DB UPDATE] Successfully updated profile image URL in database`);
     } else {
       console.warn("⚠️ [DB SKIP] No user ID found or upload failed - skipping database update");
