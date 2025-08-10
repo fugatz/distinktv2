@@ -1305,7 +1305,7 @@ const CreateProjectPage: React.FC = () => {
                 <div className="space-y-6">
                   <SpotBriefHelper 
                     onExtractedData={handleExtractedDataRef.current || handleExtractedData} 
-                    projectId={savedProject?.id}
+                    projectId={currentProjectId}
                   />
                 </div>
               )}

@@ -429,7 +429,7 @@ Do not leave fields null if ANY relevant information exists in the content. Extr
       ],
       response_format: { type: "json_object" },
       temperature: 1, // GPT-5 only supports default temperature
-      max_completion_tokens: 5000
+      max_completion_tokens: 8000 // Increased from 5000 for more comprehensive extraction
     });
 
     const extractedData = JSON.parse(response.choices[0].message.content || '{}');

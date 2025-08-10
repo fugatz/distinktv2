@@ -157,8 +157,11 @@ export const SpotBriefHelper: React.FC<SpotBriefHelperProps> = ({ onExtractedDat
     });
 
     // Add project ID if available
-    if (projectId) {
+    if (projectId && projectId > 0) {
       formData.append('projectId', projectId.toString());
+      console.log(`✅ SpotBriefHelper: Adding projectId ${projectId} to FormData`);
+    } else {
+      console.warn(`⚠️ SpotBriefHelper: No valid projectId available (received: ${projectId})`);
     }
 
     processBrief.mutate({ type: 'file', content: formData });
