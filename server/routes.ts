@@ -810,6 +810,14 @@ export async function registerRoutes(app: Express): Promise<any> {
         return res.status(400).json({ error: "No file uploaded" });
       }
 
+      // Debug the uploaded file details
+      console.log(`📁 FILE UPLOAD DEBUG - Project ${projectId}:`);
+      console.log(`   Original name: ${req.file.originalname}`);
+      console.log(`   MIME type: ${req.file.mimetype}`);
+      console.log(`   File size: ${req.file.size} bytes`);
+      console.log(`   File buffer length: ${req.file.buffer?.length || 'undefined'} bytes`);
+      console.log(`   Document type: ${documentType}`);
+
       let finalFilePath = `/uploads/${req.file.filename}`;
 
       // Handle Object Storage for production environments
@@ -846,19 +854,44 @@ export async function registerRoutes(app: Express): Promise<any> {
 
       console.log(`💾 Document saved to database: ${req.file.originalname} -> ${finalFilePath}`);
 
-      // Generate thumbnails for PDF files
-      if (req.file.mimetype === 'application/pdf') {
+      // Generate thumbnails for PDF files - check both MIME type and file extension
+      const isPDF = req.file.mimetype === 'application/pdf' || 
+                   req.file.originalname.toLowerCase().endsWith('.pdf');
+      
+      if (isPDF) {
         console.log(`🎨 Starting thumbnail generation for uploaded PDF: ${req.file.filename} (projectId: ${projectId})`);
+        console.log(`🎨 PDF Detection: MIME=${req.file.mimetype}, Extension=${req.file.originalname.split('.').pop()}`);
         
         try {
           const { generateThumbnails } = await import('./services/brief/assetWorker');
-          const localPath = req.file.path; // Multer provides the local path
+          
+          // For Object Storage files, we need to use the buffer directly or temporary file
+          let pdfPath = req.file.path; // Default to multer path
+          
+          // If file was uploaded to Object Storage, create a temporary file for thumbnail generation
+          if (finalFilePath.startsWith('http')) {
+            console.log(`🔄 Creating temporary file for Object Storage PDF thumbnail generation`);
+            const tempPath = `public/uploads/temp_${req.file.filename}`;
+            await require('fs').promises.writeFile(tempPath, req.file.buffer);
+            pdfPath = tempPath;
+            console.log(`📁 Temporary PDF created at: ${pdfPath}`);
+          }
           
           const result = await generateThumbnails({ 
-            filePath: localPath, 
+            filePath: pdfPath, 
             fileName: req.file.filename, 
             outputDir: 'public/uploads' 
           });
+          
+          // Clean up temporary file if created
+          if (finalFilePath.startsWith('http') && pdfPath.includes('temp_')) {
+            try {
+              await require('fs').promises.unlink(pdfPath);
+              console.log(`🗑️ Cleaned up temporary PDF file: ${pdfPath}`);
+            } catch (cleanupError) {
+              console.log(`⚠️ Could not clean up temporary file: ${cleanupError.message}`);
+            }
+          }
           
           console.log(`🎨 Thumbnail generation completed for document upload:`, result);
           
