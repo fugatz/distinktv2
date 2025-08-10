@@ -255,8 +255,8 @@ export default function DirectorProfileEdit() {
       // Prioritize user's profileImageUrl over old director photoUrl
       const imageUrl = user?.profileImageUrl || typedDirectorProfile.photoUrl;
       
-      // TEST #1 LOGGING: Track what's being rendered
-      console.log('[TEST #1 - PROFILE-EDIT] Rendering avatar', {
+      // TEST #1 LOGGING: Track what's being rendered for profile image
+      console.log('[TEST #1 - PROFILE-EDIT] Rendering profile image', {
         fromField: 'users.profileImageUrl', 
         profileImageUrl: user?.profileImageUrl,
         directorPhotoUrl: typedDirectorProfile.photoUrl,
