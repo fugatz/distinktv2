@@ -184,12 +184,19 @@ export async function createProject(req: Request, res: Response) {
     if (req.body.creativeDecks && Array.isArray(req.body.creativeDecks)) {
       for (const doc of req.body.creativeDecks) {
         if (doc.url) {
+          // Detect MIME type from filename extension
+          const fileExt = (doc.name || 'Creative Deck').toLowerCase().split('.').pop();
+          let mimeType = 'application/json'; // fallback
+          if (fileExt === 'pdf') mimeType = 'application/pdf';
+          else if (fileExt === 'docx') mimeType = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+          else if (fileExt === 'doc') mimeType = 'application/msword';
+          
           await storage.createProjectDocument({
             projectId: project.id,
             fileName: doc.name || 'Creative Deck',
             filePath: doc.url,
             fileSize: 0,
-            fileType: 'application/json',
+            fileType: mimeType,
             documentType: 'creative_deck',
             description: 'Creative reference deck',
             uploadedBy: userId,
@@ -202,12 +209,19 @@ export async function createProject(req: Request, res: Response) {
     if (req.body.productionDocs && Array.isArray(req.body.productionDocs)) {
       for (const doc of req.body.productionDocs) {
         if (doc.url) {
+          // Detect MIME type from filename extension
+          const fileExt = (doc.name || 'Production Document').toLowerCase().split('.').pop();
+          let mimeType = 'application/json'; // fallback
+          if (fileExt === 'pdf') mimeType = 'application/pdf';
+          else if (fileExt === 'docx') mimeType = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+          else if (fileExt === 'doc') mimeType = 'application/msword';
+          
           await storage.createProjectDocument({
             projectId: project.id,
             fileName: doc.name || 'Production Document',
             filePath: doc.url,
             fileSize: 0,
-            fileType: 'application/json',
+            fileType: mimeType,
             documentType: 'production_requirements',
             description: 'Production requirements document',
             uploadedBy: userId,
@@ -362,12 +376,19 @@ export async function updateProject(req: Request, res: Response) {
       // Add new creative deck documents
       for (const doc of req.body.creativeDecks) {
         if (doc.url) {
+          // Detect MIME type from filename extension
+          const fileExt = (doc.name || 'Creative Deck').toLowerCase().split('.').pop();
+          let mimeType = 'application/json'; // fallback
+          if (fileExt === 'pdf') mimeType = 'application/pdf';
+          else if (fileExt === 'docx') mimeType = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+          else if (fileExt === 'doc') mimeType = 'application/msword';
+          
           await storage.createProjectDocument({
             projectId: projectId,
             fileName: doc.name || 'Creative Deck',
             filePath: doc.url,
             fileSize: 0,
-            fileType: 'application/json',
+            fileType: mimeType,
             documentType: 'creative_deck',
             description: 'Creative reference deck',
             uploadedBy: userId,
@@ -387,12 +408,19 @@ export async function updateProject(req: Request, res: Response) {
       // Add new production documents
       for (const doc of req.body.productionDocs) {
         if (doc.url) {
+          // Detect MIME type from filename extension
+          const fileExt = (doc.name || 'Production Document').toLowerCase().split('.').pop();
+          let mimeType = 'application/json'; // fallback
+          if (fileExt === 'pdf') mimeType = 'application/pdf';
+          else if (fileExt === 'docx') mimeType = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+          else if (fileExt === 'doc') mimeType = 'application/msword';
+          
           await storage.createProjectDocument({
             projectId: projectId,
             fileName: doc.name || 'Production Document',
             filePath: doc.url,
             fileSize: 0,
-            fileType: 'application/json',
+            fileType: mimeType,
             documentType: 'production_requirements',
             description: 'Production requirements document',
             uploadedBy: userId,
