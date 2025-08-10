@@ -868,6 +868,25 @@ Do not leave fields null if ANY relevant information exists in the content. Extr
     // Save uploaded documents to database and disk for thumbnail generation
     // CRITICAL FIX: Process files even without projectId for new projects
     console.log(`🔍 DEBUG - Files to process: ${files?.length || 0}, ProjectId: ${projectIdNum || 'none (new project)'}`);
+    console.log(`🔍 DEBUG - Files variable state:`, files ? `Array with ${files.length} items` : 'undefined/null');
+    console.log(`🔍 DEBUG - req.files state:`, req.files ? 'present' : 'missing');
+    
+    // Ensure files is properly populated - check req.files again in case of scoping issues
+    if (!files || files.length === 0) {
+      if (req.files) {
+        console.log(`🔧 FIXING - Repopulating files array from req.files`);
+        if (Array.isArray(req.files)) {
+          files = req.files;
+        } else {
+          const fileFields = req.files as { [fieldname: string]: Express.Multer.File[] };
+          files = [
+            ...(fileFields.file || []),
+            ...(fileFields.files || [])
+          ];
+        }
+        console.log(`🔧 FIXED - Files array now has ${files.length} items`);
+      }
+    }
     
     // Array to store uploaded file info for response
     const uploadedFilesInfo: any[] = [];
