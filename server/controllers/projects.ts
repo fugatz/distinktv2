@@ -48,7 +48,15 @@ export async function getProjects(req: Request, res: Response) {
       projects = await storage.getAllProjects();
     }
     
-    return res.status(200).json(projects);
+    // Map database fields to frontend camelCase for thumbnail fields
+    const projectsWithCamelCase = projects.map(project => ({
+      ...project,
+      // Map snake_case to camelCase for thumbnail fields
+      thumbnailImageUrl: project.thumbnail_image_url,
+      posterImageUrl: project.poster_image_url
+    }));
+    
+    return res.status(200).json(projectsWithCamelCase);
   } catch (error) {
     console.error("Error getting projects:", error);
     return res.status(500).json({ message: "Failed to get projects" });
@@ -107,10 +115,13 @@ export async function getProjectById(req: Request, res: Response) {
     // Get project tags
     const tags = await storage.getProjectTags(projectId);
     
-    // Combine data
+    // Combine data with camelCase mapping for thumbnail fields
     const projectData = {
       ...project,
       tags,
+      // Map snake_case to camelCase for thumbnail fields
+      thumbnailImageUrl: project.thumbnail_image_url,
+      posterImageUrl: project.poster_image_url
     };
     
     return res.status(200).json(projectData);
