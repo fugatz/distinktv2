@@ -117,15 +117,23 @@ export default function ThumbnailTest() {
                     {thumbnailUrl ? (
                       <div className="space-y-2">
                         <img 
-                          src={thumbnailUrl} 
+                          src={`${thumbnailUrl}?t=${Date.now()}`} 
                           alt={`${project.title} thumbnail`}
-                          className="w-full h-32 object-cover border rounded"
+                          className="w-full h-32 object-cover border rounded bg-gray-200"
+                          style={{ 
+                            minHeight: '128px',
+                            backgroundColor: '#f3f4f6',
+                            display: 'block'
+                          }}
                           onError={(e) => {
                             console.error(`Failed to load thumbnail for project ${project.id}:`, thumbnailUrl);
-                            e.currentTarget.style.display = 'none';
+                            e.currentTarget.style.backgroundColor = 'red';
+                            e.currentTarget.style.color = 'white';
+                            e.currentTarget.textContent = 'ERROR';
                           }}
-                          onLoad={() => {
+                          onLoad={(e) => {
                             console.log(`Successfully loaded thumbnail for project ${project.id}:`, thumbnailUrl);
+                            e.currentTarget.style.backgroundColor = 'transparent';
                           }}
                         />
                         <p className="text-xs text-gray-600 break-all">{thumbnailUrl}</p>
@@ -141,15 +149,23 @@ export default function ThumbnailTest() {
                     {posterUrl ? (
                       <div className="space-y-2">
                         <img 
-                          src={posterUrl} 
+                          src={`${posterUrl}?t=${Date.now()}`}
                           alt={`${project.title} poster`}
-                          className="w-full h-32 object-cover border rounded"
+                          className="w-full h-32 object-cover border rounded bg-gray-200"
+                          style={{ 
+                            minHeight: '128px',
+                            backgroundColor: '#f3f4f6',
+                            display: 'block'
+                          }}
                           onError={(e) => {
                             console.error(`Failed to load poster for project ${project.id}:`, posterUrl);
-                            e.currentTarget.style.display = 'none';
+                            e.currentTarget.style.backgroundColor = 'red';
+                            e.currentTarget.style.color = 'white';
+                            e.currentTarget.textContent = 'ERROR';
                           }}
-                          onLoad={() => {
+                          onLoad={(e) => {
                             console.log(`Successfully loaded poster for project ${project.id}:`, posterUrl);
+                            e.currentTarget.style.backgroundColor = 'transparent';
                           }}
                         />
                         <p className="text-xs text-gray-600 break-all">{posterUrl}</p>
