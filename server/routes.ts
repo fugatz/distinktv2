@@ -824,7 +824,7 @@ export async function registerRoutes(app: Express): Promise<any> {
           console.log(`🔍 DOCUMENT DEBUG - Converting buffer (${req.file.buffer.length} bytes) to base64 (${base64Content.length} chars)`);
           
           // Upload to Object Storage with base64 encoding
-          finalFilePath = await uploadFileToStorage(req.file.filename, base64Content, req.file.mimetype);
+          finalFilePath = await uploadFileToStorage(req.file.filename, req.file.buffer, req.file.mimetype);
           console.log(`✅ [OBJECT STORAGE] Document uploaded with base64 encoding: ${finalFilePath}`);
         }
       } catch (storageError) {
