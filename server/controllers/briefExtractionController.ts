@@ -968,32 +968,36 @@ Do not leave fields null if ANY relevant information exists in the content. Extr
             
             // Generate thumbnails for PDF files
             if (file.mimetype === 'application/pdf') {
-              console.log(`🎨 Generating thumbnails for PDF: ${filePath} (projectId: ${projectIdNum})`);
-              generateThumbnails({ filePath, fileName: uniqueFileName, outputDir: 'public/uploads' })
-                .then(async ({ thumbnailImageUrl, posterImageUrl, assets }) => {
-                  // Thumbnails are already uploaded to Object Storage by generateThumbnails
-                  // Just update the project with the URLs
+              console.log(`🎨 Starting thumbnail generation for PDF: ${filePath} (projectId: ${projectIdNum})`);
+              
+              try {
+                const result = await generateThumbnails({ filePath, fileName: uniqueFileName, outputDir: 'public/uploads' });
+                console.log(`🎨 Thumbnail generation completed:`, result);
+                
+                if (result.thumbnailImageUrl && result.posterImageUrl) {
+                  // Update project with the thumbnail URLs
                   await storage.updateProject(projectIdNum, {
-                    thumbnailImageUrl,
-                    posterImageUrl,
+                    thumbnailImageUrl: result.thumbnailImageUrl,
+                    posterImageUrl: result.posterImageUrl,
                     intel: {
                       ...intel,
                       assets: {
                         posterPage: 1,
-                        thumbnails: [{ page: 1, url: thumbnailImageUrl }],
+                        thumbnails: [{ page: 1, url: result.thumbnailImageUrl }],
                         palette: []
                       }
                     }
                   });
-                  console.log(`📷 Thumbnails stored in Object Storage for project ${projectIdNum}:`, { 
-                    thumbnailImageUrl, 
-                    posterImageUrl,
-                    documentUrl 
+                  console.log(`✅ Project ${projectIdNum} updated with thumbnails:`, { 
+                    thumbnailImageUrl: result.thumbnailImageUrl, 
+                    posterImageUrl: result.posterImageUrl
                   });
-                })
-                .catch(err => console.error('[assets] thumbnail gen failed', err));
-            } else if (file.mimetype === 'application/pdf') {
-              console.log(`📋 PDF stored temporarily (thumbnail generation deferred until project creation): ${filePath}`);
+                } else {
+                  console.error(`❌ Thumbnail generation returned null URLs for project ${projectIdNum}`);
+                }
+              } catch (err) {
+                console.error(`❌ [THUMBNAIL ERROR] Failed to generate thumbnails for project ${projectIdNum}:`, err);
+              }
             }
             
           } catch (fileError) {
