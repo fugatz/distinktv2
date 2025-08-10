@@ -1,6 +1,7 @@
 import sharp from 'sharp';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'fs';
 import { join } from 'path';
+import { uploadFileToStorage, isObjectStorageConfigured } from '../object-storage.js';
 
 // Try to import PDF.js components with fallbacks
 let pdfjsLib: any = null;
@@ -123,16 +124,51 @@ export async function generateThumbnails(options: {
       console.log(`✅ Placeholder thumbnails created for ${fileExtension} file`);
     }
     
-    // Save files
-    const thumbnailPath = join(outputDir, thumbnailFileName);
-    const posterPath = join(outputDir, posterFileName);
-    
-    writeFileSync(thumbnailPath, thumbnailBuffer);
-    writeFileSync(posterPath, posterBuffer);
-    
-    // Generate URLs (relative to public directory)
-    const thumbnailImageUrl = `/uploads/${thumbnailFileName}`;
-    const posterImageUrl = `/uploads/${posterFileName}`;
+    // Save files with Object Storage support
+    let thumbnailImageUrl: string;
+    let posterImageUrl: string;
+    let thumbnailPath: string;
+    let posterPath: string;
+
+    if (isObjectStorageConfigured() && process.env.NODE_ENV === 'production') {
+      console.log(`☁️ [THUMBNAILS] Using Object Storage for persistent thumbnails`);
+      
+      try {
+        // Upload to Object Storage
+        thumbnailImageUrl = await uploadFileToStorage(thumbnailFileName, thumbnailBuffer, 'image/jpeg');
+        posterImageUrl = await uploadFileToStorage(posterFileName, posterBuffer, 'image/jpeg');
+        
+        console.log(`✅ [OBJECT STORAGE] Thumbnails uploaded to cloud storage`);
+        
+        // Set paths to indicate cloud storage
+        thumbnailPath = thumbnailImageUrl;
+        posterPath = posterImageUrl;
+      } catch (storageError) {
+        console.error("❌ [OBJECT STORAGE] Failed to upload thumbnails, falling back to filesystem:", storageError);
+        
+        // Fallback to filesystem
+        thumbnailPath = join(outputDir, thumbnailFileName);
+        posterPath = join(outputDir, posterFileName);
+        
+        writeFileSync(thumbnailPath, thumbnailBuffer);
+        writeFileSync(posterPath, posterBuffer);
+        
+        thumbnailImageUrl = `/uploads/${thumbnailFileName}`;
+        posterImageUrl = `/uploads/${posterFileName}`;
+      }
+    } else {
+      console.log(`📁 [THUMBNAILS] Using filesystem storage (development mode)`);
+      
+      // Save to filesystem
+      thumbnailPath = join(outputDir, thumbnailFileName);
+      posterPath = join(outputDir, posterFileName);
+      
+      writeFileSync(thumbnailPath, thumbnailBuffer);
+      writeFileSync(posterPath, posterBuffer);
+      
+      thumbnailImageUrl = `/uploads/${thumbnailFileName}`;
+      posterImageUrl = `/uploads/${posterFileName}`;
+    }
     
     console.log(`✅ Thumbnails generated successfully:
       - Thumbnail: ${thumbnailImageUrl}
