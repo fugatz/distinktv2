@@ -56,6 +56,14 @@ export async function getProjects(req: Request, res: Response) {
       posterImageUrl: project.poster_image_url
     }));
     
+    // Debug logging for thumbnail mapping
+    const thumbnailCounts = {
+      total: projectsWithCamelCase.length,
+      withSnakeCase: projectsWithCamelCase.filter(p => p.thumbnail_image_url).length,
+      withCamelCase: projectsWithCamelCase.filter(p => p.thumbnailImageUrl).length
+    };
+    console.log('📊 Projects thumbnail mapping debug:', thumbnailCounts);
+    
     return res.status(200).json(projectsWithCamelCase);
   } catch (error) {
     console.error("Error getting projects:", error);
