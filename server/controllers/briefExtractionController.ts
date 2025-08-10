@@ -865,14 +865,43 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
             const randomSuffix = Math.floor(Math.random() * 1000000);
             const fileExtension = path.extname(file.originalname);
             const sanitizedBaseName = file.originalname.replace(fileExtension, '').replace(/[^a-zA-Z0-9\-_\s]/g, '');
-            const uniqueFileName = `${timestamp}-${randomSuffix}-${sanitizedBaseName}${fileExtension}`;
-            const filePath = path.join('uploads', uniqueFileName);
+            const uniqueFileName = `documents-${projectIdNum}-${timestamp}-${randomSuffix}${fileExtension}`;
             
-            // Save file to disk
-            await fs.promises.writeFile(filePath, file.buffer);
-            console.log(`💾 Saved file to disk: ${filePath}`);
-            console.log('Saved PDF:', { 
-              path: path.resolve(filePath), 
+            let documentUrl: string;
+            let filePath: string;
+            
+            // Import Object Storage utilities
+            const { uploadFileToStorage, isObjectStorageConfigured, isProductionEnvironment } = await import('../services/object-storage');
+            
+            // Use Object Storage in production for persistent storage
+            if (isObjectStorageConfigured() && isProductionEnvironment()) {
+              console.log(`☁️ [DOCUMENTS] Using Object Storage for persistent document storage`);
+              
+              try {
+                // Upload document to Object Storage
+                documentUrl = await uploadFileToStorage(uniqueFileName, file.buffer, file.mimetype);
+                console.log(`✅ [OBJECT STORAGE] Document uploaded: ${documentUrl}`);
+                
+                // For thumbnail generation, we still need a local file temporarily
+                filePath = path.join('uploads', uniqueFileName);
+                await fs.promises.writeFile(filePath, file.buffer);
+              } catch (storageError) {
+                console.error(`❌ [OBJECT STORAGE] Failed to upload document, falling back to filesystem:`, storageError);
+                // Fallback to filesystem
+                filePath = path.join('uploads', uniqueFileName);
+                await fs.promises.writeFile(filePath, file.buffer);
+                documentUrl = `/${filePath}`;
+              }
+            } else {
+              // Development mode - use filesystem
+              console.log(`📁 [DOCUMENTS] Using filesystem storage (development mode)`);
+              filePath = path.join('uploads', uniqueFileName);
+              await fs.promises.writeFile(filePath, file.buffer);
+              documentUrl = `/${filePath}`;
+            }
+            
+            console.log(`💾 Document stored:`, { 
+              url: documentUrl,
               size: file.size,
               bufferSize: file.buffer.length 
             });
@@ -888,11 +917,11 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
               return 'reference';
             };
             
-            // Save document to database
+            // Save document to database with Object Storage URL
             await storage.createProjectDocument({
               projectId: projectIdNum,
               fileName: file.originalname,
-              filePath: `/${filePath}`, // Store with leading slash for web serving
+              filePath: documentUrl, // Store the Object Storage URL or filesystem path
               fileSize: file.size,
               fileType: file.mimetype,
               documentType: classifyDocument(file.originalname),
@@ -900,13 +929,15 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
               uploadedBy: req.user?.id || 160, // Use authenticated user or default to site help
               textContent: null, // We could store extracted text here if needed
             });
-            console.log(`💾 Saved document to database: ${file.originalname}`);
+            console.log(`💾 Saved document to database: ${file.originalname} -> ${documentUrl}`);
             
             // Generate thumbnails for PDF files
             if (file.mimetype === 'application/pdf') {
               console.log(`🎨 Generating thumbnails for PDF: ${filePath}`);
               generateThumbnails({ filePath, fileName: uniqueFileName, outputDir: 'public/uploads' })
                 .then(async ({ thumbnailImageUrl, posterImageUrl, assets }) => {
+                  // Thumbnails are already uploaded to Object Storage by generateThumbnails
+                  // Just update the project with the URLs
                   await storage.updateProject(projectIdNum, {
                     thumbnailImageUrl,
                     posterImageUrl,
@@ -919,7 +950,11 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
                       }
                     }
                   });
-                  console.log(`📷 Thumbnails saved for project ${projectIdNum}:`, { thumbnailImageUrl, posterImageUrl });
+                  console.log(`📷 Thumbnails stored in Object Storage for project ${projectIdNum}:`, { 
+                    thumbnailImageUrl, 
+                    posterImageUrl,
+                    documentUrl 
+                  });
                 })
                 .catch(err => console.error('[assets] thumbnail gen failed', err));
             }

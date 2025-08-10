@@ -338,6 +338,7 @@ const ProjectDetailsPage: React.FC = () => {
             <TabsList className="mb-6">
               <TabsTrigger value="shortlist">Shortlisted Directors ({project.shortlists?.length || 0})</TabsTrigger>
               <TabsTrigger value="treatments">Treatments ({project.treatments?.length || 0})</TabsTrigger>
+              <TabsTrigger value="documents">Project Documents ({documents.length || 0})</TabsTrigger>
             </TabsList>
             
             <TabsContent value="shortlist">
@@ -458,6 +459,74 @@ const ProjectDetailsPage: React.FC = () => {
                     </Button>
                   </CardFooter>
                 )}
+              </Card>
+            </TabsContent>
+            
+            <TabsContent value="documents">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Project Documents</CardTitle>
+                  <CardDescription>
+                    {documents && documents.length > 0 
+                      ? 'Documents uploaded for this project'
+                      : 'No documents have been uploaded yet'}
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  {documents && documents.length > 0 ? (
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                      {documents.map((doc: any) => (
+                        <div key={doc.id} className="border rounded-lg overflow-hidden hover:shadow-lg transition-shadow">
+                          {/* Document Thumbnail */}
+                          {doc.fileType === 'application/pdf' && project.thumbnailImageUrl ? (
+                            <div className="relative h-40 bg-gray-100">
+                              <img 
+                                src={project.thumbnailImageUrl} 
+                                alt={doc.fileName}
+                                className="w-full h-full object-contain"
+                              />
+                              <div className="absolute top-2 right-2 bg-black/70 text-white text-xs px-2 py-1 rounded">
+                                PDF
+                              </div>
+                            </div>
+                          ) : (
+                            <div className="h-40 bg-gradient-to-br from-gray-100 to-gray-50 flex items-center justify-center">
+                              <svg className="w-16 h-16 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                              </svg>
+                            </div>
+                          )}
+                          
+                          {/* Document Info */}
+                          <div className="p-4">
+                            <h4 className="font-medium text-sm mb-1 truncate">{doc.fileName}</h4>
+                            <p className="text-xs text-muted-foreground mb-2">
+                              {doc.documentType?.replace('_', ' ').charAt(0).toUpperCase() + doc.documentType?.slice(1).replace('_', ' ')}
+                            </p>
+                            <div className="flex items-center justify-between">
+                              <span className="text-xs text-muted-foreground">
+                                {(doc.fileSize / 1024).toFixed(1)} KB
+                              </span>
+                              <Button 
+                                variant="ghost" 
+                                size="sm"
+                                className="h-7 text-xs"
+                                onClick={() => window.open(doc.filePath, '_blank')}
+                              >
+                                <ExternalLink className="h-3 w-3 mr-1" />
+                                View
+                              </Button>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="text-center py-8">
+                      <p className="text-muted-foreground">No documents have been uploaded for this project.</p>
+                    </div>
+                  )}
+                </CardContent>
               </Card>
             </TabsContent>
           </Tabs>
