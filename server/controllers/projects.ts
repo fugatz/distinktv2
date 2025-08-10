@@ -115,13 +115,10 @@ export async function getProjectById(req: Request, res: Response) {
     // Get project tags
     const tags = await storage.getProjectTags(projectId);
     
-    // Combine data with camelCase mapping for thumbnail fields
+    // Combine data with tags
     const projectData = {
       ...project,
-      tags,
-      // Map snake_case to camelCase for thumbnail fields
-      thumbnailImageUrl: project.thumbnail_image_url,
-      posterImageUrl: project.poster_image_url
+      tags
     };
     
     return res.status(200).json(projectData);
