@@ -810,10 +810,32 @@ export async function registerRoutes(app: Express): Promise<any> {
         return res.status(400).json({ error: "No file uploaded" });
       }
 
+      let finalFilePath = `/uploads/${req.file.filename}`;
+
+      // Handle Object Storage for production environments
+      try {
+        const { uploadFileToStorage, isObjectStorageConfigured, isProductionEnvironment } = await import('./services/object-storage');
+        
+        if (isObjectStorageConfigured() && isProductionEnvironment()) {
+          console.log(`☁️ [DOC UPLOAD] Using Object Storage for persistent document storage`);
+          
+          // Convert file buffer to base64 for Object Storage (same fix as images/PDFs)
+          const base64Content = req.file.buffer.toString('base64');
+          console.log(`🔍 DOCUMENT DEBUG - Converting buffer (${req.file.buffer.length} bytes) to base64 (${base64Content.length} chars)`);
+          
+          // Upload to Object Storage with base64 encoding
+          finalFilePath = await uploadFileToStorage(req.file.filename, base64Content, req.file.mimetype);
+          console.log(`✅ [OBJECT STORAGE] Document uploaded with base64 encoding: ${finalFilePath}`);
+        }
+      } catch (storageError) {
+        console.error(`❌ [OBJECT STORAGE] Failed to upload document, using filesystem path:`, storageError);
+        // Keep the default filesystem path
+      }
+
       const document = await storage.createProjectDocument({
         projectId,
         fileName: req.file.originalname,
-        filePath: `/uploads/${req.file.filename}`,
+        filePath: finalFilePath,
         fileSize: req.file.size,
         fileType: req.file.mimetype,
         documentType: documentType || 'reference',
@@ -821,6 +843,42 @@ export async function registerRoutes(app: Express): Promise<any> {
         uploadedBy: req.user.id,
         textContent: null,
       });
+
+      console.log(`💾 Document saved to database: ${req.file.originalname} -> ${finalFilePath}`);
+
+      // Generate thumbnails for PDF files
+      if (req.file.mimetype === 'application/pdf') {
+        console.log(`🎨 Starting thumbnail generation for uploaded PDF: ${req.file.filename} (projectId: ${projectId})`);
+        
+        try {
+          const { generateThumbnails } = await import('./services/brief/assetWorker');
+          const localPath = req.file.path; // Multer provides the local path
+          
+          const result = await generateThumbnails({ 
+            filePath: localPath, 
+            fileName: req.file.filename, 
+            outputDir: 'public/uploads' 
+          });
+          
+          console.log(`🎨 Thumbnail generation completed for document upload:`, result);
+          
+          if (result.thumbnailImageUrl && result.posterImageUrl) {
+            // Update project with thumbnail URLs
+            await storage.updateProject(projectId, {
+              thumbnailImageUrl: result.thumbnailImageUrl,
+              posterImageUrl: result.posterImageUrl
+            });
+            console.log(`✅ Project ${projectId} updated with document thumbnails:`, { 
+              thumbnailImageUrl: result.thumbnailImageUrl, 
+              posterImageUrl: result.posterImageUrl
+            });
+          } else {
+            console.error(`❌ Document thumbnail generation returned null URLs for project ${projectId}`);
+          }
+        } catch (thumbnailError) {
+          console.error(`❌ [THUMBNAIL ERROR] Failed to generate thumbnails for uploaded document in project ${projectId}:`, thumbnailError);
+        }
+      }
 
       res.json(document);
     } catch (error) {
