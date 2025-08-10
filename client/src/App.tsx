@@ -95,6 +95,7 @@ const AvailabilityResponseForm = React.lazy(() => import("@/pages/AvailabilityRe
 import TalentMatchingDemo from "@/pages/talent-matching-demo";
 import TikTokLogo from "@/pages/TikTokLogo";
 import AdminBulkUpload from "@/pages/admin/bulk-upload";
+import ThumbnailTest from "@/pages/thumbnail-test";
 import { AuthProvider } from "@/lib/auth";
 import ProjectsPage from "@/pages/projects";
 import ProjectDetailsPage from "@/pages/project-details";
@@ -587,6 +588,11 @@ function Router() {
       
       <Route path="/replit-auth">
         <ReplitAuthLanding />
+      </Route>
+      
+      {/* Thumbnail Test Route */}
+      <Route path="/thumbnail-test">
+        <ThumbnailTest />
       </Route>
       
       {/* Replit Auth Test Route */}
