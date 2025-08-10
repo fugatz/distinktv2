@@ -42,6 +42,7 @@ import availabilityAdminRoutes from './routes/availability-admin.js';
 import oneSignalWebhookRoutes from './routes/onesignal-webhook.js';
 import availabilityResponseNewRoutes from './routes/availability-response.js';
 import cronFollowupRoutes from './routes/cron-followups.js';
+import { serveObjectStorageFile } from './controllers/object-storage-proxy.js';
 
 export async function registerRoutes(app: Express): Promise<any> {
   // Use the existing storage instance instead of creating a new one
@@ -62,6 +63,10 @@ export async function registerRoutes(app: Express): Promise<any> {
     });
     res.json({ success: true, message: 'Cache cleared', timestamp: Date.now() });
   });
+
+  // Object Storage proxy endpoint - serves files from Object Storage since public URLs don't work
+  // This must be before other routes to have priority
+  app.get('/api/storage/files/*', serveObjectStorageFile);
 
   // Dynamic photo serving endpoint for production mode
   app.get('/uploads/photos/:filename', (req, res) => {

@@ -30,16 +30,25 @@ export async function uploadFileToStorage(
     // Upload the file to Object Storage - simple upload without options
     await client.uploadFromBytes(filename, buffer);
     
-    // Generate the public URL using the bucket ID
-    const bucketId = process.env.REPLIT_BUCKET_ID;
-    if (!bucketId) {
-      throw new Error('REPLIT_BUCKET_ID not configured');
+    // Generate URL using our proxy endpoint since Object Storage doesn't provide public URLs
+    // We need to determine the base URL based on environment
+    let baseUrl = '';
+    
+    // Use environment variables or detect deployment
+    if (process.env.REPLIT_DOMAINS) {
+      // In production/deployment, use the first domain
+      const domains = process.env.REPLIT_DOMAINS.split(',');
+      baseUrl = `https://${domains[0]}`;
+    } else {
+      // In development, use localhost
+      baseUrl = `http://localhost:${process.env.PORT || 5000}`;
     }
     
-    const publicUrl = `https://${bucketId}.replit.app/${filename}`;
+    // Generate the proxy URL that will serve the file from Object Storage
+    const publicUrl = `${baseUrl}/api/storage/files/${filename}`;
     
     console.log(`✅ [OBJECT STORAGE] File uploaded: ${filename}`);
-    console.log(`✅ [OBJECT STORAGE] Public URL: ${publicUrl}`);
+    console.log(`✅ [OBJECT STORAGE] Proxy URL: ${publicUrl}`);
     console.log(`✅ [OBJECT STORAGE] Content type: ${contentType}`);
     
     return publicUrl;
@@ -106,7 +115,13 @@ export function isProductionEnvironment(): boolean {
 
 /**
  * Extract filename from a full Object Storage URL
+ * Handles both old format (https://bucket.replit.app/filename) and new proxy format (/api/storage/files/filename)
  */
 export function extractFilenameFromUrl(url: string): string {
+  // Handle proxy URLs
+  if (url.includes('/api/storage/files/')) {
+    return url.split('/api/storage/files/').pop() || '';
+  }
+  // Handle old bucket URLs
   return url.split('/').pop() || '';
 }
