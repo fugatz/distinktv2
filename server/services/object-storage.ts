@@ -4,7 +4,6 @@ let client: Client | null = null;
 
 /**
  * Initialize Object Storage client
- * Bucket will be created automatically when first used
  */
 function getClient(): Client {
   if (!client) {
@@ -17,7 +16,7 @@ function getClient(): Client {
  * Upload a file buffer to Object Storage
  * @param filename - The filename to store (e.g., "directors-60-123456789.jpg")
  * @param buffer - File buffer to upload
- * @param contentType - MIME type of the file
+ * @param contentType - MIME type of the file (for logging only)
  * @returns Promise with the public URL of the uploaded file
  */
 export async function uploadFileToStorage(
@@ -28,14 +27,21 @@ export async function uploadFileToStorage(
   const client = getClient();
   
   try {
-    // Upload the file to Object Storage
+    // Upload the file to Object Storage - simple upload without options
     await client.uploadFromBytes(filename, buffer);
     
-    // Generate the public URL for the uploaded file
-    // Object Storage files are accessible via: https://<bucket-id>.replit.app/<filename>
-    const publicUrl = `https://${process.env.REPLIT_BUCKET_ID || 'default'}.replit.app/${filename}`;
+    // Generate the public URL using the bucket ID
+    const bucketId = process.env.REPLIT_BUCKET_ID;
+    if (!bucketId) {
+      throw new Error('REPLIT_BUCKET_ID not configured');
+    }
     
-    console.log(`✅ [OBJECT STORAGE] File uploaded successfully: ${publicUrl}`);
+    const publicUrl = `https://${bucketId}.replit.app/${filename}`;
+    
+    console.log(`✅ [OBJECT STORAGE] File uploaded: ${filename}`);
+    console.log(`✅ [OBJECT STORAGE] Public URL: ${publicUrl}`);
+    console.log(`✅ [OBJECT STORAGE] Content type: ${contentType}`);
+    
     return publicUrl;
   } catch (error) {
     console.error('❌ [OBJECT STORAGE] Upload failed:', error);
@@ -52,7 +58,7 @@ export async function deleteFileFromStorage(filename: string): Promise<void> {
   
   try {
     await client.delete(filename);
-    console.log(`✅ [OBJECT STORAGE] File deleted successfully: ${filename}`);
+    console.log(`✅ [OBJECT STORAGE] File deleted: ${filename}`);
   } catch (error) {
     console.error('❌ [OBJECT STORAGE] Delete failed:', error);
     throw new Error(`Failed to delete file from Object Storage: ${error}`);
@@ -60,15 +66,14 @@ export async function deleteFileFromStorage(filename: string): Promise<void> {
 }
 
 /**
- * Check if Object Storage is properly configured
+ * Check if Object Storage is configured
  */
 export function isObjectStorageConfigured(): boolean {
   return !!process.env.REPLIT_BUCKET_ID;
 }
 
 /**
- * Check if running in a production environment (Replit deployment)
- * @returns true if in production mode
+ * Check if running in production environment (Replit deployment)
  */
 export function isProductionEnvironment(): boolean {
   // Check for explicit production flag
@@ -89,13 +94,6 @@ export function isProductionEnvironment(): boolean {
     return true;
   }
   
-  // Check if running on a .replit.app domain (deployment URL pattern)
-  const hostname = process.env.REPLIT_URL || process.env.HOST || '';
-  if (hostname.includes('.replit.app')) {
-    console.log('🚀 [PROD DETECT] Production via .replit.app domain');
-    return true;
-  }
-  
   // For Replit environment with Object Storage, assume production use
   if (isObjectStorageConfigured() && process.env.REPLIT_DOMAINS) {
     console.log('🚀 [PROD DETECT] Production via Object Storage + Replit environment');
@@ -108,8 +106,6 @@ export function isProductionEnvironment(): boolean {
 
 /**
  * Extract filename from a full Object Storage URL
- * @param url - Full Object Storage URL
- * @returns filename only
  */
 export function extractFilenameFromUrl(url: string): string {
   return url.split('/').pop() || '';
