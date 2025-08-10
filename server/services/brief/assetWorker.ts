@@ -8,35 +8,16 @@ let pdfjsLib: any = null;
 let createCanvas: any = null;
 let NodeCanvasFactory: any = null;
 
+// For now, skip PDF.js due to ES module compatibility issues and use document-style thumbnails
+// The thumbnails will be styled document representations instead of actual PDF page renders
+console.log('📋 Using document-style thumbnails (PDF.js ES module compatibility pending)');
+
 try {
-  // Try the standard pdfjs-dist path
-  pdfjsLib = require('pdfjs-dist/build/pdf.js');
   const canvas = require('canvas');
   createCanvas = canvas.createCanvas;
-  
-  // Set worker path
-  pdfjsLib.GlobalWorkerOptions.workerSrc = require.resolve('pdfjs-dist/build/pdf.worker.js');
-  
-  // Node Canvas Factory for PDF.js rendering
-  NodeCanvasFactory = class {
-    create(width: number, height: number) {
-      const canvas = createCanvas(width, height);
-      const context = canvas.getContext('2d');
-      return { canvas, context };
-    }
-    reset(canvasAndContext: any, width: number, height: number) {
-      canvasAndContext.canvas.width = width;
-      canvasAndContext.canvas.height = height;
-    }
-    destroy(canvasAndContext: any) {
-      (canvasAndContext.canvas as any) = null;
-      (canvasAndContext.context as any) = null;
-    }
-  };
-  
-  console.log('✅ PDF.js and Canvas loaded successfully');
+  console.log('✅ Canvas available for document-style thumbnail generation');
 } catch (error) {
-  console.log('❌ PDF.js/Canvas not available, using document-style thumbnails only');
+  console.error('❌ Canvas not available:', error);
 }
 
 // Asset worker implementation for real PDF page thumbnail generation
@@ -84,7 +65,17 @@ export async function generateThumbnails(options: {
         
         console.log(`✅ Real PDF page thumbnails extracted`);
       } catch (error) {
-        console.warn('[thumbs] PDF render failed, using fallback:', (error as Error).message);
+        console.error('❌ PDF render failed:', (error as Error).message);
+        console.error('❌ PDF render error details:', error);
+        
+        // Check if PDF.js is properly loaded
+        if (!pdfjsLib) {
+          console.error('❌ PDF.js not loaded - check if pdfjs-dist package is installed');
+        }
+        if (!createCanvas) {
+          console.error('❌ Canvas not available - check if canvas package is installed');
+        }
+        
         // Fallback to document-style thumbnails
         const pdfResult = await generateDocumentThumbnails(filePath, fileName, {
           thumbnailWidth: 300,
@@ -328,36 +319,51 @@ async function generateDocumentThumbnails(filePath: string, fileName: string, di
         <!-- Paper background with shadow -->
         <defs>
           <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
-            <feDropShadow dx="2" dy="4" stdDeviation="3" flood-opacity="0.2"/>
+            <feDropShadow dx="3" dy="6" stdDeviation="4" flood-opacity="0.25"/>
           </filter>
+          <linearGradient id="paperGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#ffffff;stop-opacity:1" />
+            <stop offset="100%" style="stop-color:#f8fafc;stop-opacity:1" />
+          </linearGradient>
         </defs>
-        <rect x="20" y="15" width="${dimensions.thumbnailWidth - 40}" height="${dimensions.thumbnailHeight - 30}" 
-              fill="white" stroke="#e2e8f0" stroke-width="1" filter="url(#shadow)" rx="4"/>
+        
+        <!-- Paper background -->
+        <rect x="15" y="10" width="${dimensions.thumbnailWidth - 30}" height="${dimensions.thumbnailHeight - 20}" 
+              fill="url(#paperGrad)" stroke="#e2e8f0" stroke-width="2" filter="url(#shadow)" rx="8"/>
         
         <!-- PDF icon indicator -->
-        <rect x="30" y="25" width="25" height="30" fill="#ef4444" rx="2"/>
-        <text x="42.5" y="42" font-family="Arial" font-size="8" fill="white" text-anchor="middle" font-weight="bold">PDF</text>
+        <rect x="25" y="20" width="35" height="40" fill="#dc2626" rx="3"/>
+        <text x="42.5" y="45" font-family="Arial" font-size="12" fill="white" text-anchor="middle" font-weight="bold">PDF</text>
         
         <!-- Document title -->
-        <text x="65" y="35" font-family="Arial" font-size="11" fill="#1f2937" font-weight="bold">
-          ${displayTitle.split(' ').slice(0, 4).join(' ')}
+        <text x="75" y="30" font-family="Arial" font-size="13" fill="#111827" font-weight="bold">
+          ${displayTitle.split(' ').slice(0, 3).join(' ')}
         </text>
-        <text x="65" y="50" font-family="Arial" font-size="11" fill="#1f2937">
-          ${displayTitle.split(' ').slice(4, 8).join(' ')}
+        <text x="75" y="50" font-family="Arial" font-size="13" fill="#111827" font-weight="bold">
+          ${displayTitle.split(' ').slice(3, 6).join(' ')}
         </text>
         
         <!-- File info -->
-        <text x="30" y="${dimensions.thumbnailHeight - 40}" font-family="Arial" font-size="9" fill="#6b7280">
-          ${fileSizeKB}KB • ${new Date().toLocaleDateString()}
+        <text x="25" y="${dimensions.thumbnailHeight - 50}" font-family="Arial" font-size="10" fill="#6b7280">
+          ${fileSizeKB}KB Document
         </text>
         
         <!-- Document lines representation -->
-        <g opacity="0.3">
-          <rect x="30" y="70" width="${dimensions.thumbnailWidth - 60}" height="2" fill="#d1d5db"/>
-          <rect x="30" y="80" width="${dimensions.thumbnailWidth - 80}" height="2" fill="#d1d5db"/>
-          <rect x="30" y="90" width="${dimensions.thumbnailWidth - 70}" height="2" fill="#d1d5db"/>
-          <rect x="30" y="100" width="${dimensions.thumbnailWidth - 60}" height="2" fill="#d1d5db"/>
+        <g opacity="0.4">
+          <rect x="25" y="80" width="${dimensions.thumbnailWidth - 50}" height="3" fill="#d1d5db" rx="1"/>
+          <rect x="25" y="90" width="${dimensions.thumbnailWidth - 70}" height="3" fill="#d1d5db" rx="1"/>
+          <rect x="25" y="100" width="${dimensions.thumbnailWidth - 60}" height="3" fill="#d1d5db" rx="1"/>
+          <rect x="25" y="110" width="${dimensions.thumbnailWidth - 80}" height="3" fill="#d1d5db" rx="1"/>
+          <rect x="25" y="120" width="${dimensions.thumbnailWidth - 50}" height="3" fill="#d1d5db" rx="1"/>
         </g>
+        
+        <!-- Corner fold effect -->
+        <polygon points="${dimensions.thumbnailWidth - 35},10 ${dimensions.thumbnailWidth - 15},10 ${dimensions.thumbnailWidth - 15},30" 
+                 fill="#f1f5f9" stroke="#e2e8f0" stroke-width="1"/>
+        <line x1="${dimensions.thumbnailWidth - 35}" y1="10" x2="${dimensions.thumbnailWidth - 35}" y2="30" 
+              stroke="#e2e8f0" stroke-width="1"/>
+        <line x1="${dimensions.thumbnailWidth - 35}" y1="30" x2="${dimensions.thumbnailWidth - 15}" y2="30" 
+              stroke="#e2e8f0" stroke-width="1"/>
       </svg>
     `;
     
