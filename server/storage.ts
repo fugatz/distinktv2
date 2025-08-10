@@ -477,8 +477,8 @@ export class DBStorage {
       extractedProjectType: projects.extractedProjectType,
       creativeDecks: projects.creativeDecks,
       productionDocs: projects.productionDocs,
-      thumbnail_image_url: projects.thumbnailImageUrl,
-      poster_image_url: projects.posterImageUrl,
+      thumbnailImageUrl: projects.thumbnailImageUrl,
+      posterImageUrl: projects.posterImageUrl,
       brandLogoUrl: projects.brandLogoUrl,
       intel: projects.intel,
       shootCountry: projects.shootCountry,
@@ -497,9 +497,9 @@ export class DBStorage {
     
     console.log('🔍 Raw DB projects sample:', rawProjects.slice(0, 2).map(p => ({
       id: p.id,
-      thumbnail_image_url: p.thumbnail_image_url,
-      poster_image_url: p.poster_image_url,
-      hasThumb: !!p.thumbnail_image_url
+      thumbnailImageUrl: p.thumbnailImageUrl,
+      posterImageUrl: p.posterImageUrl,
+      hasThumb: !!p.thumbnailImageUrl
     })));
     
     return rawProjects;
