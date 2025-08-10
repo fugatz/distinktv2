@@ -1,0 +1,180 @@
+Nice—you’re on the right track. Since you hit the DOMMatrix/DOM deps, the fix is:
+	•	use the legacy build (pdfjs-dist/legacy/build/pdf.mjs)
+	•	pass a Uint8Array (not Buffer)
+	•	in Node, disableWorker: true
+	•	provide a CanvasFactory (if you want real thumbnails) or fall back to SVG rendering when native canvas isn’t available
+
+Here’s a drop‑in Node/TS implementation you can paste into server/services/brief/assetWorker.ts. It tries @napi-rs/canvas (fast, fewer system deps) then canvas, and if neither is present, falls back to generating an SVG thumbnail (no native deps).
+
+// server/services/brief/assetWorker.ts
+// ESM-only package; load dynamically and use the legacy build in Node.
+type PDFJS = typeof import('pdfjs-dist/legacy/build/pdf.mjs');
+
+let pdfjs: PDFJS | null = null;
+async function loadPdfJs(): Promise<PDFJS> {
+  if (!pdfjs) {
+    pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+  }
+  return pdfjs!;
+}
+
+// Optional native canvas loaders (non-fatal if missing)
+function loadCanvas() {
+  try {
+    // Prefer @napi-rs/canvas (no Cairo)
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const napi = require('@napi-rs/canvas');
+    return {
+      createCanvas: napi.createCanvas,
+      Canvas: napi.Canvas,
+    };
+  } catch {}
+  try {
+    // Fallback to node-canvas (needs Cairo/libuuid/etc.)
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const { createCanvas, Canvas } = require('canvas');
+    return { createCanvas, Canvas };
+  } catch {}
+  return null;
+}
+
+// Minimal CanvasFactory for PDF.js display API
+function makeCanvasFactory(createCanvas: (w: number, h: number) => any) {
+  return {
+    create: (width: number, height: number) => {
+      const canvas = createCanvas(Math.max(1, width), Math.max(1, height));
+      const context = canvas.getContext('2d');
+      return { canvas, context };
+    },
+    reset: (canvasAndContext: any, width: number, height: number) => {
+      const { canvas } = canvasAndContext;
+      canvas.width = Math.max(1, width);
+      canvas.height = Math.max(1, height);
+    },
+    destroy: (canvasAndContext: any) => {
+      const { canvas } = canvasAndContext;
+      // some canvas libs expose .width/.height setters only
+      canvas.width = 0;
+      canvas.height = 0;
+    },
+  };
+}
+
+// Optional SVG fallback (no native deps)
+async function renderFirstPageSVG(uint8: Uint8Array, scale = 0.6): Promise<string> {
+  const pdfjs = await loadPdfJs();
+  const loadingTask = pdfjs.getDocument({ data: uint8, disableWorker: true });
+  const pdf = await loadingTask.promise;
+  const page = await pdf.getPage(1);
+
+  // Lazy-import the SVG graphics helper from the legacy build
+  const { SVGGraphics } = await import('pdfjs-dist/legacy/build/display/svg.mjs');
+  const viewport = page.getViewport({ scale });
+  const opList = await page.getOperatorList();
+  const graphics = new SVGGraphics(page.commonObjs, page.objs);
+  const svg = await graphics.getSVG(opList, viewport);
+
+  // Return serialized SVG markup
+  return svg instanceof SVGElement ? svg.outerHTML : (svg as any).toString();
+}
+
+export async function renderPdfThumbnailToBuffer(
+  buf: Buffer,
+  {
+    scale = 0.6,
+    format = 'image/png' as 'image/png' | 'image/jpeg',
+    quality = 0.9,
+  } = {}
+): Promise<{ buffer: Buffer; width: number; height: number; kind: 'canvas' | 'svg' }> {
+  const pdfjs = await loadPdfJs();
+
+  // ✅ PDF.js wants a Uint8Array (not Node Buffer)
+  const uint8 = new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength);
+
+  const loadingTask = pdfjs.getDocument({ data: uint8, disableWorker: true });
+  const pdf = await loadingTask.promise;
+  const page = await pdf.getPage(1);
+
+  // Try native canvas first
+  const cnv = loadCanvas();
+  const viewport = page.getViewport({ scale });
+
+  if (cnv) {
+    const factory = makeCanvasFactory(cnv.createCanvas);
+    // @ts-ignore – render expects a compatible factory
+    const renderContext: any = {
+      canvasFactory: factory,
+      viewport,
+      // In Node no real DOM, but PDF.js ignores missing transform when using our factory
+    };
+
+    const { canvas } = factory.create(viewport.width | 0, viewport.height | 0);
+    renderContext.canvasContext = canvas.getContext('2d');
+
+    await page.render(renderContext).promise;
+
+    const mime = format === 'image/png' ? 'image/png' : 'image/jpeg';
+    const out =
+      typeof canvas.toBuffer === 'function'
+        ? canvas.toBuffer(mime, { quality })
+        : // @napi-rs/canvas uses toBuffer('image/png' | 'image/jpeg', quality?)
+          canvas.toBuffer(mime);
+
+    return {
+      buffer: out,
+      width: viewport.width,
+      height: viewport.height,
+      kind: 'canvas',
+    };
+  }
+
+  // 🚫 No native canvas available -> SVG fallback (no system deps)
+  const svgMarkup = await renderFirstPageSVG(uint8, scale);
+  return {
+    buffer: Buffer.from(svgMarkup, 'utf8'),
+    width: viewport.width,
+    height: viewport.height,
+    kind: 'svg',
+  };
+}
+
+Minimal test (works with npx tsx)
+
+// test-pdf-dynamic-import.ts
+import fs from 'fs';
+import path from 'path';
+import { renderPdfThumbnailToBuffer } from './server/services/brief/assetWorker';
+
+(async () => {
+  const pdfPath = path.resolve('sample.pdf'); // put a small test PDF here
+  const outPng = path.resolve('thumb.png');
+  const outSvg = path.resolve('thumb.svg');
+
+  const pdfBuf = fs.readFileSync(pdfPath);
+  const result = await renderPdfThumbnailToBuffer(pdfBuf, { scale: 0.8, format: 'image/png' });
+
+  if (result.kind === 'canvas') {
+    fs.writeFileSync(outPng, result.buffer);
+    console.log(`✅ Canvas thumbnail -> ${outPng}  (${result.width}x${result.height})`);
+  } else {
+    fs.writeFileSync(outSvg, result.buffer);
+    console.log(`✅ SVG thumbnail -> ${outSvg}  (${result.width}x${result.height})`);
+  }
+})().catch(e => {
+  console.error('❌ Test failed:', e);
+  process.exit(1);
+});
+
+Why this setup is robust
+	•	Legacy build sidesteps DOMMatrix/DOM dependency warnings in Node.
+	•	Uint8Array input avoids subtle Buffer issues.
+	•	disableWorker: true prevents worker spin-up errors in Node.
+	•	Optional canvas means you get real raster thumbnails if native canvas is present; otherwise, you still get a perfectly usable SVG preview (and you can rasterize SVG later, server- or client-side).
+
+Common pitfalls to avoid
+	•	Importing pdfjs-dist root in Node (pulls the modern build → DOM errors).
+	•	Forgetting to convert Buffer to Uint8Array.
+	•	Not guarding your canvas import (will crash on hosts missing Cairo/libuuid).
+	•	Trying to set GlobalWorkerOptions.workerSrc in Node (unnecessary here).
+
+If you want, paste your current assetWorker.ts and I’ll merge this in exactly where your pipeline expects the thumbnail buffer (e.g., writing to /uploads/portfolio/… and returning a stable URL).
