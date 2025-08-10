@@ -1046,7 +1046,7 @@ const CreateProjectPage: React.FC = () => {
         let responseData;
         if (isEditMode) {
           // Update existing project
-          responseData = await apiRequest('PUT', API_ROUTES.PROJECT(projectId || ''), submissionData);
+          responseData = await apiRequest('PUT', API_ROUTES.PROJECT(currentProjectId?.toString() || ''), submissionData);
         } else {
           // Create new project
           responseData = await apiRequest('POST', API_ROUTES.PROJECTS, submissionData);
@@ -1312,17 +1312,17 @@ const CreateProjectPage: React.FC = () => {
               )}
               
               {/* Reference document uploaders - only in edit mode when we have a valid projectId */}
-              {isEditMode && projectId && (
+              {isEditMode && currentProjectId && (
                 <div className="space-y-6">
                   <CreativeDecksUploader 
                     onDocumentsChange={setCreativeDecks}
                     documents={creativeDecks}
-                    projectId={projectId}
+                    projectId={currentProjectId}
                   />
                   <ProductionRequirementsUploader 
                     onDocumentsChange={setProductionDocs}
                     documents={productionDocs}
-                    projectId={projectId}
+                    projectId={currentProjectId}
                   />
                 </div>
               )}
@@ -1519,7 +1519,7 @@ const CreateProjectPage: React.FC = () => {
                                   form.setValue('projectTags', tags);
                                 }}
                                 allTags={allTags}
-                                projectId={projectId}
+                                projectId={currentProjectId}
                                 saveProject={saveProject}
                                 aiSuggestedTags={aiSuggestedTags}
                               />
@@ -1843,7 +1843,7 @@ const CreateProjectPage: React.FC = () => {
                                   const formData = new FormData();
                                   formData.append('file', file);
                                   formData.append('text', 'Manual PDF upload for thumbnail generation');
-                                  formData.append('projectId', (savedProject?.id || projectId || 0).toString());
+                                  formData.append('projectId', (savedProject?.id || currentProjectId || 0).toString());
                                   
                                   const response = await fetch('/api/ai/extract-brief', {
                                     method: 'POST',
@@ -1886,14 +1886,14 @@ const CreateProjectPage: React.FC = () => {
                   <CreativeDecksUploader 
                     onDocumentsChange={setCreativeDecks}
                     documents={creativeDecks}
-                    projectId={savedProject?.id || projectId || 0}
+                    projectId={savedProject?.id || currentProjectId || 0}
                     allowTempUpload={true}
                     onProjectCreated={(project) => setSavedProject(project)}
                   />
                   <ProductionRequirementsUploader 
                     onDocumentsChange={setProductionDocs}
                     documents={productionDocs}
-                    projectId={savedProject?.id || projectId || 0}
+                    projectId={savedProject?.id || currentProjectId || 0}
                     allowTempUpload={true}
                     onProjectCreated={(project) => setSavedProject(project)}
                   />
