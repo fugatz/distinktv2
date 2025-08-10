@@ -948,26 +948,22 @@ Do not leave fields null if ANY relevant information exists in the content. Extr
               return 'reference';
             };
             
-            // Only save document to database if we have a valid projectId
-            if (projectIdNum && projectIdNum > 0) {
-              await storage.createProjectDocument({
-                projectId: projectIdNum,
-                fileName: file.originalname,
-                filePath: documentUrl,
-                fileSize: file.size,
-                fileType: file.mimetype,
-                documentType: classifyDocument(file.originalname),
-                description: `Uploaded via AI Brief Analysis - ${classifyDocument(file.originalname)}`,
-                uploadedBy: req.user?.id || 160,
-                textContent: null,
-              });
-              console.log(`💾 Saved document to database: ${file.originalname} -> ${documentUrl}`);
-            } else {
-              console.log(`📋 Document stored temporarily (no projectId): ${file.originalname} -> ${documentUrl}`);
-            }
+            // Save document to database - projectId should now always be available from frontend
+            await storage.createProjectDocument({
+              projectId: projectIdNum,
+              fileName: file.originalname,
+              filePath: documentUrl,
+              fileSize: file.size,
+              fileType: file.mimetype,
+              documentType: classifyDocument(file.originalname),
+              description: `Uploaded via AI Brief Analysis - ${classifyDocument(file.originalname)}`,
+              uploadedBy: req.user?.id || 160,
+              textContent: null,
+            });
+            console.log(`💾 Saved document to database: ${file.originalname} -> ${documentUrl}`);
             
-            // Generate thumbnails for PDF files only if we have a project to attach them to
-            if (file.mimetype === 'application/pdf' && projectIdNum && projectIdNum > 0) {
+            // Generate thumbnails for PDF files
+            if (file.mimetype === 'application/pdf') {
               console.log(`🎨 Generating thumbnails for PDF: ${filePath} (projectId: ${projectIdNum})`);
               generateThumbnails({ filePath, fileName: uniqueFileName, outputDir: 'public/uploads' })
                 .then(async ({ thumbnailImageUrl, posterImageUrl, assets }) => {

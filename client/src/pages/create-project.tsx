@@ -292,9 +292,12 @@ type ProjectFormValues = z.infer<typeof projectFormSchema>;
 const CreateProjectPage: React.FC = () => {
   const [location, setLocation] = useLocation();
   const params = useParams<{ id: string }>();
-  const projectId = params?.id ? parseInt(params.id) : 0;
-  const isEditMode = Boolean(projectId);
+  const existingProjectId = params?.id ? parseInt(params.id) : 0;
+  const isEditMode = Boolean(existingProjectId);
   const { toast } = useToast();
+  
+  // For new projects, create a projectId immediately on form load
+  const [currentProjectId, setCurrentProjectId] = useState<number>(existingProjectId);
   
 
   
@@ -762,16 +765,47 @@ const CreateProjectPage: React.FC = () => {
 
   // Query to fetch existing project data when in edit mode
   const { data: existingProject, isLoading: isLoadingProject } = useQuery({
-    queryKey: [API_ROUTES.PROJECT(projectId || '')],
+    queryKey: [API_ROUTES.PROJECT(existingProjectId || '')],
     enabled: isEditMode,
   });
 
   // Query to fetch project tags if in edit mode
   const { data: projectTagsData } = useQuery({
-    queryKey: ['/api/projects', projectId, 'tags'],
-    queryFn: () => apiRequest('GET', `/api/projects/${projectId}/tags`),
-    enabled: isEditMode && !!projectId,
+    queryKey: ['/api/projects', currentProjectId, 'tags'],
+    queryFn: () => apiRequest('GET', `/api/projects/${currentProjectId}/tags`),
+    enabled: isEditMode && !!currentProjectId,
   });
+
+  // Create a draft project immediately for new projects
+  const createDraftProject = useMutation({
+    mutationFn: async () => {
+      const draftProject = {
+        title: 'Untitled Project',
+        description: 'Draft project created for document uploads',
+        status: 'draft',
+        clientId: undefined // Will be set by server based on authenticated user
+      };
+      
+      const response = await apiRequest('POST', API_ROUTES.PROJECTS, draftProject);
+      return response;
+    },
+    onSuccess: (data) => {
+      setCurrentProjectId(data.id);
+      setSavedProject(data);
+      console.log(`📝 Created draft project with ID: ${data.id} for document uploads`);
+    },
+    onError: (error) => {
+      console.error('Failed to create draft project:', error);
+    }
+  });
+
+  // Create draft project on form load for new projects
+  useEffect(() => {
+    if (!isEditMode && currentProjectId === 0 && !createDraftProject.isPending) {
+      console.log('🚀 Creating draft project for new form...');
+      createDraftProject.mutate();
+    }
+  }, [isEditMode, currentProjectId, createDraftProject]);
 
   // Query to fetch project documents if in edit mode
   const { data: projectDocuments } = useQuery({
