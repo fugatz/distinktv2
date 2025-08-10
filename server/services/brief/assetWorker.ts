@@ -3,19 +3,32 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'fs';
 import { join } from 'path';
 import { uploadFileToStorage, isObjectStorageConfigured, isProductionEnvironment } from '../object-storage.js';
 
-// Try to import PDF.js components with fallbacks
-let pdfjsLib: any = null;
+// Import Canvas for both PDF rendering and document-style thumbnails
 let createCanvas: any = null;
 let NodeCanvasFactory: any = null;
 
-// For now, skip PDF.js due to ES module compatibility issues and use document-style thumbnails
-// The thumbnails will be styled document representations instead of actual PDF page renders
-console.log('📋 Using document-style thumbnails (PDF.js ES module compatibility pending)');
-
 try {
-  const canvas = require('canvas');
+  const canvas = await import('canvas');
   createCanvas = canvas.createCanvas;
-  console.log('✅ Canvas available for document-style thumbnail generation');
+  
+  // Node Canvas Factory for PDF.js rendering (when available)
+  NodeCanvasFactory = class {
+    create(width: number, height: number) {
+      const canvas = createCanvas(width, height);
+      const context = canvas.getContext('2d');
+      return { canvas, context };
+    }
+    reset(canvasAndContext: any, width: number, height: number) {
+      canvasAndContext.canvas.width = width;
+      canvasAndContext.canvas.height = height;
+    }
+    destroy(canvasAndContext: any) {
+      (canvasAndContext.canvas as any) = null;
+      (canvasAndContext.context as any) = null;
+    }
+  };
+  
+  console.log('✅ Canvas and NodeCanvasFactory loaded successfully');
 } catch (error) {
   console.error('❌ Canvas not available:', error);
 }
@@ -201,11 +214,18 @@ async function generateRealPDFThumbnails(filePath: string, fileName: string, dim
   posterHeight: number;
 }) {
   try {
-    if (!pdfjsLib || !createCanvas || !NodeCanvasFactory) {
-      throw new Error('PDF.js or Canvas dependencies not available');
+    console.log(`🎨 Attempting real PDF page render for: ${fileName}`);
+    
+    // Check if Canvas is available
+    if (!createCanvas || !NodeCanvasFactory) {
+      throw new Error('Canvas dependencies not available');
     }
     
-    // Read PDF from disk as bytes (don't pass path URL)
+    // Dynamic import of PDF.js legacy build for Node.js compatibility
+    const pdfjs: any = await import('pdfjs-dist/legacy/build/pdf.mjs');
+    console.log('✅ PDF.js legacy build dynamically imported:', !!pdfjs.getDocument);
+    
+    // Read PDF from disk as bytes
     const { readFileSync, existsSync } = await import('fs');
     if (!existsSync(filePath)) {
       throw new Error(`PDF file not found: ${filePath}`);
@@ -218,8 +238,14 @@ async function generateRealPDFThumbnails(filePath: string, fileName: string, dim
     
     console.log(`📄 PDF bytes loaded: ${fileBytes.length} bytes from ${filePath}`);
     
-    // Load PDF document with bytes data, not URL
-    const loadingTask = pdfjsLib.getDocument({ data: fileBytes });
+    // Convert Buffer to Uint8Array for PDF.js compatibility
+    const uint8Array = new Uint8Array(fileBytes);
+    
+    // Load PDF document with disableWorker for Node.js compatibility
+    const loadingTask = pdfjs.getDocument({ 
+      data: uint8Array, 
+      disableWorker: true  // Critical for Node.js
+    });
     const pdf = await loadingTask.promise;
     
     // Get first page
