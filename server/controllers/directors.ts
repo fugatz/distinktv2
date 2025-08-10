@@ -644,6 +644,9 @@ export async function getCurrentUserDirectorProfile(req: Request, res: Response)
     const userId = req.user.id;
     console.log(`Fetching director profile for current user ID: ${userId}`);
     
+    // Get user data to check both profile image fields
+    const user = await storage.getUser(userId);
+    
     // Get director profile by user ID
     const directorProfile = await storage.getDirectorProfileByUserId(userId);
     
@@ -651,6 +654,13 @@ export async function getCurrentUserDirectorProfile(req: Request, res: Response)
       console.log(`No director profile found for user ID ${userId}`);
       return res.status(404).json({ message: 'Director profile not found' });
     }
+    
+    // TEST #5: Log both profile image fields for debugging
+    console.log('[AVATAR-FIELDS]', {
+      users_profileImageUrl: user?.profileImageUrl || null,
+      director_profiles_photoUrl: directorProfile?.photoUrl || null,
+      whichIsUsed: 'Currently returning directorProfile as-is'
+    });
     
     console.log(`Found director profile with ID=${directorProfile.id} for user ID=${userId}`);
     return res.json(directorProfile);
