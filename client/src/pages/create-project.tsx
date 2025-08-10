@@ -307,6 +307,7 @@ const CreateProjectPage: React.FC = () => {
   // AI document processing state
   const [showAIProcessor, setShowAIProcessor] = useState(false);
   const [extractedData, setExtractedData] = useState<any>(null);
+  const [uploadedFilesFromExtraction, setUploadedFilesFromExtraction] = useState<any[]>([]);
   
   // Reference document state
   const [creativeDecks, setCreativeDecks] = useState<{id: string, name: string, size: number, type: string, thumbnail?: string}[]>([]);
@@ -585,6 +586,12 @@ const CreateProjectPage: React.FC = () => {
     // The tag data comes from the AI Brief Helper component
     // We need to use the original data object that contains the tags
     setExtractedData(data);
+    
+    // Store uploaded files from brief extraction to process after project creation
+    if (data.uploadedFiles && Array.isArray(data.uploadedFiles)) {
+      console.log("🔍 UPLOAD DEBUG - Storing uploaded files from extraction:", data.uploadedFiles);
+      setUploadedFilesFromExtraction(data.uploadedFiles);
+    }
     
     setShowAIProcessor(false);
   };
@@ -1039,9 +1046,35 @@ const CreateProjectPage: React.FC = () => {
         throw error;
       }
     },
-    onSuccess: (data) => {
+    onSuccess: async (data) => {
       // Set the saved project in state so we can use it for document uploads
       setSavedProject(data);
+      
+      // Process uploaded files from brief extraction if this is a new project
+      if (!isEditMode && uploadedFilesFromExtraction.length > 0) {
+        console.log("🔍 UPLOAD DEBUG - Processing uploaded files after project creation:", {
+          projectId: data.id,
+          files: uploadedFilesFromExtraction
+        });
+        
+        try {
+          const response = await apiRequest('POST', `/api/projects/process-documents`, {
+            projectId: data.id,
+            uploadedFiles: uploadedFilesFromExtraction
+          });
+          
+          console.log("🔍 UPLOAD DEBUG - Documents processed successfully:", response);
+          
+          // Clear the uploaded files from state after processing
+          setUploadedFilesFromExtraction([]);
+          
+          // Invalidate project query to refresh document list
+          queryClient.invalidateQueries({ queryKey: ['/api/projects', data.id, 'documents'] });
+        } catch (error) {
+          console.error("Failed to process uploaded documents:", error);
+          // Don't show error to user - documents are already extracted, this is just for storage
+        }
+      }
       
       toast({
         title: isEditMode ? 'Project Updated' : 'Project Created',

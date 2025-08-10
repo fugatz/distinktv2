@@ -571,6 +571,12 @@ export async function registerRoutes(app: Express): Promise<any> {
     }
     next();
   }, extractBrief);
+  
+  // Process uploaded documents after project creation
+  app.post('/api/projects/process-documents', authController.requireAuth, async (req, res) => {
+    const { processUploadedDocuments } = await import('./controllers/processUploadedDocuments.js');
+    await processUploadedDocuments(req, res);
+  });
 
   // Authentication routes
   app.post("/api/auth/register", authController.register);

@@ -1,0 +1,197 @@
+import { Request, Response } from 'express';
+import { storage } from '../storage.js';
+import { extractPDFText } from '../services/documentProcessor.js';
+import { extractFromEmail } from '../services/emailTextExtractor.js';
+import { buildBriefingPrompt } from '../services/prompt/templates/briefing.js';
+import { promptGPT5 } from '../services/openai.js';
+import { parseJSONSafely } from '../services/utils.js';
+import { mapAITagsToExisting } from '../services/tagMappingService.js';
+import { generateThumbnails } from '../services/brief/assetWorker.js';
+import { sendError } from '../utils/responseUtils.js';
+
+interface BriefExtractionRequest {
+  text?: string;
+  projectId?: string;
+  projectTitle?: string;
+  budget?: string;
+  budgetDetails?: string;
+  scope?: string;
+  scopeDetails?: string;
+  timeline?: string;
+  timelineStart?: string;
+  timelineEnd?: string;
+  clientName?: string;
+  briefDate?: string;
+  revisions?: string;
+  deliverables?: string;
+  targetAudience?: string;
+  brandGuidelines?: string;
+  competitorInfo?: string;
+  successMetrics?: string;
+  additionalRequirements?: string;
+  locations?: string;
+  shootDates?: string;
+  postProductionNeeds?: string;
+  distributionChannels?: string;
+  legalConsiderations?: string;
+  paymentTerms?: string;
+  creativeDirection?: string;
+  referenceLinks?: string;
+  teamStructure?: string;
+  communicationPreferences?: string;
+  projectObjectives?: string;
+  targetDemographics?: string;
+  toneAndStyle?: string;
+  projectConstraints?: string;
+  existingAssets?: string;
+  inspirationReferences?: string;
+  creativeNotes?: string;
+  formattedBrief?: string;
+  formattedBriefHtml?: string;
+  roleRequirements?: {
+    directors?: number;
+    photographers?: number;
+    editors?: number;
+    creators?: number;
+  };
+}
+
+export async function extractBriefWithAI(req: Request, res: Response) {
+  try {
+    const body = req.body as BriefExtractionRequest;
+    const files = req.files as Express.Multer.File[] | undefined;
+    
+    console.log(`📄 Extracting brief with ${files?.length || 0} files`);
+    
+    // Extract text from PDFs
+    let combinedText = body.text || '';
+    if (files && files.length > 0) {
+      for (const file of files) {
+        if (file.mimetype === 'application/pdf') {
+          const pdfText = await extractPDFText(file.buffer);
+          combinedText += '\n\n' + pdfText;
+        }
+      }
+    }
+    
+    // Extract data using AI
+    const prompt = buildBriefingPrompt(combinedText);
+    const result = await promptGPT5(prompt, {
+      temperature: 0.2,
+      response_format: { type: "json_object" }
+    });
+    
+    const extractedData = parseJSONSafely(result);
+    
+    // Map tags
+    const { mapped, unmapped, canonicalTags } = await mapAITagsToExisting(
+      extractedData.ai_tags || []
+    );
+    
+    extractedData.mapped_tags = mapped;
+    extractedData.unmapped_tags = unmapped;
+    extractedData.canonicalTags = canonicalTags;
+    
+    // Handle file uploads if present
+    const uploadedFilesInfo: any[] = [];
+    const projectIdNum = body.projectId ? parseInt(body.projectId) : null;
+    
+    if (files && files.length > 0) {
+      const fs = await import('fs');
+      const path = await import('path');
+      const { uploadFileToStorage, isObjectStorageConfigured, isProductionEnvironment } = await import('../services/object-storage');
+      
+      for (const file of files) {
+        try {
+          // Create unique filename
+          const timestamp = Date.now();
+          const randomSuffix = Math.floor(Math.random() * 1000000);
+          const fileExtension = path.extname(file.originalname);
+          const uniqueFileName = `documents-${projectIdNum || 'temp'}-${timestamp}-${randomSuffix}${fileExtension}`;
+          
+          let documentUrl: string;
+          let filePath: string;
+          
+          // Upload to Object Storage in production
+          if (isObjectStorageConfigured() && isProductionEnvironment()) {
+            try {
+              documentUrl = await uploadFileToStorage(uniqueFileName, file.buffer, file.mimetype);
+              filePath = path.join('uploads', uniqueFileName);
+              await fs.promises.writeFile(filePath, file.buffer);
+            } catch (err) {
+              filePath = path.join('uploads', uniqueFileName);
+              await fs.promises.writeFile(filePath, file.buffer);
+              documentUrl = `/${filePath}`;
+            }
+          } else {
+            filePath = path.join('uploads', uniqueFileName);
+            await fs.promises.writeFile(filePath, file.buffer);
+            documentUrl = `/${filePath}`;
+          }
+          
+          uploadedFilesInfo.push({
+            originalName: file.originalname,
+            tempUrl: documentUrl,
+            size: file.size,
+            type: file.mimetype,
+            uniqueFileName: uniqueFileName
+          });
+          
+          // If we have a projectId, save to database and generate thumbnails
+          if (projectIdNum && projectIdNum > 0) {
+            const classifyDocument = (filename: string) => {
+              const lower = filename.toLowerCase();
+              if (lower.includes('brief') || lower.includes('briefing')) return 'brief';
+              if (lower.includes('creative') || lower.includes('deck')) return 'creative_deck';
+              if (lower.includes('schedule') || lower.includes('timeline')) return 'schedule';
+              if (lower.includes('budget') || lower.includes('cost')) return 'budget';
+              if (lower.includes('contract') || lower.includes('agreement')) return 'contract';
+              return 'reference';
+            };
+            
+            await storage.createProjectDocument({
+              projectId: projectIdNum,
+              fileName: file.originalname,
+              filePath: documentUrl,
+              fileSize: file.size,
+              fileType: file.mimetype,
+              documentType: classifyDocument(file.originalname),
+              description: `Uploaded via AI Brief Analysis`,
+              uploadedBy: req.user?.id || 160,
+              textContent: null
+            });
+            
+            // Generate thumbnails for PDFs
+            if (file.mimetype === 'application/pdf') {
+              generateThumbnails({ 
+                filePath, 
+                fileName: uniqueFileName, 
+                outputDir: 'public/uploads' 
+              })
+              .then(async ({ thumbnailImageUrl, posterImageUrl }) => {
+                await storage.updateProject(projectIdNum, {
+                  thumbnailImageUrl,
+                  posterImageUrl
+                });
+              })
+              .catch(err => console.error('[thumbnail] generation failed', err));
+            }
+          }
+          
+        } catch (err) {
+          console.error(`Error processing file ${file.originalname}:`, err);
+        }
+      }
+    }
+    
+    // Return response
+    res.json({
+      ...extractedData,
+      uploadedFiles: uploadedFilesInfo
+    });
+    
+  } catch (error) {
+    console.error('AI extraction error:', error);
+    sendError(res, 500, 'Failed to process brief with AI');
+  }
+}

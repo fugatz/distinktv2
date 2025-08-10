@@ -133,6 +133,9 @@ export async function extractBrief(req: Request, res: Response) {
     const { text, url, uploadMethod, projectId } = req.body;
     const projectIdNum = projectId ? parseInt(projectId, 10) : null;
     
+    console.log('🔍 DEBUG - Request body projectId:', projectId, 'Parsed projectIdNum:', projectIdNum);
+    console.log('🔍 DEBUG - Full req.body keys:', Object.keys(req.body));
+    
     // Handle both single files array and multiple field names
     let files: Express.Multer.File[] = [];
     
@@ -838,16 +841,22 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
           }
         }
       });
+    }
 
-      // Save uploaded documents to database and disk for thumbnail generation
-      console.log(`🔍 DEBUG - Files to process: ${files?.length || 0}, ProjectId: ${projectIdNum}`);
-      if (files && files.length > 0) {
-        const fs = await import('fs');
-        const path = await import('path');
-        
-        for (const file of files) {
-          try {
-            console.log(`🔍 DEBUG - Processing file: ${file.originalname}, size: ${file.size}, type: ${file.mimetype}`);
+    // Save uploaded documents to database and disk for thumbnail generation
+    // CRITICAL FIX: Process files even without projectId for new projects
+    console.log(`🔍 DEBUG - Files to process: ${files?.length || 0}, ProjectId: ${projectIdNum || 'none (new project)'}`);
+    
+    // Array to store uploaded file info for response
+    const uploadedFilesInfo: any[] = [];
+    
+    if (files && files.length > 0) {
+      const fs = await import('fs');
+      const path = await import('path');
+      
+      for (const file of files) {
+        try {
+          console.log(`🔍 DEBUG - Processing file: ${file.originalname}, size: ${file.size}, type: ${file.mimetype}`);
             
             // Block zero-byte or tiny uploads
             if (!file.size || file.size < 100) {
@@ -865,7 +874,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
             const randomSuffix = Math.floor(Math.random() * 1000000);
             const fileExtension = path.extname(file.originalname);
             const sanitizedBaseName = file.originalname.replace(fileExtension, '').replace(/[^a-zA-Z0-9\-_\s]/g, '');
-            const uniqueFileName = `documents-${projectIdNum}-${timestamp}-${randomSuffix}${fileExtension}`;
+            const uniqueFileName = `documents-${projectIdNum || 'temp'}-${timestamp}-${randomSuffix}${fileExtension}`;
             
             let documentUrl: string;
             let filePath: string;
@@ -963,7 +972,6 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
             console.error(`Error saving file ${file.originalname}:`, fileError);
           }
         }
-      }
     }
 
     // Send to client (keeps current API contract + our extras)
@@ -975,6 +983,8 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       signals: intel.signals,
       confidence: intel.confidence,
       assets: intel.assets,
+      // Add uploaded files info for client to process later
+      uploadedFiles: uploadedFilesInfo,
       // Tag results are already in extractedData.mapped_tags and extractedData.canonicalTags
       // No need to override them since we preserved the correctly extracted values
     });
