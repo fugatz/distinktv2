@@ -134,9 +134,13 @@ export async function generateThumbnails(options: {
       console.log(`☁️ [THUMBNAILS] Using Object Storage for persistent thumbnails`);
       
       try {
-        // Upload to Object Storage
-        thumbnailImageUrl = await uploadFileToStorage(thumbnailFileName, thumbnailBuffer, 'image/jpeg');
-        posterImageUrl = await uploadFileToStorage(posterFileName, posterBuffer, 'image/jpeg');
+        // Convert image buffers to base64 for Object Storage (same fix as PDFs)
+        const thumbnailBase64 = thumbnailBuffer.toString('base64');
+        const posterBase64 = posterBuffer.toString('base64');
+        
+        // Upload to Object Storage with base64 encoding
+        thumbnailImageUrl = await uploadFileToStorage(thumbnailFileName, thumbnailBase64, 'image/jpeg');
+        posterImageUrl = await uploadFileToStorage(posterFileName, posterBase64, 'image/jpeg');
         
         console.log(`✅ [OBJECT STORAGE] Thumbnails uploaded to cloud storage`);
         

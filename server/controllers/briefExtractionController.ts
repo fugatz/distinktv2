@@ -909,9 +909,13 @@ Do not leave fields null if ANY relevant information exists in the content. Extr
               console.log(`☁️ [DOCUMENTS] Using Object Storage for persistent document storage`);
               
               try {
-                // Upload document to Object Storage
-                documentUrl = await uploadFileToStorage(uniqueFileName, file.buffer, file.mimetype);
-                console.log(`✅ [OBJECT STORAGE] Document uploaded: ${documentUrl}`);
+                // Convert PDF buffer to base64 for Object Storage (same fix as images)
+                const base64Content = file.buffer.toString('base64');
+                console.log(`🔍 PDF DEBUG - Converting buffer (${file.buffer.length} bytes) to base64 (${base64Content.length} chars)`);
+                
+                // Upload document to Object Storage with base64 encoding
+                documentUrl = await uploadFileToStorage(uniqueFileName, base64Content, file.mimetype);
+                console.log(`✅ [OBJECT STORAGE] Document uploaded with base64 encoding: ${documentUrl}`);
                 
                 // For thumbnail generation, we still need a local file temporarily
                 filePath = path.join('uploads', uniqueFileName);
