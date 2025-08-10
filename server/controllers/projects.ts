@@ -181,9 +181,14 @@ export async function createProject(req: Request, res: Response) {
     const project = await storage.createProject(projectData);
     
     // Handle reference documents (creativeDecks and productionDocs)
-    if (req.body.creativeDecks && Array.isArray(req.body.creativeDecks)) {
+    // Skip if documents are already uploaded to avoid duplicates
+    const existingDocuments = await storage.getProjectDocuments(project.id);
+    const existingCreativeDecks = existingDocuments.filter(d => d.documentType === 'creative_deck');
+    
+    if (req.body.creativeDecks && Array.isArray(req.body.creativeDecks) && existingCreativeDecks.length === 0) {
+      console.log(`📁 Adding ${req.body.creativeDecks.length} creative deck references to project ${project.id}`);
       for (const doc of req.body.creativeDecks) {
-        if (doc.url) {
+        if (doc.url && !doc.url.startsWith('/uploads/')) { // Avoid creating refs with invalid paths
           // Detect MIME type from filename extension
           const fileExt = (doc.name || 'Creative Deck').toLowerCase().split('.').pop();
           let mimeType = 'application/json'; // fallback
@@ -202,13 +207,20 @@ export async function createProject(req: Request, res: Response) {
             uploadedBy: userId,
             textContent: null,
           });
+        } else {
+          console.log(`⚠️ Skipping creative deck with invalid path: ${doc.url}`);
         }
       }
+    } else if (existingCreativeDecks.length > 0) {
+      console.log(`✅ Project ${project.id} already has ${existingCreativeDecks.length} creative deck documents, skipping duplicates`);
     }
     
-    if (req.body.productionDocs && Array.isArray(req.body.productionDocs)) {
+    const existingProductionDocs = existingDocuments.filter(d => d.documentType === 'production_requirements');
+    
+    if (req.body.productionDocs && Array.isArray(req.body.productionDocs) && existingProductionDocs.length === 0) {
+      console.log(`📁 Adding ${req.body.productionDocs.length} production doc references to project ${project.id}`);
       for (const doc of req.body.productionDocs) {
-        if (doc.url) {
+        if (doc.url && !doc.url.startsWith('/uploads/')) { // Avoid creating refs with invalid paths
           // Detect MIME type from filename extension
           const fileExt = (doc.name || 'Production Document').toLowerCase().split('.').pop();
           let mimeType = 'application/json'; // fallback
@@ -227,8 +239,12 @@ export async function createProject(req: Request, res: Response) {
             uploadedBy: userId,
             textContent: null,
           });
+        } else {
+          console.log(`⚠️ Skipping production doc with invalid path: ${doc.url}`);
         }
       }
+    } else if (existingProductionDocs.length > 0) {
+      console.log(`✅ Project ${project.id} already has ${existingProductionDocs.length} production documents, skipping duplicates`);
     }
     
     // If tags are provided, add them to the project
@@ -366,16 +382,18 @@ export async function updateProject(req: Request, res: Response) {
     const updatedProject = await storage.updateProject(projectId, projectData);
     
     // Handle reference documents updates (creativeDecks and productionDocs)
+    // Only update if we have explicit reference documents to avoid removing uploaded files
     if (req.body.creativeDecks && Array.isArray(req.body.creativeDecks)) {
-      // Remove existing creative deck documents
+      // Remove existing creative deck documents that are references only (not uploaded files)
       const existingCreativeDecks = await storage.getProjectDocuments(projectId);
-      for (const doc of existingCreativeDecks.filter(d => d.documentType === 'creative_deck')) {
+      for (const doc of existingCreativeDecks.filter(d => d.documentType === 'creative_deck' && d.fileSize === 0)) {
+        console.log(`🗑️ Removing reference document: ${doc.fileName}`);
         await storage.deleteProjectDocument(doc.id);
       }
       
-      // Add new creative deck documents
+      // Add new creative deck references (skip invalid paths)
       for (const doc of req.body.creativeDecks) {
-        if (doc.url) {
+        if (doc.url && !doc.url.startsWith('/uploads/')) { // Avoid creating refs with invalid paths
           // Detect MIME type from filename extension
           const fileExt = (doc.name || 'Creative Deck').toLowerCase().split('.').pop();
           let mimeType = 'application/json'; // fallback
@@ -394,20 +412,23 @@ export async function updateProject(req: Request, res: Response) {
             uploadedBy: userId,
             textContent: null,
           });
+        } else {
+          console.log(`⚠️ Skipping creative deck with invalid path: ${doc.url}`);
         }
       }
     }
     
     if (req.body.productionDocs && Array.isArray(req.body.productionDocs)) {
-      // Remove existing production documents
+      // Remove existing production documents that are references only (not uploaded files)
       const existingProductionDocs = await storage.getProjectDocuments(projectId);
-      for (const doc of existingProductionDocs.filter(d => d.documentType === 'production_requirements')) {
+      for (const doc of existingProductionDocs.filter(d => d.documentType === 'production_requirements' && d.fileSize === 0)) {
+        console.log(`🗑️ Removing reference document: ${doc.fileName}`);
         await storage.deleteProjectDocument(doc.id);
       }
       
-      // Add new production documents
+      // Add new production document references (skip invalid paths)
       for (const doc of req.body.productionDocs) {
-        if (doc.url) {
+        if (doc.url && !doc.url.startsWith('/uploads/')) { // Avoid creating refs with invalid paths
           // Detect MIME type from filename extension
           const fileExt = (doc.name || 'Production Document').toLowerCase().split('.').pop();
           let mimeType = 'application/json'; // fallback
@@ -426,6 +447,8 @@ export async function updateProject(req: Request, res: Response) {
             uploadedBy: userId,
             textContent: null,
           });
+        } else {
+          console.log(`⚠️ Skipping production doc with invalid path: ${doc.url}`);
         }
       }
     }
