@@ -52,17 +52,19 @@ const creatorPortfolioSchema = z.object({
   description: z.string().max(500).optional(),
   contentUrl: z.string().url('Please enter a valid content URL'),
   thumbnailUrl: z.string().url().optional().or(z.literal('')),
-  platform: z.enum(['instagram', 'tiktok', 'youtube', 'twitter', 'facebook', 'linkedin', 'other']),
-  contentType: z.enum(['video', 'image', 'carousel', 'reel', 'story', 'post', 'article', 'other']),
-  platformId: z.string().optional(),
+  platform: z.enum(['tiktok', 'youtube', 'instagram', 'twitter', 'linkedin', 'facebook']),
+  contentType: z.enum(['post', 'story', 'reel', 'video', 'carousel', 'live']),
   views: z.number().optional(),
   likes: z.number().optional(),
   comments: z.number().optional(),
   shares: z.number().optional(),
+  saves: z.number().optional(),
   publishedAt: z.string(),
-  isFeature: z.boolean().optional(),
   isSponsored: z.boolean().optional(),
-  brandPartner: z.string().optional(),
+  brandName: z.string().optional(),
+  contentCategory: z.string().optional(),
+  portfolioCategory: z.string().optional(),
+  format: z.string().optional(),
 });
 
 type DirectorFormData = z.infer<typeof directorPortfolioSchema>;
@@ -135,17 +137,19 @@ export default function AddPortfolioItemModal({
       description: '',
       contentUrl: '',
       thumbnailUrl: '',
-      platform: 'instagram',
+      platform: 'tiktok',
       contentType: 'video',
-      platformId: '',
-      views: 0,
-      likes: 0,
-      comments: 0,
-      shares: 0,
+      views: undefined,
+      likes: undefined,
+      comments: undefined,
+      shares: undefined,
+      saves: undefined,
       publishedAt: new Date().toISOString().split('T')[0],
-      isFeature: false,
       isSponsored: false,
-      brandPartner: '',
+      brandName: '',
+      contentCategory: '',
+      portfolioCategory: '',
+      format: '',
     },
   });
 
@@ -469,19 +473,18 @@ export default function AddPortfolioItemModal({
                   <Label htmlFor="platform">Platform *</Label>
                   <Select
                     onValueChange={(value) => setValue('platform', value)}
-                    defaultValue="instagram"
+                    defaultValue="tiktok"
                   >
                     <SelectTrigger>
                       <SelectValue placeholder="Select platform" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="instagram">Instagram</SelectItem>
                       <SelectItem value="tiktok">TikTok</SelectItem>
                       <SelectItem value="youtube">YouTube</SelectItem>
+                      <SelectItem value="instagram">Instagram</SelectItem>
                       <SelectItem value="twitter">Twitter/X</SelectItem>
-                      <SelectItem value="facebook">Facebook</SelectItem>
                       <SelectItem value="linkedin">LinkedIn</SelectItem>
-                      <SelectItem value="other">Other</SelectItem>
+                      <SelectItem value="facebook">Facebook</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -497,13 +500,11 @@ export default function AddPortfolioItemModal({
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="video">Video</SelectItem>
-                      <SelectItem value="image">Image</SelectItem>
-                      <SelectItem value="carousel">Carousel</SelectItem>
                       <SelectItem value="reel">Reel</SelectItem>
-                      <SelectItem value="story">Story</SelectItem>
                       <SelectItem value="post">Post</SelectItem>
-                      <SelectItem value="article">Article</SelectItem>
-                      <SelectItem value="other">Other</SelectItem>
+                      <SelectItem value="story">Story</SelectItem>
+                      <SelectItem value="carousel">Carousel</SelectItem>
+                      <SelectItem value="live">Live</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -622,10 +623,10 @@ export default function AddPortfolioItemModal({
 
               {watch('isSponsored') && (
                 <div>
-                  <Label htmlFor="brandPartner">Brand Partner</Label>
+                  <Label htmlFor="brandName">Brand Partner</Label>
                   <Input
-                    id="brandPartner"
-                    {...register('brandPartner')}
+                    id="brandName"
+                    {...register('brandName')}
                     placeholder="Brand name"
                   />
                 </div>
@@ -634,13 +635,26 @@ export default function AddPortfolioItemModal({
           )}
 
           {/* Featured switch */}
-          <div className="flex items-center space-x-2">
-            <Switch
-              id="isFeature"
-              {...register('isFeature')}
-            />
-            <Label htmlFor="isFeature">Feature this item</Label>
-          </div>
+          {effectiveTalentType === 'creator' && (
+            <div className="flex items-center space-x-2">
+              <Switch
+                id="isFeature"
+                {...register('isFeature')}
+              />
+              <Label htmlFor="isFeature">Feature this item</Label>
+            </div>
+          )}
+          
+          {/* Featured switch for other talent types */}
+          {effectiveTalentType !== 'creator' && (
+            <div className="flex items-center space-x-2">
+              <Switch
+                id="featured"
+                {...register('featured')}
+              />
+              <Label htmlFor="featured">Feature this item</Label>
+            </div>
+          )}
 
           {/* Public switch for directors */}
           {effectiveTalentType === 'director' && (
