@@ -144,6 +144,35 @@ export function isProductionEnvironment(): boolean {
 }
 
 /**
+ * List all files in Object Storage
+ * @returns Promise with array of file information
+ */
+export async function listFilesInStorage(): Promise<Array<{ key: string; size: number; lastModified: Date }>> {
+  const client = getClient();
+  
+  try {
+    console.log('📋 [OBJECT STORAGE] Listing all files...');
+    const result = await client.list();
+    
+    if (!result.ok) {
+      throw new Error(`List failed: ${result.error || 'Unknown error'}`);
+    }
+    
+    const files = result.value || [];
+    console.log(`📊 [OBJECT STORAGE] Found ${files.length} files`);
+    
+    return files.map(file => ({
+      key: file.key,
+      size: file.size || 0,
+      lastModified: file.lastModified ? new Date(file.lastModified) : new Date()
+    }));
+  } catch (error) {
+    console.error('❌ [OBJECT STORAGE] Error listing files:', error);
+    throw error;
+  }
+}
+
+/**
  * Extract filename from a full Object Storage URL
  * Handles both old format (https://bucket.replit.app/filename) and new proxy format (/api/storage/files/filename)
  */
@@ -155,3 +184,11 @@ export function extractFilenameFromUrl(url: string): string {
   // Handle old bucket URLs
   return url.split('/').pop() || '';
 }
+
+export const objectStorage = {
+  uploadFile: uploadFileToStorage,
+  downloadFile: downloadFileFromStorage,
+  deleteFile: deleteFileFromStorage,
+  listFiles: listFilesInStorage,
+  extractFilename: extractFilenameFromUrl
+};
