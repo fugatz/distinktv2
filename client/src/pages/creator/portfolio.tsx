@@ -495,8 +495,7 @@ export default function CreatorPortfolio() {
           }}
         />
         
-        {/* Debug info */}
-        {console.log('Modal state:', { isAddModalOpen, creatorProfileId: creatorProfile?.id })}
+
       </div>
     </CreatorLayout>
   );

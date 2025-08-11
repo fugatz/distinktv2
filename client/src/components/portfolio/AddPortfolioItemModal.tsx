@@ -639,7 +639,7 @@ export default function AddPortfolioItemModal({
             <div className="flex items-center space-x-2">
               <Switch
                 id="isFeature"
-                {...register('isFeature')}
+                {...register('featured')}
               />
               <Label htmlFor="isFeature">Feature this item</Label>
             </div>
