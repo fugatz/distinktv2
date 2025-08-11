@@ -162,9 +162,9 @@ export async function listFilesInStorage(): Promise<Array<{ key: string; size: n
     console.log(`📊 [OBJECT STORAGE] Found ${files.length} files`);
     
     return files.map(file => ({
-      key: file.key,
-      size: file.size || 0,
-      lastModified: file.lastModified ? new Date(file.lastModified) : new Date()
+      key: file.key || file.name || '',
+      size: (file as any).size || 0,
+      lastModified: (file as any).lastModified ? new Date((file as any).lastModified) : new Date()
     }));
   } catch (error) {
     console.error('❌ [OBJECT STORAGE] Error listing files:', error);
@@ -187,7 +187,6 @@ export function extractFilenameFromUrl(url: string): string {
 
 export const objectStorage = {
   uploadFile: uploadFileToStorage,
-  downloadFile: downloadFileFromStorage,
   deleteFile: deleteFileFromStorage,
   listFiles: listFilesInStorage,
   extractFilename: extractFilenameFromUrl
