@@ -205,12 +205,10 @@ export default function CreatorPortfolio() {
   );
 
   // Fetch creator profile
-  const { data: creatorData } = useQuery<{ profile: any }>({
-    queryKey: [`/api/creators/user/${user?.id}`],
+  const { data: creatorProfile } = useQuery<any>({
+    queryKey: [`/api/creator/profile/current`],
     enabled: !!user?.id && user.role === 'creator',
   });
-
-  const creatorProfile = creatorData?.profile;
 
   // Update local state when profile data loads
   React.useEffect(() => {
