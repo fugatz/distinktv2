@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import ContactForm from './portfolio/ContactForm';
+import { TikTokIntegration } from './creator/tiktok-integration';
 
 // Type definitions
 interface EnhancedDirectorPortfolioItem {
@@ -409,6 +410,19 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
               {talentData.extendedBio && (
                 <div className="prose prose-lg mx-auto text-gray-600">
                   <p>{talentData.extendedBio}</p>
+                </div>
+              )}
+
+              {/* TikTok Integration for Creators */}
+              {talentData.talentType === 'creator' && (
+                <div className="mt-12 max-w-4xl mx-auto">
+                  <h3 className="text-2xl font-light text-gray-900 mb-6 text-center">TikTok Profile</h3>
+                  <TikTokIntegration 
+                    creatorId={talentData.id}
+                    onConnectionChange={() => {
+                      // No action needed for public view
+                    }}
+                  />
                 </div>
               )}
 

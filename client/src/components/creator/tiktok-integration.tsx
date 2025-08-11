@@ -17,7 +17,9 @@ import {
   AlertCircle,
   CheckCircle,
   Clock,
-  TrendingUp
+  TrendingUp,
+  Plus,
+  Download
 } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 
@@ -66,13 +68,15 @@ interface TikTokVideo {
 interface TikTokIntegrationProps {
   creatorId: number;
   onConnectionChange?: (connected: boolean) => void;
+  onContentImported?: () => void;
 }
 
-export function TikTokIntegration({ creatorId, onConnectionChange }: TikTokIntegrationProps) {
+export function TikTokIntegration({ creatorId, onConnectionChange, onContentImported }: TikTokIntegrationProps) {
   const [connectionStatus, setConnectionStatus] = useState<TikTokConnectionStatus | null>(null);
   const [profile, setProfile] = useState<TikTokProfile | null>(null);
   const [videos, setVideos] = useState<TikTokVideo[]>([]);
   const [loading, setLoading] = useState(false);
+  const [importingVideos, setImportingVideos] = useState<Set<string>>(new Set());
   const [error, setError] = useState<string | null>(null);
   const [showVideos, setShowVideos] = useState(false);
 
@@ -242,6 +246,70 @@ export function TikTokIntegration({ creatorId, onConnectionChange }: TikTokInteg
       return `${(num / 1000).toFixed(1)}K`;
     }
     return num.toString();
+  };
+
+  const importVideoToPortfolio = async (video: TikTokVideo) => {
+    setImportingVideos(prev => new Set(prev.add(video.id)));
+    
+    try {
+      const portfolioData = {
+        title: video.title || video.video_description || 'TikTok Video',
+        description: video.video_description,
+        contentUrl: video.share_url,
+        thumbnailUrl: video.cover_image_url,
+        platform: 'tiktok',
+        contentType: 'organic',
+        format: 'video',
+        views: video.view_count,
+        likes: video.like_count,
+        comments: video.comment_count,
+        shares: video.share_count,
+        publishedAt: new Date(video.create_time * 1000).toISOString().split('T')[0],
+        featured: false,
+        contentCategories: ['video'],
+        hashtags: [],
+      };
+
+      const response = await fetch('/api/creators/portfolio', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+        body: JSON.stringify(portfolioData),
+      });
+
+      if (response.ok) {
+        onContentImported?.();
+        setError('');
+        // Show success message if you have a toast system
+      } else {
+        throw new Error('Failed to import video');
+      }
+    } catch (error) {
+      setError('Failed to import video to portfolio');
+    } finally {
+      setImportingVideos(prev => {
+        const newSet = new Set(prev);
+        newSet.delete(video.id);
+        return newSet;
+      });
+    }
+  };
+
+  const importAllVideos = async () => {
+    if (videos.length === 0) return;
+    
+    setLoading(true);
+    try {
+      const importPromises = videos.map(video => importVideoToPortfolio(video));
+      await Promise.all(importPromises);
+      setError('');
+    } catch (error) {
+      setError('Failed to import some videos');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const getConnectionStatusIcon = () => {
@@ -475,13 +543,28 @@ export function TikTokIntegration({ creatorId, onConnectionChange }: TikTokInteg
                 <CardTitle>Recent TikTok Videos</CardTitle>
                 <CardDescription>Your latest TikTok content and performance</CardDescription>
               </div>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setShowVideos(false)}
-              >
-                Hide Videos
-              </Button>
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="default"
+                  size="sm"
+                  onClick={importAllVideos}
+                  disabled={loading || videos.length === 0}
+                >
+                  {loading ? (
+                    <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
+                  ) : (
+                    <Download className="h-4 w-4 mr-2" />
+                  )}
+                  Import All to Portfolio
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setShowVideos(false)}
+                >
+                  Hide Videos
+                </Button>
+              </div>
             </div>
           </CardHeader>
           <CardContent>
@@ -494,7 +577,7 @@ export function TikTokIntegration({ creatorId, onConnectionChange }: TikTokInteg
                       alt={video.title}
                       className="w-full h-full object-cover"
                     />
-                    <div className="absolute inset-0 bg-black bg-opacity-40 opacity-0 hover:opacity-100 transition-opacity flex items-center justify-center">
+                    <div className="absolute inset-0 bg-black bg-opacity-40 opacity-0 hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
                       <Button
                         variant="secondary"
                         size="sm"
@@ -502,6 +585,19 @@ export function TikTokIntegration({ creatorId, onConnectionChange }: TikTokInteg
                       >
                         <ExternalLink className="h-4 w-4 mr-2" />
                         View on TikTok
+                      </Button>
+                      <Button
+                        variant="default"
+                        size="sm"
+                        onClick={() => importVideoToPortfolio(video)}
+                        disabled={importingVideos.has(video.id)}
+                      >
+                        {importingVideos.has(video.id) ? (
+                          <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
+                        ) : (
+                          <Plus className="h-4 w-4 mr-2" />
+                        )}
+                        Import
                       </Button>
                     </div>
                   </div>

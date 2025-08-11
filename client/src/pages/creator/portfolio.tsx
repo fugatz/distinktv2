@@ -21,6 +21,7 @@ import { apiRequest } from '@/lib/queryClient';
 import CreatorLayout from '@/components/creator/layout';
 import AddPortfolioItemModal from '@/components/portfolio/AddPortfolioItemModal';
 import { ProfileImageUpload } from '@/components/profile/ProfileImageUpload';
+import { TikTokIntegration } from '@/components/creator/tiktok-integration';
 import {
   DndContext,
   closestCenter,
@@ -392,6 +393,30 @@ export default function CreatorPortfolio() {
             )}
           </CardContent>
         </Card>
+
+        {/* TikTok Integration Section */}
+        {creatorProfile && (
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between mb-4">
+                <div>
+                  <h2 className="text-xl font-semibold">TikTok Integration</h2>
+                  <p className="text-sm text-muted-foreground">
+                    Connect your TikTok account to automatically import your videos to your portfolio
+                  </p>
+                </div>
+              </div>
+              
+              <TikTokIntegration 
+                creatorId={creatorProfile.id}
+                onContentImported={() => {
+                  refetch();
+                  queryClient.invalidateQueries({ queryKey: ['/api/creators/portfolio/stats'] });
+                }}
+              />
+            </CardContent>
+          </Card>
+        )}
 
         {/* Platform Filter Tabs */}
         {allPlatforms.length > 1 && (
