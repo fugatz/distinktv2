@@ -125,20 +125,28 @@ export const uploadProfileImage = async (req: Request, res: Response) => {
     }
     
     // Update the user's profile image URL in the database
-    const userId = req.user?.id || req.session?.userId;
+    // For admin routes, use the target user ID from params; otherwise use current user
+    const isAdminRoute = req.path.includes('/admin/users/');
+    const userId = isAdminRoute 
+      ? (req.params.id || req.params.userId) 
+      : (req.user?.id || req.session?.userId);
+      
     if (userId && uploadSuccess) {
       // TEST #1 LOGGING: Track what we're writing to DB
       console.log('[TEST #1 - DB WRITE] About to update database', {
         userId,
         photoUrlToWrite: photoUrl,
-        uploadSuccess
+        uploadSuccess,
+        isAdminRoute,
+        params: req.params,
+        currentUser: req.user?.id || req.session?.userId
       });
       
-      console.log(`🔄 [DB UPDATE] Updating profile image for user ${userId} to: ${photoUrl}`);
-      await dbStorage.updateUser(userId, { profileImageUrl: photoUrl });
+      console.log(`🔄 [DB UPDATE] Updating profile image for user ${userId} to: ${photoUrl} (Admin route: ${isAdminRoute})`);
+      await dbStorage.updateUser(parseInt(userId as string), { profileImageUrl: photoUrl });
       
       // Verify what was actually written
-      const updatedUser = await dbStorage.getUser(userId);
+      const updatedUser = await dbStorage.getUser(parseInt(userId as string));
       console.log('[TEST #1 - DB VERIFY] After database update', {
         userId,
         actualDbValue: updatedUser?.profileImageUrl,
@@ -161,13 +169,22 @@ export const uploadProfileImage = async (req: Request, res: Response) => {
 // Function to remove profile image
 export const removeProfileImage = async (req: Request, res: Response) => {
   try {
-    const talentType = req.path.split("/")[2]; // e.g. 'directors', 'photographers', etc.
-    const talentId = req.params.id;
+    // For admin routes, use the target user ID from params; otherwise use current user
+    const isAdminRoute = req.path.includes('/admin/users/');
+    const userId = isAdminRoute 
+      ? (req.params.id || req.params.userId) 
+      : (req.user?.id || req.session?.userId);
     
-    console.log(`🗑️ [REMOVE REQUEST] ${talentType}/${talentId}`);
+    console.log(`🗑️ [REMOVE REQUEST] Removing profile image for user ${userId} (Admin route: ${isAdminRoute})`);
     
-    // For now, just return success - the actual file deletion and DB update
-    // would be handled by the specific talent profile update endpoints
+    if (!userId) {
+      return res.status(400).json({ message: "No user ID found" });
+    }
+    
+    // Update the user's profile image URL to null
+    await dbStorage.updateUser(parseInt(userId as string), { profileImageUrl: null });
+    
+    console.log(`✅ [REMOVE SUCCESS] Profile image removed for user ${userId}`);
     res.json({ message: "Profile image removed successfully" });
   } catch (error) {
     console.error("❌ [REMOVE ERROR]", error);
