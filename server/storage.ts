@@ -1452,11 +1452,11 @@ export class DBStorage {
       .where(eq(creatorPortfolioItems.creatorId, creatorId))
       .orderBy(desc(creatorPortfolioItems.updatedAt));
     
-    // Apply thumbnail URL transformation for consistent display
+    // Return items without aggressive URL transformation to prevent Object Storage conflicts
     return items.map(item => ({
       ...item,
-      // Prioritize thumbnailUrl over imageUrl for video content
-      imageUrl: item.thumbnailUrl,
+      // Preserve original URLs without modification to avoid breaking Object Storage or external URLs
+      imageUrl: item.imageUrl,
       thumbnailUrl: item.thumbnailUrl,
       // Explicitly preserve embedCode for TikTok videos
       embedCode: item.embedCode
@@ -3006,12 +3006,12 @@ export class DBStorage {
         .where(eq(editorPortfolioItems.editorId, editorId))
         .orderBy(desc(editorPortfolioItems.displayOrder), desc(editorPortfolioItems.featured));
       
-      // Apply thumbnail URL transformation for consistent display
+      // Return items without aggressive URL transformation to prevent Object Storage conflicts
       return items.map(item => ({
         ...item,
-        // Prioritize thumbnailUrl over imageUrl for video content
-        imageUrl: item.thumbnailUrl || item.imageUrl,
-        thumbnailUrl: item.thumbnailUrl || item.imageUrl
+        // Preserve original URLs without modification to avoid breaking Object Storage or external URLs
+        imageUrl: item.imageUrl,
+        thumbnailUrl: item.thumbnailUrl
       }));
     } catch (error) {
       console.error('Error getting editor portfolio items:', error);
@@ -3107,12 +3107,12 @@ export class DBStorage {
         .where(eq(photographerPortfolioItems.photographerId, photographerId))
         .orderBy(desc(photographerPortfolioItems.displayOrder), desc(photographerPortfolioItems.featured));
       
-      // Apply thumbnail URL transformation for consistent display
+      // Return items without aggressive URL transformation to prevent Object Storage conflicts
       return items.map(item => ({
         ...item,
-        // Prioritize thumbnailUrl over imageUrl for video content
-        imageUrl: item.thumbnailUrl || item.imageUrl,
-        thumbnailUrl: item.thumbnailUrl || item.imageUrl
+        // Preserve original URLs without modification to avoid breaking Object Storage or external URLs
+        imageUrl: item.imageUrl,
+        thumbnailUrl: item.thumbnailUrl
       }));
     } catch (error) {
       console.error('Error getting photographer portfolio items:', error);
