@@ -55,6 +55,13 @@ export async function registerRoutes(app: Express): Promise<any> {
     next();
   });
 
+  // TikTok verification file redirect - handle trailing slash issue
+  app.get('/tiktok*/', (req, res) => {
+    // Remove trailing slash and redirect for TikTok verification files
+    const cleanPath = req.path.replace(/\/$/, '');
+    res.redirect(301, cleanPath);
+  });
+
   // Cache clear endpoint to force browser refresh
   app.post('/api/clear-cache', (req, res) => {
     res.set({
