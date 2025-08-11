@@ -447,11 +447,7 @@ export default function CreatorPortfolio() {
               <p className="text-muted-foreground mb-6">
                 Start building your portfolio by adding your best content
               </p>
-              <Button onClick={() => {
-                console.log('Add Your First Content button clicked, opening modal');
-                alert('Button clicked! Opening modal...');
-                setIsAddModalOpen(true);
-              }}>
+              <Button onClick={() => setIsAddModalOpen(true)}>
                 <Plus className="h-4 w-4 mr-2" />
                 Add Your First Content
               </Button>
@@ -481,10 +477,7 @@ export default function CreatorPortfolio() {
           </DndContext>
         )}
 
-        {/* Debug info */}
-        <div className="fixed top-4 right-4 bg-yellow-100 p-2 text-xs">
-          Modal Open: {isAddModalOpen ? 'YES' : 'NO'} | Profile ID: {creatorProfile?.id || 'NONE'}
-        </div>
+
         
         <AddPortfolioItemModal
           isOpen={isAddModalOpen}
