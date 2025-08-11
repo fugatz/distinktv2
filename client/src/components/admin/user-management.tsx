@@ -433,9 +433,6 @@ export default function UserManagement() {
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
           <h2 className="text-2xl font-bold">User Management</h2>
-          <p className="text-muted-foreground">
-            Manage users, their roles, and account status.
-          </p>
         </div>
         {!showTagManagement && (
           <Button

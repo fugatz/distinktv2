@@ -3,7 +3,7 @@ import UserManagement from "@/components/admin/user-management";
 
 export default function AdminUsersPage() {
   return (
-    <AdminLayout title="Users & Directors">
+    <AdminLayout title="Talent">
       <UserManagement />
     </AdminLayout>
   );
