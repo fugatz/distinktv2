@@ -447,7 +447,10 @@ export default function CreatorPortfolio() {
               <p className="text-muted-foreground mb-6">
                 Start building your portfolio by adding your best content
               </p>
-              <Button onClick={() => setIsAddModalOpen(true)}>
+              <Button onClick={() => {
+                console.log('Add Your First Content button clicked, opening modal');
+                setIsAddModalOpen(true);
+              }}>
                 <Plus className="h-4 w-4 mr-2" />
                 Add Your First Content
               </Button>
@@ -479,14 +482,21 @@ export default function CreatorPortfolio() {
 
         <AddPortfolioItemModal
           isOpen={isAddModalOpen}
-          onClose={() => setIsAddModalOpen(false)}
+          onClose={() => {
+            console.log('Modal closing');
+            setIsAddModalOpen(false);
+          }}
           talentType="creator"
           talentId={creatorProfile?.id || 0}
           onSuccess={() => {
+            console.log('Portfolio item added successfully');
             setIsAddModalOpen(false);
             refetch();
           }}
         />
+        
+        {/* Debug info */}
+        {console.log('Modal state:', { isAddModalOpen, creatorProfileId: creatorProfile?.id })}
       </div>
     </CreatorLayout>
   );
