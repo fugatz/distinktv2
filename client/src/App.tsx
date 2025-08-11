@@ -27,7 +27,7 @@ import CreatorRegistration from "@/pages/auth/register-creator";
 import RoleSelection from "@/pages/auth/role-selection";
 import ClientRegistration from "@/pages/auth/register-client";
 import { CreatorDashboard } from "@/pages/creator/Dashboard";
-import { CreatorPortfolio } from "@/pages/creator/Portfolio";
+import CreatorPortfolio from "@/pages/creator/portfolio";
 import { CreatorPackages } from "@/pages/creator/Packages";
 import { CreatorAnalytics } from "@/pages/creator/Analytics";
 import { CreatorOnboarding } from "@/components/creator/CreatorOnboarding";
@@ -415,7 +415,7 @@ function Router() {
       <ProtectedRoute path="/creator/profile/:id/edit" component={CreatorProfileEdit} creatorOnly={true} />
       <ProtectedRoute path="/creator/dashboard" component={() => <CreatorDashboard />} creatorOnly={true} />
       <ProtectedRoute path="/creator/portfolio/edit/:id" component={CreatorPortfolioEdit} creatorOnly={true} />
-      <ProtectedRoute path="/creator/portfolio" component={() => <CreatorPortfolio />} creatorOnly={true} />
+      <ProtectedRoute path="/creator/portfolio" component={CreatorPortfolio} creatorOnly={true} />
       <ProtectedRoute path="/creator/packages" component={() => <CreatorPackages />} creatorOnly={true} />
       <ProtectedRoute path="/creator/analytics" component={() => <CreatorAnalytics />} creatorOnly={true} />
       <Route path="/creator/agreement-complete" component={CreatorAgreementComplete} />
