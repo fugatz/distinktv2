@@ -940,6 +940,59 @@ export const insertCreatorSocialAccountSchema = createInsertSchema(creatorSocial
 export type InsertCreatorSocialAccount = z.infer<typeof insertCreatorSocialAccountSchema>;
 export type CreatorSocialAccount = typeof creatorSocialAccounts.$inferSelect;
 
+// TikTok OAuth tokens for creators
+export const tikTokOAuthTokens = pgTable("tiktok_oauth_tokens", {
+  id: serial("id").primaryKey(),
+  creatorId: integer("creator_id").notNull().references(() => creatorProfiles.id, { onDelete: "cascade" }),
+  
+  // OAuth tokens
+  accessToken: text("access_token").notNull(),
+  refreshToken: text("refresh_token").notNull(),
+  openId: text("open_id").notNull(), // TikTok's unique user identifier
+  unionId: text("union_id"), // TikTok's cross-app identifier
+  
+  // Token metadata
+  scope: text("scope").notNull(), // Granted permissions
+  tokenType: text("token_type").default("Bearer"),
+  expiresAt: timestamp("expires_at").notNull(),
+  refreshExpiresAt: timestamp("refresh_expires_at").notNull(),
+  
+  // Connection status
+  isActive: boolean("is_active").default(true),
+  lastUsedAt: timestamp("last_used_at"),
+  connectionStatus: text("connection_status").$type<"connected" | "expired" | "revoked" | "error">().default("connected"),
+  
+  // Error tracking
+  lastError: text("last_error"),
+  errorCount: integer("error_count").default(0),
+  lastErrorAt: timestamp("last_error_at"),
+  
+  // Metadata
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => [
+  // Ensure one active token per creator
+  index("idx_tiktok_creator_active").on(table.creatorId, table.isActive),
+  index("idx_tiktok_open_id").on(table.openId),
+]);
+
+export const insertTikTokOAuthTokenSchema = createInsertSchema(tikTokOAuthTokens).pick({
+  creatorId: true,
+  accessToken: true,
+  refreshToken: true,
+  openId: true,
+  unionId: true,
+  scope: true,
+  tokenType: true,
+  expiresAt: true,
+  refreshExpiresAt: true,
+  isActive: true,
+  connectionStatus: true,
+});
+
+export type InsertTikTokOAuthToken = z.infer<typeof insertTikTokOAuthTokenSchema>;
+export type TikTokOAuthToken = typeof tikTokOAuthTokens.$inferSelect;
+
 // Creator content packages
 export const creatorContentPackages = pgTable("creator_content_packages", {
   id: serial("id").primaryKey(),

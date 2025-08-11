@@ -1,317 +1,232 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Upload, User, X, Loader2 } from 'lucide-react';
-import { useToast } from '@/hooks/use-toast';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Upload, X, RefreshCw, CheckCircle, AlertCircle } from 'lucide-react';
 
-interface AdminProfileImageUploadProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  user: {
-    id: number;
-    name: string;
-    email: string;
-    role: string;
-    profileImageUrl?: string | null;
-  };
-  onImageUpdated: (newImageUrl: string | null) => void;
+interface User {
+  id: number;
+  name: string;
+  email: string;
+  profileImageUrl?: string;
 }
 
-export function AdminProfileImageUpload({
-  open,
-  onOpenChange,
-  user,
-  onImageUpdated
+interface AdminProfileImageUploadProps {
+  user: User;
+  onImageUpdate: (newImageUrl: string | null) => void;
+  onError?: (error: string) => void;
+}
+
+export function AdminProfileImageUpload({ 
+  user, 
+  onImageUpdate, 
+  onError 
 }: AdminProfileImageUploadProps) {
-  const [isUploading, setIsUploading] = useState(false);
-  const [dragActive, setDragActive] = useState(false);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(user.profileImageUrl || null);
-  const { toast } = useToast();
+  const [uploading, setUploading] = useState(false);
+  const [removing, setRemoving] = useState(false);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [uploadSuccess, setUploadSuccess] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const handleFileUpload = async (file: File) => {
+  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
     if (!file) return;
-
-    console.log('🖼️ Admin profile image upload starting:', {
-      fileName: file.name,
-      fileSize: file.size,
-      fileType: file.type,
-      userId: user.id,
-      userRole: user.role
-    });
 
     // Validate file type
     if (!file.type.startsWith('image/')) {
-      console.error('❌ Invalid file type:', file.type);
-      toast({
-        title: "Invalid file type",
-        description: "Please upload an image file (JPG, PNG, GIF, WebP)",
-        variant: "destructive",
-      });
+      onError?.('Please select an image file');
       return;
     }
 
     // Validate file size (5MB limit)
     if (file.size > 5 * 1024 * 1024) {
-      console.error('❌ File too large:', file.size);
-      toast({
-        title: "File too large",
-        description: "Please upload an image smaller than 5MB",
-        variant: "destructive",
-      });
+      onError?.('Image must be less than 5MB');
       return;
     }
 
-    setIsUploading(true);
+    // Show preview
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      setPreviewUrl(e.target?.result as string);
+    };
+    reader.readAsDataURL(file);
 
+    // Upload file
+    uploadImage(file);
+  };
+
+  const uploadImage = async (file: File) => {
     try {
-      // For admin uploads, we need to find the user's talent profile ID based on their role
-      // First get the talent profile ID for this user
-      let talentId: number | null = null;
-      let talentType: string | null = null;
+      setUploading(true);
+      setUploadSuccess(false);
 
-      if (user.role === 'director' || user.role === 'photographer' || user.role === 'editor' || user.role === 'creator') {
-        // Get the talent profile ID for this user
-        console.log('🔍 Looking up talent profile for user:', user.id, user.role);
-        
-        const profileResponse = await fetch(`/api/admin/users/${user.id}/${user.role}-profile`, {
-          credentials: 'include',
-        });
+      const formData = new FormData();
+      formData.append('photo', file);
 
-        if (profileResponse.ok) {
-          const profileData = await profileResponse.json();
-          talentId = profileData.id;
-          talentType = user.role;
-          console.log('✅ Found talent profile:', { talentId, talentType });
-        } else {
-          console.warn('⚠️ Could not find talent profile, trying direct user upload');
-        }
-      }
-
-      let uploadUrl: string;
-      let formData = new FormData();
-
-      if (talentId && talentType) {
-        // Use the working talent photo upload endpoint
-        uploadUrl = `/api/${talentType}s/${talentId}/photo`;
-        formData.append('photo', file);
-        console.log('🚀 Using talent endpoint:', uploadUrl);
-      } else {
-        // Fallback to direct user profile image upload (we may need to create this endpoint)
-        uploadUrl = `/api/admin/users/${user.id}/profile-image`;
-        formData.append('photo', file);
-        console.log('🚀 Using admin user endpoint:', uploadUrl);
-      }
-
-      const response = await fetch(uploadUrl, {
+      // Admin upload endpoint - determine user type first
+      let uploadEndpoint = '';
+      
+      // Try to determine user type from profile or role
+      // For now, we'll use a generic profile image endpoint
+      const response = await fetch(`/api/admin/users/${user.id}/profile-image`, {
         method: 'POST',
         body: formData,
-        credentials: 'include',
       });
 
-      console.log('📡 Response status:', response.status);
-      const responseData = await response.json();
-      console.log('📦 Response data:', responseData);
-
-      if (response.ok && responseData.photoUrl) {
-        console.log('✅ Upload successful, updating image URL:', responseData.photoUrl);
-        const cacheBustedUrl = `${responseData.photoUrl}?v=${Date.now()}`;
-        setPreviewUrl(cacheBustedUrl);
-        onImageUpdated(cacheBustedUrl);
-        toast({
-          title: "Profile image updated",
-          description: `${user.name}'s profile image has been successfully updated.`,
-        });
-        onOpenChange(false);
-      } else {
-        console.error('❌ Upload failed:', responseData);
-        toast({
-          title: "Upload failed",
-          description: responseData.message || "Failed to update profile image. Please try again.",
-          variant: "destructive",
-        });
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to upload image');
       }
+
+      const result = await response.json();
+      
+      if (result.profileImageUrl) {
+        onImageUpdate(result.profileImageUrl);
+        setUploadSuccess(true);
+        setTimeout(() => setUploadSuccess(false), 3000);
+      } else {
+        throw new Error('No image URL returned from server');
+      }
+
     } catch (error) {
-      console.error('❌ Profile image upload error:', error);
-      toast({
-        title: "Upload failed",
-        description: "There was an error uploading the profile image. Please try again.",
-        variant: "destructive",
-      });
+      console.error('Admin profile image upload error:', error);
+      onError?.(error instanceof Error ? error.message : 'Failed to upload image');
+      setPreviewUrl(null);
     } finally {
-      setIsUploading(false);
-    }
-  };
-
-  const handleDrag = (e: React.DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (e.type === "dragenter" || e.type === "dragover") {
-      setDragActive(true);
-    } else if (e.type === "dragleave") {
-      setDragActive(false);
-    }
-  };
-
-  const handleDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setDragActive(false);
-
-    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-      handleFileUpload(e.dataTransfer.files[0]);
-    }
-  };
-
-  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      handleFileUpload(e.target.files[0]);
+      setUploading(false);
+      // Clear file input
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
     }
   };
 
   const handleRemoveImage = async () => {
-    setIsUploading(true);
+    if (!confirm('Are you sure you want to remove this profile image?')) {
+      return;
+    }
+
     try {
-      // Try to remove the image by sending null/empty
+      setRemoving(true);
+
       const response = await fetch(`/api/admin/users/${user.id}/profile-image`, {
         method: 'DELETE',
-        credentials: 'include',
       });
 
-      if (response.ok) {
-        setPreviewUrl(null);
-        onImageUpdated(null);
-        toast({
-          title: "Profile image removed",
-          description: `${user.name}'s profile image has been removed.`,
-        });
-      } else {
-        toast({
-          title: "Remove failed",
-          description: "Could not remove profile image. Please try again.",
-          variant: "destructive",
-        });
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to remove image');
       }
+
+      onImageUpdate(null);
+      setPreviewUrl(null);
+      
     } catch (error) {
-      console.error('❌ Remove image error:', error);
-      toast({
-        title: "Remove failed",
-        description: "There was an error removing the profile image.",
-        variant: "destructive",
-      });
+      console.error('Admin profile image removal error:', error);
+      onError?.(error instanceof Error ? error.message : 'Failed to remove image');
     } finally {
-      setIsUploading(false);
+      setRemoving(false);
     }
   };
 
+  const currentImageUrl = previewUrl || user.profileImageUrl;
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[500px]">
-        <DialogHeader>
-          <DialogTitle>Update Profile Photo</DialogTitle>
-          <DialogDescription>
-            Add or update the profile photo for {user.name}.
-          </DialogDescription>
-        </DialogHeader>
-
-        <div className="space-y-6">
-          {/* Current Image Preview */}
-          <div className="flex justify-center">
-            <div className="flex flex-col items-center gap-3">
-              <Avatar className="w-24 h-24">
-                <AvatarImage src={previewUrl || ""} />
-                <AvatarFallback className="text-2xl">
-                  {user.name.substring(0, 2).toUpperCase()}
-                </AvatarFallback>
-              </Avatar>
-              <div className="text-center">
-                <div className="font-medium">{user.name}</div>
-                <div className="text-sm text-muted-foreground capitalize">{user.role}</div>
+    <Card className="w-full max-w-md">
+      <CardHeader>
+        <CardTitle className="text-lg">Profile Image</CardTitle>
+        <CardDescription>
+          Upload or remove profile image for {user.name}
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {/* Image Preview */}
+        <div className="flex justify-center">
+          <div className="relative">
+            <Avatar className="h-24 w-24">
+              <AvatarImage src={currentImageUrl || undefined} />
+              <AvatarFallback className="text-lg">
+                {user.name.substring(0, 2).toUpperCase()}
+              </AvatarFallback>
+            </Avatar>
+            
+            {uploadSuccess && (
+              <div className="absolute -top-2 -right-2">
+                <CheckCircle className="h-6 w-6 text-green-500 bg-white rounded-full" />
               </div>
-            </div>
-          </div>
-
-          {/* Upload Area */}
-          <Card 
-            className={`border-2 border-dashed transition-colors cursor-pointer ${
-              dragActive ? 'border-primary bg-primary/5' : 'border-muted-foreground/25'
-            }`}
-            onDragEnter={handleDrag}
-            onDragLeave={handleDrag}
-            onDragOver={handleDrag}
-            onDrop={handleDrop}
-          >
-            <CardContent className="flex flex-col items-center justify-center py-8 text-center">
-              {isUploading ? (
-                <div className="flex flex-col items-center gap-2">
-                  <Loader2 className="h-8 w-8 animate-spin text-primary" />
-                  <p className="text-sm font-medium">Uploading...</p>
-                </div>
-              ) : (
-                <>
-                  <Upload className="h-8 w-8 text-muted-foreground mb-2" />
-                  <p className="text-sm font-medium mb-1">Drag & drop an image here</p>
-                  <p className="text-xs text-muted-foreground mb-4">or click to browse</p>
-                  
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={handleFileSelect}
-                    className="hidden"
-                    id="file-upload"
-                    disabled={isUploading}
-                  />
-                  <label htmlFor="file-upload">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="cursor-pointer"
-                      asChild
-                    >
-                      <span>Choose File</span>
-                    </Button>
-                  </label>
-                </>
-              )}
-            </CardContent>
-          </Card>
-
-          {/* Guidelines */}
-          <div className="text-xs text-muted-foreground space-y-1">
-            <p className="font-medium">Image Guidelines:</p>
-            <ul className="list-disc list-inside space-y-1 ml-2">
-              <li>Maximum file size: 5MB</li>
-              <li>Supported formats: JPG, PNG, GIF, WebP</li>
-              <li>Square aspect ratio recommended</li>
-              <li>Clear, professional headshot works best</li>
-            </ul>
+            )}
           </div>
         </div>
 
-        <DialogFooter className="flex justify-between">
-          <div>
-            {previewUrl && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleRemoveImage}
-                disabled={isUploading}
-              >
-                <X className="h-4 w-4 mr-1" />
-                Remove Image
-              </Button>
-            )}
-          </div>
+        {/* Upload Controls */}
+        <div className="space-y-3">
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            onChange={handleFileSelect}
+            className="hidden"
+          />
+          
           <Button
-            variant="outline"
-            onClick={() => onOpenChange(false)}
-            disabled={isUploading}
+            onClick={() => fileInputRef.current?.click()}
+            disabled={uploading || removing}
+            className="w-full"
+            variant={currentImageUrl ? "outline" : "default"}
           >
-            Close
+            {uploading ? (
+              <>
+                <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
+                Uploading...
+              </>
+            ) : (
+              <>
+                <Upload className="h-4 w-4 mr-2" />
+                {currentImageUrl ? 'Change Image' : 'Upload Image'}
+              </>
+            )}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+
+          {currentImageUrl && (
+            <Button
+              onClick={handleRemoveImage}
+              disabled={uploading || removing}
+              variant="destructive"
+              className="w-full"
+            >
+              {removing ? (
+                <>
+                  <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
+                  Removing...
+                </>
+              ) : (
+                <>
+                  <X className="h-4 w-4 mr-2" />
+                  Remove Image
+                </>
+              )}
+            </Button>
+          )}
+        </div>
+
+        {/* Success Message */}
+        {uploadSuccess && (
+          <Alert>
+            <CheckCircle className="h-4 w-4" />
+            <AlertDescription>
+              Profile image updated successfully!
+            </AlertDescription>
+          </Alert>
+        )}
+
+        {/* File Requirements */}
+        <div className="text-xs text-gray-500 space-y-1">
+          <div>• Image files only (JPG, PNG, GIF, WebP)</div>
+          <div>• Maximum size: 5MB</div>
+          <div>• Recommended: Square images work best</div>
+        </div>
+      </CardContent>
+    </Card>
   );
 }

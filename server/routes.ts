@@ -43,6 +43,7 @@ import oneSignalWebhookRoutes from './routes/onesignal-webhook.js';
 import availabilityResponseNewRoutes from './routes/availability-response.js';
 import cronFollowupRoutes from './routes/cron-followups.js';
 import { serveObjectStorageFile } from './controllers/object-storage-proxy.js';
+import * as tiktokController from './controllers/tiktokController.js';
 
 export async function registerRoutes(app: Express): Promise<any> {
   // Use the existing storage instance instead of creating a new one
@@ -1108,6 +1109,19 @@ export async function registerRoutes(app: Express): Promise<any> {
   app.delete("/api/editors/:id/profile-image", authController.requireAuth, removeProfileImage);
   app.post("/api/creators/:id/profile-image", authController.requireAuth, validateUploadAuth, profileImageUpload, uploadProfileImage);
   app.delete("/api/creators/:id/profile-image", authController.requireAuth, removeProfileImage);
+
+  // TikTok API integration routes for creators
+  app.get("/api/tiktok/auth/:creatorId", authController.requireAuth, tiktokController.getTikTokAuthUrl);
+  app.post("/api/tiktok/oauth/callback", tiktokController.handleTikTokCallback);
+  app.get("/api/tiktok/profile/:creatorId", authController.requireAuth, tiktokController.getCreatorTikTokProfile);
+  app.get("/api/tiktok/videos/:creatorId", authController.requireAuth, tiktokController.getCreatorTikTokVideos);
+  app.post("/api/tiktok/refresh/:creatorId", authController.requireAuth, tiktokController.refreshTikTokToken);
+  app.delete("/api/tiktok/disconnect/:creatorId", authController.requireAuth, tiktokController.disconnectTikTokAccount);
+  app.get("/api/tiktok/status/:creatorId", authController.requireAuth, tiktokController.getTikTokConnectionStatus);
+
+  // Admin profile image upload routes
+  app.post("/api/admin/users/:userId/profile-image", authController.requireAuth, authController.requireAdmin, validateUploadAuth, profileImageUpload, uploadProfileImage);
+  app.delete("/api/admin/users/:userId/profile-image", authController.requireAuth, authController.requireAdmin, removeProfileImage);
   
   // Director signature status route
   app.get("/api/directors/:id/signature-status", authController.requireAuth, signaturesController.getDirectorSignatureStatus);
