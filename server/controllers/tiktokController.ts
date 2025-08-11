@@ -379,10 +379,7 @@ export async function getTikTokConnectionStatus(req: Request, res: Response) {
     // Get active token and social account
     const [tokenRecord] = await db.select()
       .from(tikTokOAuthTokens)
-      .where(and(
-        eq(tikTokOAuthTokens.creatorId, parseInt(creatorId)),
-        eq(tikTokOAuthTokens.isActive, true)
-      ))
+      .where(eq(tikTokOAuthTokens.creatorId, parseInt(creatorId)))
       .limit(1);
 
     const [socialAccount] = await db.select()
