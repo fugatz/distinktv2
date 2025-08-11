@@ -940,54 +940,57 @@ export const insertCreatorSocialAccountSchema = createInsertSchema(creatorSocial
 export type InsertCreatorSocialAccount = z.infer<typeof insertCreatorSocialAccountSchema>;
 export type CreatorSocialAccount = typeof creatorSocialAccounts.$inferSelect;
 
-// TikTok OAuth tokens for creators
+// TikTok OAuth tokens table for creator integration
 export const tikTokOAuthTokens = pgTable("tiktok_oauth_tokens", {
   id: serial("id").primaryKey(),
   creatorId: integer("creator_id").notNull().references(() => creatorProfiles.id, { onDelete: "cascade" }),
   
-  // OAuth tokens
+  // TikTok OAuth data
   accessToken: text("access_token").notNull(),
-  refreshToken: text("refresh_token").notNull(),
-  openId: text("open_id").notNull(), // TikTok's unique user identifier
-  unionId: text("union_id"), // TikTok's cross-app identifier
+  refreshToken: text("refresh_token"),
+  tokenType: text("token_type").default("bearer"),
+  expiresIn: integer("expires_in"), // seconds
+  expiresAt: timestamp("expires_at"),
+  scope: text("scope").array().default([]),
   
-  // Token metadata
-  scope: text("scope").notNull(), // Granted permissions
-  tokenType: text("token_type").default("Bearer"),
-  expiresAt: timestamp("expires_at").notNull(),
-  refreshExpiresAt: timestamp("refresh_expires_at").notNull(),
+  // TikTok user info
+  tikTokUserId: text("tiktok_user_id").notNull(),
+  tikTokUsername: text("tiktok_username"),
+  tikTokDisplayName: text("tiktok_display_name"),
+  tikTokAvatarUrl: text("tiktok_avatar_url"),
   
   // Connection status
-  isActive: boolean("is_active").default(true),
-  lastUsedAt: timestamp("last_used_at"),
-  connectionStatus: text("connection_status").$type<"connected" | "expired" | "revoked" | "error">().default("connected"),
-  
-  // Error tracking
-  lastError: text("last_error"),
-  errorCount: integer("error_count").default(0),
-  lastErrorAt: timestamp("last_error_at"),
+  connectionStatus: text("connection_status").$type<"active" | "expired" | "revoked" | "error">().default("active"),
+  lastRefreshedAt: timestamp("last_refreshed_at"),
+  refreshAttempts: integer("refresh_attempts").default(0),
+  lastErrorMessage: text("last_error_message"),
   
   // Metadata
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 }, (table) => [
-  // Ensure one active token per creator
-  index("idx_tiktok_creator_active").on(table.creatorId, table.isActive),
-  index("idx_tiktok_open_id").on(table.openId),
+  // Ensure unique TikTok connection per creator
+  index("idx_creator_tiktok_unique").on(table.creatorId),
+  // Index for TikTok user ID lookups
+  index("idx_tiktok_user_id").on(table.tikTokUserId),
 ]);
 
 export const insertTikTokOAuthTokenSchema = createInsertSchema(tikTokOAuthTokens).pick({
   creatorId: true,
   accessToken: true,
   refreshToken: true,
-  openId: true,
-  unionId: true,
-  scope: true,
   tokenType: true,
+  expiresIn: true,
   expiresAt: true,
-  refreshExpiresAt: true,
-  isActive: true,
+  scope: true,
+  tikTokUserId: true,
+  tikTokUsername: true,
+  tikTokDisplayName: true,
+  tikTokAvatarUrl: true,
   connectionStatus: true,
+  lastRefreshedAt: true,
+  refreshAttempts: true,
+  lastErrorMessage: true,
 });
 
 export type InsertTikTokOAuthToken = z.infer<typeof insertTikTokOAuthTokenSchema>;
