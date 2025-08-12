@@ -8,12 +8,8 @@ import { UserRole } from '../../shared/schema';
  */
 export async function initiateAuthWithTikTok(req: Request, res: Response) {
   try {
-    // Generate redirect URI for primary authentication
-    const baseUrl = process.env.REPLIT_DOMAINS 
-      ? `https://${process.env.REPLIT_DOMAINS.split(',')[0]}`
-      : `http://localhost:${process.env.PORT || 5000}`;
-    
-    const redirectUri = `${baseUrl}/auth/tiktok/callback`;
+    // Always use production domain for TikTok OAuth as configured in TikTok app
+    const redirectUri = 'https://distinkt.co/auth/tiktok/callback';
     
     // Generate authorization URL for Login Kit (primary authentication)
     const authUrl = tikTokApi.generateAuthUrl(redirectUri, ['user.info.basic', 'user.info.profile', 'user.info.stats']);
@@ -45,12 +41,8 @@ export async function handleAuthCallback(req: Request, res: Response) {
       return res.redirect('/login?error=tiktok_no_code');
     }
 
-    // Generate redirect URI (must match the one used for auth)
-    const baseUrl = process.env.REPLIT_DOMAINS 
-      ? `https://${process.env.REPLIT_DOMAINS.split(',')[0]}`
-      : `http://localhost:${process.env.PORT || 5000}`;
-    
-    const redirectUri = `${baseUrl}/auth/tiktok/callback`;
+    // Must match the exact redirect URI used for auth and configured in TikTok app
+    const redirectUri = 'https://distinkt.co/auth/tiktok/callback';
 
     // Exchange code for access token
     const tokenData = await tikTokApi.getAccessToken(code as string, redirectUri);
