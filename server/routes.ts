@@ -592,6 +592,11 @@ export async function registerRoutes(app: Express): Promise<any> {
   app.post("/api/auth/logout", authController.logout);
   app.post("/api/auth/change-password", authController.requireAuth, authController.changePassword);
   
+  // TikTok Primary Authentication routes
+  const tiktokAuthController = await import('./controllers/tiktok-auth.js');
+  app.get("/auth/tiktok", tiktokAuthController.initiateAuthWithTikTok);
+  app.get("/auth/tiktok/callback", tiktokAuthController.handleAuthCallback);
+  
   // Import and add forgot password controller
   const forgotPasswordController = await import('./controllers/forgot-password.js');
   app.post("/api/auth/forgot-password", forgotPasswordController.handleForgotPassword);
