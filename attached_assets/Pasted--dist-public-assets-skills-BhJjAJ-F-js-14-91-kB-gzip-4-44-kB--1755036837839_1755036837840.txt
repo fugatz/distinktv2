@@ -1,0 +1,50 @@
+./dist/public/assets/skills-BhJjAJ_F.js                              14.91 kB │ gzip:   4.44 kB
+
+../dist/public/assets/profile-BrPVSiJp.js                             16.24 kB │ gzip:   5.06 kB
+
+../dist/public/assets/dashboard-vV2bqG7k.js                           19.67 kB │ gzip:   5.57 kB
+
+../dist/public/assets/CreatorDiscovery-B5KwHAr1.js                    22.63 kB │ gzip:   5.43 kB
+
+../dist/public/assets/director-dashboard-BwkyfkvW.js                  22.78 kB │ gzip:   6.17 kB
+
+../dist/public/assets/director-profile-edit-8AnJtTgW.js               23.29 kB │ gzip:   6.85 kB
+
+../dist/public/assets/profile-edit-DpLJQ1NI.js                        31.45 kB │ gzip:   9.66 kB
+
+../dist/public/assets/profile-wizard-DvoHvMXR.js                      42.46 kB │ gzip:  10.63 kB
+
+../dist/public/assets/dashboard-SvJ6N5Cn.js                          116.61 kB │ gzip:  38.68 kB
+
+../dist/public/assets/LocationPreferenceSelector-DN9yLGyY.js         171.75 kB │ gzip:  51.11 kB
+
+../dist/public/assets/index-Bpda_ONg.js                            3,031.74 kB │ gzip: 759.97 kB
+
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+✓ built in 21.81s
+
+
+  dist/index.js  1.3mb ⚠️
+
+⚡ Done in 552ms
+
+npm notice
+npm notice New major version of npm available! 10.8.2 -> 11.5.2
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.5.2
+npm notice To update run: npm install -g npm@11.5.2
+npm notice
+
+2025-08-12T22:10:04Z info: Pushing pid1 binary layer...
+2025-08-12T22:10:05Z info: Created pid1 binary layer
+2025-08-12T22:10:08Z info: Pushing Repl layer...
+2025-08-12T22:10:08Z info: Pushing hosting layer...
+2025-08-12T22:10:08Z info: Retrieved cached nix layer
+2025-08-12T22:10:09Z info: Created hosting layer
+2025-08-12T22:10:59Z info: Connecting to builder
+2025-08-12T22:11:00Z info: Builder connected
+2025-08-12T22:11:00Z info: Installing packages
