@@ -48,6 +48,7 @@ export interface TikTokVideosResponse {
 
 class TikTokApiService {
   private readonly baseUrl = 'https://open.tiktokapis.com';
+  private readonly authBaseUrl = 'https://www.tiktok.com';
   private readonly clientKey: string;
   private readonly clientSecret: string;
 
@@ -65,11 +66,11 @@ class TikTokApiService {
   /**
    * Generate TikTok OAuth authorization URL
    */
-  generateAuthUrl(redirectUri: string, scopes: string[] = ['user.info.basic']): string {
+  generateAuthUrl(redirectUri: string, scopes: string[] = ['user.info.basic']): { authUrl: string; state: string } {
     const scope = scopes.join(',');
     const state = this.generateRandomState();
     
-    const authUrl = new URL('/v2/oauth/authorize/', this.baseUrl);
+    const authUrl = new URL('/v2/auth/authorize/', this.authBaseUrl);
     authUrl.searchParams.append('client_key', this.clientKey);
     authUrl.searchParams.append('scope', scope);
     authUrl.searchParams.append('response_type', 'code');
@@ -77,7 +78,7 @@ class TikTokApiService {
     authUrl.searchParams.append('state', state);
 
     console.log(`🔗 [TIKTOK] Generated auth URL with scope: ${scope}`);
-    return authUrl.toString();
+    return { authUrl: authUrl.toString(), state };
   }
 
   /**

@@ -3,6 +3,13 @@ import { storage } from '../storage';
 import { tikTokApi } from '../services/tiktok-api.js';
 import { UserRole } from '../../shared/schema';
 
+// Extend session to include TikTok state
+declare module 'express-session' {
+  interface SessionData {
+    tiktokState?: string;
+  }
+}
+
 /**
  * Initiate TikTok OAuth for primary authentication
  */
@@ -12,7 +19,10 @@ export async function initiateAuthWithTikTok(req: Request, res: Response) {
     const redirectUri = 'https://distinkt.co/auth/tiktok/callback';
     
     // Generate authorization URL for Login Kit (primary authentication)
-    const authUrl = tikTokApi.generateAuthUrl(redirectUri, ['user.info.basic', 'user.info.profile', 'user.info.stats']);
+    const { authUrl, state } = tikTokApi.generateAuthUrl(redirectUri, ['user.info.basic', 'user.info.profile', 'user.info.stats']);
+    
+    // Store state in session for CSRF verification
+    req.session.tiktokState = state;
     
     console.log('🎵 [TIKTOK-AUTH] Initiating TikTok OAuth for primary authentication');
     
@@ -41,6 +51,15 @@ export async function handleAuthCallback(req: Request, res: Response) {
       return res.redirect('/login?error=tiktok_no_code');
     }
 
+    // Verify state parameter to prevent CSRF attacks
+    if (!state || state !== req.session.tiktokState) {
+      console.error('❌ [TIKTOK-AUTH] State parameter mismatch - possible CSRF attack');
+      return res.redirect('/login?error=tiktok_csrf_error');
+    }
+
+    // Clear state from session after verification
+    delete req.session.tiktokState;
+
     // Must match the exact redirect URI used for auth and configured in TikTok app
     const redirectUri = 'https://distinkt.co/auth/tiktok/callback';
 
@@ -68,6 +87,13 @@ export async function handleAuthCallback(req: Request, res: Response) {
         role: 'creator' as UserRole, // Default to creator for TikTok users
         verified: tiktokUser.is_verified || false,
         profileImageUrl: tiktokUser.avatar_url || null,
+        urlSlug: `tiktok-${tiktokUser.open_id}`, // Generate URL slug from TikTok ID
+        status: 'active' as const,
+        onesignalPlayerIds: [],
+        onesignalExternalId: null,
+        lastNotificationSentAt: new Date(),
+        pushOptInStatus: false,
+        pushOptInDate: null,
       });
       
       user = newUser;
