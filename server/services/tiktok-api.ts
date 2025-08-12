@@ -60,7 +60,13 @@ class TikTokApiService {
       throw new Error('TikTok API credentials not configured. Please set TIKTOK_CLIENT_KEY and TIKTOK_CLIENT_SECRET environment variables.');
     }
 
+    // Trim any whitespace that might cause issues
+    this.clientKey = this.clientKey.trim();
+    this.clientSecret = this.clientSecret.trim();
+
     console.log('🎵 [TIKTOK] TikTok API service initialized');
+    console.log('🔑 [TIKTOK] Client key length:', this.clientKey.length);
+    console.log('🔑 [TIKTOK] Client key prefix:', this.clientKey.substring(0, 8) + '...');
   }
 
   /**
@@ -78,6 +84,8 @@ class TikTokApiService {
     authUrl.searchParams.append('state', state);
 
     console.log(`🔗 [TIKTOK] Generated auth URL with scope: ${scope}`);
+    console.log(`🔗 [TIKTOK] Full auth URL: ${authUrl.toString()}`);
+    console.log(`🔑 [TIKTOK] Using client_key: ${this.clientKey.substring(0, 8)}...`);
     return { authUrl: authUrl.toString(), state };
   }
 
