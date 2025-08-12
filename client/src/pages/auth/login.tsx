@@ -12,10 +12,10 @@ import { useAuth } from "@/lib/auth";
 import { ROUTES } from "@/lib/constants";
 import { Link } from "wouter";
 import { DistinktWordmark } from "@/components/ui/logo";
-import { AuthProviderButtons } from "@/components/auth-provider-buttons";
 import { Separator } from "@/components/ui/separator";
 import { queryClient } from "@/lib/queryClient";
 import { trackEvent } from "@/lib/analytics";
+import { FcGoogle } from "react-icons/fc";
 
 const loginSchema = z.object({
   email: z.string().email("Please enter a valid email address"),
