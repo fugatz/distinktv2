@@ -15,6 +15,10 @@ declare module 'express-session' {
  */
 export async function initiateAuthWithTikTok(req: Request, res: Response) {
   try {
+    console.log('🎵 [TIKTOK-AUTH] Auth initiation requested');
+    console.log('🎵 [TIKTOK-AUTH] Session ID:', req.sessionID);
+    console.log('🎵 [TIKTOK-AUTH] Has session:', !!req.session);
+
     // Always use production domain for TikTok OAuth as configured in TikTok app
     const redirectUri = 'https://distinkt.co/auth/tiktok/callback';
     
@@ -25,12 +29,18 @@ export async function initiateAuthWithTikTok(req: Request, res: Response) {
     // Store state in session for CSRF verification
     req.session.tiktokState = state;
     
+    console.log('🎵 [TIKTOK-AUTH] Generated auth URL:', authUrl);
+    console.log('🎵 [TIKTOK-AUTH] State stored in session:', state);
     console.log('🎵 [TIKTOK-AUTH] Initiating TikTok OAuth for primary authentication');
     
     // Redirect user to TikTok authorization
     res.redirect(authUrl);
   } catch (error) {
     console.error('❌ [TIKTOK-AUTH] Error initiating TikTok auth:', error);
+    console.error('❌ [TIKTOK-AUTH] Error details:', {
+      message: error.message,
+      stack: error.stack
+    });
     res.redirect('/login?error=tiktok_auth_failed');
   }
 }
