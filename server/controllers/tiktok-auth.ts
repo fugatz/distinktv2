@@ -115,14 +115,15 @@ export async function handleAuthCallback(req: Request, res: Response) {
 
     // Check if user already exists by TikTok open_id (using email pattern for now)
     let user = await storage.getUserByEmail(`tiktok_${tiktokUser.open_id}@tiktok.auth`);
+    let isNewUser = false;
     
     if (!user) {
-      // Create new user account from TikTok profile
+      // Create new user account from TikTok profile WITHOUT assigning a role yet
       const newUser = await storage.createUser({
         email: `tiktok_${tiktokUser.open_id}@tiktok.auth`, // Placeholder email
         password: '', // No password for OAuth users
         name: tiktokUser.display_name || 'TikTok User',
-        role: 'creator' as UserRole, // Default to creator for TikTok users
+        role: 'client', // Temporary default role - they'll choose their actual role on selection page
         verified: tiktokUser.is_verified || false,
         profileImageUrl: tiktokUser.avatar_url || null,
         urlSlug: `tiktok-${tiktokUser.open_id}`, // Generate URL slug from TikTok ID
@@ -135,7 +136,8 @@ export async function handleAuthCallback(req: Request, res: Response) {
       });
       
       user = newUser;
-      console.log('✅ [TIKTOK-AUTH] Created new user from TikTok profile:', user.email);
+      isNewUser = true;
+      console.log('✅ [TIKTOK-AUTH] Created new user from TikTok profile (no role assigned yet):', user.email);
     } else {
       // Update existing user profile with latest TikTok data
       await storage.updateUser(user.id, {
@@ -149,19 +151,38 @@ export async function handleAuthCallback(req: Request, res: Response) {
     // Create session for the user
     req.session.userId = user.id;
     
-    // Determine redirect based on user role
-    let redirectPath = '/creator/dashboard'; // Default for TikTok users
+    // Determine redirect path
+    let redirectPath: string;
     
-    if (user.role === 'admin') {
-      redirectPath = '/admin';
-    } else if (user.role === 'client') {
-      redirectPath = '/client/';
-    } else if (user.role === 'director') {
-      redirectPath = '/director/dashboard';
-    } else if (user.role === 'photographer') {
-      redirectPath = '/photographer/dashboard';
-    } else if (user.role === 'editor') {
-      redirectPath = '/editor/dashboard';
+    if (isNewUser) {
+      // New user - redirect to role selection so they can choose their role
+      redirectPath = '/auth/select-role';
+      console.log('🎯 [TIKTOK-AUTH] New TikTok user - redirecting to role selection');
+    } else {
+      // Existing user with role - redirect to their dashboard
+      switch (user.role) {
+        case 'admin':
+          redirectPath = '/admin';
+          break;
+        case 'client':
+          redirectPath = '/client';
+          break;
+        case 'director':
+          redirectPath = '/director/dashboard';
+          break;
+        case 'photographer':
+          redirectPath = '/photographer/dashboard';
+          break;
+        case 'editor':
+          redirectPath = '/editor/dashboard';
+          break;
+        case 'creator':
+          redirectPath = '/creator/dashboard';
+          break;
+        default:
+          redirectPath = '/auth/select-role'; // Fallback to role selection
+      }
+      console.log(`🏠 [TIKTOK-AUTH] Existing ${user.role} user - redirecting to dashboard`);
     }
     
     console.log(`✅ [TIKTOK-AUTH] User logged in successfully, redirecting to: ${redirectPath}`);
