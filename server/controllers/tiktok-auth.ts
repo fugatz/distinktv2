@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
-import { storage } from '../storage';
+import { storage } from '../storage.js';
 import { tikTokApi } from '../services/tiktok-api.js';
-import { UserRole } from '../../shared/schema';
+import { UserRole } from '../../shared/schema.js';
 
 // Extend session to include TikTok state
 declare module 'express-session' {
@@ -20,7 +20,7 @@ export async function initiateAuthWithTikTok(req: Request, res: Response) {
     console.log('🎵 [TIKTOK-AUTH] Has session:', !!req.session);
 
     // Always use production domain for TikTok OAuth as configured in TikTok app
-    const redirectUri = 'https://distinkt.co/auth/tiktok/callback';
+    const redirectUri = 'https://distinkt.co/api/auth/tiktok/callback';
     
     // Generate authorization URL for Login Kit (primary authentication) 
     // Start with basic scope only to test connectivity
@@ -50,6 +50,14 @@ export async function initiateAuthWithTikTok(req: Request, res: Response) {
  */
 export async function handleAuthCallback(req: Request, res: Response) {
   console.log('🎵 [TIKTOK-AUTH] Callback handler started');
+  
+  // Test basic functionality first
+  if (!req.query.code) {
+    console.log('🎵 [TIKTOK-AUTH] Quick test - no code, redirecting');
+    return res.redirect('/login?error=test_no_code');
+  }
+  
+  console.log('🎵 [TIKTOK-AUTH] Code present, proceeding with full handler');
   
   try {
     const { code, state, error: oauthError } = req.query;
@@ -164,8 +172,8 @@ export async function handleAuthCallback(req: Request, res: Response) {
     console.error('❌ [TIKTOK-AUTH] Error details:', {
       message: error.message,
       stack: error.stack,
-      code: code,
-      state: state
+      url: req.url,
+      query: req.query
     });
     res.redirect('/login?error=tiktok_callback_failed');
   }

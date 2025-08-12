@@ -24,7 +24,7 @@ export function AuthProviderButtons({ className }: AuthProviderButtonsProps) {
   };
   
   const handleTikTokAuth = () => {
-    window.location.href = "/auth/tiktok";
+    window.location.href = "/api/auth/tiktok";
   };
   
   const handleReplitAuth = () => {

@@ -43,6 +43,7 @@ import oneSignalWebhookRoutes from './routes/onesignal-webhook.js';
 import availabilityResponseNewRoutes from './routes/availability-response.js';
 import cronFollowupRoutes from './routes/cron-followups.js';
 import { serveObjectStorageFile } from './controllers/object-storage-proxy.js';
+import * as tiktokAuthController from './controllers/tiktok-auth.js';
 import * as tiktokController from './controllers/tiktokController.js';
 
 export async function registerRoutes(app: Express): Promise<any> {
@@ -592,10 +593,28 @@ export async function registerRoutes(app: Express): Promise<any> {
   app.post("/api/auth/logout", authController.logout);
   app.post("/api/auth/change-password", authController.requireAuth, authController.changePassword);
   
-  // TikTok Primary Authentication routes
-  const tiktokAuthController = await import('./controllers/tiktok-auth.js');
-  app.get("/auth/tiktok", tiktokAuthController.initiateAuthWithTikTok);
-  app.get("/auth/tiktok/callback", tiktokAuthController.handleAuthCallback);
+  // Test API route
+  app.get("/api/auth/test-api", (req, res) => {
+    console.log('🧪 [API-TEST] API test route hit successfully!');
+    res.json({ status: 'API route working' });
+  });
+  
+  // TikTok Primary Authentication routes (with detailed diagnostics)
+  console.log('🎵 [TIKTOK-ROUTES] Registering TikTok auth routes...');
+  console.log('🎵 [TIKTOK-ROUTES] Available controller methods:', Object.keys(tiktokAuthController));
+  console.log('🎵 [TIKTOK-ROUTES] initiateAuthWithTikTok type:', typeof tiktokAuthController.initiateAuthWithTikTok);
+  console.log('🎵 [TIKTOK-ROUTES] handleAuthCallback type:', typeof tiktokAuthController.handleAuthCallback);
+  
+  app.get("/api/auth/tiktok", tiktokAuthController.initiateAuthWithTikTok);
+  app.get("/api/auth/tiktok/callback", tiktokAuthController.handleAuthCallback);
+  
+  // Test route to verify registration
+  app.get("/api/auth/tiktok-test", (req, res) => {
+    console.log('🧪 [TIKTOK-TEST] Test route hit successfully!');
+    res.json({ status: 'TikTok test route working', timestamp: new Date().toISOString() });
+  });
+  
+  console.log('🎵 [TIKTOK-ROUTES] TikTok auth routes registered successfully');
   
   // Import and add forgot password controller
   const forgotPasswordController = await import('./controllers/forgot-password.js');
