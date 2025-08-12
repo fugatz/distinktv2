@@ -29,8 +29,8 @@ export async function getTikTokAuthUrl(req: Request, res: Response) {
     
     const redirectUri = `${baseUrl}/api/tiktok/oauth/callback`;
     
-    // Generate authorization URL with Login Kit and Share Kit scopes
-    const authUrl = tikTokApi.generateAuthUrl(redirectUri, ['user.info.basic', 'video.upload']);
+    // Generate authorization URL with Login Kit scopes (matching sandbox configuration)
+    const authUrl = tikTokApi.generateAuthUrl(redirectUri, ['user.info.basic', 'user.info.profile', 'user.info.stats', 'video.list']);
     
     console.log(`🔗 [TIKTOK] Generated auth URL for creator ${creatorId}`);
     
