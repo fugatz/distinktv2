@@ -18,8 +18,9 @@ export async function initiateAuthWithTikTok(req: Request, res: Response) {
     // Always use production domain for TikTok OAuth as configured in TikTok app
     const redirectUri = 'https://distinkt.co/auth/tiktok/callback';
     
-    // Generate authorization URL for Login Kit (primary authentication)
-    const { authUrl, state } = tikTokApi.generateAuthUrl(redirectUri, ['user.info.basic', 'user.info.profile', 'user.info.stats']);
+    // Generate authorization URL for Login Kit (primary authentication) 
+    // Start with basic scope only to test connectivity
+    const { authUrl, state } = tikTokApi.generateAuthUrl(redirectUri, ['user.info.basic']);
     
     // Store state in session for CSRF verification
     req.session.tiktokState = state;
