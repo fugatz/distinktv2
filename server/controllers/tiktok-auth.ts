@@ -42,6 +42,13 @@ export async function handleAuthCallback(req: Request, res: Response) {
   try {
     const { code, state, error: oauthError } = req.query;
 
+    console.log('🎵 [TIKTOK-AUTH] Callback received:', {
+      hasCode: !!code,
+      hasState: !!state,
+      hasError: !!oauthError,
+      sessionState: req.session.tiktokState
+    });
+
     if (oauthError) {
       console.error('❌ [TIKTOK-AUTH] OAuth error:', oauthError);
       return res.redirect('/login?error=tiktok_oauth_error');
@@ -54,7 +61,11 @@ export async function handleAuthCallback(req: Request, res: Response) {
 
     // Verify state parameter to prevent CSRF attacks
     if (!state || state !== req.session.tiktokState) {
-      console.error('❌ [TIKTOK-AUTH] State parameter mismatch - possible CSRF attack');
+      console.error('❌ [TIKTOK-AUTH] State parameter mismatch:', {
+        receivedState: state,
+        sessionState: req.session.tiktokState,
+        sessionId: req.sessionID
+      });
       return res.redirect('/login?error=tiktok_csrf_error');
     }
 
@@ -137,6 +148,12 @@ export async function handleAuthCallback(req: Request, res: Response) {
     res.redirect(redirectPath);
   } catch (error) {
     console.error('❌ [TIKTOK-AUTH] Callback handling error:', error);
+    console.error('❌ [TIKTOK-AUTH] Error details:', {
+      message: error.message,
+      stack: error.stack,
+      code: code,
+      state: state
+    });
     res.redirect('/login?error=tiktok_callback_failed');
   }
 }
