@@ -312,6 +312,42 @@ class TikTokApiService {
   }
 
   /**
+   * Share content to TikTok (Share Kit functionality)
+   */
+  async shareToTikTok(accessToken: string, videoUrl: string, description: string): Promise<any> {
+    try {
+      console.log('📤 [TIKTOK] Sharing content to TikTok');
+      
+      const response = await axios.post(`${this.baseUrl}/v2/post/publish/video/init/`, {
+        post_info: {
+          title: description.substring(0, 150), // TikTok title limit
+          description: description,
+          privacy_level: 'SELF_ONLY', // Default to private for demo safety
+          disable_duet: false,
+          disable_comment: false,
+          disable_stitch: false,
+          video_cover_timestamp_ms: 1000
+        },
+        source_info: {
+          source: 'PULL_FROM_URL',
+          video_url: videoUrl
+        }
+      }, {
+        headers: {
+          'Authorization': `Bearer ${accessToken}`,
+          'Content-Type': 'application/json; charset=UTF-8'
+        }
+      });
+
+      console.log('✅ [TIKTOK] Share to TikTok successful');
+      return response.data;
+    } catch (error: any) {
+      console.error('❌ [TIKTOK] Error sharing to TikTok:', error.response?.data || error.message);
+      throw new Error(`Failed to share to TikTok: ${error.response?.data?.error?.message || error.message}`);
+    }
+  }
+
+  /**
    * Generate random state for OAuth
    */
   private generateRandomState(): string {

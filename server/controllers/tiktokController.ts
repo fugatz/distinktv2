@@ -29,8 +29,8 @@ export async function getTikTokAuthUrl(req: Request, res: Response) {
     
     const redirectUri = `${baseUrl}/api/tiktok/oauth/callback`;
     
-    // Generate authorization URL
-    const authUrl = tikTokApi.generateAuthUrl(redirectUri, ['user.info.basic', 'video.list']);
+    // Generate authorization URL with Login Kit and Share Kit scopes
+    const authUrl = tikTokApi.generateAuthUrl(redirectUri, ['user.info.basic', 'video.upload']);
     
     console.log(`🔗 [TIKTOK] Generated auth URL for creator ${creatorId}`);
     
@@ -417,5 +417,86 @@ export async function getTikTokConnectionStatus(req: Request, res: Response) {
   } catch (error) {
     console.error('❌ [TIKTOK] Error checking connection status:', error);
     res.status(500).json({ error: 'Failed to check connection status' });
+  }
+}
+
+/**
+ * Share portfolio item to TikTok (Share Kit functionality)
+ */
+export async function sharePortfolioToTikTok(req: Request, res: Response) {
+  try {
+    const { creatorId } = req.params;
+    const { portfolioItemId, customDescription } = req.body;
+    
+    if (!portfolioItemId) {
+      return res.status(400).json({ error: 'Portfolio item ID is required' });
+    }
+
+    // Verify creator exists and user has access
+    const creator = await db.select().from(creatorProfiles).where(eq(creatorProfiles.id, parseInt(creatorId))).limit(1);
+    if (creator.length === 0) {
+      return res.status(404).json({ error: 'Creator not found' });
+    }
+
+    // Get portfolio item to share
+    const portfolioItem = await storage.getCreatorPortfolioItem(parseInt(portfolioItemId));
+    if (!portfolioItem) {
+      return res.status(404).json({ error: 'Portfolio item not found' });
+    }
+
+    // Get active TikTok token
+    const [tokenRecord] = await db.select()
+      .from(tikTokOAuthTokens)
+      .where(and(
+        eq(tikTokOAuthTokens.creatorId, parseInt(creatorId)),
+        eq(tikTokOAuthTokens.isActive, true)
+      ))
+      .limit(1);
+
+    if (!tokenRecord) {
+      return res.status(401).json({ 
+        error: 'TikTok account not connected',
+        needsConnection: true 
+      });
+    }
+
+    // Check if token is expired
+    if (new Date() > tokenRecord.expiresAt) {
+      return res.status(401).json({ 
+        error: 'TikTok token expired',
+        needsRefresh: true 
+      });
+    }
+
+    // Prepare content for sharing
+    const videoUrl = portfolioItem.contentUrl || portfolioItem.videoUrl;
+    if (!videoUrl) {
+      return res.status(400).json({ error: 'Portfolio item has no video content to share' });
+    }
+
+    const description = customDescription || 
+      `${portfolioItem.title} - Shared from my Distinkt.co portfolio #creator #portfolio #${portfolioItem.platform}`;
+
+    // Share to TikTok using Share Kit
+    const shareResult = await tikTokApi.shareToTikTok(tokenRecord.accessToken, videoUrl, description);
+    
+    // Update token usage
+    await db.update(tikTokOAuthTokens)
+      .set({ lastUsedAt: new Date() })
+      .where(eq(tikTokOAuthTokens.id, tokenRecord.id));
+
+    console.log(`📤 [TIKTOK] Successfully shared portfolio item ${portfolioItemId} to TikTok for creator ${creatorId}`);
+    
+    res.json({
+      success: true,
+      message: 'Portfolio item shared to TikTok successfully',
+      shareResult
+    });
+  } catch (error) {
+    console.error('❌ [TIKTOK] Error sharing to TikTok:', error);
+    res.status(500).json({ 
+      error: 'Failed to share portfolio item to TikTok',
+      details: error instanceof Error ? error.message : 'Unknown error'
+    });
   }
 }

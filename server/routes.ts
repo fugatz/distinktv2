@@ -1125,6 +1125,7 @@ export async function registerRoutes(app: Express): Promise<any> {
   app.post("/api/tiktok/refresh/:creatorId", authController.requireAuth, tiktokController.refreshTikTokToken);
   app.delete("/api/tiktok/disconnect/:creatorId", authController.requireAuth, tiktokController.disconnectTikTokAccount);
   app.get("/api/tiktok/status/:creatorId", authController.requireAuth, tiktokController.getTikTokConnectionStatus);
+  app.post("/api/tiktok/share/:creatorId", authController.requireAuth, tiktokController.sharePortfolioToTikTok);
 
   // Admin profile image upload routes
   app.post("/api/admin/users/:userId/profile-image", authController.requireAuth, authController.requireAdmin, validateUploadAuth, profileImageUpload, uploadProfileImage);
