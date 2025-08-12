@@ -95,16 +95,24 @@ class TikTokApiService {
   async getAccessToken(authCode: string, redirectUri: string): Promise<TikTokTokenResponse> {
     try {
       console.log('🔑 [TIKTOK] Exchanging auth code for access token');
+      console.log('🔑 [TIKTOK] Using client_key:', this.clientKey.substring(0, 8) + '...');
+      console.log('🔑 [TIKTOK] Auth code:', authCode.substring(0, 10) + '...');
+      console.log('🔑 [TIKTOK] Redirect URI:', redirectUri);
+      
+      // Create URL-encoded form data
+      const formData = new URLSearchParams({
+        client_key: this.clientKey,
+        client_secret: this.clientSecret,
+        code: authCode,
+        grant_type: 'authorization_code',
+        redirect_uri: redirectUri,
+      });
+      
+      console.log('🔑 [TIKTOK] Request payload:', formData.toString());
       
       const response: AxiosResponse<{ data: TikTokTokenResponse }> = await axios.post(
         `${this.baseUrl}/v2/oauth/token/`,
-        {
-          client_key: this.clientKey,
-          client_secret: this.clientSecret,
-          code: authCode,
-          grant_type: 'authorization_code',
-          redirect_uri: redirectUri,
-        },
+        formData.toString(),
         {
           headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
@@ -136,14 +144,17 @@ class TikTokApiService {
     try {
       console.log('🔄 [TIKTOK] Refreshing access token');
       
+      // Create URL-encoded form data
+      const formData = new URLSearchParams({
+        client_key: this.clientKey,
+        client_secret: this.clientSecret,
+        grant_type: 'refresh_token',
+        refresh_token: refreshToken,
+      });
+      
       const response: AxiosResponse<{ data: TikTokTokenResponse }> = await axios.post(
         `${this.baseUrl}/v2/oauth/token/`,
-        {
-          client_key: this.clientKey,
-          client_secret: this.clientSecret,
-          grant_type: 'refresh_token',
-          refresh_token: refreshToken,
-        },
+        formData.toString(),
         {
           headers: {
             'Content-Type': 'application/x-www-form-urlencoded',

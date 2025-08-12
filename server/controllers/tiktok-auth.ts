@@ -64,8 +64,13 @@ export async function handleAuthCallback(req: Request, res: Response) {
     // Must match the exact redirect URI used for auth and configured in TikTok app
     const redirectUri = 'https://distinkt.co/auth/tiktok/callback';
 
+    console.log('🔑 [TIKTOK-AUTH] Starting token exchange...');
+    console.log('🔑 [TIKTOK-AUTH] Auth code received:', (code as string).substring(0, 15) + '...');
+    
     // Exchange code for access token
     const tokenData = await tikTokApi.getAccessToken(code as string, redirectUri);
+    
+    console.log('✅ [TIKTOK-AUTH] Token exchange successful!');
     
     // Get user information from TikTok
     const tiktokUser = await tikTokApi.getUserInfo(tokenData.access_token);
