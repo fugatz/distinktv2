@@ -398,7 +398,7 @@ export default function CreatorPortfolio() {
               </div>
             </div>
             
-            {creatorProfile && (
+            {creatorProfile && creatorProfile.id ? (
               <ProfileImageUpload
                 talentType="creator"
                 talentId={creatorProfile.id}
@@ -408,8 +408,14 @@ export default function CreatorPortfolio() {
                   setProfilePhotoUrl(newUrl);
                   // Also invalidate user query to update sidebar
                   queryClient.invalidateQueries({ queryKey: ['/api/auth/current'] });
+                  queryClient.invalidateQueries({ queryKey: ['/api/auth/me'] });
                 }}
               />
+            ) : (
+              <div className="text-center py-8 text-muted-foreground">
+                <p>Loading profile data...</p>
+                <p className="text-sm">Please wait a moment for your profile to initialize.</p>
+              </div>
             )}
           </CardContent>
         </Card>

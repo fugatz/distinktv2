@@ -22,7 +22,7 @@ import {
 } from 'lucide-react';
 import { VideoPlayer } from '@/components/portfolio/VideoPlayer';
 import { useToast } from '@/hooks/use-toast';
-import { useAuth } from '@/hooks/use-auth';
+import { useAuth } from '@/lib/auth';
 import { useLocation } from 'wouter';
 import { useQuery } from '@tanstack/react-query';
 import { cn } from '@/lib/utils';
@@ -42,7 +42,7 @@ import {
 } from '@dnd-kit/sortable';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { AddPortfolioItemModal } from '@/components/portfolio/AddPortfolioItemModal';
+import AddPortfolioItemModal from '@/components/portfolio/AddPortfolioItemModal';
 import { ProfileImageUpload } from '@/components/profile/ProfileImageUpload';
 import { queryClient } from '@/lib/queryClient';
 import { EditPortfolioItemModal } from '@/components/director/EditPortfolioItemModal';
@@ -231,18 +231,24 @@ export default function DirectorPortfolio() {
               </div>
             </div>
             
-            {directorProfile && (
+            {directorProfile && directorProfile.id ? (
               <ProfileImageUpload
                 talentType="director"
                 talentId={directorProfile.id}
-                talentName={directorProfile.userName || user?.name || 'Director'}
+                talentName={user?.name || 'Director'}
                 currentImageUrl={profilePhotoUrl}
                 onImageUpdated={(newUrl) => {
                   setProfilePhotoUrl(newUrl);
                   // Invalidate React Query cache to refresh profile data
                   queryClient.invalidateQueries({ queryKey: ["/api/director/profile"] });
+                  queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
                 }}
               />
+            ) : (
+              <div className="text-center py-8 text-muted-foreground">
+                <p>Loading profile data...</p>
+                <p className="text-sm">Please wait a moment for your profile to initialize.</p>
+              </div>
             )}
           </CardContent>
         </Card>

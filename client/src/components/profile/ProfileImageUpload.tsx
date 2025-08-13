@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Upload, User } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { apiRequest } from '@/lib/queryClient';
+import { apiRequest, queryClient } from '@/lib/queryClient';
 
 interface ProfileImageUploadProps {
   currentImageUrl?: string;
@@ -27,6 +27,17 @@ export function ProfileImageUpload({
 
   const handleFileUpload = async (file: File) => {
     if (!file) return;
+    
+    // Validate talentId is available
+    if (!talentId || talentId <= 0) {
+      console.error('❌ Invalid talent ID for upload:', talentId);
+      toast({
+        title: "Upload failed",
+        description: "Profile not ready for image upload. Please wait a moment and try again.",
+        variant: "destructive",
+      });
+      return;
+    }
 
     console.log('🖼️ Profile image upload starting:', {
       fileName: file.name,
@@ -83,6 +94,10 @@ export function ProfileImageUpload({
         // CRITICAL: Add cache-busting timestamp to force browser refresh
         const cacheBustedUrl = `${responseData.photoUrl}?v=${Date.now()}`;
         onImageUpdated(cacheBustedUrl);
+        
+        // CRITICAL: Invalidate auth query to update profile image immediately
+        queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
+        
         toast({
           title: "Profile image updated",
           description: "Your profile image has been successfully uploaded.",

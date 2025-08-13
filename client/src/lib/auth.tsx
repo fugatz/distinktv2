@@ -126,8 +126,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       queryClient.setQueryData(["/api/auth/me"], { user });
       
       // Force a refetch after a short delay to ensure session is established
+      // and trigger all dependent queries
       setTimeout(() => {
         queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
+        // Also invalidate profile-related queries to ensure fresh data
+        queryClient.invalidateQueries({ queryKey: ["/api/director/profile/current"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/creator/profile/current"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/photographer/profile"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/editor/profile/current"] });
       }, 200);
       
       toast({
@@ -165,8 +171,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return response.json();
     },
     onSuccess: (user) => {
-      // Set user data directly instead of invalidating to prevent refetch
+      console.log("Registration successful, setting user data:", user);
+      
+      // Set user data directly in cache to make it immediately available
       queryClient.setQueryData(["/api/auth/me"], { user });
+      
+      // CRITICAL: Also invalidate to trigger dependent queries that need fresh user ID
+      setTimeout(() => {
+        queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
+        // Also invalidate profile-related queries to ensure they fetch with correct user ID
+        queryClient.invalidateQueries({ queryKey: ["/api/director/profile/current"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/creator/profile/current"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/photographer/profile"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/editor/profile/current"] });
+      }, 100);
+      
       toast({
         title: "Registration successful",
         description: `Welcome to Distinkt.co, ${user.name}!`,

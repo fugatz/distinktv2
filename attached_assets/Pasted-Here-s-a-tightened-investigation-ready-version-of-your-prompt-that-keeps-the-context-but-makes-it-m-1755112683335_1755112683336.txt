@@ -1,0 +1,49 @@
+Here’s a tightened, investigation-ready version of your prompt that keeps the context but makes it much easier for a dev (or AI assistant) to follow and act on:
+
+⸻
+
+Investigative Prompt — New User Onboarding: Profile Data Entry + Questionnaire Flow
+
+Observed Issues:
+	1.	Dashboard load after account creation
+	•	On first login via https://distinkt.co/login, the dashboard load is slow or hangs (suspected lazy-load issue).
+	•	Reload after login pushes user to https://distinkt.co/director-dashboard.
+	2.	Profile image not persisting immediately
+	•	During new account setup, we enter email + name and hit Save (creating a userId).
+	•	When uploading a profile picture in the Director Profile form:
+	•	The DB and object storage receive the image successfully.
+	•	The UI does not display the image until after logging out and back in.
+	•	After re-login, the image appears as expected.
+
+Possible Root Causes:
+	•	User ID availability timing:
+	•	The UI may not have the new userId in state immediately after creation.
+	•	The image upload component could be attempting to POST with userId = null or stale data.
+	•	UI state not updated after image upload:
+	•	Profile image component may not repoll or refetch after successful upload.
+	•	Talent role questionnaire may not be re-triggering a profile fetch after submission.
+	•	Lazy load / async data race:
+	•	Dashboard/profile initialization might depend on data that isn’t guaranteed to be present before render.
+	•	Missing await/dispatch sequence for createUser → setUser → renderProfile.
+
+Checks to Perform:
+	1.	Confirm userId is set in frontend state immediately after account creation and persisted through to the profile page without requiring reload.
+	2.	Inspect image upload request payload in DevTools:
+	•	Is userId included?
+	•	If not, check when the component fetches/sets it.
+	3.	Verify that after successful image upload:
+	•	Profile state is updated in memory.
+	•	The UI re-requests profile data or updates state directly.
+	4.	Add logging around:
+	•	User creation API response → state store.
+	•	Image upload handler (backend) to confirm the userId stored matches the logged-in user.
+	5.	Test whether questionnaire submission triggers a profile data refresh.
+
+Goal:
+Ensure that:
+	•	New user’s userId is set and available to the UI before any dependent actions (image upload, questionnaire).
+	•	Profile image and questionnaire data update the UI immediately without requiring logout/login or manual reload.
+
+⸻
+
+If you want, I can also give you a step-by-step repro test script for QA so that any developer can follow it and confirm the fix once implemented. That would make your bug reports even more airtight.
