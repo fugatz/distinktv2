@@ -221,6 +221,20 @@ setupAuth(app);
 // Setup social authentication providers (Google, Apple)
 setupSocialProviders(app);
 
+// Bridge middleware: normalize both auth paradigms to prevent auth holes
+app.use((req, _res, next) => {
+  // If Passport logged in, mirror to session
+  if (!req.session?.userId && req.user?.id) {
+    req.session.userId = req.user.id;
+  }
+  // If session-auth exists but passport missing, hydrate req.user for TikTok compatibility  
+  if (req.session?.userId && !req.user) {
+    // Note: We don't hydrate req.user here to keep session-based auth as primary
+    // TikTok callback specifically sets both req.session.userId and req.user
+  }
+  next();
+});
+
 // ====================
 // 6. REQUEST LOGGING & MONITORING
 // ====================

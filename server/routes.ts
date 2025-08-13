@@ -620,8 +620,36 @@ export async function registerRoutes(app: Express): Promise<any> {
   const forgotPasswordController = await import('./controllers/forgot-password.js');
   app.post("/api/auth/forgot-password", forgotPasswordController.handleForgotPassword);
   app.post("/api/auth/reset-password", forgotPasswordController.handleResetPassword);
+  // Canonical session-based auth endpoint
   app.get("/api/auth/me", authController.getCurrentUser);
-  app.get("/api/me", authController.getCurrentUser); // Add unified /api/me endpoint
+  
+  // Compatibility shim: redirect /api/me to canonical /api/auth/me
+  app.get("/api/me", (req, res) => {
+    res.redirect(307, '/api/auth/me');
+  });
+
+  // Route duplicate detection (belt-and-suspenders approach)
+  function assertNoDuplicatePaths(app: any) {
+    const seen = new Set<string>();
+    app._router.stack
+      .filter((l: any) => l.route && l.route.path)
+      .forEach((l: any) => {
+        const key = `${Object.keys(l.route.methods).join(',')}:${l.route.path}`;
+        if (seen.has(key)) {
+          console.error('[RouteDuplicate]', key);
+        } else {
+          seen.add(key);
+        }
+      });
+  }
+
+  // Probe endpoint for debugging auth state
+  app.get('/_probe', (req, res) => res.json({
+    hasCookie: !!req.headers.cookie,
+    sessionId: (req as any).sessionID || null,
+    sessionUserId: req.session?.userId || null,
+    passportUser: req.user || null,
+  }));
   
   // Update user account information
   app.patch("/api/users/me", authController.requireAuth, async (req, res) => {
@@ -6671,6 +6699,12 @@ export async function registerRoutes(app: Express): Promise<any> {
   // Import and register the new availability response routes
   const availabilityResponseHandler = await import('./routes/availability-response.js');
   app.use('/api/availability-response', availabilityResponseHandler.default);
+
+  console.log('✅ All routes registered successfully');
+  
+  // Check for duplicate routes to prevent auth conflicts
+  assertNoDuplicatePaths(app);
+  console.log('✅ Route duplicate detection completed');
 
   return httpServer;
 }

@@ -476,40 +476,7 @@ export function setupAuth(app: Express) {
     res.json(req.user);
   });
   
-  // Primary endpoint used by client with enhanced debugging
-  app.get("/api/me", (req, res) => {
-    console.log("✅ /api/me session:", req.session);
-    console.log("✅ /api/me user:", req.user);
-    console.log("✅ /api/me isAuthenticated:", req.isAuthenticated());
-    console.log("✅ /api/me sessionID:", req.sessionID);
-    console.log("✅ /api/me passport session:", (req.session as any)?.passport);
-    
-    // Check if user is authenticated via Passport (preferred method)
-    if (req.isAuthenticated() && req.user) {
-      console.log("✅ /api/me -> returning authenticated user:", req.user.email);
-      return res.json({ user: req.user });
-    }
-    
-    // Fallback: check session userId for backward compatibility
-    if (req.session?.userId) {
-      console.log("🔄 /api/me -> found session userId, fetching user manually:", req.session.userId);
-      storage.getUserById(req.session.userId).then(user => {
-        if (user) {
-          console.log("✅ /api/me -> found user via session userId:", user.email);
-          return res.json({ user });
-        } else {
-          console.log("❌ /api/me -> no user found for session userId");
-          return res.status(401).json({ user: null });
-        }
-      }).catch(err => {
-        console.error("❌ /api/me -> error fetching user by session userId:", err);
-        return res.status(401).json({ user: null });
-      });
-    } else {
-      console.log("❌ /api/me -> no authentication found, returning 401");
-      return res.status(401).json({ user: null });
-    }
-  });
+  // Removed duplicate /api/me endpoint - now using canonical /api/auth/me with redirect shim
   
   // Debug endpoint for troubleshooting authentication issues
   app.get("/api/debug-session", (req, res) => {
