@@ -22,7 +22,7 @@ The platform employs a multi-role architecture, standardizing processes and AI m
 ### Backend Architecture
 - **Technology Stack**: Node.js/Express with TypeScript.
 - **Authentication**: Production-grade session-based authentication with PostgreSQL persistence, multi-provider OAuth (Google, Apple), bcrypt password security, and role-based access control. Features environment-specific cookie configuration (secure: isProd || isReplit) with proper HTTPS handling and trust proxy settings.
-- **Session Management**: Unified session system with non-fatal /api/me endpoint returning 200 for anonymous users, eliminating landing page 401 errors while maintaining protected route security.
+- **Session Management**: Unified session system with both /api/me and /api/auth/me endpoints returning 200 for anonymous users, eliminating landing page 401 errors while maintaining protected route security. Implements cache prevention headers and standardized 'sid' cookie naming. **PRODUCTION VERIFIED** - Complete session regeneration, cookie persistence, and Passport deserialization working correctly.
 - **File Serving**: Optimized static file serving with proper MIME types and atomic upload transactions, including base64 encoding workaround for persistent file uploads.
 - **Security**: Production-grade security headers, CORS configuration with credentials support, and CSP policies.
 - **API Design**: RESTful API with structured input/output leveraging GPT-4.1's JSON schema support.

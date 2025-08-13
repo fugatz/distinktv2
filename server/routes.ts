@@ -692,36 +692,8 @@ export async function registerRoutes(app: Express): Promise<any> {
   const forgotPasswordController = await import('./controllers/forgot-password.js');
   app.post("/api/auth/forgot-password", forgotPasswordController.handleForgotPassword);
   app.post("/api/auth/reset-password", forgotPasswordController.handleResetPassword);
-  // Alias /api/auth/me to /api/me to prevent 401s on landing page  
-  app.get('/api/auth/me', (req, res) => {
-    // Prevent caching to ensure current auth status
-    res.set({
-      'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
-      'Pragma': 'no-cache', 
-      'Expires': '0',
-      'Surrogate-Control': 'no-store',
-    });
-
-    // Use Passport's authentication check (same as /api/me)
-    if (!req.isAuthenticated?.() || !req.user) {
-      return res.status(200).json({ authenticated: false, user: null });
-    }
-
-    // User is authenticated via Passport, return user data
-    const user = req.user as any;
-    res.json({ 
-      authenticated: true, 
-      user: { 
-        id: user.id,
-        email: user.email,
-        name: user.name,
-        role: user.role 
-      } 
-    });
-  });
-  
-  // Public /api/me endpoint using Passport session (Option B - Full Passport)
-  app.get("/api/me", (req, res) => {
+  // Unified authentication endpoint - works for both /api/me and /api/auth/me
+  const handleAuthCheck = (req: any, res: any) => {
     // Prevent caching to ensure current auth status
     res.set({
       'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
@@ -730,17 +702,13 @@ export async function registerRoutes(app: Express): Promise<any> {
       'Surrogate-Control': 'no-store',
     });
 
-    console.log('🔍 Session Debug [GET /api/me]: {');
+    console.log(`🔍 Session Debug [${req.method} ${req.path}]: {`);
     console.log('  sessionId:', req.sessionID?.substring(0, 20) + '...' || 'undefined...');
     console.log('  hasSession:', !!req.session);
     console.log('  sessionUserId:', req.session?.userId);
-    console.log('  passportUser:', req.user);
+    console.log('  passportUser:', !!req.user);
     console.log('  isAuthenticated:', req.isAuthenticated?.());
-    console.log('  cookies:', req.headers.cookie || 'none');
-    console.log('  userAgent:', req.get('User-Agent')?.split(' ')[0] || 'Unknown');
-    console.log('  host:', req.get('Host'));
-    console.log('  origin:', req.get('Origin'));
-    console.log('  referer:', req.get('Referer'));
+    console.log('  cookies:', req.headers.cookie ? 'present' : 'none');
     console.log('}');
     
     // Use Passport's authentication check (proper Option B implementation)
@@ -759,7 +727,11 @@ export async function registerRoutes(app: Express): Promise<any> {
         role: user.role 
       } 
     });
-  });
+  };
+
+  // Register both endpoints with the same handler
+  app.get("/api/me", handleAuthCheck);
+  app.get("/api/auth/me", handleAuthCheck);
 
   // Route duplicate detection (belt-and-suspenders approach)
   function assertNoDuplicatePaths(app: any) {
