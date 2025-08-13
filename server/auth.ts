@@ -120,16 +120,16 @@ export function setupAuth(app: Express) {
   app.set("trust proxy", 1);
 
   const sessionSettings: session.SessionOptions = {
-    name: "sid",
+    name: "sid", 
     secret: process.env.SESSION_SECRET || randomBytes(32).toString('hex'),
     resave: false,
-    saveUninitialized: false,
+    saveUninitialized: false, // Don't create session until something stored
     store: sessionStore,
     cookie: {
       httpOnly: true,
-      secure: isProd || isReplit,          // true on HTTPS (prod and replit)
       sameSite: isProd ? "none" : "lax",
-      domain: isProd ? ".distinkt.co" : undefined,  // never set a domain on dev/replit
+      secure: isProd || isReplit,          // true on HTTPS (prod and replit)
+      domain: isProd ? ".distinkt.co" : undefined,  // never set domain on dev/replit
       path: "/",
       maxAge: 24 * 60 * 60 * 1000
     },

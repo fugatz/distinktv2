@@ -695,7 +695,7 @@ export async function registerRoutes(app: Express): Promise<any> {
   // Canonical session-based auth endpoint
   app.get("/api/auth/me", authController.getCurrentUser);
   
-  // Unified /api/me endpoint - no more redirects
+  // Public /api/me endpoint - safe to call on landing page (Option A)
   app.get("/api/me", async (req, res) => {
     console.log('🔍 Session Debug [GET /api/me]: {');
     console.log('  sessionId:', req.sessionID?.substring(0, 20) + '...' || 'undefined...');
@@ -709,18 +709,19 @@ export async function registerRoutes(app: Express): Promise<any> {
     console.log('  referer:', req.get('Referer'));
     console.log('}');
     
-    // Direct user response - no redirect loops
-    if (!req.session?.userId) {
-      return res.status(401).json({ user: null });
+    // Return 200 with user: null for anonymous users (no more 401s on landing page)
+    const userId = req.session?.userId;
+    if (!userId) {
+      return res.status(200).json({ user: null, authenticated: false });
     }
 
     try {
       // User is authenticated, return user data
-      const user = await storage.getUserById(req.session.userId);
+      const user = await storage.getUserById(userId);
       if (!user) {
-        return res.status(401).json({ user: null });
+        return res.status(200).json({ user: null, authenticated: false });
       }
-      res.json({ user });
+      res.json({ user, authenticated: true });
     } catch (error) {
       console.error('Error fetching user:', error);
       res.status(500).json({ error: 'Failed to fetch user data' });
