@@ -19,11 +19,12 @@ export async function initiateAuthWithTikTok(req: Request, res: Response) {
     console.log('🎵 [TIKTOK-AUTH] Session ID:', req.sessionID);
     console.log('🎵 [TIKTOK-AUTH] Has session:', !!req.session);
 
-    // Always use production domain for TikTok OAuth as configured in TikTok app
+    // Use production domain for TikTok OAuth as configured in TikTok app
+    // Note: Currently in sandbox mode which has different behavior
     const redirectUri = 'https://distinkt.co/api/auth/tiktok/callback';
     
     // Generate authorization URL for Login Kit (primary authentication) 
-    // Start with basic scope only to test connectivity
+    // Using minimal scope for sandbox testing
     const { authUrl, state } = tikTokApi.generateAuthUrl(redirectUri, ['user.info.basic']);
     
     // Store state in session for CSRF verification
@@ -31,7 +32,8 @@ export async function initiateAuthWithTikTok(req: Request, res: Response) {
     
     console.log('🎵 [TIKTOK-AUTH] Generated auth URL:', authUrl);
     console.log('🎵 [TIKTOK-AUTH] State stored in session:', state);
-    console.log('🎵 [TIKTOK-AUTH] Initiating TikTok OAuth for primary authentication');
+    console.log('🎵 [TIKTOK-AUTH] Initiating TikTok OAuth (SANDBOX MODE)');
+    console.log('🎵 [TIKTOK-AUTH] Note: Sandbox apps have different approval requirements');
     
     // Redirect user to TikTok authorization
     res.redirect(authUrl);
@@ -51,13 +53,14 @@ export async function initiateAuthWithTikTok(req: Request, res: Response) {
 export async function handleAuthCallback(req: Request, res: Response) {
   console.log('🎵 [TIKTOK-AUTH] Callback handler started');
   
-  // Test basic functionality first
-  if (!req.query.code) {
-    console.log('🎵 [TIKTOK-AUTH] Quick test - no code, redirecting');
-    return res.redirect('/login?error=test_no_code');
-  }
-  
-  console.log('🎵 [TIKTOK-AUTH] Code present, proceeding with full handler');
+  // Enhanced callback logging to understand what TikTok is sending
+  console.log('🎵 [TIKTOK-AUTH] Full query parameters:', req.query);
+  console.log('🎵 [TIKTOK-AUTH] Request URL:', req.url);
+  console.log('🎵 [TIKTOK-AUTH] Request headers:', {
+    'user-agent': req.get('user-agent'),
+    'referer': req.get('referer'),
+    'host': req.get('host')
+  });
   
   try {
     const { code, state, error: oauthError } = req.query;
@@ -71,13 +74,31 @@ export async function handleAuthCallback(req: Request, res: Response) {
     });
 
     if (oauthError) {
-      console.error('❌ [TIKTOK-AUTH] OAuth error:', oauthError);
-      return res.redirect('/login?error=tiktok_oauth_error');
+      console.error('❌ [TIKTOK-AUTH] OAuth error from TikTok:', oauthError);
+      console.error('❌ [TIKTOK-AUTH] Full error details:', req.query);
+      
+      // Handle specific TikTok error cases
+      if (oauthError === 'access_denied') {
+        return res.redirect('/login?error=tiktok_access_denied&message=User denied TikTok access');
+      } else if (oauthError === 'invalid_request') {
+        return res.redirect('/login?error=tiktok_invalid_request&message=Invalid TikTok OAuth request');
+      } else {
+        return res.redirect(`/login?error=tiktok_oauth_error&message=${encodeURIComponent(oauthError as string)}`);
+      }
     }
 
     if (!code) {
       console.error('❌ [TIKTOK-AUTH] No authorization code received');
-      return res.redirect('/login?error=tiktok_no_code');
+      console.error('❌ [TIKTOK-AUTH] This is likely due to sandbox app limitations');
+      console.error('❌ [TIKTOK-AUTH] Query params received:', req.query);
+      
+      // Check if this looks like a sandbox rejection
+      const queryString = new URLSearchParams(req.query as any).toString();
+      if (queryString.includes('error') || req.query.error_description) {
+        return res.redirect(`/login?error=tiktok_sandbox_error&message=TikTok sandbox app needs approval. Contact admin.`);
+      }
+      
+      return res.redirect('/login?error=tiktok_no_code&message=Authorization failed - app may need TikTok approval');
     }
 
     // Temporarily skip CSRF check to test token exchange

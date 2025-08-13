@@ -45,7 +45,7 @@ export default function Login() {
     },
   });
   
-  // Display error toast when directed from Google auth with existing account 
+  // Display error toast when directed from auth providers
   useEffect(() => {
     if (error === 'existing_account' && email) {
       toast({
@@ -54,8 +54,30 @@ export default function Login() {
         variant: "destructive",
         duration: 6000,
       });
+    } else if (error === 'tiktok_sandbox_error') {
+      toast({
+        title: "TikTok Login Temporarily Unavailable",
+        description: "TikTok login is currently in development mode and requires approval. Please use email login or contact support.",
+        variant: "destructive",
+        duration: 8000,
+      });
+    } else if (error === 'tiktok_access_denied') {
+      toast({
+        title: "TikTok Access Denied",
+        description: "You declined TikTok access. Please try again or use email login.",
+        variant: "destructive",
+        duration: 6000,
+      });
+    } else if (error?.startsWith('tiktok_')) {
+      const message = searchParams.get('message') || 'TikTok login failed';
+      toast({
+        title: "TikTok Login Error",
+        description: message,
+        variant: "destructive",
+        duration: 6000,
+      });
     }
-  }, [error, email, toast]);
+  }, [error, email, toast, searchParams]);
 
   const onSubmit = async (data: LoginFormValues) => {
     try {

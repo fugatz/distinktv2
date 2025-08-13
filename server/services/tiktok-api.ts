@@ -64,9 +64,10 @@ class TikTokApiService {
     this.clientKey = this.clientKey.trim();
     this.clientSecret = this.clientSecret.trim();
 
-    console.log('🎵 [TIKTOK] TikTok API service initialized');
+    console.log('🎵 [TIKTOK] TikTok API service initialized (SANDBOX MODE)');
     console.log('🔑 [TIKTOK] Client key length:', this.clientKey.length);
     console.log('🔑 [TIKTOK] Client key prefix:', this.clientKey.substring(0, 8) + '...');
+    console.log('⚠️  [TIKTOK] Note: Sandbox apps require special approval from TikTok');
   }
 
   /**
