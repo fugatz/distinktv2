@@ -733,7 +733,16 @@ export async function registerRoutes(app: Express): Promise<any> {
   };
 
   // Register both endpoints with the same handler
-  app.get("/api/me", handleAuthCheck);
+  app.get("/api/me", (req, res) => {
+    // HARDENED: Non-caching identity headers
+    res.set({
+      'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+      'Pragma': 'no-cache',
+      'Expires': '0',
+      'Surrogate-Control': 'no-store'
+    });
+    handleAuthCheck(req, res);
+  });
   app.get("/api/auth/me", handleAuthCheck);
 
   // Route duplicate detection (belt-and-suspenders approach)

@@ -412,50 +412,49 @@ export function setupAuth(app: Express) {
         return res.status(401).json({ message: "Invalid email or password" });
       }
       
-      console.log("🔑 Attempting req.login for user:", user.id);
-      req.login(user, (loginErr) => {
-        if (loginErr) {
-          console.error("🔑 req.login error:", loginErr);
-          return next(loginErr);
+      // HARDENED: Regenerate session before login to prevent fixation
+      console.log("🔑 Starting hardened login sequence for user:", user.id);
+      req.session.regenerate((regenerateErr) => {
+        if (regenerateErr) {
+          console.error("🔑 Session regenerate error:", regenerateErr);
+          return next(regenerateErr);
         }
-        console.log("🔑 req.login successful for user:", user.id);
         
-        // Check Passport session data immediately after login
-        console.log("🔄 Passport session after req.login:", {
-          passport: (req.session as any).passport,
-          sessionId: req.sessionID,
-          userId: req.session.userId
-        });
-        
-        // Set user ID in session and save without regeneration
-        req.session.userId = user.id;
-        req.session.save((saveErr) => {
-          if (saveErr) {
-            console.error("🔑 Error saving session:", saveErr);
-            return next(saveErr);
+        // Now perform login with fresh session
+        req.login(user, (loginErr) => {
+          if (loginErr) {
+            console.error("🔑 req.login error after regeneration:", loginErr);
+            return next(loginErr);
           }
-          console.log("🔑 Session saved successfully, session ID:", req.sessionID);
-          console.log("🔑 Final session data:", {
-            userId: req.session.userId,
-            sessionID: req.sessionID,
-            passport: (req.session as any).passport,
-            isAuthenticated: req.isAuthenticated()
-          });
           
-          // Enhanced response for live site debugging
-          return res.json({ 
-            message: "Login successful",
-            user: {
-              id: user.id,
-              email: user.email,
-              name: user.name,
-              role: user.role
-            },
-            session: {
-              id: req.sessionID,
-              userId: req.session.userId,
-              established: true
+          console.log("🔑 Login successful after session regeneration for user:", user.id);
+          req.session.userId = user.id;  // Optional mirror for direct queries
+          
+          req.session.save((saveErr) => {
+            if (saveErr) {
+              console.error("🔑 Error saving session:", saveErr);
+              return next(saveErr);
             }
+            
+            console.log("🔑 Session saved successfully, session ID:", req.sessionID);
+            console.log("🔑 Final session data:", {
+              userId: req.session.userId,
+              sessionID: req.sessionID,
+              passport: (req.session as any).passport,
+              isAuthenticated: req.isAuthenticated()
+            });
+            
+            // Consistent response contract
+            return res.json({ 
+              success: true,
+              message: "Login successful",
+              user: {
+                id: user.id,
+                email: user.email,
+                name: user.name,
+                role: user.role
+              }
+            });
           });
         });
       });

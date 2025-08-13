@@ -348,12 +348,17 @@ export async function login(req: Request, res: Response) {
         
         console.log("✅ Session saved successfully to PostgreSQL");
         
-        // Send back user without password
+        // HARDENED: Consistent response contract
         const { password, ...userWithoutPassword } = user;
         return res.status(200).json({
+          success: true,
           message: "Login successful",
-          user: userWithoutPassword,
-          session: { id: req.sessionID, userId: req.session.userId, established: true }
+          user: {
+            id: userWithoutPassword.id,
+            email: userWithoutPassword.email,
+            name: userWithoutPassword.name,
+            role: userWithoutPassword.role
+          }
         });
       });
     });

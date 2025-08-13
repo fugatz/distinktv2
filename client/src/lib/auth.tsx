@@ -64,6 +64,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       try {
         const response = await fetch('/api/me', { 
           credentials: 'include',
+          cache: 'no-store', // HARDENED: Force fresh auth data
           signal,
           headers: {
             'Accept': 'application/json',
@@ -125,30 +126,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     onSuccess: (data) => {
       console.log("Login successful, response data:", data);
       
-      // Server returns { message, user, session } - extract the user
-      const user = data.user;
-      
-      if (!user) {
-        throw new Error("Login response missing user data");
+      // HARDENED: Check consistent response contract 
+      if (data.success && data.user?.id) {
+        const user = data.user;
+        
+        // Set user data in cache with correct format for /api/me
+        queryClient.setQueryData(["/api/me"], { authenticated: true, user });
+        
+        // Force a refetch after a short delay to ensure session persistence
+        setTimeout(() => {
+          queryClient.invalidateQueries({ queryKey: ["/api/me"] });
+          // Also invalidate profile-related queries to ensure fresh data
+          queryClient.invalidateQueries({ queryKey: ["/api/director/profile/current"] });
+          queryClient.invalidateQueries({ queryKey: ["/api/creator/profile/current"] });
+          queryClient.invalidateQueries({ queryKey: ["/api/photographer/profile"] });
+          queryClient.invalidateQueries({ queryKey: ["/api/editor/profile/current"] });
+        }, 100);
+        
+        toast({
+          title: "Login successful",
+          description: `Welcome back${user?.name ? `, ${user.name}` : ""}!`,
+        });
+      } else {
+        throw new Error(data.message || "Login response missing required data");
       }
-      
-      // Set user data in cache with correct format for /api/me
-      queryClient.setQueryData(["/api/me"], { authenticated: true, user });
-      
-      // Force a refetch after a short delay to ensure session persistence
-      setTimeout(() => {
-        queryClient.invalidateQueries({ queryKey: ["/api/me"] });
-        // Also invalidate profile-related queries to ensure fresh data
-        queryClient.invalidateQueries({ queryKey: ["/api/director/profile/current"] });
-        queryClient.invalidateQueries({ queryKey: ["/api/creator/profile/current"] });
-        queryClient.invalidateQueries({ queryKey: ["/api/photographer/profile"] });
-        queryClient.invalidateQueries({ queryKey: ["/api/editor/profile/current"] });
-      }, 100);
-      
-      toast({
-        title: "Login successful",
-        description: `Welcome back${user?.name ? `, ${user.name}` : ""}!`,
-      });
     },
     onError: (error) => {
       console.error("Login error:", error);
