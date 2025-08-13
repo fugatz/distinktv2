@@ -163,9 +163,9 @@ export const API_ROUTES = {
   CREATOR_PROFILE_UPDATE: (id: string | number) => `${API_BASE_URL}/creators/${id}`,
   CREATOR_PROFILE_CURRENT: `${API_BASE_URL}/creator/profile/current`,
   CREATOR_PHOTO: (creatorId: string | number) => 
-    `${API_BASE_URL}/creators/${creatorId}/photo`,
+    `${API_BASE_URL}/creators/${creatorId}/profile-image`,
   CREATOR_PHOTO_UPLOAD: (creatorId: string | number) => 
-    `${API_BASE_URL}/creators/${creatorId}/photo`,
+    `${API_BASE_URL}/creators/${creatorId}/profile-image`,
   CREATOR_PORTFOLIO: (creatorId: string | number) => 
     `${API_BASE_URL}/creators/${creatorId}/portfolio`,
   CREATOR_AGREEMENT_STATUS: (creatorId: string | number) => 

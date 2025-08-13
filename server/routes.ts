@@ -1162,8 +1162,9 @@ export async function registerRoutes(app: Express): Promise<any> {
     next();
   };
 
-  // Director photo upload route (TEMPORARY - redirects to new profile-image endpoint)
+  // Legacy photo upload routes (TEMPORARY - redirects to new profile-image endpoint)
   app.post("/api/directors/:id/photo", authController.requireAuth, validateUploadAuth, profileImageUpload, uploadProfileImage);
+  app.post("/api/creators/:id/photo", authController.requireAuth, validateUploadAuth, profileImageUpload, uploadProfileImage);
   
   // Profile image upload routes for all talent types
   app.post("/api/directors/:id/profile-image", authController.requireAuth, validateUploadAuth, profileImageUpload, uploadProfileImage);
