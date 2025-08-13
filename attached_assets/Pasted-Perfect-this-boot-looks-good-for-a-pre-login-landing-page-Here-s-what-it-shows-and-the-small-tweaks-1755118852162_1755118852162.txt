@@ -1,0 +1,82 @@
+Perfect—this boot looks good for a pre-login landing page. Here’s what it shows and the small tweaks I’d do now:
+
+What the logs say
+	•	/api/me returns 200/304 with { authenticated:false, user:null } → correct for anonymous visitors.
+	•	You still hit /api/auth/me and get 401 → that’s the old Passport “who am I?” endpoint; your SPA shouldn’t call it anymore.
+	•	isAuthenticated: false in your own /api/me debug → expected pre-login.
+	•	304s on /api/me → browser is caching your “session status” response.
+
+Quick wins (copy/paste)
+
+1) Stop hitting /api/auth/me
+
+Either remove that route or alias it to your public session endpoint so it never 401s on the landing page.
+
+// Option A: remove it from route registration
+// Option B: alias to /api/me to avoid stray 401s
+app.get('/api/auth/me', (req, res) => {
+  const id = req.session?.userId ?? null;
+  res.status(200).json({ authenticated: !!id, user: id ? { id } : null });
+});
+
+On the client, make sure the landing page only calls /api/me (or /api/session) with:
+
+fetch('/api/me', { credentials: 'include' });
+
+2) Prevent caching of “who am I?”
+
+The 304s mean the browser is reusing a cached response. Add no-store on /api/me so it always reflects current auth.
+
+app.get('/api/me', (req, res) => {
+  res.set({
+    'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+    Pragma: 'no-cache',
+    Expires: '0',
+    'Surrogate-Control': 'no-store',
+  });
+  const id = req.session?.userId ?? null;
+  res.status(200).json({ authenticated: !!id, user: id ? { id } : null });
+});
+
+(If you have a global cache layer/CDN, also exclude /api/me from caching there.)
+
+3) Ensure cookies are solid on Replit
+
+You’re already on the HTTPS Replit host—great. Keep:
+
+app.set('trust proxy', 1);
+app.use(session({
+  /* store, secret, etc */
+  saveUninitialized: false,
+  resave: false,
+  cookie: { httpOnly: true, sameSite: 'lax', secure: true }
+}));
+
+4) (After you wire login) set the user id into session
+
+When you complete a successful login, write the user id and save:
+
+req.session.regenerate(err => {
+  if (err) return next(err);
+  req.session.userId = user.id;
+  req.session.save(err2 => {
+    if (err2) return next(err2);
+    res.json({ ok: true, user: { id: user.id } });
+  });
+});
+
+Then /api/me will flip to { authenticated:true, user:{ id } } on refresh.
+
+5) Optional cleanup: route duplicates
+
+Not breaking anything, but trim the duplicates to avoid accidental double-handlers.
+
+⸻
+
+TL;DR
+	•	✅ Landing page behavior now correct.
+	•	🚫 Remove/alias /api/auth/me so it stops spamming 401s.
+	•	🧊 Add Cache-Control: no-store to /api/me to avoid 304 caching.
+	•	🧩 When you hook up login, make sure you actually set req.session.userId.
+
+If you want, paste your current login handler and I’ll drop in the exact working version against your stack.

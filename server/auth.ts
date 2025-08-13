@@ -419,43 +419,49 @@ export function setupAuth(app: Express) {
           return next(loginErr);
         }
         console.log("🔑 req.login successful for user:", user.id);
-        // Remove manual session.userId - let Passport handle it via serializeUser
         
-        // SIMPLIFIED: Skip regeneration that may be causing issues on live site
-        req.session.save((saveErr) => {
-          if (saveErr) {
-            console.error("🔑 Error saving session:", saveErr);
-            return next(saveErr);
+        // Ensure user ID is set in session (critical for session persistence)
+        req.session.regenerate((regenerateErr) => {
+          if (regenerateErr) {
+            console.error("🔑 Session regenerate error:", regenerateErr);
+            return next(regenerateErr);
           }
-          console.log("🔑 Session saved successfully, session ID:", req.sessionID);
-          console.log("🔑 Session data:", {
-            userId: req.session.userId,
-            sessionID: req.sessionID,
-            passport: (req.session as any).passport
-          });
-          console.log("🔑 Cookie settings:", {
-            secure: req.session.cookie.secure,
-            httpOnly: req.session.cookie.httpOnly,
-            sameSite: req.session.cookie.sameSite,
-            domain: req.session.cookie.domain,
-            maxAge: req.session.cookie.maxAge,
-            path: req.session.cookie.path
-          });
-          
-          // Enhanced response for live site debugging
-          return res.json({ 
-            message: "Login successful",
-            user: {
-              id: user.id,
-              email: user.email,
-              name: user.name,
-              role: user.role
-            },
-            session: {
-              id: req.sessionID,
-              userId: req.session.userId,
-              established: true
+          req.session.userId = user.id;  // Set user ID for session queries
+          req.session.save((saveErr) => {
+            if (saveErr) {
+              console.error("🔑 Error saving session:", saveErr);
+              return next(saveErr);
             }
+            console.log("🔑 Session saved successfully, session ID:", req.sessionID);
+            console.log("🔑 Session data:", {
+              userId: req.session.userId,
+              sessionID: req.sessionID,
+              passport: (req.session as any).passport
+            });
+            console.log("🔑 Cookie settings:", {
+              secure: req.session.cookie.secure,
+              httpOnly: req.session.cookie.httpOnly,
+              sameSite: req.session.cookie.sameSite,
+              domain: req.session.cookie.domain,
+              maxAge: req.session.cookie.maxAge,
+              path: req.session.cookie.path
+            });
+            
+            // Enhanced response for live site debugging
+            return res.json({ 
+              message: "Login successful",
+              user: {
+                id: user.id,
+                email: user.email,
+                name: user.name,
+                role: user.role
+              },
+              session: {
+                id: req.sessionID,
+                userId: req.session.userId,
+                established: true
+              }
+            });
           });
         });
       });

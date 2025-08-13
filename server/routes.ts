@@ -692,11 +692,44 @@ export async function registerRoutes(app: Express): Promise<any> {
   const forgotPasswordController = await import('./controllers/forgot-password.js');
   app.post("/api/auth/forgot-password", forgotPasswordController.handleForgotPassword);
   app.post("/api/auth/reset-password", forgotPasswordController.handleResetPassword);
-  // Canonical session-based auth endpoint
-  app.get("/api/auth/me", authController.getCurrentUser);
+  // Alias /api/auth/me to /api/me to prevent 401s on landing page  
+  app.get('/api/auth/me', (req, res) => {
+    // Prevent caching to ensure current auth status
+    res.set({
+      'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+      'Pragma': 'no-cache', 
+      'Expires': '0',
+      'Surrogate-Control': 'no-store',
+    });
+
+    // Use Passport's authentication check (same as /api/me)
+    if (!req.isAuthenticated?.() || !req.user) {
+      return res.status(200).json({ authenticated: false, user: null });
+    }
+
+    // User is authenticated via Passport, return user data
+    const user = req.user as any;
+    res.json({ 
+      authenticated: true, 
+      user: { 
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        role: user.role 
+      } 
+    });
+  });
   
   // Public /api/me endpoint using Passport session (Option B - Full Passport)
   app.get("/api/me", (req, res) => {
+    // Prevent caching to ensure current auth status
+    res.set({
+      'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate',
+      'Pragma': 'no-cache',
+      'Expires': '0',
+      'Surrogate-Control': 'no-store',
+    });
+
     console.log('🔍 Session Debug [GET /api/me]: {');
     console.log('  sessionId:', req.sessionID?.substring(0, 20) + '...' || 'undefined...');
     console.log('  hasSession:', !!req.session);
