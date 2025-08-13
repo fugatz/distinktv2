@@ -212,10 +212,10 @@ export default function CreatorPortfolio() {
 
   // Update local state when profile data loads
   React.useEffect(() => {
-    if (creatorProfile?.photoUrl) {
-      setProfilePhotoUrl(creatorProfile.photoUrl);
+    if (user?.profileImageUrl) {
+      setProfilePhotoUrl(user.profileImageUrl);
     }
-  }, [creatorProfile?.photoUrl]);
+  }, [user?.profileImageUrl]);
 
   // Fetch portfolio items
   const { 
@@ -386,6 +386,8 @@ export default function CreatorPortfolio() {
                 currentImageUrl={profilePhotoUrl}
                 onImageUpdated={(newUrl) => {
                   setProfilePhotoUrl(newUrl);
+                  // Also invalidate user query to update sidebar
+                  queryClient.invalidateQueries({ queryKey: ['/api/auth/current'] });
                 }}
               />
             )}
