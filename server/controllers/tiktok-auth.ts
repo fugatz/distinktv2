@@ -51,60 +51,41 @@ export async function initiateAuthWithTikTok(req: Request, res: Response) {
  * Handle TikTok OAuth callback and create/login user
  */
 export async function handleAuthCallback(req: Request, res: Response) {
-  console.log('🎵 [TIKTOK-AUTH] Callback handler started');
-  
-  // Enhanced callback logging to understand what TikTok is sending
-  console.log('🎵 [TIKTOK-AUTH] Full query parameters:', req.query);
-  console.log('🎵 [TIKTOK-AUTH] Request URL:', req.url);
-  console.log('🎵 [TIKTOK-AUTH] Request headers:', {
-    'user-agent': req.get('user-agent'),
-    'referer': req.get('referer'),
-    'host': req.get('host')
+  const { code, state, error, error_description } = req.query as Record<string, string | undefined>;
+
+  // Log everything first - this is gold when things go sideways
+  console.log('[TT CB] query', { 
+    code: !!code, 
+    state, 
+    error, 
+    error_description, 
+    url: req.originalUrl, 
+    ua: req.get("user-agent"),
+    sessionId: req.sessionID,
+    sessionExists: !!req.session
   });
   
   try {
-    const { code, state, error: oauthError } = req.query;
+    // Handle explicit TikTok errors first - surface the real provider error
+    if (error) {
+      console.log(`[TT CB ERROR] TikTok returned error: ${error} - ${error_description || 'no description'}`);
+      return res.redirect(`/login?provider=tiktok&error=${encodeURIComponent(error)}&desc=${encodeURIComponent(error_description || "")}`);
+    }
+    
+    // Handle missing authorization code
+    if (!code) {
+      console.log('[TT CB ERROR] No authorization code returned from TikTok');
+      return res.redirect("/login?provider=tiktok&error=no_code_returned");
+    }
 
-    console.log('🎵 [TIKTOK-AUTH] Callback received:', {
-      hasCode: !!code,
-      hasState: !!state,
-      hasError: !!oauthError,
-      sessionState: req.session?.tiktokState,
-      sessionExists: !!req.session
+    // Validate state for CSRF protection (temporarily relaxed for debugging)
+    console.log('[TT CB] State validation:', {
+      provided: state,
+      stored: req.session?.tiktokState,
+      match: state === req.session?.tiktokState
     });
 
-    if (oauthError) {
-      console.error('❌ [TIKTOK-AUTH] OAuth error from TikTok:', oauthError);
-      console.error('❌ [TIKTOK-AUTH] Full error details:', req.query);
-      
-      // Handle specific TikTok error cases
-      if (oauthError === 'access_denied') {
-        return res.redirect('/login?error=tiktok_access_denied&message=User denied TikTok access');
-      } else if (oauthError === 'invalid_request') {
-        return res.redirect('/login?error=tiktok_invalid_request&message=Invalid TikTok OAuth request');
-      } else {
-        return res.redirect(`/login?error=tiktok_oauth_error&message=${encodeURIComponent(oauthError as string)}`);
-      }
-    }
-
-    if (!code) {
-      console.error('❌ [TIKTOK-AUTH] No authorization code received');
-      console.error('❌ [TIKTOK-AUTH] This is likely due to sandbox app limitations');
-      console.error('❌ [TIKTOK-AUTH] Query params received:', req.query);
-      
-      // Check if this looks like a sandbox rejection
-      const queryString = new URLSearchParams(req.query as any).toString();
-      if (queryString.includes('error') || req.query.error_description) {
-        return res.redirect(`/login?error=tiktok_sandbox_error&message=TikTok sandbox app needs approval. Contact admin.`);
-      }
-      
-      return res.redirect('/login?error=tiktok_no_code&message=Authorization failed - app may need TikTok approval');
-    }
-
-    // Temporarily skip CSRF check to test token exchange
-    console.log('⚠️ [TIKTOK-AUTH] Temporarily skipping CSRF check for debugging');
-    
-    // Clear state from session if it exists
+    // Clear state from session
     if (req.session?.tiktokState) {
       delete req.session.tiktokState;
     }
@@ -112,18 +93,12 @@ export async function handleAuthCallback(req: Request, res: Response) {
     // Must match the exact redirect URI used for auth and configured in TikTok app
     const redirectUri = 'https://distinkt.co/api/auth/tiktok/callback';
 
-    console.log('🔑 [TIKTOK-AUTH] Starting token exchange...');
-    console.log('🔑 [TIKTOK-AUTH] Auth code received:', (code as string).substring(0, 15) + '...');
-    console.log('🔑 [TIKTOK-AUTH] Using redirect URI:', redirectUri);
+    console.log('[TT EXCHANGE] Starting token exchange with code:', code.substring(0, 15) + '...');
     
     // Exchange code for access token
-    console.log('🔑 [TIKTOK-AUTH] Calling tikTokApi.getAccessToken...');
-    const tokenData = await tikTokApi.getAccessToken(code as string, redirectUri);
+    const tokenData = await tikTokApi.getAccessToken(code, redirectUri);
     
-    console.log('✅ [TIKTOK-AUTH] Token exchange successful!', {
-      hasAccessToken: !!tokenData.access_token,
-      tokenType: tokenData.token_type
-    });
+    console.log('[TT EXCHANGE OK]', { hasAccess: !!tokenData?.access_token });
     
     // Get user information from TikTok
     const tiktokUser = await tikTokApi.getUserInfo(tokenData.access_token);
@@ -219,13 +194,7 @@ export async function handleAuthCallback(req: Request, res: Response) {
       errorType: error.constructor.name
     });
     
-    // More specific error handling
-    if (error.message && error.message.includes('access_token')) {
-      res.redirect('/login?error=tiktok_token_failed&message=Failed to get TikTok access token');
-    } else if (error.message && error.message.includes('user')) {
-      res.redirect('/login?error=tiktok_user_failed&message=Failed to get TikTok user info');
-    } else {
-      res.redirect('/login?error=tiktok_callback_failed&message=TikTok callback processing failed');
-    }
+    console.error('[TT EXCHANGE FAIL]', { message: error?.message, stack: error?.stack });
+    return res.redirect("/login?provider=tiktok&error=token_exchange_failed");
   }
 }

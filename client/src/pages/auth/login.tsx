@@ -35,6 +35,8 @@ export default function Login() {
   const searchParams = new URLSearchParams(typeof window !== 'undefined' ? window.location.search : '');
   const error = searchParams.get('error');
   const email = searchParams.get('email');
+  const provider = searchParams.get('provider');
+  const errorDesc = searchParams.get('desc');
   
   // Form initialization
   const form = useForm<LoginFormValues>({
@@ -54,21 +56,37 @@ export default function Login() {
         variant: "destructive",
         duration: 6000,
       });
-    } else if (error === 'tiktok_sandbox_error') {
+    } else if (provider === 'tiktok' && error) {
+      // Handle specific TikTok errors with better messaging
+      let title = "TikTok Login Error";
+      let description = "TikTok login failed";
+      
+      switch (error) {
+        case 'access_denied':
+          title = "TikTok Access Denied";
+          description = "You declined TikTok access. Please try again or use email login.";
+          break;
+        case 'no_code_returned':
+          title = "TikTok Authorization Failed";
+          description = "TikTok didn't provide authorization. This may be due to sandbox app limitations.";
+          break;
+        case 'token_exchange_failed':
+          title = "TikTok Token Exchange Failed";
+          description = "Failed to exchange TikTok authorization code for access token.";
+          break;
+        default:
+          // Use the error description from TikTok if available
+          description = errorDesc || `TikTok error: ${error}`;
+      }
+      
       toast({
-        title: "TikTok Login Temporarily Unavailable",
-        description: "TikTok login is currently in development mode and requires approval. Please use email login or contact support.",
+        title,
+        description,
         variant: "destructive",
         duration: 8000,
       });
-    } else if (error === 'tiktok_access_denied') {
-      toast({
-        title: "TikTok Access Denied",
-        description: "You declined TikTok access. Please try again or use email login.",
-        variant: "destructive",
-        duration: 6000,
-      });
     } else if (error?.startsWith('tiktok_')) {
+      // Legacy TikTok error handling for backward compatibility
       const message = searchParams.get('message') || 'TikTok login failed';
       toast({
         title: "TikTok Login Error",
