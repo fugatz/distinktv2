@@ -1,4 +1,5 @@
 import axios, { AxiosResponse } from 'axios';
+import { sniffResponse, logWithCorrId, generateCorrId } from '../utils/oauth-errors.js';
 
 export interface TikTokTokenResponse {
   access_token: string;
@@ -122,6 +123,18 @@ class TikTokApiService {
         }
       );
 
+      // Log wire-level facts for debugging
+      const corrId = generateCorrId();
+      const responseText = JSON.stringify(response.data);
+      sniffResponse(response.status, response.headers, responseText, corrId);
+      
+      logWithCorrId('TT_TOKEN_SUCCESS', corrId, {
+        status: response.status,
+        hasData: !!response.data?.data,
+        dataKeys: Object.keys(response.data || {}),
+        tokenPresent: !!response.data?.data?.access_token
+      });
+
       if (response.data?.data) {
         console.log('✅ [TIKTOK] Successfully obtained access token');
         return response.data.data;
@@ -131,6 +144,16 @@ class TikTokApiService {
     } catch (error) {
       console.error('❌ [TIKTOK] Token exchange failed:', error);
       if (axios.isAxiosError(error)) {
+        // Log wire-level facts for error responses
+        const corrId = generateCorrId();
+        const responseText = error.response?.data ? 
+          (typeof error.response.data === 'string' ? error.response.data : JSON.stringify(error.response.data)) : 
+          '';
+        
+        if (error.response) {
+          sniffResponse(error.response.status, error.response.headers, responseText, corrId);
+        }
+        
         // Log detailed error information for debugging
         console.error('❌ [TIKTOK] HTTP Status:', error.response?.status);
         console.error('❌ [TIKTOK] Response data:', JSON.stringify(error.response?.data, null, 2));

@@ -20,14 +20,35 @@ export type OAuthError = {
 export function normalizeTikTokError(respOrErr: any, corrId?: string): OAuthError {
   // Prefer explicit fields if TikTok provides them; otherwise infer
   const status = respOrErr?.response?.status ?? respOrErr?.status ?? 0;
-  const data = respOrErr?.response?.data ?? respOrErr?.data ?? {};
+  const rawData = respOrErr?.response?.data ?? respOrErr?.data ?? {};
   
-  // TikTok can have different error field structures:
-  // - Direct error field
-  // - Nested in error object
-  // - As error_code or err_code
-  const code = data?.error ?? data?.error?.code ?? data?.code ?? data?.err_code ?? data?.error_code;
-  const message = data?.error?.message ?? data?.message ?? data?.error_description;
+  // TikTok has multiple error schemas - normalize all variants:
+  // 1. Login Kit/OAuth: { error, error_description, log_id }
+  // 2. API v2 general: { code, message, log_id }
+  // 3. Wrapped variants: { data: { error: {...} } }
+  // 4. SDK variants: { error: { code, message } }
+  
+  const data = rawData?.data ?? rawData; // Handle wrapped responses
+  
+  // Extract error code from all known patterns
+  const code = 
+    data?.error ??                    // OAuth direct: { error: "invalid_grant" }
+    data?.error?.code ??              // Nested: { error: { code: "..." } }
+    data?.code ??                     // API v2: { code: "..." }
+    data?.err_code ??                 // Alternative: { err_code: "..." }
+    data?.error_code ??               // Alternative: { error_code: "..." }
+    respOrErr?.error;                 // Top-level from query params
+  
+  // Extract message from all known patterns  
+  const message = 
+    data?.error_description ??        // OAuth: { error_description: "..." }
+    data?.message ??                  // API v2: { message: "..." }
+    data?.error?.message ??           // Nested: { error: { message: "..." } }
+    data?.error_message ??            // Alternative: { error_message: "..." }
+    respOrErr?.error_description;     // Top-level from query params
+  
+  // Extract log_id for TikTok support tracing
+  const logId = data?.log_id ?? data?.logId ?? data?.request_id;
 
   if (status === 429) return {
     provider: "tiktok", kind: "rate_limited", http: { status }, corrId,
@@ -59,6 +80,25 @@ export function normalizeTikTokError(respOrErr: any, corrId?: string): OAuthErro
     provider: "tiktok", kind: "config_mismatch", http: { status }, corrId,
     cause: "Redirect URI mismatch",
     hint: "Redirect URI must exactly match TikTok app configuration."
+  };
+
+  // Additional TikTok-specific error patterns
+  if (code === "unsupported_response_type" || code === "invalid_scope") return {
+    provider: "tiktok", kind: "config_mismatch", http: { status }, corrId,
+    cause: "Invalid OAuth configuration",
+    hint: "Check response_type and scope parameters in auth request."
+  };
+
+  if (String(message).includes("Invalid authorization code") || code === "code_expired") return {
+    provider: "tiktok", kind: "token_exchange_fail", http: { status }, corrId,
+    cause: "Authorization code expired or invalid",
+    hint: "Code may have been used already or expired. Try fresh login."
+  };
+
+  if (String(message).includes("application not approved") || String(message).includes("sandbox")) return {
+    provider: "tiktok", kind: "sandbox_block", http: { status }, corrId,
+    cause: "App not approved for production",
+    hint: "TikTok app is in sandbox mode. Contact TikTok for approval."
   };
 
   // Classic config issues
@@ -107,17 +147,36 @@ export function normalizeTikTokError(respOrErr: any, corrId?: string): OAuthErro
     status,
     code,
     message,
+    logId,
     data: safeSample(data, 1000),
+    rawData: safeSample(rawData, 500),
     fullResponse: safeSample(respOrErr, 1000),
-    errorType: respOrErr?.constructor?.name
+    errorType: respOrErr?.constructor?.name,
+    axiosError: respOrErr?.isAxiosError || false
   });
 
   return {
     provider: "tiktok", kind: "unknown", http: { status }, corrId,
     cause: "Unrecognized TikTok response",
-    hint: `Status: ${status}, Code: ${code || 'none'}, Message: ${message || 'none'}. Check server logs for full details.`,
+    hint: `Status: ${status}, Code: ${code || 'none'}, Message: ${message || 'none'}${logId ? `, LogID: ${logId}` : ''}. Check server logs for full details.`,
     rawCode: code?.toString()
   };
+}
+
+// Wire-level response analysis for debugging
+export function sniffResponse(status: number, headers: any, bodyText: string, corrId?: string) {
+  const ct = headers?.['content-type'] || '';
+  const analysis = {
+    status,
+    contentType: ct,
+    contentLength: bodyText.length,
+    looksHtml: /^\s*</.test(bodyText) || ct.includes("text/html"),
+    looksJson: ct.includes("application/json"),
+    snippet: safeSample(bodyText, 300),
+  };
+  
+  logWithCorrId('TT_WIRE_FACTS', corrId || generateCorrId(), analysis);
+  return analysis;
 }
 
 // Safe data sampling that redacts sensitive information
