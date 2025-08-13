@@ -1,0 +1,133 @@
+// oauth-errors.ts
+export type OAuthError = {
+  provider: "tiktok" | "google" | "apple";
+  kind:
+    | "sandbox_block"
+    | "config_mismatch"      // redirect/client_key/client_secret/PKCE
+    | "token_exchange_fail"
+    | "state_pkce_invalid"
+    | "network_retryable"
+    | "rate_limited"
+    | "access_denied"
+    | "unknown";
+  cause: string;             // short, dev-facing
+  hint?: string;             // concrete next step
+  http?: { status: number };
+  rawCode?: string;          // Provider error or subcode (redacted safe)
+  corrId?: string;           // correlation ID for tracing
+};
+
+export function normalizeTikTokError(respOrErr: any, corrId?: string): OAuthError {
+  // Prefer explicit fields if TikTok provides them; otherwise infer
+  const status = respOrErr?.response?.status ?? respOrErr?.status ?? 0;
+  const data = respOrErr?.response?.data ?? respOrErr?.data ?? {};
+  const code = data?.error ?? data?.code ?? data?.err_code;
+
+  if (status === 429) return {
+    provider: "tiktok", kind: "rate_limited", http: { status }, corrId,
+    cause: "Rate limited by TikTok",
+    hint: "Back off and retry with exponential delay."
+  };
+
+  // Sandbox-ish signals you might see—tune to real payloads you capture
+  if (String(code).includes("sandbox") || data?.message?.includes("sandbox")) return {
+    provider: "tiktok", kind: "sandbox_block", http: { status }, corrId,
+    cause: "Sandbox restriction",
+    hint: "Use sandbox-approved account or switch to live app."
+  };
+
+  // Classic config issues
+  if (code === "invalid_client" || code === "unauthorized_client") return {
+    provider: "tiktok", kind: "config_mismatch", http: { status }, corrId,
+    cause: "Client key/secret or redirect mismatch",
+    hint: "Ensure redirect_uri exactly matches console and PKCE/confidential mode."
+  };
+
+  if (code === "invalid_grant" || code === "invalid_request") return {
+    provider: "tiktok", kind: "token_exchange_fail", http: { status }, corrId,
+    cause: "Auth code expired/used or missing code_verifier",
+    hint: "Use fresh code; include code_verifier; check time skew."
+  };
+
+  // Network timeouts/5xx should be retryable
+  if (status >= 500 || respOrErr?.code === "ECONNRESET" || respOrErr?.code === "ETIMEDOUT") return {
+    provider: "tiktok", kind: "network_retryable", http: { status }, corrId,
+    cause: "Network/5xx during exchange",
+    hint: "Retry with jitter (max 3)."
+  };
+
+  // User explicitly denied access
+  if (code === "access_denied" || respOrErr?.error === "access_denied") return {
+    provider: "tiktok", kind: "access_denied", http: { status }, corrId,
+    cause: "User denied authorization",
+    hint: "User cancelled TikTok login flow."
+  };
+
+  // Handle no_code scenario
+  if (respOrErr?.error === "no_code") return {
+    provider: "tiktok", kind: "token_exchange_fail", http: { status }, corrId,
+    cause: "No authorization code provided",
+    hint: "TikTok authorization may have failed or been cancelled."
+  };
+
+  // Handle invalid_state scenario
+  if (respOrErr?.error === "invalid_state") return {
+    provider: "tiktok", kind: "state_pkce_invalid", http: { status }, corrId,
+    cause: "State parameter validation failed",
+    hint: "CSRF protection triggered. Please try logging in again."
+  };
+
+  return {
+    provider: "tiktok", kind: "unknown", http: { status }, corrId,
+    cause: "Unrecognized TikTok response",
+    rawCode: code?.toString()
+  };
+}
+
+// Safe data sampling that redacts sensitive information
+export function safeSample(data: any, maxLength = 500): any {
+  if (!data) return data;
+  
+  let sanitized = JSON.parse(JSON.stringify(data)); // deep clone
+  
+  // Redact sensitive fields
+  const sensitiveFields = ['client_secret', 'access_token', 'refresh_token', 'password', 'email'];
+  
+  function redactObject(obj: any): any {
+    if (typeof obj !== 'object' || obj === null) return obj;
+    
+    for (const key in obj) {
+      if (sensitiveFields.some(field => key.toLowerCase().includes(field))) {
+        obj[key] = '[REDACTED]';
+      } else if (typeof obj[key] === 'object') {
+        obj[key] = redactObject(obj[key]);
+      }
+    }
+    return obj;
+  }
+  
+  sanitized = redactObject(sanitized);
+  
+  // Truncate if too long
+  const stringified = JSON.stringify(sanitized);
+  if (stringified.length > maxLength) {
+    return JSON.parse(stringified.substring(0, maxLength) + '...');
+  }
+  
+  return sanitized;
+}
+
+// Generate correlation ID
+export function generateCorrId(): string {
+  return `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+}
+
+// Structured logging with correlation ID
+export function logWithCorrId(at: string, corrId: string, data: any = {}) {
+  console.log(JSON.stringify({
+    at,
+    corrId,
+    timestamp: new Date().toISOString(),
+    ...data
+  }));
+}

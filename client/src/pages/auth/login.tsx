@@ -82,6 +82,22 @@ export default function Login() {
           title = "TikTok Configuration Error";
           description = errorDesc || "TikTok API credentials may be invalid. Please contact support.";
           break;
+        case 'config_mismatch':
+          title = "TikTok Configuration Mismatch";
+          description = errorDesc || "TikTok app configuration mismatch. Please contact support.";
+          break;
+        case 'state_pkce_invalid':
+          title = "TikTok Security Check Failed";
+          description = errorDesc || "Security validation failed. Please try logging in again.";
+          break;
+        case 'network_retryable':
+          title = "TikTok Connection Issue";
+          description = errorDesc || "Network error occurred. Please try again in a moment.";
+          break;
+        case 'rate_limited':
+          title = "TikTok Rate Limited";
+          description = errorDesc || "Too many requests. Please wait a moment and try again.";
+          break;
         default:
           // Use the error description from TikTok if available
           description = errorDesc || `TikTok error: ${error}`;

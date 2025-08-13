@@ -1,0 +1,62 @@
+// tiktokErrors.ts
+export type OAuthError = {
+  provider: "tiktok";
+  kind:
+    | "sandbox_block"
+    | "config_mismatch"      // redirect/client_key/client_secret/PKCE
+    | "token_exchange_fail"
+    | "state_pkce_invalid"
+    | "network_retryable"
+    | "rate_limited"
+    | "unknown";
+  cause: string;             // short, dev-facing
+  hint?: string;             // concrete next step
+  http?: { status: number };
+  rawCode?: string;          // TikTok error or subcode (redacted safe)
+};
+
+export function normalizeTikTokError(respOrErr: any): OAuthError {
+  // Prefer explicit fields if TikTok provides them; otherwise infer
+  const status = respOrErr?.response?.status ?? respOrErr?.status ?? 0;
+  const data = respOrErr?.response?.data ?? respOrErr?.data ?? {};
+  const code = data?.error ?? data?.code ?? data?.err_code;
+
+  if (status === 429) return {
+    provider: "tiktok", kind: "rate_limited", http: { status },
+    cause: "Rate limited by TikTok",
+    hint: "Back off and retry with exponential delay."
+  };
+
+  // Sandbox-ish signals you might see—tune to real payloads you capture
+  if (String(code).includes("sandbox")) return {
+    provider: "tiktok", kind: "sandbox_block", http: { status },
+    cause: "Sandbox restriction",
+    hint: "Use sandbox-approved account or switch to live app."
+  };
+
+  // Classic config issues
+  if (code === "invalid_client" || code === "unauthorized_client") return {
+    provider: "tiktok", kind: "config_mismatch", http: { status },
+    cause: "Client key/secret or redirect mismatch",
+    hint: "Ensure redirect_uri exactly matches console and PKCE/confidential mode."
+  };
+
+  if (code === "invalid_grant" || code === "invalid_request") return {
+    provider: "tiktok", kind: "token_exchange_fail", http: { status },
+    cause: "Auth code expired/used or missing code_verifier",
+    hint: "Use fresh code; include code_verifier; check time skew."
+  };
+
+  // Network timeouts/5xx should be retryable
+  if (status >= 500 || respOrErr?.code === "ECONNRESET" || respOrErr?.code === "ETIMEDOUT") return {
+    provider: "tiktok", kind: "network_retryable", http: { status },
+    cause: "Network/5xx during exchange",
+    hint: "Retry with jitter (max 3)."
+  };
+
+  return {
+    provider: "tiktok", kind: "unknown", http: { status },
+    cause: "Unrecognized TikTok response",
+    rawCode: code?.toString()
+  };
+}
