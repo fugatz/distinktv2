@@ -79,15 +79,27 @@ export async function registerRoutes(app: Express): Promise<any> {
   // DB pool diagnostics endpoint
   app.get('/api/diagnostics/db-pool', async (req, res) => {
     try {
-      const pool = storage.pool;
-      res.json({
-        totalCount: pool.totalCount,
-        idleCount: pool.idleCount,
-        waitingCount: pool.waitingCount,
+      // Import storage dynamically to avoid circular dependency
+      const { storage } = await import('./storage.js');
+      const pool = (storage as any).pool || (storage as any).db;
+      
+      if (!pool) {
+        return res.status(500).json({
+          error: 'No database pool found',
+          timestamp: new Date().toISOString()
+        });
+      }
+
+      const stats = {
+        totalCount: pool.totalCount || 'unknown',
+        idleCount: pool.idleCount || 'unknown', 
+        waitingCount: pool.waitingCount || 0,
         timestamp: new Date().toISOString(),
-        maxConnections: pool.options.max || 20,
-        status: 'healthy'
-      });
+        maxConnections: pool.options?.max || 'unknown',
+        status: 'connected'
+      };
+
+      res.json(stats);
     } catch (error) {
       res.status(500).json({
         error: 'Failed to get pool stats',
@@ -683,9 +695,36 @@ export async function registerRoutes(app: Express): Promise<any> {
   // Canonical session-based auth endpoint
   app.get("/api/auth/me", authController.getCurrentUser);
   
-  // Compatibility shim: redirect /api/me to canonical /api/auth/me
-  app.get("/api/me", (req, res) => {
-    res.redirect(307, '/api/auth/me');
+  // Unified /api/me endpoint - no more redirects
+  app.get("/api/me", async (req, res) => {
+    console.log('🔍 Session Debug [GET /api/me]: {');
+    console.log('  sessionId:', req.sessionID?.substring(0, 20) + '...' || 'undefined...');
+    console.log('  hasSession:', !!req.session);
+    console.log('  sessionUserId:', req.session?.userId);
+    console.log('  passportUser:', req.user);
+    console.log('  cookies:', req.headers.cookie || 'none');
+    console.log('  userAgent:', req.get('User-Agent')?.split(' ')[0] || 'Unknown');
+    console.log('  host:', req.get('Host'));
+    console.log('  origin:', req.get('Origin'));
+    console.log('  referer:', req.get('Referer'));
+    console.log('}');
+    
+    // Direct user response - no redirect loops
+    if (!req.session?.userId) {
+      return res.status(401).json({ user: null });
+    }
+
+    try {
+      // User is authenticated, return user data
+      const user = await storage.getUserById(req.session.userId);
+      if (!user) {
+        return res.status(401).json({ user: null });
+      }
+      res.json({ user });
+    } catch (error) {
+      console.error('Error fetching user:', error);
+      res.status(500).json({ error: 'Failed to fetch user data' });
+    }
   });
 
   // Route duplicate detection (belt-and-suspenders approach)

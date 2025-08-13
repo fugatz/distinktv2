@@ -1,0 +1,12 @@
+HTTP/1.1 200 OK
+X-Powered-By: Express
+Vary: Origin
+Access-Control-Allow-Credentials: true
+Access-Control-Expose-Headers: Set-Cookie
+Content-Type: application/json; charset=utf-8
+Content-Length: 254
+ETag: W/"fe-n6IM9jfJYf+b3FIefbdtNUk5nsA"
+Date: Wed, 13 Aug 2025 20:23:42 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+

@@ -112,19 +112,32 @@ export function setupAuth(app: Express) {
     console.log("⚠️ Using memory session store - sessions won't persist across restarts");
   }
   
+  const isProd = process.env.NODE_ENV === "production";
+  const host = process.env.APP_HOST; // e.g. "distinkt.co" in prod, "xxx.replit.dev" in dev
+
   const sessionSettings: session.SessionOptions = {
+    name: "sid",
     secret: process.env.SESSION_SECRET || randomBytes(32).toString('hex'),
-    resave: false, // Don't save session if unmodified (recommended with PostgreSQL store)
-    saveUninitialized: false, // Don't create session until something stored (security best practice)
+    resave: false,
+    saveUninitialized: false,
     store: sessionStore,
-    cookie: {
-      maxAge: 1000 * 60 * 60 * 24, // 24 hours
-      secure: process.env.NODE_ENV === 'production', // Only require HTTPS in production
-      httpOnly: true, // Important for security - prevent XSS attacks
-      sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax', // Production cross-origin vs dev same-origin
-      domain: undefined, // Let browser handle domain automatically
-      path: '/' // Explicitly set path for all routes
-    },
+    cookie: isProd
+      ? {                                   // PROD (https://distinkt.co)
+          httpOnly: true,
+          secure: true,                      // MUST be true in prod
+          sameSite: "none",                  // for OAuth/cross-site flows
+          domain: ".distinkt.co",            // only in prod
+          path: "/",
+          maxAge: 24 * 60 * 60 * 1000
+        }
+      : {                                   // DEV (https://<something>.replit.dev)
+          httpOnly: true,
+          secure: true,                      // Replit dev usually serves HTTPS → keep true
+          sameSite: "lax",                   // you're staying on the same host in dev
+          // NO domain here (host-only cookie for *.replit.dev)
+          path: "/",
+          maxAge: 24 * 60 * 60 * 1000
+        },
     rolling: true // Extend session on each request
   };
 

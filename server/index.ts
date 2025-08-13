@@ -77,19 +77,33 @@ function serveStatic(app: express.Express) {
 }
 
 // ====================
-// 1. CORE MIDDLEWARE
+// 1. CORE MIDDLEWARE  
 // ====================
 
-// CORS configuration for authentication cookies
+const isProd = process.env.NODE_ENV === "production";
+const host = process.env.APP_HOST; // e.g. "distinkt.co" in prod, "xxx.replit.dev" in dev
+
+// Enable trust proxy for all environments (required for secure cookies behind proxies)
+app.set("trust proxy", 1);
+
+// CORS configuration - environment-specific origins with credentials
 app.use(
   cors({
-    origin:
-      process.env.NODE_ENV === "production"
-        ? ["https://distinkt.co", "https://www.distinkt.co"]
-        : true, // Allow all origins in development
-    credentials: true, // Allow cookies to be sent with requests
+    origin: isProd
+      ? ["https://distinkt.co", "https://www.distinkt.co"]
+      : [
+          "http://localhost:3000",
+          "http://localhost:5000", 
+          "http://127.0.0.1:5000",
+          /https:\/\/.*\.replit\.dev$/,
+          /https:\/\/.*\.replit\.app$/,
+          /https:\/\/.*\.picard\.replit\.dev$/,
+          /https:\/\/.*\.saintpablo\.replit\.dev$/,
+        ],
+    credentials: true,
     methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"],
     allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With"],
+    exposedHeaders: ["Set-Cookie"],
   }),
 );
 

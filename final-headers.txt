@@ -1,0 +1,12 @@
+HTTP/1.1 307 Temporary Redirect
+X-Powered-By: Express
+Vary: Origin, Accept
+Access-Control-Allow-Credentials: true
+Access-Control-Expose-Headers: Set-Cookie
+Location: /api/auth/me
+Content-Type: text/plain; charset=utf-8
+Content-Length: 47
+Date: Wed, 13 Aug 2025 20:24:55 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
