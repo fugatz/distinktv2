@@ -215,8 +215,17 @@ export async function handleAuthCallback(req: Request, res: Response) {
       message: error.message,
       stack: error.stack,
       url: req.url,
-      query: req.query
+      query: req.query,
+      errorType: error.constructor.name
     });
-    res.redirect('/login?error=tiktok_callback_failed');
+    
+    // More specific error handling
+    if (error.message && error.message.includes('access_token')) {
+      res.redirect('/login?error=tiktok_token_failed&message=Failed to get TikTok access token');
+    } else if (error.message && error.message.includes('user')) {
+      res.redirect('/login?error=tiktok_user_failed&message=Failed to get TikTok user info');
+    } else {
+      res.redirect('/login?error=tiktok_callback_failed&message=TikTok callback processing failed');
+    }
   }
 }

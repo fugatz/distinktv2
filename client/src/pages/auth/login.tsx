@@ -217,7 +217,7 @@ export default function Login() {
                 <Button
                   variant="outline"
                   type="button"
-                  onClick={() => window.location.href = "/auth/tiktok"}
+                  onClick={() => window.location.href = "/api/auth/tiktok"}
                   className="flex items-center justify-center gap-2 bg-black text-white hover:bg-gray-800"
                 >
                   <svg viewBox="0 0 24 24" className="h-5 w-5 text-white" fill="currentColor">
