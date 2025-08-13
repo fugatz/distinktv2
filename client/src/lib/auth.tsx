@@ -60,7 +60,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     refetch: refetchUser
   } = useQuery<{ user: NormalizedUser | null }, Error>({
     queryKey: ["/api/auth/me"],
-    queryFn: getQueryFn({ on401: "returnNull" }),
+    queryFn: async () => {
+      try {
+        const response = await fetch('/api/auth/me', { 
+          credentials: 'include',
+          headers: {
+            'Accept': 'application/json',
+          }
+        });
+        
+        if (response.status === 401) {
+          // Not authenticated, return null user without error
+          return { user: null };
+        }
+        
+        if (!response.ok) {
+          throw new Error('Failed to fetch user data');
+        }
+        
+        const result = await response.json();
+        return result;
+      } catch (error) {
+        console.error('Auth fetch error:', error);
+        // Return null user on any error to prevent showing error toast
+        return { user: null };
+      }
+    },
     retry: false,
     staleTime: 0, // Always fetch fresh data
     refetchOnWindowFocus: false,
@@ -94,8 +119,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     onSuccess: (data) => {
       console.log("Login successful, response data:", data);
       
-      // The server returns { message, user, session } format
-      const user = data.user || data;
+      // The server returns the user object directly
+      const user = data;
       
       // Set user data directly in cache
       queryClient.setQueryData(["/api/auth/me"], { user });
