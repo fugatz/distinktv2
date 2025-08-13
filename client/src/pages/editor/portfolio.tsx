@@ -93,10 +93,10 @@ const EditorPortfolio: React.FC = () => {
 
   // Update local state when profile data loads
   React.useEffect(() => {
-    if (editorProfile?.photoUrl) {
-      setProfilePhotoUrl(editorProfile.photoUrl);
+    if (user?.profileImageUrl) {
+      setProfilePhotoUrl(user.profileImageUrl);
     }
-  }, [editorProfile?.photoUrl]);
+  }, [user?.profileImageUrl]);
 
   console.log('Editor profile:', editorProfile);
   console.log('Portfolio items:', portfolioItems);
@@ -322,6 +322,8 @@ const EditorPortfolio: React.FC = () => {
                 currentImageUrl={profilePhotoUrl}
                 onImageUpdated={(newUrl) => {
                   setProfilePhotoUrl(newUrl);
+                  // Also invalidate user query to update sidebar
+                  queryClient.invalidateQueries({ queryKey: ['/api/auth/current'] });
                 }}
               />
             )}

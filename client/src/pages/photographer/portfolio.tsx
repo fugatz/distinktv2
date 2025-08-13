@@ -222,10 +222,10 @@ export default function PhotographerPortfolio() {
 
   // Update local state when profile data loads
   React.useEffect(() => {
-    if (photographerProfile?.photoUrl) {
-      setProfilePhotoUrl(photographerProfile.photoUrl);
+    if (user?.profileImageUrl) {
+      setProfilePhotoUrl(user.profileImageUrl);
     }
-  }, [photographerProfile?.photoUrl]);
+  }, [user?.profileImageUrl]);
 
   // Reorder mutation - MOVED TO TOP BEFORE ANY EARLY RETURNS
   const reorderMutation = useMutation({
@@ -534,6 +534,8 @@ export default function PhotographerPortfolio() {
                         const result = await response.json();
                         if (result.photoUrl) {
                           setProfilePhotoUrl(result.photoUrl);
+                          // Also invalidate user query to update sidebar
+                          queryClient.invalidateQueries({ queryKey: ['/api/auth/current'] });
                           toast({
                             title: "Profile image updated",
                             description: "Your profile image has been uploaded.",
