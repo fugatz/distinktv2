@@ -21,11 +21,13 @@ The platform employs a multi-role architecture, standardizing processes and AI m
 
 ### Backend Architecture
 - **Technology Stack**: Node.js/Express with TypeScript.
-- **Authentication**: Production-grade session-based authentication with PostgreSQL persistence, multi-provider OAuth (Google, Apple), bcrypt password security, and role-based access control.
+- **Authentication**: Production-grade session-based authentication with PostgreSQL persistence, multi-provider OAuth (Google, Apple), bcrypt password security, and role-based access control. Features environment-specific cookie configuration (secure: isProd || isReplit) with proper HTTPS handling and trust proxy settings.
+- **Session Management**: Unified session system with non-fatal /api/me endpoint returning 200 for anonymous users, eliminating landing page 401 errors while maintaining protected route security.
 - **File Serving**: Optimized static file serving with proper MIME types and atomic upload transactions, including base64 encoding workaround for persistent file uploads.
-- **Security**: Production-grade security headers, CORS configuration, and CSP policies.
+- **Security**: Production-grade security headers, CORS configuration with credentials support, and CSP policies.
 - **API Design**: RESTful API with structured input/output leveraging GPT-4.1's JSON schema support.
 - **ORM**: Drizzle ORM for type-safe database operations.
+- **Diagnostics**: Comprehensive monitoring endpoints for route tracking, database pool status, and session debugging.
 - **AI Integration**: OpenAI GPT-5 for intelligent matching, brief analysis, and document processing. Uses GPT-5-mini for cost-optimized high-frequency operations with reasoning token capabilities. Includes comprehensive output validation with regex patterns and schema enforcement. Features comprehensive prompt templates with database field substitution for all talent types. Enhanced with robust PDF thumbnail generation using PDF.js legacy build with dynamic imports, canvas rendering, and SVG fallbacks for document visualization.
 - **OneSignal Integration**: Complete availability check automation with email sequences, webhook tracking, admin management endpoints, cron job processing, and professional response forms.
 
