@@ -72,7 +72,15 @@ export default function Login() {
           break;
         case 'token_exchange_failed':
           title = "TikTok Token Exchange Failed";
-          description = "Failed to exchange TikTok authorization code for access token.";
+          description = errorDesc || "Failed to exchange TikTok authorization code for access token.";
+          break;
+        case 'sandbox_limitation':
+          title = "TikTok Sandbox Mode";
+          description = errorDesc || "This TikTok app is in sandbox mode and requires special approval. Please use email login or contact support.";
+          break;
+        case 'credential_error':
+          title = "TikTok Configuration Error";
+          description = errorDesc || "TikTok API credentials may be invalid. Please contact support.";
           break;
         default:
           // Use the error description from TikTok if available

@@ -184,17 +184,35 @@ export async function handleAuthCallback(req: Request, res: Response) {
     console.log(`✅ [TIKTOK-AUTH] User logged in successfully, redirecting to: ${redirectPath}`);
     
     res.redirect(redirectPath);
-  } catch (error) {
+  } catch (error: any) {
     console.error('❌ [TIKTOK-AUTH] Callback handling error:', error);
     console.error('❌ [TIKTOK-AUTH] Error details:', {
-      message: error.message,
-      stack: error.stack,
+      message: error?.message,
+      stack: error?.stack,
       url: req.url,
       query: req.query,
-      errorType: error.constructor.name
+      errorType: error?.constructor?.name,
+      axiosStatus: error?.response?.status,
+      axiosData: error?.response?.data
     });
     
+    // Check if this is a sandbox limitation issue
+    if (error?.message?.includes('sandbox') || 
+        error?.response?.data?.error?.message?.includes('sandbox') ||
+        error?.response?.status === 403) {
+      console.log('[TT EXCHANGE] Detected sandbox limitation error');
+      return res.redirect("/login?provider=tiktok&error=sandbox_limitation&desc=" + encodeURIComponent("TikTok app is in sandbox mode. Contact admin for production approval."));
+    }
+    
+    // Check if this is a credential issue
+    if (error?.response?.status === 401 || 
+        error?.message?.includes('client_key') || 
+        error?.message?.includes('client_secret')) {
+      console.log('[TT EXCHANGE] Detected credential error');
+      return res.redirect("/login?provider=tiktok&error=credential_error&desc=" + encodeURIComponent("TikTok API credentials may be invalid."));
+    }
+    
     console.error('[TT EXCHANGE FAIL]', { message: error?.message, stack: error?.stack });
-    return res.redirect("/login?provider=tiktok&error=token_exchange_failed");
+    return res.redirect("/login?provider=tiktok&error=token_exchange_failed&desc=" + encodeURIComponent(error?.message || "Unknown error"));
   }
 }
