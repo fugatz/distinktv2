@@ -20,6 +20,7 @@ import { queryClient } from '@/lib/queryClient';
 import { apiRequest } from '@/lib/queryClient';
 import CreatorLayout from '@/components/creator/layout';
 import AddPortfolioItemModal from '@/components/portfolio/AddPortfolioItemModal';
+import { tiktokDisplayAPI } from '@/utils/tiktok-share-kit';
 import { ProfileImageUpload } from '@/components/profile/ProfileImageUpload';
 import { TikTokIntegration } from '@/components/creator/tiktok-integration';
 import {
@@ -407,13 +408,53 @@ export default function CreatorPortfolio() {
                 </div>
               </div>
               
-              <TikTokIntegration 
-                creatorId={creatorProfile.id}
-                onContentImported={() => {
-                  refetch();
-                  queryClient.invalidateQueries({ queryKey: ['/api/creators/portfolio/stats'] });
-                }}
-              />
+              <div className="space-y-4">
+                <TikTokIntegration 
+                  creatorId={creatorProfile.id}
+                  onContentImported={() => {
+                    refetch();
+                    queryClient.invalidateQueries({ queryKey: ['/api/creators/portfolio/stats'] });
+                  }}
+                />
+                
+                {/* TikTok Display API Button */}
+                <div className="flex items-center gap-4 pt-4 border-t">
+                  <Button
+                    variant="outline"
+                    onClick={async () => {
+                      try {
+                        // Initialize Display API if needed
+                        await tiktokDisplayAPI.initialize();
+                        
+                        // Add TikTok content using Display API
+                        await tiktokDisplayAPI.addTikTokContent(creatorProfile.id);
+                        
+                        toast({
+                          title: 'TikTok Content Added',
+                          description: 'Successfully imported your TikTok videos to portfolio',
+                        });
+                        
+                        // Refresh portfolio data
+                        refetch();
+                        queryClient.invalidateQueries({ queryKey: ['/api/creators/portfolio/stats'] });
+                      } catch (error) {
+                        console.error('TikTok import failed:', error);
+                        toast({
+                          title: 'Import Failed',
+                          description: 'Failed to import TikTok content. Please try again.',
+                          variant: 'destructive',
+                        });
+                      }
+                    }}
+                  >
+                    <Plus className="h-4 w-4 mr-2" />
+                    Add TikTok Content
+                  </Button>
+                  <span className="text-xs text-muted-foreground">
+                    Import your TikTok videos to your portfolio
+                  </span>
+                </div>
+              </div>
             </CardContent>
           </Card>
         )}

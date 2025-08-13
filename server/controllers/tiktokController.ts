@@ -421,6 +421,108 @@ export async function getTikTokConnectionStatus(req: Request, res: Response) {
 }
 
 /**
+ * Get user's TikTok videos using Display API - simple version
+ */
+export async function getUserVideos(req: Request, res: Response) {
+  try {
+    const { creatorId } = req.params;
+    
+    if (!creatorId) {
+      return res.status(400).json({ error: 'Creator ID is required' });
+    }
+
+    // Get creator's TikTok tokens
+    const tokens = await db.select().from(tikTokOAuthTokens)
+      .where(eq(tikTokOAuthTokens.creatorId, parseInt(creatorId)))
+      .limit(1);
+
+    if (tokens.length === 0) {
+      return res.status(404).json({ 
+        error: 'TikTok account not connected',
+        message: 'Please connect your TikTok account first'
+      });
+    }
+
+    const token = tokens[0];
+    
+    // Check if token is still valid
+    if (token.expiresAt && new Date() > token.expiresAt) {
+      return res.status(401).json({ 
+        error: 'TikTok token expired',
+        message: 'Please reconnect your TikTok account'
+      });
+    }
+
+    // Fetch user's videos using Display API
+    const videos = await tikTokApi.getUserVideos(token.accessToken);
+    
+    console.log(`📹 [TIKTOK] Fetched ${videos.length} videos for creator ${creatorId}`);
+    
+    res.json({ 
+      success: true,
+      videos,
+      totalCount: videos.length,
+      creatorId: parseInt(creatorId)
+    });
+  } catch (error) {
+    console.error('❌ [TIKTOK] Error fetching user videos:', error);
+    res.status(500).json({ error: 'Failed to fetch TikTok videos' });
+  }
+}
+
+/**
+ * Get TikTok connection status for a creator - simple version
+ */
+export async function getConnectionStatus(req: Request, res: Response) {
+  try {
+    const { creatorId } = req.params;
+    
+    if (!creatorId) {
+      return res.status(400).json({ error: 'Creator ID is required' });
+    }
+
+    // Check if creator has TikTok tokens
+    const tokens = await db.select().from(tikTokOAuthTokens)
+      .where(eq(tikTokOAuthTokens.creatorId, parseInt(creatorId)))
+      .limit(1);
+
+    if (tokens.length === 0) {
+      return res.json({
+        connected: false,
+        status: 'not_connected',
+        message: 'TikTok account not connected'
+      });
+    }
+
+    const token = tokens[0];
+    
+    // Check token validity
+    const isExpired = token.expiresAt && new Date() > token.expiresAt;
+    
+    if (isExpired) {
+      return res.json({
+        connected: false,
+        status: 'token_expired',
+        message: 'TikTok token has expired, please reconnect',
+        expiredAt: token.expiresAt
+      });
+    }
+
+    res.json({
+      connected: true,
+      status: 'connected',
+      username: token.tikTokUsername || null,
+      connectedAt: token.createdAt,
+      expiresAt: token.expiresAt,
+      scopes: token.scope || []
+    });
+  } catch (error) {
+    console.error('❌ [TIKTOK] Error checking connection status:', error);
+    res.status(500).json({ error: 'Failed to check TikTok connection status' });
+  }
+}
+
+/**
  * Share portfolio item to TikTok (Share Kit functionality)
  */
 export async function sharePortfolioToTikTok(req: Request, res: Response) {

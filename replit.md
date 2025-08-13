@@ -45,7 +45,7 @@ The platform employs a multi-role architecture, standardizing processes and AI m
 - **OneSignal Availability Automation**: Complete workflow automation for talent availability checks including email sequences, webhook tracking, admin management, and professional response forms.
 - **Admin Dashboard**: Complete management interface with bulk operations, analytics, and real-time monitoring.
 - **Tag Extraction System**: Comprehensive AI-powered tag detection and creation system for content.
-- **TikTok Integration**: Complete OAuth authentication system with comprehensive Login Kit functionality including profile data synchronization, user statistics display, and video content portfolio integration. **LIVE IN PRODUCTION** at distinkt.co with working OAuth endpoints (/api/auth/tiktok), callback handling, and domain verification active for TikTok app review process.
+- **TikTok Integration**: Complete TikTok Display API integration with OAuth authentication, content fetching, and portfolio import functionality. System enables creators to connect TikTok accounts and import their videos directly into portfolios using TikTok's Display API endpoints. **LIVE IN PRODUCTION** at distinkt.co with working OAuth endpoints (/api/auth/tiktok), Display API routes (/api/tiktok/videos, /api/tiktok/status), and domain verification active for TikTok app review process.
 
 ## External Dependencies
 - **OpenAI API**: For AI-powered matching, brief analysis, and content processing.
@@ -53,7 +53,7 @@ The platform employs a multi-role architecture, standardizing processes and AI m
 - **OneSignal**: For multi-channel push notifications and email delivery.
 - **Google Workspace Email**: For professional email delivery.
 - **PostgreSQL**: Primary database.
-- **TikTok API**: Complete Login Kit integration with OAuth authentication, user profile/stats fetching, and video content import. Scopes: `user.info.basic`, `user.info.profile`, `user.info.stats`, `video.list`. Share Kit planned for post-approval implementation.
+- **TikTok API**: Complete Display API integration with OAuth authentication, user profile/stats fetching, and video content import. Features TikTok Login Kit for authentication and Display API for content management. Scopes: `user.info.basic`, `user.info.profile`, `user.info.stats`, `video.list`. Backend endpoints support video fetching and connection status checking.
 - **react-phone-number-input**: For international phone number input.
 - **@dnd-kit/core & @dnd-kit/sortable**: For drag-and-drop functionality.
 - **pdf-parse**: For PDF text extraction.
