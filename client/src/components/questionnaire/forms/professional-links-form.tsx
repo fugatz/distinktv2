@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -13,6 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { QuestionnaireUserRole, FormSectionProps } from "@/types/questionnaire";
 import { useToast } from "@/hooks/use-toast";
 import { X } from "lucide-react";
+import { useFormState } from "../form-state-context";
 
 interface Tag {
   id: number;
@@ -37,6 +38,9 @@ type ProfessionalLinksFormData = z.infer<typeof professionalLinksSchema>;
 export default function ProfessionalLinksForm({ role, userId, directorId, editorId, photographerId, creatorId, initialData, onComplete }: FormSectionProps) {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  
+  // Get form state context to persist data between tab switches
+  const { getFormData, updateFormData } = useFormState();
 
   // Fetch award tags from database
   const { data: allTags = [], isLoading: tagsLoading } = useQuery({
@@ -50,19 +54,29 @@ export default function ProfessionalLinksForm({ role, userId, directorId, editor
     "Other"
   ];
 
+  // Get persisted form data and merge with initial data
+  const persistedData = getFormData('professionalLinks');
+  const mergedData = { ...initialData, ...persistedData };
+
   const form = useForm<ProfessionalLinksFormData>({
     resolver: zodResolver(professionalLinksSchema),
     defaultValues: {
-      website: initialData?.website || "",
-      instagram: initialData?.instagram || "",
-      tiktok: initialData?.tiktok || "",
-      youtube: initialData?.youtube || "",
-      linkedin: initialData?.linkedin || "",
-      notableBrands: initialData?.notableBrands || "",
-      awardsRecognition: initialData?.awardsRecognition || "",
-      selectedAwards: initialData?.selectedAwards || [],
+      website: mergedData?.website || "",
+      instagram: mergedData?.instagram || "",
+      tiktok: mergedData?.tiktok || "",
+      youtube: mergedData?.youtube || "",
+      linkedin: mergedData?.linkedin || "",
+      notableBrands: mergedData?.notableBrands || "",
+      awardsRecognition: mergedData?.awardsRecognition || "",
+      selectedAwards: mergedData?.selectedAwards || [],
     },
   });
+
+  // Watch form changes and persist to context
+  const watchedValues = form.watch();
+  useEffect(() => {
+    updateFormData('professionalLinks', watchedValues);
+  }, [watchedValues, updateFormData]);
 
   const selectedAwards = form.watch("selectedAwards") || [];
 
@@ -71,9 +85,15 @@ export default function ProfessionalLinksForm({ role, userId, directorId, editor
     const isSelected = currentAwards.includes(award);
     
     if (isSelected) {
-      form.setValue("selectedAwards", currentAwards.filter(a => a !== award));
+      const newAwards = currentAwards.filter(a => a !== award);
+      form.setValue("selectedAwards", newAwards);
+      // Immediately persist to form context
+      updateFormData('professionalLinks', { ...form.getValues(), selectedAwards: newAwards });
     } else {
-      form.setValue("selectedAwards", [...currentAwards, award]);
+      const newAwards = [...currentAwards, award];
+      form.setValue("selectedAwards", newAwards);
+      // Immediately persist to form context
+      updateFormData('professionalLinks', { ...form.getValues(), selectedAwards: newAwards });
     }
   };
 
