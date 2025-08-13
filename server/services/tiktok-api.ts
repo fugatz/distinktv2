@@ -68,7 +68,8 @@ class TikTokApiService {
     console.log('🎵 [TIKTOK] TikTok API service initialized (SANDBOX MODE)');
     console.log('🔑 [TIKTOK] Client key length:', this.clientKey.length);
     console.log('🔑 [TIKTOK] Client key prefix:', this.clientKey.substring(0, 8) + '...');
-    console.log('⚠️  [TIKTOK] Note: Sandbox apps require special approval from TikTok');
+    console.log('⚠️  [TIKTOK] IMPORTANT: Login Kit requires production approval - sandbox apps cannot complete OAuth');
+    console.log('📋 [TIKTOK] Submit app for review to enable TikTok authentication');
   }
 
   /**
@@ -160,8 +161,8 @@ class TikTokApiService {
             timeout: error.code === 'ECONNABORTED'
           });
           
-          // Create descriptive error for user
-          throw new Error(`Network failure connecting to TikTok: ${error.message}`);
+          // Create descriptive error for user - likely sandbox restriction
+          throw new Error(`TikTok Login Kit requires app approval: ${error.message}`);
         }
         
         // Log wire-level facts for error responses

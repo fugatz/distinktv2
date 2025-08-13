@@ -227,9 +227,10 @@ export async function handleAuthCallback(req: Request, res: Response) {
       errorMessage: error?.message
     });
     
-    // For network failures, provide clearer messaging
-    if (normalizedError.kind === 'network_retryable') {
-      console.error('🌐 [TIKTOK-AUTH] Network failure during TikTok OAuth - may be connectivity or TikTok API issue');
+    // For sandbox restrictions, provide clearer messaging
+    if (normalizedError.kind === 'sandbox_block') {
+      console.error('🚫 [TIKTOK-AUTH] TikTok Login Kit blocked - app requires production approval');
+      console.error('📋 [TIKTOK-AUTH] Sandbox apps cannot complete OAuth flows until approved by TikTok');
     }
     
     return res.redirect(`/login?provider=tiktok&error=${normalizedError.kind}&desc=${encodeURIComponent(normalizedError.hint || normalizedError.cause)}`);

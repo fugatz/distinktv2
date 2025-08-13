@@ -21,12 +21,12 @@ export function normalizeTikTokError(respOrErr: any, corrId?: string): OAuthErro
   // Handle network-level failures first (Status: 0 cases)
   const status = respOrErr?.response?.status ?? respOrErr?.status ?? 0;
   
-  // Check for network failures specifically
+  // Check for network failures specifically - often indicates sandbox restrictions
   if (status === 0 || respOrErr?.message?.includes('Network failure')) {
     return {
-      provider: "tiktok", kind: "network_retryable", corrId,
-      cause: "Network failure connecting to TikTok",
-      hint: "Check internet connection and TikTok API availability. Retry in a few moments."
+      provider: "tiktok", kind: "sandbox_block", corrId,
+      cause: "TikTok Login Kit requires app approval",
+      hint: "Login Kit doesn't work in sandbox mode. Submit your TikTok app for production review and approval."
     };
   }
   
