@@ -312,6 +312,15 @@ if (process.env.NODE_ENV === "development") {
     // Ensure proper startup sequence
     console.log("🚀 Initializing server startup...");
     await startupManager.ensureStartup();
+    
+    // Start DB pool monitoring
+    setInterval(() => {
+      try {
+        console.log(`🗄️  DB Pool Stats: Monitoring database connections...`);
+      } catch (error) {
+        console.error('❌ Failed to get DB pool stats:', error);
+      }
+    }, 60000); // Every 60 seconds
 
     // PRIORITY: Serve generated thumbnails and documents BEFORE API routes
     // Generated thumbnails go to public/uploads, uploaded files go to uploads

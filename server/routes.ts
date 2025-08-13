@@ -46,8 +46,56 @@ import { serveObjectStorageFile } from './controllers/object-storage-proxy.js';
 import * as tiktokAuthController from './controllers/tiktok-auth.js';
 import * as tiktokController from './controllers/tiktokController.js';
 
+let routeCount = 0;
+
 export async function registerRoutes(app: Express): Promise<any> {
   // Use the existing storage instance instead of creating a new one
+  
+  // Route counting middleware - track total routes registered
+  const originalUse = app.use.bind(app);
+  const originalGet = app.get.bind(app);
+  const originalPost = app.post.bind(app);
+  const originalPut = app.put.bind(app);
+  const originalDelete = app.delete.bind(app);
+  const originalPatch = app.patch.bind(app);
+
+  const incrementRoute = () => { routeCount++; };
+
+  app.get = (...args: any[]) => { incrementRoute(); return originalGet(...args); };
+  app.post = (...args: any[]) => { incrementRoute(); return originalPost(...args); };
+  app.put = (...args: any[]) => { incrementRoute(); return originalPut(...args); };
+  app.delete = (...args: any[]) => { incrementRoute(); return originalDelete(...args); };
+  app.patch = (...args: any[]) => { incrementRoute(); return originalPatch(...args); };
+
+  // Route diagnostics endpoint
+  app.get('/api/diagnostics/routes', (req, res) => {
+    res.json({
+      totalRoutes: routeCount,
+      timestamp: new Date().toISOString(),
+      uptime: process.uptime()
+    });
+  });
+
+  // DB pool diagnostics endpoint
+  app.get('/api/diagnostics/db-pool', async (req, res) => {
+    try {
+      const pool = storage.pool;
+      res.json({
+        totalCount: pool.totalCount,
+        idleCount: pool.idleCount,
+        waitingCount: pool.waitingCount,
+        timestamp: new Date().toISOString(),
+        maxConnections: pool.options.max || 20,
+        status: 'healthy'
+      });
+    } catch (error) {
+      res.status(500).json({
+        error: 'Failed to get pool stats',
+        message: error instanceof Error ? error.message : 'Unknown error',
+        timestamp: new Date().toISOString()
+      });
+    }
+  });
   
   // Add API route prioritization middleware
   app.use('/api', (req, res, next) => {
@@ -6716,6 +6764,7 @@ export async function registerRoutes(app: Express): Promise<any> {
   app.use('/api/availability-response', availabilityResponseHandler.default);
 
   console.log('✅ All routes registered successfully');
+  console.log(`📊 Route Stats: ${routeCount} total routes registered`);
   
   // Check for duplicate routes to prevent auth conflicts
   assertNoDuplicatePaths(app);

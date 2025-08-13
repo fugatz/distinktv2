@@ -479,6 +479,7 @@ export function setupAuth(app: Express) {
   // Removed duplicate /api/me endpoint - now using canonical /api/auth/me with redirect shim
   
   // Debug endpoint for troubleshooting authentication issues
+  // Enhanced debug-session endpoint with cookie echo
   app.get("/api/debug-session", (req, res) => {
     res.json({
       sessionId: req.sessionID,
@@ -487,7 +488,7 @@ export function setupAuth(app: Express) {
       isAuthenticated: req.isAuthenticated(),
       passportUser: req.user,
       sessionData: req.session,
-      cookies: req.headers.cookie
+      cookie: req.headers.cookie || 'none'
     });
   });
 }
