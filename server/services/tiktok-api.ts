@@ -68,8 +68,7 @@ class TikTokApiService {
     console.log('🎵 [TIKTOK] TikTok API service initialized (SANDBOX MODE)');
     console.log('🔑 [TIKTOK] Client key length:', this.clientKey.length);
     console.log('🔑 [TIKTOK] Client key prefix:', this.clientKey.substring(0, 8) + '...');
-    console.log('⚠️  [TIKTOK] IMPORTANT: Login Kit requires production approval - sandbox apps cannot complete OAuth');
-    console.log('📋 [TIKTOK] Submit app for review to enable TikTok authentication');
+    console.log('⚠️  [TIKTOK] Note: Sandbox apps require special approval from TikTok');
   }
 
   /**
@@ -144,33 +143,16 @@ class TikTokApiService {
       }
     } catch (error) {
       console.error('❌ [TIKTOK] Token exchange failed:', error);
-      
-      const corrId = generateCorrId();
-      
       if (axios.isAxiosError(error)) {
-        // Handle network-level failures (Status: 0)
-        if (!error.response) {
-          // Network error, timeout, DNS failure, etc.
-          logWithCorrId('TT_NETWORK_FAIL', corrId, {
-            code: error.code,
-            message: error.message,
-            errno: (error as any).errno,
-            syscall: (error as any).syscall,
-            address: (error as any).address,
-            port: (error as any).port,
-            timeout: error.code === 'ECONNABORTED'
-          });
-          
-          // Create descriptive error for user - likely sandbox restriction
-          throw new Error(`TikTok Login Kit requires app approval: ${error.message}`);
-        }
-        
         // Log wire-level facts for error responses
+        const corrId = generateCorrId();
         const responseText = error.response?.data ? 
           (typeof error.response.data === 'string' ? error.response.data : JSON.stringify(error.response.data)) : 
           '';
         
-        sniffResponse(error.response.status, error.response.headers, responseText, corrId);
+        if (error.response) {
+          sniffResponse(error.response.status, error.response.headers, responseText, corrId);
+        }
         
         // Log detailed error information for debugging
         console.error('❌ [TIKTOK] HTTP Status:', error.response?.status);
@@ -180,14 +162,6 @@ class TikTokApiService {
         // Preserve the axios error structure for error normalization
         throw error;
       }
-      
-      // Non-axios errors (programming errors, etc.)
-      logWithCorrId('TT_UNKNOWN_ERROR', corrId, {
-        errorType: error.constructor.name,
-        message: error.message,
-        stack: error.stack?.substring(0, 500) // truncate stack trace
-      });
-      
       throw error;
     }
   }

@@ -18,18 +18,8 @@ export type OAuthError = {
 };
 
 export function normalizeTikTokError(respOrErr: any, corrId?: string): OAuthError {
-  // Handle network-level failures first (Status: 0 cases)
+  // Prefer explicit fields if TikTok provides them; otherwise infer
   const status = respOrErr?.response?.status ?? respOrErr?.status ?? 0;
-  
-  // Check for network failures specifically - often indicates sandbox restrictions
-  if (status === 0 || respOrErr?.message?.includes('Network failure')) {
-    return {
-      provider: "tiktok", kind: "sandbox_block", corrId,
-      cause: "TikTok Login Kit requires app approval",
-      hint: "Login Kit doesn't work in sandbox mode. Submit your TikTok app for production review and approval."
-    };
-  }
-  
   const rawData = respOrErr?.response?.data ?? respOrErr?.data ?? {};
   
   // TikTok has multiple error schemas - normalize all variants:

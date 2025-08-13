@@ -219,19 +219,10 @@ export async function handleAuthCallback(req: Request, res: Response) {
       kind: normalizedError.kind,
       cause: normalizedError.cause,
       hint: normalizedError.hint,
-      status: error?.response?.status || 0,
+      status: error?.response?.status,
       data: safeSample(error?.response?.data),
-      errorType: error?.constructor?.name,
-      isNetworkError: !error?.response,
-      errorCode: error?.code,
-      errorMessage: error?.message
+      errorType: error?.constructor?.name
     });
-    
-    // For sandbox restrictions, provide clearer messaging
-    if (normalizedError.kind === 'sandbox_block') {
-      console.error('🚫 [TIKTOK-AUTH] TikTok Login Kit blocked - app requires production approval');
-      console.error('📋 [TIKTOK-AUTH] Sandbox apps cannot complete OAuth flows until approved by TikTok');
-    }
     
     return res.redirect(`/login?provider=tiktok&error=${normalizedError.kind}&desc=${encodeURIComponent(normalizedError.hint || normalizedError.cause)}`);
   }
