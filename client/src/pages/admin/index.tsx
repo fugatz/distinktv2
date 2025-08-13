@@ -1,5 +1,4 @@
 import React from "react";
-import AdminLayout from "@/components/admin/layout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
@@ -12,13 +11,14 @@ import {
   FolderOpen
 } from "lucide-react";
 
+// Simplified admin dashboard without AdminLayout to avoid React errors
 export default function AdminDashboard() {
   return (
-    <AdminLayout title="Dashboard">
+    <div className="p-6">
       <div className="space-y-6">
         <div>
-          <h2 className="text-2xl font-bold">Admin Dashboard</h2>
-          <p className="text-muted-foreground">
+          <h1 className="text-3xl font-bold">Admin Dashboard</h1>
+          <p className="text-gray-600">
             Platform management and overview
           </p>
         </div>
@@ -127,6 +127,6 @@ export default function AdminDashboard() {
           </Card>
         </div>
       </div>
-    </AdminLayout>
+    </div>
   );
 }
