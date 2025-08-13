@@ -59,7 +59,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     isLoading: isUserLoading,
     refetch: refetchUser
   } = useQuery<{ user: NormalizedUser | null }, Error>({
-    queryKey: ["/api/me"],
+    queryKey: ["/api/auth/me"],
     queryFn: getQueryFn({ on401: "returnNull" }),
     retry: false,
     staleTime: 0, // Always fetch fresh data
@@ -98,11 +98,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const user = data.user || data;
       
       // Set user data directly in cache
-      queryClient.setQueryData(["/api/me"], { user });
+      queryClient.setQueryData(["/api/auth/me"], { user });
       
       // Force a refetch after a short delay to ensure session is established
       setTimeout(() => {
-        queryClient.invalidateQueries({ queryKey: ["/api/me"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
       }, 200);
       
       toast({
@@ -141,7 +141,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
     onSuccess: (user) => {
       // Set user data directly instead of invalidating to prevent refetch
-      queryClient.setQueryData(["/api/me"], { user });
+      queryClient.setQueryData(["/api/auth/me"], { user });
       toast({
         title: "Registration successful",
         description: `Welcome to Distinkt.co, ${user.name}!`,
