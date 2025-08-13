@@ -324,7 +324,7 @@ const EditorPortfolio: React.FC = () => {
                   setProfilePhotoUrl(newUrl);
                   // Also invalidate user query to update sidebar
                   queryClient.invalidateQueries({ queryKey: ['/api/auth/current'] });
-                  queryClient.invalidateQueries({ queryKey: ['/api/auth/me'] });
+                  queryClient.invalidateQueries({ queryKey: ['/api/me'] });
                 }}
               />
             ) : (

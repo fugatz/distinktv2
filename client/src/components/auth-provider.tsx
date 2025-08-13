@@ -39,10 +39,10 @@ function AuthProviderComponent({ children }: { children: ReactNode }) {
     isLoading,
     refetch,
   } = useQuery<User | null, Error>({
-    queryKey: ["/api/auth/me"],
+    queryKey: ["/api/me"],
     queryFn: async () => {
       try {
-        const response = await fetch('/api/auth/me', { credentials: 'include' });
+        const response = await fetch('/api/me', { credentials: 'include' });
         if (!response.ok) {
           if (response.status === 401) {
             // Not authenticated, try the traditional auth endpoint

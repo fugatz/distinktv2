@@ -96,7 +96,7 @@ export function ProfileImageUpload({
         onImageUpdated(cacheBustedUrl);
         
         // CRITICAL: Invalidate auth query to update profile image immediately
-        queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/me"] });
         
         toast({
           title: "Profile image updated",

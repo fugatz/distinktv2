@@ -702,14 +702,17 @@ export async function registerRoutes(app: Express): Promise<any> {
       'Surrogate-Control': 'no-store',
     });
 
-    console.log(`🔍 Session Debug [${req.method} ${req.path}]: {`);
-    console.log('  sessionId:', req.sessionID?.substring(0, 20) + '...' || 'undefined...');
-    console.log('  hasSession:', !!req.session);
-    console.log('  sessionUserId:', req.session?.userId);
-    console.log('  passportUser:', !!req.user);
-    console.log('  isAuthenticated:', req.isAuthenticated?.());
-    console.log('  cookies:', req.headers.cookie ? 'present' : 'none');
-    console.log('}');
+    // Only log for non-anonymous requests to reduce noise
+    if (req.isAuthenticated?.() || process.env.NODE_ENV === 'development') {
+      console.log(`🔍 Session Debug [${req.method} ${req.path}]: {`);
+      console.log('  sessionId:', req.sessionID?.substring(0, 20) + '...' || 'undefined...');
+      console.log('  hasSession:', !!req.session);
+      console.log('  sessionUserId:', req.session?.userId);
+      console.log('  passportUser:', !!req.user);
+      console.log('  isAuthenticated:', req.isAuthenticated?.());
+      console.log('  host:', req.get('Host'));
+      console.log('}');
+    }
     
     // Use Passport's authentication check (proper Option B implementation)
     if (!req.isAuthenticated?.() || !req.user) {

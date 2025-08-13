@@ -39,11 +39,11 @@ export function DirectorAgreementDialog({
   
   // Fetch the current user info to determine if they're an admin
   const { data: currentUser } = useQuery({
-    queryKey: ['/api/auth/me'],
+    queryKey: ['/api/me'],
     queryFn: async () => {
       try {
         // apiRequest already returns the parsed JSON response, so we don't need to call .json() again
-        return await apiRequest("GET", "/api/auth/me");
+        return await apiRequest("GET", "/api/me");
       } catch (error) {
         console.error("Error fetching current user:", error);
         return null;

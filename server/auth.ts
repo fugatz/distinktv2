@@ -128,7 +128,7 @@ export function setupAuth(app: Express) {
     cookie: {
       httpOnly: true,
       sameSite: "lax", // Standardized for both dev and prod
-      secure: isProd || isReplit, // true on HTTPS (prod and replit)
+      secure: true, // Always use secure cookies (both prod and replit use HTTPS)
       domain: isProd ? ".distinkt.co" : undefined, // never set domain on dev/replit
       path: "/",
       maxAge: 24 * 60 * 60 * 1000

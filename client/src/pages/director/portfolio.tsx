@@ -241,7 +241,7 @@ export default function DirectorPortfolio() {
                   setProfilePhotoUrl(newUrl);
                   // Invalidate React Query cache to refresh profile data
                   queryClient.invalidateQueries({ queryKey: ["/api/director/profile"] });
-                  queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
+                  queryClient.invalidateQueries({ queryKey: ["/api/me"] });
                 }}
               />
             ) : (

@@ -52,7 +52,7 @@ const AuthContext = createContext<AuthContextType | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const { toast } = useToast();
   
-  // Query to get the current logged-in user using unified endpoint
+  // Query to get the current logged-in user using unified endpoint with cancellation
   const {
     data,
     error,
@@ -60,10 +60,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     refetch: refetchUser
   } = useQuery<{ user: NormalizedUser | null }, Error>({
     queryKey: ["/api/me"],
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       try {
         const response = await fetch('/api/me', { 
           credentials: 'include',
+          signal,
           headers: {
             'Accept': 'application/json',
           }
