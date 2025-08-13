@@ -848,3 +848,21 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     console.log(`🔍 DEBUG - Files to process: ${files?.length || 0}, ProjectId: ${projectIdNum || 'none (new project)'}`);
     
     // Array to store uploaded file info for response
+    const uploadedFiles: any[] = [];
+
+    // Return the extraction results
+    return res.status(200).json({
+      success: true,
+      extractedData,
+      intel,
+      uploadedFiles,
+      projectId: projectIdNum
+    });
+  } catch (error) {
+    console.error('❌ [BRIEF-EXTRACTION] Error:', error);
+    return res.status(500).json({
+      success: false,
+      error: 'Failed to process brief extraction'
+    });
+  }
+}
