@@ -131,8 +131,13 @@ class TikTokApiService {
     } catch (error) {
       console.error('❌ [TIKTOK] Token exchange failed:', error);
       if (axios.isAxiosError(error)) {
-        const errorData = error.response?.data;
-        throw new Error(`TikTok token exchange failed: ${errorData?.error?.message || error.message}`);
+        // Log detailed error information for debugging
+        console.error('❌ [TIKTOK] HTTP Status:', error.response?.status);
+        console.error('❌ [TIKTOK] Response data:', JSON.stringify(error.response?.data, null, 2));
+        console.error('❌ [TIKTOK] Response headers:', error.response?.headers);
+        
+        // Preserve the axios error structure for error normalization
+        throw error;
       }
       throw error;
     }
@@ -173,8 +178,12 @@ class TikTokApiService {
     } catch (error) {
       console.error('❌ [TIKTOK] Token refresh failed:', error);
       if (axios.isAxiosError(error)) {
-        const errorData = error.response?.data;
-        throw new Error(`TikTok token refresh failed: ${errorData?.error?.message || error.message}`);
+        // Log detailed error information for debugging
+        console.error('❌ [TIKTOK] HTTP Status:', error.response?.status);
+        console.error('❌ [TIKTOK] Response data:', JSON.stringify(error.response?.data, null, 2));
+        
+        // Preserve the axios error structure for error normalization
+        throw error;
       }
       throw error;
     }

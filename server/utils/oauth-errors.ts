@@ -21,7 +21,13 @@ export function normalizeTikTokError(respOrErr: any, corrId?: string): OAuthErro
   // Prefer explicit fields if TikTok provides them; otherwise infer
   const status = respOrErr?.response?.status ?? respOrErr?.status ?? 0;
   const data = respOrErr?.response?.data ?? respOrErr?.data ?? {};
-  const code = data?.error ?? data?.code ?? data?.err_code;
+  
+  // TikTok can have different error field structures:
+  // - Direct error field
+  // - Nested in error object
+  // - As error_code or err_code
+  const code = data?.error ?? data?.error?.code ?? data?.code ?? data?.err_code ?? data?.error_code;
+  const message = data?.error?.message ?? data?.message ?? data?.error_description;
 
   if (status === 429) return {
     provider: "tiktok", kind: "rate_limited", http: { status }, corrId,
@@ -30,10 +36,29 @@ export function normalizeTikTokError(respOrErr: any, corrId?: string): OAuthErro
   };
 
   // Sandbox-ish signals you might see—tune to real payloads you capture
-  if (String(code).includes("sandbox") || data?.message?.includes("sandbox")) return {
+  if (String(code).includes("sandbox") || String(message).includes("sandbox") || data?.message?.includes("sandbox")) return {
     provider: "tiktok", kind: "sandbox_block", http: { status }, corrId,
     cause: "Sandbox restriction",
     hint: "Use sandbox-approved account or switch to live app."
+  };
+
+  // Check for more TikTok-specific errors based on actual API responses
+  if (code === "invalid_client_secret" || code === "client_secret_invalid") return {
+    provider: "tiktok", kind: "config_mismatch", http: { status }, corrId,
+    cause: "Invalid client secret",
+    hint: "Check TIKTOK_CLIENT_SECRET environment variable."
+  };
+
+  if (code === "invalid_client_key" || code === "client_key_invalid") return {
+    provider: "tiktok", kind: "config_mismatch", http: { status }, corrId,
+    cause: "Invalid client key",
+    hint: "Check TIKTOK_CLIENT_KEY environment variable."
+  };
+
+  if (code === "redirect_uri_mismatch" || String(message).includes("redirect_uri")) return {
+    provider: "tiktok", kind: "config_mismatch", http: { status }, corrId,
+    cause: "Redirect URI mismatch",
+    hint: "Redirect URI must exactly match TikTok app configuration."
   };
 
   // Classic config issues
@@ -77,9 +102,20 @@ export function normalizeTikTokError(respOrErr: any, corrId?: string): OAuthErro
     hint: "CSRF protection triggered. Please try logging in again."
   };
 
+  // Log the full unrecognized response for debugging
+  logWithCorrId('TT_UNKNOWN_RESPONSE', corrId || generateCorrId(), {
+    status,
+    code,
+    message,
+    data: safeSample(data, 1000),
+    fullResponse: safeSample(respOrErr, 1000),
+    errorType: respOrErr?.constructor?.name
+  });
+
   return {
     provider: "tiktok", kind: "unknown", http: { status }, corrId,
     cause: "Unrecognized TikTok response",
+    hint: `Status: ${status}, Code: ${code || 'none'}, Message: ${message || 'none'}. Check server logs for full details.`,
     rawCode: code?.toString()
   };
 }
