@@ -202,7 +202,7 @@ export function setupAuth(app: Express) {
 
   // Passport serialization - CRITICAL for session persistence
   passport.serializeUser((user, done) => {
-    // Reduced logging to prevent runaway console output
+    console.log("🔄 Serializing user ID:", user.id);
     done(null, user.id);
   });
 
@@ -420,48 +420,42 @@ export function setupAuth(app: Express) {
         }
         console.log("🔑 req.login successful for user:", user.id);
         
-        // Ensure user ID is set in session (critical for session persistence)
-        req.session.regenerate((regenerateErr) => {
-          if (regenerateErr) {
-            console.error("🔑 Session regenerate error:", regenerateErr);
-            return next(regenerateErr);
+        // Check Passport session data immediately after login
+        console.log("🔄 Passport session after req.login:", {
+          passport: (req.session as any).passport,
+          sessionId: req.sessionID,
+          userId: req.session.userId
+        });
+        
+        // Set user ID in session and save without regeneration
+        req.session.userId = user.id;
+        req.session.save((saveErr) => {
+          if (saveErr) {
+            console.error("🔑 Error saving session:", saveErr);
+            return next(saveErr);
           }
-          req.session.userId = user.id;  // Set user ID for session queries
-          req.session.save((saveErr) => {
-            if (saveErr) {
-              console.error("🔑 Error saving session:", saveErr);
-              return next(saveErr);
-            }
-            console.log("🔑 Session saved successfully, session ID:", req.sessionID);
-            console.log("🔑 Session data:", {
+          console.log("🔑 Session saved successfully, session ID:", req.sessionID);
+          console.log("🔑 Final session data:", {
+            userId: req.session.userId,
+            sessionID: req.sessionID,
+            passport: (req.session as any).passport,
+            isAuthenticated: req.isAuthenticated()
+          });
+          
+          // Enhanced response for live site debugging
+          return res.json({ 
+            message: "Login successful",
+            user: {
+              id: user.id,
+              email: user.email,
+              name: user.name,
+              role: user.role
+            },
+            session: {
+              id: req.sessionID,
               userId: req.session.userId,
-              sessionID: req.sessionID,
-              passport: (req.session as any).passport
-            });
-            console.log("🔑 Cookie settings:", {
-              secure: req.session.cookie.secure,
-              httpOnly: req.session.cookie.httpOnly,
-              sameSite: req.session.cookie.sameSite,
-              domain: req.session.cookie.domain,
-              maxAge: req.session.cookie.maxAge,
-              path: req.session.cookie.path
-            });
-            
-            // Enhanced response for live site debugging
-            return res.json({ 
-              message: "Login successful",
-              user: {
-                id: user.id,
-                email: user.email,
-                name: user.name,
-                role: user.role
-              },
-              session: {
-                id: req.sessionID,
-                userId: req.session.userId,
-                established: true
-              }
-            });
+              established: true
+            }
           });
         });
       });

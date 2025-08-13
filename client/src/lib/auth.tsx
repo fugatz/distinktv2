@@ -125,14 +125,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     onSuccess: (data) => {
       console.log("Login successful, response data:", data);
       
-      // The server returns the user object directly
-      const user = data;
+      // Server returns { message, user, session } - extract the user
+      const user = data.user;
       
-      // Set user data directly in cache
-      queryClient.setQueryData(["/api/me"], { user });
+      if (!user) {
+        throw new Error("Login response missing user data");
+      }
       
-      // Force a refetch after a short delay to ensure session is established
-      // and trigger all dependent queries
+      // Set user data in cache with correct format for /api/me
+      queryClient.setQueryData(["/api/me"], { authenticated: true, user });
+      
+      // Force a refetch after a short delay to ensure session persistence
       setTimeout(() => {
         queryClient.invalidateQueries({ queryKey: ["/api/me"] });
         // Also invalidate profile-related queries to ensure fresh data
@@ -140,7 +143,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         queryClient.invalidateQueries({ queryKey: ["/api/creator/profile/current"] });
         queryClient.invalidateQueries({ queryKey: ["/api/photographer/profile"] });
         queryClient.invalidateQueries({ queryKey: ["/api/editor/profile/current"] });
-      }, 200);
+      }, 100);
       
       toast({
         title: "Login successful",
