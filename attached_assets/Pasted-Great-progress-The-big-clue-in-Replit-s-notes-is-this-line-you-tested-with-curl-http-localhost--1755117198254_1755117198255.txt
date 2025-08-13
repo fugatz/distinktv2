@@ -1,0 +1,87 @@
+Great progress. The big clue in Replit’s notes is this line:
+
+you tested with curl http://localhost:5000/...
+
+…but your dev cookie config uses secure: true. A Secure cookie is never set or sent over plain http:// — so curl (and any non‑HTTPS request) will always show cookies: 'none'. That explains why your Set‑Cookie wasn’t visible and why requests didn’t carry the cookie.
+
+Here’s how to nail this down quickly.
+
+Fix / verify in dev
+
+1) Make dev cookie rules match how you actually access the app
+
+Choose one of these:
+
+A. Staying on Replit (HTTPS): keep secure: true, sameSite: "lax", and no domain.
+B. Hitting http://localhost:5000 directly: set secure: false only in local dev (not Replit prod/staging), or proxy localhost through HTTPS (e.g., ngrok) and keep secure: true.
+
+A common pattern:
+
+const isProd = process.env.NODE_ENV === "production";
+const isReplit = process.env.APP_HOST?.endsWith(".replit.dev");
+const isLocal = process.env.APP_HOST === "localhost";
+
+app.set("trust proxy", 1);
+
+app.use(session({
+  name: "sid",
+  secret: process.env.SESSION_SECRET!,
+  resave: false,
+  saveUninitialized: false,
+  store: pgSessionStore, // singleton
+  cookie: {
+    httpOnly: true,
+    secure: isProd || isReplit,          // true on HTTPS (prod and replit)
+    sameSite: isProd ? "none" : "lax",
+    domain: isProd ? ".distinkt.co" : undefined,  // never set a domain on dev/replit
+    path: "/",
+    maxAge: 24*60*60*1000
+  }
+}));
+
+If you truly need to test with http://localhost, set secure:false only when APP_HOST=localhost. Do not deploy that to Replit or prod.
+
+2) Test with HTTPS (so Secure works)
+
+Use the same origin as the page:
+	•	Replit dev: https://<your>.replit.dev
+	•	Prod: https://distinkt.co
+
+Curl tests (dev over HTTPS):
+
+# 1) Hit an endpoint that sets/reads the session
+curl -I -s https://<your>.replit.dev/api/me
+
+# Expect a Set-Cookie like:
+# Set-Cookie: sid=...; Path=/; HttpOnly; Secure; SameSite=Lax
+
+# 2) Save and send cookies
+curl -s -c jar.txt -b jar.txt https://<your>.replit.dev/api/debug-session | jq .
+
+If you use http://localhost:5000, you won’t see Set-Cookie when secure:true—by design.
+
+3) Frontend cross‑origin details
+	•	Server CORS must whitelist the exact origin (https://<your>.replit.dev or https://distinkt.co) and set credentials:true.
+	•	Client must send credentials:
+fetch(url, { credentials: 'include' }) or axios.create({ withCredentials:true }).
+	•	Never respond with Access-Control-Allow-Origin: * when credentials:true.
+
+Route + DB hygiene (quick checks)
+	•	Route duplicates: your count jumped to 327; ensure you don’t register routers twice (hot‑reload or circular import). Guard with a global flag so prod can’t double‑mount.
+	•	PG clients: the “✅ New PostgreSQL client connected” log should appear once at boot, not per request. Use a singleton pg.Pool, share it with the session store, and don’t new Pool() inside routes.
+
+Safari / Prod specifics (recap)
+	•	Prod cookies: Secure + SameSite=None + Domain=.distinkt.co + consistent https://distinkt.co host throughout OAuth.
+	•	TikTok redirects must return to distinkt.co (not Replit) or Safari ITP may drop the cookie.
+
+What to try next (fastest wins)
+	1.	Re-run your cookie test over HTTPS on Replit dev:
+
+curl -I -s https://<your>.replit.dev/api/me | grep -i set-cookie
+
+You should see Secure; SameSite=Lax and the browser should send the cookie on subsequent calls.
+
+	2.	In Chrome DevTools (Application → Cookies), confirm sid is set for your exact origin and that Domain is absent on Replit (host‑only).
+	3.	Hit /api/debug-session from the browser on Replit dev. It should no longer print cookies: 'none'.
+
+If you want, paste a single Set-Cookie header from Replit dev (redact the value) and the exact origin you’re loading the SPA from; I’ll call out any mismatched attribute in one line.

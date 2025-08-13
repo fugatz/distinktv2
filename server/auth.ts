@@ -113,7 +113,11 @@ export function setupAuth(app: Express) {
   }
   
   const isProd = process.env.NODE_ENV === "production";
-  const host = process.env.APP_HOST; // e.g. "distinkt.co" in prod, "xxx.replit.dev" in dev
+  const isReplit = process.env.APP_HOST?.endsWith(".replit.dev");
+  const isLocal = process.env.APP_HOST === "localhost";
+
+  // Trust proxy for proper secure cookie handling
+  app.set("trust proxy", 1);
 
   const sessionSettings: session.SessionOptions = {
     name: "sid",
@@ -121,23 +125,14 @@ export function setupAuth(app: Express) {
     resave: false,
     saveUninitialized: false,
     store: sessionStore,
-    cookie: isProd
-      ? {                                   // PROD (https://distinkt.co)
-          httpOnly: true,
-          secure: true,                      // MUST be true in prod
-          sameSite: "none",                  // for OAuth/cross-site flows
-          domain: ".distinkt.co",            // only in prod
-          path: "/",
-          maxAge: 24 * 60 * 60 * 1000
-        }
-      : {                                   // DEV (https://<something>.replit.dev)
-          httpOnly: true,
-          secure: true,                      // Replit dev usually serves HTTPS → keep true
-          sameSite: "lax",                   // you're staying on the same host in dev
-          // NO domain here (host-only cookie for *.replit.dev)
-          path: "/",
-          maxAge: 24 * 60 * 60 * 1000
-        },
+    cookie: {
+      httpOnly: true,
+      secure: isProd || isReplit,          // true on HTTPS (prod and replit)
+      sameSite: isProd ? "none" : "lax",
+      domain: isProd ? ".distinkt.co" : undefined,  // never set a domain on dev/replit
+      path: "/",
+      maxAge: 24 * 60 * 60 * 1000
+    },
     rolling: true // Extend session on each request
   };
 
