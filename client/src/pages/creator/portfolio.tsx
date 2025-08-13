@@ -211,6 +211,18 @@ export default function CreatorPortfolio() {
     enabled: !!user?.id && user.role === 'creator',
   });
 
+  // Debug creator profile data
+  React.useEffect(() => {
+    if (creatorProfile) {
+      console.log('🔍 Creator Profile Debug:', {
+        creatorProfile,
+        id: creatorProfile?.id,
+        idType: typeof creatorProfile?.id,
+        fullObject: JSON.stringify(creatorProfile, null, 2)
+      });
+    }
+  }, [creatorProfile]);
+
   // Update local state when profile data loads
   React.useEffect(() => {
     if (user?.profileImageUrl) {
@@ -410,7 +422,7 @@ export default function CreatorPortfolio() {
               
               <div className="space-y-4">
                 <TikTokIntegration 
-                  creatorId={creatorProfile.id}
+                  creatorId={Number(creatorProfile.id)}
                   onContentImported={() => {
                     refetch();
                     queryClient.invalidateQueries({ queryKey: ['/api/creators/portfolio/stats'] });
@@ -427,7 +439,12 @@ export default function CreatorPortfolio() {
                         await tiktokDisplayAPI.initialize();
                         
                         // Add TikTok content using Display API
-                        await tiktokDisplayAPI.addTikTokContent(creatorProfile.id);
+                        console.log('🔍 Adding TikTok content for creator:', {
+                          creatorProfileId: creatorProfile.id,
+                          idType: typeof creatorProfile.id,
+                          numberConversion: Number(creatorProfile.id)
+                        });
+                        await tiktokDisplayAPI.addTikTokContent(Number(creatorProfile.id));
                         
                         toast({
                           title: 'TikTok Content Added',
