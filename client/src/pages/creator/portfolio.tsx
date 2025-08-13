@@ -223,6 +223,13 @@ export default function CreatorPortfolio() {
     }
   }, [creatorProfile]);
 
+  // Ensure creator ID is always a number for API calls
+  const getValidCreatorId = () => {
+    if (!creatorProfile?.id) return null;
+    const id = typeof creatorProfile.id === 'string' ? parseInt(creatorProfile.id, 10) : creatorProfile.id;
+    return isNaN(id) ? null : id;
+  };
+
   // Update local state when profile data loads
   React.useEffect(() => {
     if (user?.profileImageUrl) {
@@ -421,13 +428,15 @@ export default function CreatorPortfolio() {
               </div>
               
               <div className="space-y-4">
-                <TikTokIntegration 
-                  creatorId={Number(creatorProfile.id)}
-                  onContentImported={() => {
-                    refetch();
-                    queryClient.invalidateQueries({ queryKey: ['/api/creators/portfolio/stats'] });
-                  }}
-                />
+                {getValidCreatorId() && (
+                  <TikTokIntegration 
+                    creatorId={getValidCreatorId()!}
+                    onContentImported={() => {
+                      refetch();
+                      queryClient.invalidateQueries({ queryKey: ['/api/creators/portfolio/stats'] });
+                    }}
+                  />
+                )}
                 
                 {/* TikTok Display API Button */}
                 <div className="flex items-center gap-4 pt-4 border-t">
@@ -439,12 +448,16 @@ export default function CreatorPortfolio() {
                         await tiktokDisplayAPI.initialize();
                         
                         // Add TikTok content using Display API
+                        const validId = getValidCreatorId();
+                        if (!validId) {
+                          throw new Error('Invalid creator ID');
+                        }
                         console.log('🔍 Adding TikTok content for creator:', {
                           creatorProfileId: creatorProfile.id,
-                          idType: typeof creatorProfile.id,
-                          numberConversion: Number(creatorProfile.id)
+                          validId,
+                          idType: typeof validId
                         });
-                        await tiktokDisplayAPI.addTikTokContent(Number(creatorProfile.id));
+                        await tiktokDisplayAPI.addTikTokContent(validId);
                         
                         toast({
                           title: 'TikTok Content Added',

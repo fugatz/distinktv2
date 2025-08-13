@@ -92,8 +92,10 @@ export default function CreatorProfileEdit() {
   const [, navigate] = useLocation();
   const { toast } = useToast();
 
-  const { data: profile, isLoading } = useQuery<CreatorProfile>({
+  const { data: profile, isLoading, error } = useQuery<CreatorProfile>({
     queryKey: ["/api/creator/profile/current"],
+    enabled: true, // Always try to fetch
+    retry: 2,
   });
 
   const form = useForm<CreatorProfileForm>({
@@ -222,10 +224,23 @@ export default function CreatorProfileEdit() {
   if (isLoading) {
     return (
       <CreatorLayout title="Edit Profile">
-        <div className="flex items-center justify-center">
+        <div className="flex items-center justify-center min-h-96">
           <div className="text-center">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 mx-auto mb-4"></div>
             <p>Loading profile...</p>
+          </div>
+        </div>
+      </CreatorLayout>
+    );
+  }
+
+  if (error) {
+    return (
+      <CreatorLayout title="Edit Profile">
+        <div className="flex items-center justify-center min-h-96">
+          <div className="text-center">
+            <p className="text-red-500 mb-4">Failed to load profile</p>
+            <p className="text-sm text-muted-foreground">{error.message}</p>
           </div>
         </div>
       </CreatorLayout>
