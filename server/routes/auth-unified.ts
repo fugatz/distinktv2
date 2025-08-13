@@ -1,27 +1,32 @@
 import type { Express } from "express";
 
 export function registerUnifiedAuthRoutes(app: Express) {
-  // Unified user endpoint that normalizes both auth strategies
-  app.get('/api/me', (req, res) => {
-    if (!req.isAuthenticated() || !req.user) {
-      return res.status(401).json({ user: null });
+  // Fix authentication conflict: Use session-based auth instead of Passport.js
+  app.get('/api/me', async (req, res) => {
+    try {
+      // Use session-based authentication (same logic as /api/auth/me)
+      const userId = req.session.userId;
+      
+      if (!userId) {
+        return res.status(401).json({ user: null });
+      }
+      
+      // Get user from storage (import at top if needed)
+      const { storage } = await import('../storage.js');
+      const user = await storage.getUserById(userId);
+      
+      if (!user || user.status === "archived") {
+        req.session.destroy(() => {});
+        return res.status(401).json({ user: null });
+      }
+      
+      // Send back user without password
+      const { password, ...userWithoutPassword } = user;
+      return res.status(200).json({ user: userWithoutPassword });
+      
+    } catch (error) {
+      console.error('Error in /api/me:', error);
+      return res.status(500).json({ user: null });
     }
-
-    // Normalize user data from both auth strategies
-    const user = req.user as any;
-    
-    // Create consistent user object shape
-    const normalizedUser = {
-      id: user.id,
-      email: user.email,
-      role: user.role,
-      name: user.name || user.first_name || null,
-      profileImageUrl: user.profileImageUrl || user.profile_image_url || null,
-      verified: user.verified || null,
-      status: user.status || 'active',
-      createdAt: user.createdAt
-    };
-
-    res.json({ user: normalizedUser });
   });
 }
