@@ -59,10 +59,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     isLoading: isUserLoading,
     refetch: refetchUser
   } = useQuery<{ user: NormalizedUser | null }, Error>({
-    queryKey: ["/api/auth/me"],
+    queryKey: ["/api/me"],
     queryFn: async () => {
       try {
-        const response = await fetch('/api/auth/me', { 
+        const response = await fetch('/api/me', { 
           credentials: 'include',
           headers: {
             'Accept': 'application/json',
@@ -79,7 +79,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
         
         const result = await response.json();
-        return result;
+        // /api/me returns { authenticated: boolean, user: User | null }
+        if (result?.authenticated && result?.user) {
+          return { user: result.user };
+        } else {
+          return { user: null };
+        }
       } catch (error) {
         console.error('Auth fetch error:', error);
         // Return null user on any error to prevent showing error toast
@@ -123,12 +128,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const user = data;
       
       // Set user data directly in cache
-      queryClient.setQueryData(["/api/auth/me"], { user });
+      queryClient.setQueryData(["/api/me"], { user });
       
       // Force a refetch after a short delay to ensure session is established
       // and trigger all dependent queries
       setTimeout(() => {
-        queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/me"] });
         // Also invalidate profile-related queries to ensure fresh data
         queryClient.invalidateQueries({ queryKey: ["/api/director/profile/current"] });
         queryClient.invalidateQueries({ queryKey: ["/api/creator/profile/current"] });
@@ -174,11 +179,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       console.log("Registration successful, setting user data:", user);
       
       // Set user data directly in cache to make it immediately available
-      queryClient.setQueryData(["/api/auth/me"], { user });
+      queryClient.setQueryData(["/api/me"], { user });
       
       // CRITICAL: Also invalidate to trigger dependent queries that need fresh user ID
       setTimeout(() => {
-        queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/me"] });
         // Also invalidate profile-related queries to ensure they fetch with correct user ID
         queryClient.invalidateQueries({ queryKey: ["/api/director/profile/current"] });
         queryClient.invalidateQueries({ queryKey: ["/api/creator/profile/current"] });

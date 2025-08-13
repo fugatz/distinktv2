@@ -695,13 +695,14 @@ export async function registerRoutes(app: Express): Promise<any> {
   // Canonical session-based auth endpoint
   app.get("/api/auth/me", authController.getCurrentUser);
   
-  // Public /api/me endpoint - safe to call on landing page (Option A)
-  app.get("/api/me", async (req, res) => {
+  // Public /api/me endpoint using Passport session (Option B - Full Passport)
+  app.get("/api/me", (req, res) => {
     console.log('🔍 Session Debug [GET /api/me]: {');
     console.log('  sessionId:', req.sessionID?.substring(0, 20) + '...' || 'undefined...');
     console.log('  hasSession:', !!req.session);
     console.log('  sessionUserId:', req.session?.userId);
     console.log('  passportUser:', req.user);
+    console.log('  isAuthenticated:', req.isAuthenticated?.());
     console.log('  cookies:', req.headers.cookie || 'none');
     console.log('  userAgent:', req.get('User-Agent')?.split(' ')[0] || 'Unknown');
     console.log('  host:', req.get('Host'));
@@ -709,23 +710,22 @@ export async function registerRoutes(app: Express): Promise<any> {
     console.log('  referer:', req.get('Referer'));
     console.log('}');
     
-    // Return 200 with user: null for anonymous users (no more 401s on landing page)
-    const userId = req.session?.userId;
-    if (!userId) {
-      return res.status(200).json({ user: null, authenticated: false });
+    // Use Passport's authentication check (proper Option B implementation)
+    if (!req.isAuthenticated?.() || !req.user) {
+      return res.status(200).json({ authenticated: false, user: null });
     }
 
-    try {
-      // User is authenticated, return user data
-      const user = await storage.getUserById(userId);
-      if (!user) {
-        return res.status(200).json({ user: null, authenticated: false });
-      }
-      res.json({ user, authenticated: true });
-    } catch (error) {
-      console.error('Error fetching user:', error);
-      res.status(500).json({ error: 'Failed to fetch user data' });
-    }
+    // User is authenticated via Passport, return user data
+    const user = req.user as any;
+    res.json({ 
+      authenticated: true, 
+      user: { 
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        role: user.role 
+      } 
+    });
   });
 
   // Route duplicate detection (belt-and-suspenders approach)
