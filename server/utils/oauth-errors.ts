@@ -18,8 +18,18 @@ export type OAuthError = {
 };
 
 export function normalizeTikTokError(respOrErr: any, corrId?: string): OAuthError {
-  // Prefer explicit fields if TikTok provides them; otherwise infer
+  // Handle network-level failures first (Status: 0 cases)
   const status = respOrErr?.response?.status ?? respOrErr?.status ?? 0;
+  
+  // Check for network failures specifically
+  if (status === 0 || respOrErr?.message?.includes('Network failure')) {
+    return {
+      provider: "tiktok", kind: "network_retryable", corrId,
+      cause: "Network failure connecting to TikTok",
+      hint: "Check internet connection and TikTok API availability. Retry in a few moments."
+    };
+  }
+  
   const rawData = respOrErr?.response?.data ?? respOrErr?.data ?? {};
   
   // TikTok has multiple error schemas - normalize all variants:

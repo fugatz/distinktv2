@@ -219,10 +219,18 @@ export async function handleAuthCallback(req: Request, res: Response) {
       kind: normalizedError.kind,
       cause: normalizedError.cause,
       hint: normalizedError.hint,
-      status: error?.response?.status,
+      status: error?.response?.status || 0,
       data: safeSample(error?.response?.data),
-      errorType: error?.constructor?.name
+      errorType: error?.constructor?.name,
+      isNetworkError: !error?.response,
+      errorCode: error?.code,
+      errorMessage: error?.message
     });
+    
+    // For network failures, provide clearer messaging
+    if (normalizedError.kind === 'network_retryable') {
+      console.error('🌐 [TIKTOK-AUTH] Network failure during TikTok OAuth - may be connectivity or TikTok API issue');
+    }
     
     return res.redirect(`/login?provider=tiktok&error=${normalizedError.kind}&desc=${encodeURIComponent(normalizedError.hint || normalizedError.cause)}`);
   }
