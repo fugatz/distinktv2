@@ -1246,7 +1246,13 @@ export default function ProjectMatchingPage() {
                               <Button
                                 variant="outline"
                                 size="sm"
-                                onClick={() => window.open(`/portfolio/creator/${match.creatorId || match.creator?.id}`, '_blank')}
+                                onClick={() => {
+                                  const id = match.creatorId || match.creator?.id;
+                                  const validId = typeof id === 'string' ? parseInt(id, 10) : id;
+                                  if (validId && !isNaN(validId)) {
+                                    window.open(`/portfolio/creator/${validId}`, '_blank');
+                                  }
+                                }}
                               >
                                 <ExternalLink className="h-3 w-3 mr-1" />
                                 Portfolio

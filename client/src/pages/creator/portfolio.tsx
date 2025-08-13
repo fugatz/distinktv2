@@ -370,7 +370,7 @@ export default function CreatorPortfolio() {
             </p>
           </div>
           <div className="flex items-center gap-4">
-            <Link href={`/portfolio/creator/${creatorProfile?.id}`}>
+            <Link href={getValidCreatorId() ? `/portfolio/creator/${getValidCreatorId()}` : '#'}>
               <Button variant="outline">
                 <Eye className="h-4 w-4 mr-2" />
                 View Public Portfolio

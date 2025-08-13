@@ -36,7 +36,14 @@ export default function CreatorLayout({ children, title }: CreatorLayoutProps) {
     enabled: !!user && user.role === "creator",
   });
   
-  const creatorId = (creatorData as any)?.id || '';
+  // Safely extract and validate creator ID
+  const getValidCreatorId = () => {
+    if (!(creatorData as any)?.id) return null;
+    const id = typeof (creatorData as any).id === 'string' ? parseInt((creatorData as any).id, 10) : (creatorData as any).id;
+    return isNaN(id) ? null : id;
+  };
+  
+  const creatorId = getValidCreatorId();
 
   // Define navigation groups for creators
   const navGroups: NavGroup[] = [
