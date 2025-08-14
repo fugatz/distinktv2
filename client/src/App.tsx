@@ -27,7 +27,7 @@ import CreatorRegistration from "@/pages/auth/register-creator";
 import RoleSelection from "@/pages/auth/role-selection";
 import ClientRegistration from "@/pages/auth/register-client";
 import { CreatorDashboard } from "@/pages/creator/Dashboard";
-import CreatorPortfolio from "@/pages/creator/portfolio";
+import { CreatorPortfolio } from "@/pages/creator/Portfolio";
 import { CreatorPackages } from "@/pages/creator/Packages";
 import { CreatorAnalytics } from "@/pages/creator/Analytics";
 import { CreatorOnboarding } from "@/components/creator/CreatorOnboarding";
@@ -180,7 +180,9 @@ function Router() {
     const cleanup = () => PerformanceMonitor.endMeasurement("App Initialization");
     setTimeout(cleanup, 0);
     
-    return cleanup;
+    return () => {
+      // Optional cleanup on unmount
+    };
   }, []);
 
   return (
@@ -360,154 +362,158 @@ function Router() {
       <Route path={ROUTES.DASHBOARD}>
         <RoleBasedRedirect />
       </Route>
-      <ProtectedRoute path={ROUTES.CLIENT_DASHBOARD} component={ClientDashboard} />
-      <ProtectedRoute path="/client" component={ClientDashboard} />
-      <ProtectedRoute path="/client/settings" component={ClientSettings} clientOnly={true} />
-      <ProtectedRoute path={ROUTES.DIRECTOR_DASHBOARD} component={DirectorDashboardMain} />
-      <ProtectedRoute path="/director/dashboard" component={DirectorDashboardMain} />
-      <ProtectedRoute path="/director/projects" component={DirectorProjects} directorOnly={true} />
-      <ProtectedRoute path="/director/portfolio" component={DirectorPortfolio} directorOnly={true} />
-      <ProtectedRoute path="/director/profile" component={DirectorProfile} directorOnly={true} />
-      <ProtectedRoute path="/director/notifications" component={NotificationsPage} directorOnly={true} />
-      <ProtectedRoute path="/director/wizard" component={ProfileWizardPage} directorOnly={true} />
-      <ProtectedRoute path="/directors/:id" component={DirectorProfile} />
-      <ProtectedRoute path="/directors/:id/portfolio" component={DirectorsPortfolio} />
-      <ProtectedRoute path="/directors/:id/availability" component={DirectorAvailability} />
-      <ProtectedRoute path="/directors/:id/wizard" component={ProfileWizardPage} />
-      <ProtectedRoute path="/directors/wizard" component={ProfileWizardPage} />
-      <ProtectedRoute path="/director/settings" component={DirectorSettings} directorOnly={true} />
-      <ProtectedRoute path="/photographer/settings" component={PhotographerSettings} photographerOnly={true} />
-      <ProtectedRoute path="/editor/settings" component={EditorSettings} editorOnly={true} />
-      <ProtectedRoute path="/creator/settings" component={CreatorSettings} creatorOnly={true} />
+      <ProtectedRoute path={ROUTES.CLIENT_DASHBOARD} component={() => <ClientDashboard />} />
+      <ProtectedRoute path="/client" component={() => <ClientDashboard />} />
+      <ProtectedRoute path="/client/settings" component={() => <ClientSettings />} />
+      <ProtectedRoute path={ROUTES.DIRECTOR_DASHBOARD} component={() => <DirectorDashboardMain />} />
+      <ProtectedRoute path="/director/dashboard" component={() => <DirectorDashboardMain />} />
+      <ProtectedRoute path="/director/projects" component={() => <DirectorProjects />} directorOnly={true} />
+      <ProtectedRoute path="/director/portfolio" component={() => <DirectorPortfolio />} directorOnly={true} />
+      <ProtectedRoute path="/director/profile" component={() => <DirectorProfile />} directorOnly={true} />
+      <ProtectedRoute path="/director/notifications" component={() => <NotificationsPage />} directorOnly={true} />
+      <ProtectedRoute path="/director/wizard" component={() => <ProfileWizardPage />} directorOnly={true} />
+      <ProtectedRoute path="/directors/:id" component={() => <DirectorProfile />} />
+      <ProtectedRoute path="/directors/:id/portfolio" component={() => <DirectorsPortfolio />} />
+      <ProtectedRoute path="/directors/:id/availability" component={() => <DirectorAvailability />} />
+      <ProtectedRoute path="/directors/:id/wizard" component={() => <ProfileWizardPage />} />
+      <ProtectedRoute path="/directors/wizard" component={() => <ProfileWizardPage />} />
+      <ProtectedRoute path="/director/settings" component={() => <DirectorSettings />} directorOnly={true} />
+      <ProtectedRoute path="/photographer/settings" component={() => <PhotographerSettings />} photographerOnly={true} />
+      <ProtectedRoute path="/editor/settings" component={() => <EditorSettings />} editorOnly={true} />
+      <ProtectedRoute path="/creator/settings" component={() => <CreatorSettings />} creatorOnly={true} />
       
       {/* Photographer Routes - protected and photographer only */}
-      <ProtectedRoute path={ROUTES.PHOTOGRAPHER_QUESTIONNAIRE} component={PhotographerQuestionnairePage} photographerOnly={true} />
-      <ProtectedRoute path={ROUTES.PHOTOGRAPHER_PROFILE_EDIT} component={PhotographerProfileEdit} photographerOnly={true} />
-      <ProtectedRoute path="/photographer/profile-edit" component={PhotographerProfileEdit} photographerOnly={true} />
-      <ProtectedRoute path="/photographer/portfolio/add" component={PhotographerPortfolioAdd} photographerOnly={true} />
-      <ProtectedRoute path="/photographer/portfolio/:id/add" component={PhotographerPortfolioAdd} photographerOnly={true} />
-      <ProtectedRoute path="/photographer/portfolio/edit/:id" component={PhotographerPortfolioEdit} photographerOnly={true} />
-      <ProtectedRoute path="/photographer/portfolio" component={PhotographerPortfolio} photographerOnly={true} />
-      <ProtectedRoute path="/photographer/projects" component={PhotographerProjectsPage} photographerOnly={true} />
-      <ProtectedRoute path="/photographer/availability" component={PhotographerAvailability} photographerOnly={true} />
-      <ProtectedRoute path="/photographer/tags" component={PhotographerTagsPage} photographerOnly={true} />
-      <ProtectedRoute path="/photographer/dashboard" component={PhotographerDashboard} photographerOnly={true} />
-      <ProtectedRoute path="/photographer" component={PhotographerDashboard} photographerOnly={true} />
+      <ProtectedRoute path={ROUTES.PHOTOGRAPHER_QUESTIONNAIRE} component={() => <PhotographerQuestionnairePage />} photographerOnly={true} />
+      <ProtectedRoute path={ROUTES.PHOTOGRAPHER_PROFILE_EDIT} component={() => <PhotographerProfileEdit />} photographerOnly={true} />
+      <ProtectedRoute path="/photographer/profile-edit" component={() => <PhotographerProfileEdit />} photographerOnly={true} />
+      <ProtectedRoute path="/photographer/portfolio/add" component={() => <PhotographerPortfolioAdd />} photographerOnly={true} />
+      <ProtectedRoute path="/photographer/portfolio/:id/add" component={() => <PhotographerPortfolioAdd />} photographerOnly={true} />
+      <ProtectedRoute path="/photographer/portfolio/edit/:id" component={() => <PhotographerPortfolioEdit />} photographerOnly={true} />
+      <ProtectedRoute path="/photographer/portfolio" component={() => <PhotographerPortfolio />} photographerOnly={true} />
+      <ProtectedRoute path="/photographer/projects" component={() => <PhotographerProjectsPage />} photographerOnly={true} />
+      <ProtectedRoute path="/photographer/availability" component={() => <PhotographerAvailability />} photographerOnly={true} />
+      <ProtectedRoute path="/photographer/tags" component={() => <PhotographerTagsPage />} photographerOnly={true} />
+      <ProtectedRoute path="/photographer/dashboard" component={() => <PhotographerDashboard />} photographerOnly={true} />
+      <ProtectedRoute path="/photographer" component={() => <PhotographerDashboard />} photographerOnly={true} />
       
       {/* Editor Routes - protected and editor only */}
-      <ProtectedRoute path={ROUTES.EDITOR_QUESTIONNAIRE} component={EditorQuestionnairePage} editorOnly={true} />
-      <ProtectedRoute path="/editor/onboarding" component={EditorOnboarding} editorOnly={true} />
-      <ProtectedRoute path={ROUTES.EDITOR_PROFILE_EDIT} component={EditorProfileEditRedirect} editorOnly={true} />
-      <ProtectedRoute path="/editor/profile-edit" component={EditorProfileEditRedirect} editorOnly={true} />
-      <ProtectedRoute path="/editor/profile/:id" component={EditorProfileRedirect} editorOnly={true} />
-      <ProtectedRoute path="/editor/profile/:id/edit" component={EditorProfileEdit} editorOnly={true} />
-      <ProtectedRoute path="/editor/portfolio/edit/:id" component={EditorPortfolioEdit} editorOnly={true} />
-      <ProtectedRoute path="/editor/portfolio" component={EditorPortfolio} editorOnly={true} />
-      <ProtectedRoute path="/editor/projects" component={EditorProjectsPage} editorOnly={true} />
-      <ProtectedRoute path="/editor/availability" component={EditorAvailability} editorOnly={true} />
-      <ProtectedRoute path="/editor/skills" component={EditorSkills} editorOnly={true} />
-      <ProtectedRoute path="/editor/tags" component={EditorTagsPage} editorOnly={true} />
-      <ProtectedRoute path="/editor/dashboard" component={EditorDashboard} editorOnly={true} />
-      <ProtectedRoute path="/editor" component={EditorDashboard} editorOnly={true} />
+      <ProtectedRoute path={ROUTES.EDITOR_QUESTIONNAIRE} component={() => <EditorQuestionnairePage />} editorOnly={true} />
+      <ProtectedRoute path="/editor/onboarding" component={() => <EditorOnboarding />} editorOnly={true} />
+      <ProtectedRoute path={ROUTES.EDITOR_PROFILE_EDIT} component={() => <EditorProfileEditRedirect />} editorOnly={true} />
+      <ProtectedRoute path="/editor/profile-edit" component={() => <EditorProfileEditRedirect />} editorOnly={true} />
+      <ProtectedRoute path="/editor/profile/:id" component={() => <EditorProfileRedirect />} editorOnly={true} />
+      <ProtectedRoute path="/editor/profile/:id/edit" component={() => <EditorProfileEdit />} editorOnly={true} />
+      <ProtectedRoute path="/editor/portfolio/edit/:id" component={() => <EditorPortfolioEdit />} editorOnly={true} />
+      <ProtectedRoute path="/editor/portfolio" component={() => <EditorPortfolio />} editorOnly={true} />
+      <ProtectedRoute path="/editor/projects" component={() => <EditorProjectsPage />} editorOnly={true} />
+      <ProtectedRoute path="/editor/availability" component={() => <EditorAvailability />} editorOnly={true} />
+      <ProtectedRoute path="/editor/skills" component={() => <EditorSkills />} editorOnly={true} />
+      <ProtectedRoute path="/editor/tags" component={() => <EditorTagsPage />} editorOnly={true} />
+      <ProtectedRoute path="/editor/dashboard" component={() => <EditorDashboard />} editorOnly={true} />
+      <ProtectedRoute path="/editor" component={() => <EditorDashboard />} editorOnly={true} />
       
       {/* Creator Routes - protected and creator only */}
-      <ProtectedRoute path={ROUTES.CREATOR_QUESTIONNAIRE} component={CreatorQuestionnairePage} creatorOnly={true} />
-      <ProtectedRoute path={ROUTES.CREATOR_PROFILE_EDIT} component={CreatorProfileEdit} creatorOnly={true} />
-      <ProtectedRoute path="/creator/profile/:id/edit" component={CreatorProfileEdit} creatorOnly={true} />
+      <ProtectedRoute path={ROUTES.CREATOR_QUESTIONNAIRE} component={() => <CreatorQuestionnairePage />} creatorOnly={true} />
+      <ProtectedRoute path={ROUTES.CREATOR_PROFILE_EDIT} component={() => <CreatorProfileEdit />} creatorOnly={true} />
+      <ProtectedRoute path="/creator/profile/:id/edit" component={() => <CreatorProfileEdit />} creatorOnly={true} />
       <ProtectedRoute path="/creator/dashboard" component={() => <CreatorDashboard />} creatorOnly={true} />
-      <ProtectedRoute path="/creator/portfolio/edit/:id" component={CreatorPortfolioEdit} creatorOnly={true} />
-      <ProtectedRoute path="/creator/portfolio" component={CreatorPortfolio} creatorOnly={true} />
+      <ProtectedRoute path="/creator/portfolio/edit/:id" component={() => <CreatorPortfolioEdit />} creatorOnly={true} />
+      <ProtectedRoute path="/creator/portfolio" component={() => <CreatorPortfolio />} creatorOnly={true} />
       <ProtectedRoute path="/creator/packages" component={() => <CreatorPackages />} creatorOnly={true} />
       <ProtectedRoute path="/creator/analytics" component={() => <CreatorAnalytics />} creatorOnly={true} />
-      <Route path="/creator/agreement-complete" component={CreatorAgreementComplete} />
-      <Route path="/agreement-complete" component={AgreementComplete} />
+      <Route path="/creator/agreement-complete">
+        <CreatorAgreementComplete />
+      </Route>
+      <Route path="/agreement-complete">
+        <AgreementComplete />
+      </Route>
       <ProtectedRoute path="/creator" component={() => <CreatorDashboard />} creatorOnly={true} />
       <ProtectedRoute path="/creator/onboarding" component={() => <CreatorOnboarding onComplete={() => {}} />} creatorOnly={true} />
       
       {/* Admin Routes - protected and admin only */}
-      <ProtectedRoute path={ROUTES.ADMIN} component={AdminDashboardPage} adminOnly={true} />
-      <ProtectedRoute path="/admin/users/:id" component={AdminUserDetail} adminOnly={true} />
-      <ProtectedRoute path={ROUTES.ADMIN_USERS} component={AdminUsersPage} adminOnly={true} />
-      <ProtectedRoute path={ROUTES.ADMIN_TAGS} component={AdminTagsPage} adminOnly={true} />
-      <ProtectedRoute path={ROUTES.ADMIN_SETTINGS} component={AdminSettingsPage} adminOnly={true} />
-      <ProtectedRoute path="/admin/change-password" component={AdminChangePasswordPage} adminOnly={true} />
-      <ProtectedRoute path="/admin/bulk-upload" component={AdminBulkUpload} adminOnly={true} />
-      <ProtectedRoute path="/admin/music-analysis" component={AdminMusicAnalysis} adminOnly={true} />
-      <ProtectedRoute path="/admin/music-personality" component={AdminMusicPersonality} adminOnly={true} />
-      <ProtectedRoute path={ROUTES.ADMIN_DIRECTOR_AGREEMENTS} component={DirectorAgreementsPage} adminOnly={true} />
-      <ProtectedRoute path={ROUTES.ADMIN_AGREEMENTS} component={AgreementsPage} adminOnly={true} />
+      <ProtectedRoute path={ROUTES.ADMIN} component={() => <AdminDashboardPage />} adminOnly={true} />
+      <ProtectedRoute path="/admin/users/:id" component={() => <AdminUserDetail />} adminOnly={true} />
+      <ProtectedRoute path={ROUTES.ADMIN_USERS} component={() => <AdminUsersPage />} adminOnly={true} />
+      <ProtectedRoute path={ROUTES.ADMIN_TAGS} component={() => <AdminTagsPage />} adminOnly={true} />
+      <ProtectedRoute path={ROUTES.ADMIN_SETTINGS} component={() => <AdminSettingsPage />} adminOnly={true} />
+      <ProtectedRoute path="/admin/change-password" component={() => <AdminChangePasswordPage />} adminOnly={true} />
+      <ProtectedRoute path="/admin/bulk-upload" component={() => <AdminBulkUpload />} adminOnly={true} />
+      <ProtectedRoute path="/admin/music-analysis" component={() => <AdminMusicAnalysis />} adminOnly={true} />
+      <ProtectedRoute path="/admin/music-personality" component={() => <AdminMusicPersonality />} adminOnly={true} />
+      <ProtectedRoute path={ROUTES.ADMIN_DIRECTOR_AGREEMENTS} component={() => <DirectorAgreementsPage />} adminOnly={true} />
+      <ProtectedRoute path={ROUTES.ADMIN_AGREEMENTS} component={() => <AgreementsPage />} adminOnly={true} />
       {/* E-signature debug page removed */}
-      <ProtectedRoute path="/admin/projects/review" component={AdminProjectReviewPage} adminOnly={true} />
-      <ProtectedRoute path="/admin/projects/pending" component={AdminPendingProjectsPage} adminOnly={true} />
-      <ProtectedRoute path="/admin/projects/availability" component={AdminAvailabilityCheckPage} adminOnly={true} />
-      <ProtectedRoute path="/admin/projects/new" component={ProjectEditPage} adminOnly={true} />
-      <ProtectedRoute path="/admin/projects/:id/availability" component={AdminProjectAvailabilityPage} adminOnly={true} />
-      <ProtectedRoute path="/admin/projects/:id/match-add-all" component={ProjectMatchAddAllPage} adminOnly={true} />
-      <ProtectedRoute path="/admin/projects/:id/matching" component={ProjectMatchingPage} adminOnly={true} />
-      <ProtectedRoute path="/admin/projects/matching" component={AdminMatchingProjectsPage} adminOnly={true} />
-      <ProtectedRoute path="/admin/projects/:id/curation" component={ProjectCurationPage} adminOnly={true} />
-      <ProtectedRoute path="/admin/projects/:id/prospects" component={AdminProjectProspectsPage} adminOnly={true} />
-      <ProtectedRoute path="/admin/projects/:id/client-selection" component={AdminClientSelectionPage} adminOnly={true} />
-      <ProtectedRoute path="/admin/projects/:id/final-selection" component={AdminFinalSelectionPage} adminOnly={true} />
-      <ProtectedRoute path="/admin/projects/:id/shortlist" component={AdminProjectShortlistPage} adminOnly={true} />
-      <ProtectedRoute path="/admin/projects/:id/view" component={ProjectViewPage} adminOnly={true} />
-      <ProtectedRoute path="/admin/projects/:id/edit" component={ProjectEditPage} adminOnly={true} />
-      <ProtectedRoute path="/admin/projects/:id" component={ProjectViewPage} adminOnly={true} />
-      <ProtectedRoute path={ROUTES.ADMIN_PROJECTS} component={AdminProjectsPage} adminOnly={true} />
-      <ProtectedRoute path={ROUTES.ADMIN_MESSAGES} component={AdminMessagesPage} adminOnly={true} />
-      <ProtectedRoute path="/admin/simple-messages" component={AdminSimpleMessagesPage} adminOnly={true} />
-      <ProtectedRoute path="/admin/onesignal-analytics" component={OneSignalAnalyticsPage} adminOnly={true} />
-      <ProtectedRoute path="/admin/email-management" component={AdminEmailManagementPage} adminOnly={true} />
-      <ProtectedRoute path="/admin/directors/:id/edit" component={AdminDirectorEdit} adminOnly={true} />
-      <ProtectedRoute path="/admin/directors/:id/view" component={AdminDirectorView} adminOnly={true} />
-      <ProtectedRoute path="/admin/directors" component={AdminDirectorsPage} adminOnly={true} />
-      <ProtectedRoute path="/admin/creators/:id" component={AdminCreatorDetail} adminOnly={true} />
-      <ProtectedRoute path="/admin/creators" component={AdminCreatorsPage} adminOnly={true} />
-      <ProtectedRoute path="/admin/photographers/:id/edit" component={AdminPhotographerEdit} adminOnly={true} />
-      <ProtectedRoute path="/admin/photographers/:id" component={AdminPhotographerDetail} adminOnly={true} />
-      <ProtectedRoute path="/admin/photographers" component={AdminPhotographersPage} adminOnly={true} />
-      <ProtectedRoute path="/admin/editors/:id/edit" component={AdminEditorEdit} adminOnly={true} />
-      <ProtectedRoute path="/admin/editors/:id" component={AdminEditorDetail} adminOnly={true} />
-      <ProtectedRoute path="/admin/editors" component={AdminEditorsPage} adminOnly={true} />
-      <ProtectedRoute path="/admin/clients/:id/edit" component={AdminClientEdit} adminOnly={true} />
-      <ProtectedRoute path="/admin/clients/:id" component={AdminClientDetail} adminOnly={true} />
-      <ProtectedRoute path="/admin/director-questionnaire/:id?" component={DirectorQuestionnaireAdminPage} adminOnly={true} />
+      <ProtectedRoute path="/admin/projects/review" component={() => <AdminProjectReviewPage />} adminOnly={true} />
+      <ProtectedRoute path="/admin/projects/pending" component={() => <AdminPendingProjectsPage />} adminOnly={true} />
+      <ProtectedRoute path="/admin/projects/availability" component={() => <AdminAvailabilityCheckPage />} adminOnly={true} />
+      <ProtectedRoute path="/admin/projects/new" component={() => <ProjectEditPage />} adminOnly={true} />
+      <ProtectedRoute path="/admin/projects/:id/availability" component={() => <AdminProjectAvailabilityPage />} adminOnly={true} />
+      <ProtectedRoute path="/admin/projects/:id/match-add-all" component={() => <ProjectMatchAddAllPage />} adminOnly={true} />
+      <ProtectedRoute path="/admin/projects/:id/matching" component={() => <ProjectMatchingPage />} adminOnly={true} />
+      <ProtectedRoute path="/admin/projects/matching" component={() => <AdminMatchingProjectsPage />} adminOnly={true} />
+      <ProtectedRoute path="/admin/projects/:id/curation" component={() => <ProjectCurationPage />} adminOnly={true} />
+      <ProtectedRoute path="/admin/projects/:id/prospects" component={() => <AdminProjectProspectsPage />} adminOnly={true} />
+      <ProtectedRoute path="/admin/projects/:id/client-selection" component={() => <AdminClientSelectionPage />} adminOnly={true} />
+      <ProtectedRoute path="/admin/projects/:id/final-selection" component={() => <AdminFinalSelectionPage />} adminOnly={true} />
+      <ProtectedRoute path="/admin/projects/:id/shortlist" component={() => <AdminProjectShortlistPage />} adminOnly={true} />
+      <ProtectedRoute path="/admin/projects/:id/view" component={() => <ProjectViewPage />} adminOnly={true} />
+      <ProtectedRoute path="/admin/projects/:id/edit" component={() => <ProjectEditPage />} adminOnly={true} />
+      <ProtectedRoute path="/admin/projects/:id" component={() => <ProjectViewPage />} adminOnly={true} />
+      <ProtectedRoute path={ROUTES.ADMIN_PROJECTS} component={() => <AdminProjectsPage />} adminOnly={true} />
+      <ProtectedRoute path={ROUTES.ADMIN_MESSAGES} component={() => <AdminMessagesPage />} adminOnly={true} />
+      <ProtectedRoute path="/admin/simple-messages" component={() => <AdminSimpleMessagesPage />} adminOnly={true} />
+      <ProtectedRoute path="/admin/onesignal-analytics" component={() => <OneSignalAnalyticsPage />} adminOnly={true} />
+      <ProtectedRoute path="/admin/email-management" component={() => <AdminEmailManagementPage />} adminOnly={true} />
+      <ProtectedRoute path="/admin/directors/:id/edit" component={() => <AdminDirectorEdit />} adminOnly={true} />
+      <ProtectedRoute path="/admin/directors/:id/view" component={() => <AdminDirectorView />} adminOnly={true} />
+      <ProtectedRoute path="/admin/directors" component={() => <AdminDirectorsPage />} adminOnly={true} />
+      <ProtectedRoute path="/admin/creators/:id" component={() => <AdminCreatorDetail />} adminOnly={true} />
+      <ProtectedRoute path="/admin/creators" component={() => <AdminCreatorsPage />} adminOnly={true} />
+      <ProtectedRoute path="/admin/photographers/:id/edit" component={() => <AdminPhotographerEdit />} adminOnly={true} />
+      <ProtectedRoute path="/admin/photographers/:id" component={() => <AdminPhotographerDetail />} adminOnly={true} />
+      <ProtectedRoute path="/admin/photographers" component={() => <AdminPhotographersPage />} adminOnly={true} />
+      <ProtectedRoute path="/admin/editors/:id/edit" component={() => <AdminEditorEdit />} adminOnly={true} />
+      <ProtectedRoute path="/admin/editors/:id" component={() => <AdminEditorDetail />} adminOnly={true} />
+      <ProtectedRoute path="/admin/editors" component={() => <AdminEditorsPage />} adminOnly={true} />
+      <ProtectedRoute path="/admin/clients/:id/edit" component={() => <AdminClientEdit />} adminOnly={true} />
+      <ProtectedRoute path="/admin/clients/:id" component={() => <AdminClientDetail />} adminOnly={true} />
+      <ProtectedRoute path="/admin/director-questionnaire/:id?" component={() => <DirectorQuestionnaireAdminPage />} adminOnly={true} />
       
       {/* Director Routes - protected and director only */}
-      <ProtectedRoute path={ROUTES.DIRECTOR_QUESTIONNAIRE} component={DirectorQuestionnairePage} directorOnly={true} />
-      <ProtectedRoute path={ROUTES.DIRECTOR_PROFILE_EDIT} component={DirectorProfileEdit} directorOnly={true} />
-      <ProtectedRoute path="/directors/:id/edit" component={DirectorProfileEdit} directorOnly={true} />
-      <ProtectedRoute path="/director/tags" component={DirectorTagsPage} directorOnly={true} />
+      <ProtectedRoute path={ROUTES.DIRECTOR_QUESTIONNAIRE} component={() => <DirectorQuestionnairePage />} directorOnly={true} />
+      <ProtectedRoute path={ROUTES.DIRECTOR_PROFILE_EDIT} component={() => <DirectorProfileEdit />} directorOnly={true} />
+      <ProtectedRoute path="/directors/:id/edit" component={() => <DirectorProfileEdit />} directorOnly={true} />
+      <ProtectedRoute path="/director/tags" component={() => <DirectorTagsPage />} directorOnly={true} />
       
       {/* User messaging */}
-      <ProtectedRoute path={ROUTES.MESSAGES} component={MessagesPage} />
+      <ProtectedRoute path={ROUTES.MESSAGES} component={() => <MessagesPage />} />
       
       {/* User notifications */}
-      <ProtectedRoute path="/notifications" component={NotificationsPage} />
+      <ProtectedRoute path="/notifications" component={() => <NotificationsPage />} />
       
       {/* User settings */}
-      <ProtectedRoute path="/settings" component={SettingsPage} />
+      <ProtectedRoute path="/settings" component={() => <SettingsPage />} />
       
       {/* Team collaboration */}
-      <ProtectedRoute path={ROUTES.TEAM_DASHBOARD} component={TeamDashboard} />
+      <ProtectedRoute path={ROUTES.TEAM_DASHBOARD} component={() => <TeamDashboard />} />
       
       {/* Client profile */}
-      <ProtectedRoute path={ROUTES.CLIENT_PROFILE_CREATE} component={ClientProfileCreate} />
-      <ProtectedRoute path={ROUTES.CLIENT_PROFILE} component={ClientProfile} />
-      <ProtectedRoute path="/client/settings" component={ClientSettings} />
+      <ProtectedRoute path={ROUTES.CLIENT_PROFILE_CREATE} component={() => <ClientProfileCreate />} />
+      <ProtectedRoute path={ROUTES.CLIENT_PROFILE} component={() => <ClientProfile />} />
+      <ProtectedRoute path="/client/settings" component={() => <ClientSettings />} />
       
       {/* Projects management */}
-      <ProtectedRoute path="/projects" component={ProjectsPage} requiresClientProfile={true} />
-      <ProtectedRoute path="/projects/history" component={ProjectHistoryPage} requiresClientProfile={true} />
-      <ProtectedRoute path="/projects/creator-discovery" component={CreatorDiscovery} requiresClientProfile={true} />
-      <ProtectedRoute path="/projects/new" component={CreateProjectPage} requiresClientProfile={true} />
-      <ProtectedRoute path="/create-project" component={CreateProjectPage} requiresClientProfile={true} />
-      <ProtectedRoute path="/projects/:id/edit" component={CreateProjectPage} requiresClientProfile={true} />
-      <ProtectedRoute path="/projects/:id/directors" component={ProjectDirectorsPage} requiresClientProfile={true} />
-      <ProtectedRoute path="/projects/:id" component={ProjectDetailsPage} requiresClientProfile={true} />
+      <ProtectedRoute path="/projects" component={() => <ProjectsPage />} requiresClientProfile={true} />
+      <ProtectedRoute path="/projects/history" component={() => <ProjectHistoryPage />} requiresClientProfile={true} />
+      <ProtectedRoute path="/projects/creator-discovery" component={() => <CreatorDiscovery />} requiresClientProfile={true} />
+      <ProtectedRoute path="/projects/new" component={() => <CreateProjectPage />} requiresClientProfile={true} />
+      <ProtectedRoute path="/create-project" component={() => <CreateProjectPage />} requiresClientProfile={true} />
+      <ProtectedRoute path="/projects/:id/edit" component={() => <CreateProjectPage />} requiresClientProfile={true} />
+      <ProtectedRoute path="/projects/:id/directors" component={() => <ProjectDirectorsPage />} requiresClientProfile={true} />
+      <ProtectedRoute path="/projects/:id" component={() => <ProjectDetailsPage />} requiresClientProfile={true} />
       
       {/* Companies management */}
-      <ProtectedRoute path={ROUTES.COMPANIES} component={CompaniesPage} />
+      <ProtectedRoute path={ROUTES.COMPANIES} component={() => <CompaniesPage />} />
       
       {/* Email Test Page - Admin access */}
       {/* REMOVED: EmailTest route moved to old-test-files */}
@@ -531,7 +537,7 @@ function Router() {
         </PublicLayout>
       </Route>
       {/* Admin-only OneSignal testing routes */}
-      <ProtectedRoute path="/test/onesignal" component={OneSignalTest} adminOnly={true} />
+      <ProtectedRoute path="/test/onesignal" component={() => <OneSignalTest />} adminOnly={true} />
       
       {/* Public availability response form - no authentication required */}
       <Route path="/availability-response/:token">
@@ -539,8 +545,11 @@ function Router() {
           <AvailabilityResponseForm />
         </React.Suspense>
       </Route>
-      <ProtectedRoute path="/debug/email-test" component={EmailDebugTest} adminOnly={true} />
-      <ProtectedRoute path="/debug/onesignal-advanced" component={React.lazy(() => import('@/pages/debug/onesignal-advanced-features'))} adminOnly={true} />
+      <ProtectedRoute path="/debug/email-test" component={() => <EmailDebugTest />} adminOnly={true} />
+      <ProtectedRoute path="/debug/onesignal-advanced" component={() => {
+        const LazyComponent = React.lazy(() => import('@/pages/debug/onesignal-advanced-features'));
+        return <LazyComponent />;
+      }} adminOnly={true} />
       <Route path="/demo/agreement">
         <PublicLayout>
           <React.Suspense fallback={<div>Loading...</div>}>
@@ -548,11 +557,7 @@ function Router() {
           </React.Suspense>
         </PublicLayout>
       </Route>
-      <Route path="/demo/portfolio">
-        <ProtectedRoute>
-          <PortfolioDemo />
-        </ProtectedRoute>
-      </Route>
+      <ProtectedRoute path="/demo/portfolio" component={() => <PortfolioDemo />} />
       
       {/* Public Portfolio Showcase Routes - Friendly URLs */}
       <Route path="/portfolio/:slug">
