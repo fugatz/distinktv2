@@ -69,7 +69,7 @@ const EditorOnboarding = React.lazy(() => import("@/pages/editor/onboarding"));
 const EditorProfileEditRedirect = React.lazy(() => import("@/components/editor/EditorProfileEditRedirect"));
 const EditorProfileRedirect = React.lazy(() => import("@/components/editor/EditorProfileRedirect"));
 const DirectorShowcase = React.lazy(() => import("@/pages/director-showcase"));
-const DirectorDashboardMain = React.lazy(() => import("@/pages/director-dashboard"));
+import DirectorDashboardMain from "@/pages/director-dashboard";
 const DirectorProjects = React.lazy(() => import("@/pages/director/projects"));
 const DirectorQuestionnairePage = React.lazy(() => import("@/pages/director-questionnaire-page"));
 const DirectorProfileEdit = React.lazy(() => import("@/pages/director-profile-edit"));

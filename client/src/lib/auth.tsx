@@ -126,9 +126,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     onSuccess: (data) => {
       console.log("Login successful, response data:", data);
       
-      // HARDENED: Check consistent response contract 
-      if (data.success && data.user?.id) {
-        const user = data.user;
+      // HARDENED: Check consistent response contract - handle both old and new response formats
+      const responseUser = (data as any).user || data;
+      if (responseUser?.id) {
+        const user = responseUser;
         
         // Set user data in cache with correct format for /api/me
         queryClient.setQueryData(["/api/me"], { authenticated: true, user });
@@ -148,7 +149,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           description: `Welcome back${user?.name ? `, ${user.name}` : ""}!`,
         });
       } else {
-        throw new Error(data.message || "Login response missing required data");
+        throw new Error((data as any).message || "Login response missing required data");
       }
     },
     onError: (error) => {
