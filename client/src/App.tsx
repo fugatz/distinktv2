@@ -126,7 +126,7 @@ import AdminPendingProjectsPage from "@/pages/admin/projects/pending-review";
 import AdminMatchingProjectsPage from "@/pages/admin/projects/matching";
 import AdminMessagesPage from "@/pages/admin/messages";
 import AdminSimpleMessagesPage from "@/pages/admin/simple-messages";
-const OneSignalAnalyticsPage = React.lazy(() => import("@/pages/admin/onesignal-analytics"));
+const OneSignalAnalyticsPage = React.lazy(() => import("@/pages/admin/onesignal-analytics-minimal"));
 import AdminEmailManagementPage from "@/pages/admin/email-management";
 import AdminChangePasswordPage from "@/pages/admin/change-password";
 import AdminPhotographersPage from "@/pages/admin/photographers";

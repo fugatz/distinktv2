@@ -1,9 +1,8 @@
 import { apiRequest } from '@/lib/queryClient';
 
-declare global {
-  interface Window {
-    OneSignal?: any;
-  }
+// Simplified OneSignal type declaration to avoid conflicts
+interface SimpleOneSignal {
+  on?: (event: string, callback: (data?: any) => void) => void;
 }
 
 export interface OneSignalEvent {
@@ -35,7 +34,7 @@ export class OneSignalEventTracker {
     if (this.isTracking) return;
 
     try {
-      // Wait for OneSignal to be available
+      // Wait for OneSignal to be available (with timeout)
       await this.waitForOneSignal();
       
       // Setup all event listeners
@@ -45,190 +44,129 @@ export class OneSignalEventTracker {
       this.startBatchProcessing();
       
       this.isTracking = true;
-      console.log('🔍 OneSignal Event Tracker initialized');
+      console.log('🎯 OneSignal Event Tracker initialized');
     } catch (error) {
-      console.error('Failed to initialize OneSignal Event Tracker:', error);
+      console.warn('OneSignal Event Tracker initialization failed (will continue without tracking):', error);
+      // Don't throw - allow app to continue without tracking
     }
+  }
+
+  /**
+   * Wait for OneSignal to be available with timeout
+   */
+  private async waitForOneSignal(timeout = 5000): Promise<void> {
+    return new Promise((resolve, reject) => {
+      const startTime = Date.now();
+      
+      const checkOneSignal = () => {
+        const oneSignal = (window as any).OneSignal as SimpleOneSignal;
+        if (oneSignal && typeof oneSignal.on === 'function') {
+          resolve();
+          return;
+        }
+        
+        if (Date.now() - startTime > timeout) {
+          reject(new Error('OneSignal not available within timeout'));
+          return;
+        }
+        
+        setTimeout(checkOneSignal, 100);
+      };
+      
+      checkOneSignal();
+    });
   }
 
   /**
    * Setup comprehensive OneSignal event listeners
    */
   private setupEventListeners(): void {
-    const OneSignal = window.OneSignal;
-    
-    if (!OneSignal) {
-      console.warn('OneSignal not available for event tracking');
-      return;
-    }
+    const oneSignal = (window as any).OneSignal as SimpleOneSignal;
+    if (!oneSignal || !oneSignal.on) return;
 
-    // Notification permission changes
-    OneSignal.Notifications?.addEventListener('permissionChange', (granted: boolean) => {
-      this.trackEvent('permission_change', { 
-        granted,
-        previousState: this.getStoredPermissionState(),
-        timestamp: new Date()
+    try {
+      // Notification events
+      oneSignal.on('notificationDisplay', (event: any) => {
+        this.trackEvent('notification_displayed', event);
       });
-      this.storePermissionState(granted);
-    });
 
-    // Notification clicks
-    OneSignal.Notifications?.addEventListener('click', (event: any) => {
-      this.trackEvent('notification_click', {
-        notificationId: event.notification?.notificationId,
-        actionId: event.action?.actionId,
-        url: event.url,
-        data: event.notification?.additionalData,
-        timestamp: new Date()
+      oneSignal.on('notificationClick', (event: any) => {
+        this.trackEvent('notification_clicked', event);
+        this.updateEngagementScore(5); // Click = 5 points
       });
-    });
 
-    // Notification display/show events
-    OneSignal.Notifications?.addEventListener('foregroundWillDisplay', (event: any) => {
-      this.trackEvent('notification_display', {
-        notificationId: event.notification?.notificationId,
-        title: event.notification?.title,
-        body: event.notification?.body,
-        timestamp: new Date()
+      oneSignal.on('notificationDismiss', (event: any) => {
+        this.trackEvent('notification_dismissed', event);
       });
-    });
 
-    // Push subscription changes
-    OneSignal.User?.PushSubscription?.addEventListener('change', (subscription: any) => {
-      this.trackEvent('subscription_change', {
-        playerId: subscription?.id,
-        token: subscription?.token,
-        optedIn: subscription?.optedIn,
-        timestamp: new Date()
+      // Permission events
+      oneSignal.on('permissionPromptDisplay', () => {
+        this.trackEvent('permission_prompt_displayed', {});
       });
-    });
 
-    // User session changes
-    OneSignal.Session?.addEventListener('change', (session: any) => {
-      this.trackEvent('session_change', {
-        sessionId: session?.sessionId,
-        duration: session?.duration,
-        focusTime: session?.focusTime,
-        timestamp: new Date()
-      });
-    });
-
-    // OneSignal initialization complete
-    OneSignal.on?.('ready', () => {
-      this.trackEvent('onesignal_ready', {
-        timestamp: new Date(),
-        version: OneSignal.version,
-        browser: this.getBrowserInfo()
-      });
-    });
-
-    // Service worker installation
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.addEventListener('message', (event) => {
-        if (event.data?.source === 'onesignal') {
-          this.trackEvent('service_worker_message', {
-            messageType: event.data.type,
-            data: event.data.payload,
-            timestamp: new Date()
-          });
+      oneSignal.on('notificationPermissionChange', (permissionChange: any) => {
+        this.trackEvent('permission_changed', { 
+          from: permissionChange.from, 
+          to: permissionChange.to 
+        });
+        
+        if (permissionChange.to === 'granted') {
+          this.updateEngagementScore(10); // Permission grant = 10 points
         }
       });
+
+      // Subscription events
+      oneSignal.on('subscriptionChange', (isSubscribed: boolean) => {
+        this.trackEvent('subscription_changed', { isSubscribed });
+        
+        if (isSubscribed) {
+          this.updateEngagementScore(15); // Subscription = 15 points
+        }
+      });
+
+      console.log('🎯 OneSignal event listeners registered');
+    } catch (error) {
+      console.warn('Error setting up OneSignal event listeners:', error);
     }
-
-    // User interaction tracking
-    this.setupUserInteractionTracking();
   }
 
   /**
-   * Setup user interaction tracking for engagement metrics
+   * Track an event
    */
-  private setupUserInteractionTracking(): void {
-    // Track page visibility changes
-    document.addEventListener('visibilitychange', () => {
-      this.trackEvent('page_visibility_change', {
-        visible: !document.hidden,
-        timestamp: new Date()
-      });
-    });
-
-    // Track notification opt-in interactions
-    const trackOptInInteraction = (action: string, context: string) => {
-      this.trackEvent('opt_in_interaction', {
-        action,
-        context,
-        timestamp: new Date()
-      });
-    };
-
-    // Listen for common opt-in elements
-    document.addEventListener('click', (event) => {
-      const target = event.target as HTMLElement;
-      
-      // Check for notification-related buttons
-      if (target.matches('[data-onesignal-click], .notification-prompt *, .push-prompt *')) {
-        trackOptInInteraction('click', target.className || target.id || 'unknown');
-      }
-    });
-  }
-
-  /**
-   * Track a custom event
-   */
-  trackEvent(type: string, data: any): void {
+  private trackEvent(type: string, data: any): void {
     const event: OneSignalEvent = {
       type,
       data,
       timestamp: new Date(),
-      userId: this.getCurrentUserId(),
       sessionId: this.getSessionId()
     };
 
     this.events.push(event);
-    
-    // Immediate flush for critical events
-    if (['notification_click', 'subscription_change'].includes(type)) {
+    console.log(`🎯 Tracked OneSignal event: ${type}`, data);
+
+    // Flush if batch is full
+    if (this.events.length >= this.batchSize) {
       this.flushEvents();
     }
   }
 
   /**
-   * Track notification performance metrics
+   * Update user engagement score
    */
-  async trackNotificationPerformance(notificationId: string): Promise<void> {
+  private async updateEngagementScore(points: number): Promise<void> {
     try {
-      const OneSignal = window.OneSignal;
-      if (!OneSignal) return;
-
-      // Get notification details if available
-      const notification = await OneSignal.getNotification?.(notificationId);
-      
-      this.trackEvent('notification_performance', {
-        notificationId,
-        deliveryTime: notification?.deliveredAt,
-        openTime: notification?.clickedAt,
-        timeToOpen: notification?.clickedAt && notification?.deliveredAt 
-          ? new Date(notification.clickedAt).getTime() - new Date(notification.deliveredAt).getTime()
-          : null,
-        timestamp: new Date()
+      await apiRequest('/api/onesignal/analytics/engagement', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ points })
       });
     } catch (error) {
-      console.error('Failed to track notification performance:', error);
+      console.warn('Failed to update engagement score:', error);
     }
   }
 
   /**
-   * Track user engagement score
-   */
-  updateEngagementScore(score: number, factors: Record<string, any>): void {
-    this.trackEvent('engagement_score_update', {
-      score,
-      factors,
-      timestamp: new Date()
-    });
-  }
-
-  /**
-   * Start batch processing of events
+   * Start batch processing timer
    */
   private startBatchProcessing(): void {
     setInterval(() => {
@@ -236,15 +174,6 @@ export class OneSignalEventTracker {
         this.flushEvents();
       }
     }, this.flushInterval);
-
-    // Also flush when batch size is reached
-    const checkBatchSize = () => {
-      if (this.events.length >= this.batchSize) {
-        this.flushEvents();
-      }
-    };
-
-    setInterval(checkBatchSize, 5000); // Check every 5 seconds
   }
 
   /**
@@ -253,109 +182,55 @@ export class OneSignalEventTracker {
   private async flushEvents(): Promise<void> {
     if (this.events.length === 0) return;
 
-    const eventsToSend = [...this.events];
+    const eventsToFlush = [...this.events];
     this.events = [];
 
     try {
-      await apiRequest('/api/onesignal/track-events', {
+      await apiRequest('/api/onesignal/analytics/events', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ events: eventsToSend })
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ events: eventsToFlush })
       });
-
-      console.log(`📊 Flushed ${eventsToSend.length} OneSignal events`);
+      
+      console.log(`🎯 Flushed ${eventsToFlush.length} OneSignal events`);
     } catch (error) {
-      console.error('Failed to flush OneSignal events:', error);
-      // Re-add failed events to retry later
-      this.events.unshift(...eventsToSend);
+      console.warn('Failed to flush OneSignal events:', error);
+      // Re-add events back to queue for retry
+      this.events.unshift(...eventsToFlush);
     }
   }
 
   /**
-   * Wait for OneSignal to be available
+   * Get session ID (simplified)
    */
-  private async waitForOneSignal(): Promise<void> {
-    return new Promise((resolve, reject) => {
-      let attempts = 0;
-      const maxAttempts = 50; // 10 seconds max wait
-
-      const checkOneSignal = () => {
-        if (window.OneSignal) {
-          resolve();
-        } else if (attempts >= maxAttempts) {
-          reject(new Error('OneSignal not available after timeout'));
-        } else {
-          attempts++;
-          setTimeout(checkOneSignal, 200);
-        }
-      };
-
-      checkOneSignal();
-    });
-  }
-
-  /**
-   * Helper methods
-   */
-  private getCurrentUserId(): number | undefined {
-    // Try to get from auth context or local storage
-    try {
-      const authData = localStorage.getItem('auth');
-      return authData ? JSON.parse(authData).user?.id : undefined;
-    } catch {
-      return undefined;
-    }
-  }
-
   private getSessionId(): string {
-    // Generate or retrieve session ID
-    let sessionId = sessionStorage.getItem('onesignal-session-id');
+    let sessionId = sessionStorage.getItem('onesignal_session_id');
     if (!sessionId) {
-      sessionId = `session_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-      sessionStorage.setItem('onesignal-session-id', sessionId);
+      sessionId = Math.random().toString(36).substring(2) + Date.now().toString(36);
+      sessionStorage.setItem('onesignal_session_id', sessionId);
     }
     return sessionId;
   }
 
-  private getStoredPermissionState(): boolean | null {
-    const stored = localStorage.getItem('onesignal-permission-state');
-    return stored ? JSON.parse(stored) : null;
-  }
-
-  private storePermissionState(granted: boolean): void {
-    localStorage.setItem('onesignal-permission-state', JSON.stringify(granted));
-  }
-
-  private getBrowserInfo(): Record<string, any> {
-    return {
-      userAgent: navigator.userAgent,
-      language: navigator.language,
-      platform: navigator.platform,
-      cookieEnabled: navigator.cookieEnabled,
-      onLine: navigator.onLine
-    };
+  /**
+   * Manual event tracking for custom events
+   */
+  public trackCustomEvent(type: string, data: any = {}): void {
+    this.trackEvent(type, data);
   }
 
   /**
-   * Get current tracking status
+   * Get tracking status
    */
-  getStatus(): { isTracking: boolean; eventCount: number; lastFlush: Date | null } {
-    return {
-      isTracking: this.isTracking,
-      eventCount: this.events.length,
-      lastFlush: null // Would track this in a real implementation
-    };
+  public isTrackingActive(): boolean {
+    return this.isTracking;
   }
 
   /**
-   * Stop tracking and flush remaining events
+   * Force flush events
    */
-  async stop(): Promise<void> {
-    this.isTracking = false;
+  public async flush(): Promise<void> {
     await this.flushEvents();
-    console.log('🛑 OneSignal Event Tracker stopped');
   }
 }
 
