@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { apiRequest } from '@/lib/queryClient';
 import { Bell, Users, Send, MousePointer } from 'lucide-react';
+import AdminLayout from '@/components/admin/layout';
 
 export default function OneSignalAnalyticsMinimal() {
   // Check authentication first
@@ -37,7 +38,7 @@ export default function OneSignalAnalyticsMinimal() {
 
   // Simple dashboard with hardcoded data for now
   return (
-    <div className="p-6 max-w-7xl mx-auto">
+    <AdminLayout title="OneSignal Analytics">
       <div className="flex items-center space-x-2 mb-6">
         <Bell className="h-6 w-6 text-blue-600" />
         <h1 className="text-2xl font-bold">OneSignal Analytics Dashboard</h1>
@@ -110,6 +111,6 @@ export default function OneSignalAnalyticsMinimal() {
           </div>
         </CardContent>
       </Card>
-    </div>
+    </AdminLayout>
   );
 }
