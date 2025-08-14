@@ -20,6 +20,7 @@ import {
   Sparkles,
   AlertCircle,
   Mail,
+  TestTube,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useQuery } from "@tanstack/react-query";
@@ -186,7 +187,7 @@ export default function AdminLayout({ children, title }: AdminLayoutProps) {
         },
         {
           title: "Email Management",
-          href: "/debug/onesignal-advanced",
+          href: "/admin/email-management",
           icon: <Mail className="h-5 w-5" />,
         },
       ]
@@ -208,6 +209,26 @@ export default function AdminLayout({ children, title }: AdminLayoutProps) {
           title: "Bulk Upload",
           href: "/admin/bulk-upload",
           icon: <Upload className="h-5 w-5" />,
+        },
+      ]
+    },
+    {
+      name: "Debug",
+      items: [
+        {
+          title: "OneSignal Advanced",
+          href: "/debug/onesignal-advanced",
+          icon: <Bell className="h-5 w-5" />,
+        },
+        {
+          title: "Email Testing",
+          href: "/debug/email-test",
+          icon: <Mail className="h-5 w-5" />,
+        },
+        {
+          title: "OneSignal Test",
+          href: "/test/onesignal",
+          icon: <TestTube className="h-5 w-5" />,
         },
       ]
     }
