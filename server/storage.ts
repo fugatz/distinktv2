@@ -4778,8 +4778,27 @@ export class DBStorage {
 
   async createTag(name: string): Promise<Tag> {
     try {
+      // Validate and sanitize the tag name
+      let tagName = name;
+      
+      // If name looks like JSON, extract the actual name value
+      if (typeof name === 'string' && name.startsWith('{') && name.includes('"name"')) {
+        try {
+          const parsed = JSON.parse(name);
+          tagName = parsed.name || name;
+        } catch {
+          // If parsing fails, use the original name
+          tagName = name;
+        }
+      }
+      
+      // Ensure tag name is a valid string and not empty
+      if (!tagName || typeof tagName !== 'string' || tagName.trim().length === 0) {
+        throw new Error('Invalid tag name provided');
+      }
+      
       const [tag] = await db.insert(tags).values({ 
-        name,
+        name: tagName.trim(),
         category: 'Custom',
         type: 'custom'
       }).returning();
