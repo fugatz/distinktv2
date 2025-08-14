@@ -40,6 +40,7 @@ import { profileImageUpload, uploadProfileImage, removeProfileImage } from './co
 // New OneSignal availability check routes
 import availabilityAdminRoutes from './routes/availability-admin.js';
 import oneSignalWebhookRoutes from './routes/onesignal-webhook.js';
+import oneSignalAnalyticsRoutes from './routes/onesignal-analytics.js';
 import availabilityResponseNewRoutes from './routes/availability-response.js';
 import cronFollowupRoutes from './routes/cron-followups.js';
 import { serveObjectStorageFile } from './controllers/object-storage-proxy.js';
@@ -6224,6 +6225,9 @@ export async function registerRoutes(app: Express): Promise<any> {
   
   // OneSignal Management routes
   app.use('/api/onesignal', oneSignalManagementRoutes);
+  
+  // OneSignal Analytics routes
+  app.use('/api/onesignal', oneSignalAnalyticsRoutes);
   
   // Admin Availability Dashboard routes
   app.use('/api/admin', adminAvailabilityDashboardRoutes);

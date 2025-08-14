@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { oneSignalService } from '@/lib/onesignal';
 import { isGlobalOneSignalInitialized } from '@/lib/oneSignalGlobal';
+import { oneSignalEventTracker } from '@/services/oneSignalEventTracker';
 
 interface UseOneSignalReturn {
   isInitialized: boolean;
@@ -80,6 +81,14 @@ export function useOneSignal(autoInit: boolean = true): UseOneSignalReturn {
         if (!isMounted) return;
         
         setIsInitialized(true);
+        
+        // Initialize event tracking after successful OneSignal init
+        try {
+          await oneSignalEventTracker.initialize();
+          console.log('🎯 OneSignal event tracking initialized successfully');
+        } catch (trackingError) {
+          console.warn('⚠️ OneSignal event tracking failed to initialize:', trackingError);
+        }
         
         // Get initial subscription status
         const status = await oneSignalService.getSubscriptionStatus();
