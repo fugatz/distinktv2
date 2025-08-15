@@ -7,6 +7,8 @@ async function hashPassword(password: string) {
   return bcrypt.hashSync(password, 10);
 }
 
+
+
 export async function getAllUsers(req: Request, res: Response) {
   try {
     const users = await storage.getAllUsers();

@@ -116,16 +116,14 @@ app.use(cookieParser());
 // 2. SECURITY MIDDLEWARE
 // ====================
 
-// Apply security headers middleware (production only to avoid conflicts in dev)
+// Apply security headers middleware (needed for OneSignal in dev too)
 // Skip security headers for /uploads to prevent interference with image serving
-if (process.env.NODE_ENV === "production") {
-  app.use((req, res, next) => {
-    if (req.url.startsWith("/uploads/")) {
-      return next(); // Skip security headers for uploads
-    }
-    return securityHeaders(req, res, next);
-  });
-}
+app.use((req, res, next) => {
+  if (req.url.startsWith("/uploads/")) {
+    return next(); // Skip security headers for uploads
+  }
+  return securityHeaders(req, res, next);
+});
 
 // Rate limiting disabled for now - can be re-enabled when needed
 // const globalLimiter = rateLimit({
