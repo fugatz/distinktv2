@@ -1,0 +1,195 @@
+You’ve got three separate classes of issues mixed together: (A) invalid/legacy sandbox & permissions-policy flags on iframes, (B) malformed/over-strict CSP, and (C) OneSignal is blocked by CSP (plus a possible SW path mismatch). Fix A & B first; OneSignal will usually “just work” once the browser stops rejecting your headers.
+
+⸻
+
+A) iFrame sandbox / allow / Permissions-Policy fixes
+
+Errors:
+	•	Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+	•	Many Unrecognized feature: '...' lines (ambient-light-sensor, battery, execution-while-*, publickey-credentials, etc.)
+	•	“Allow attribute will take precedence over ‘allowfullscreen’/‘allowpaymentrequest’.”
+
+What to change
+	1.	Use only valid sandbox tokens
+Valid tokens include (Chrome/Edge/Safari/Firefox):
+allow-downloads, allow-forms, allow-modals, allow-orientation-lock, allow-pointer-lock, allow-popups, allow-popups-to-escape-sandbox, allow-presentation, allow-same-origin, allow-scripts, allow-storage-access-by-user-activation, allow-top-navigation, allow-top-navigation-by-user-activation.
+→ Replace allow-downloads-without-user-activation with allow-downloads, or remove it.
+	2.	Clean up the iframe allow (Permissions-Policy) features
+Most of the “Unrecognized feature” names are deprecated Feature-Policy names or mis-typed modern ones. Use only currently recognized ones (examples):
+camera, microphone, geolocation, fullscreen, payment, clipboard-read, clipboard-write, publickey-credentials-get (note the -get), usb, screen-wake-lock, gyroscope, magnetometer, accelerometer.
+→ Remove unknown ones like ambient-light-sensor, battery, execution-while-out-of-viewport, layout-animations, oversized-images, unoptimized-images, unsized-media, speaker-selection, navigation-override, legacy-image-formats, publickey-credentials (rename to publickey-credentials-get if you truly need it).
+	3.	Don’t duplicate attributes
+If you already have allow="fullscreen" on the iframe, you don’t also need allowfullscreen (same for payment vs allowpaymentrequest). Keep the allow="..." form.
+
+⸻
+
+B) Content-Security-Policy (CSP) is malformed
+
+Errors:
+	•	'unsafe-dynamic' is an invalid source → (there is no unsafe-dynamic; you likely meant strict-dynamic)
+	•	'default-src' contains 'report-uri' as a source expression → you forgot a semicolon before report-uri
+	•	Source with query string: .../security/?sentry_key=... → CSP cannot include query strings
+	•	OneSignal script blocked from https://api.onesignal.com/sync/... → domain missing from script-src
+
+Minimal working CSP shape (Express + Helmet example)
+
+import helmet from "helmet";
+
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      useDefaults: true,
+      directives: {
+        "default-src": ["'self'"],
+        // If you’re not using nonces/hashes, keep 'unsafe-inline' only where you must.
+        "script-src": [
+          "'self'",
+          "'unsafe-inline'",
+          // your app/CDN origins
+          "https://replit.com",
+          "https://player.vimeo.com",
+          "https://www.youtube.com",
+          "https://s.ytimg.com",
+          // OneSignal (both cdn + api):
+          "https://cdn.onesignal.com",
+          "https://api.onesignal.com",
+          // Tag Manager / GA / reCAPTCHA:
+          "https://www.googletagmanager.com",
+          "https://*.googletagmanager.com",
+          "https://www.google-analytics.com",
+          "https://*.google-analytics.com",
+          "https://www.google.com",
+          "https://www.gstatic.com",
+          // (optional) your other vendors...
+        ],
+        "connect-src": [
+          "'self'",
+          "https://api.onesignal.com",
+          "https://*.google-analytics.com",
+          "https://www.google-analytics.com",
+          "https://www.googletagmanager.com",
+          "https://*.g.doubleclick.net",
+          // data/logging endpoints you use (Datadog etc.)
+          "https://logs.browser-intake-us5-datadoghq.com"
+        ],
+        "img-src": ["'self'", "data:", "blob:", "https://*.gstatic.com", "https://*.googleusercontent.com", "https://*.google-analytics.com", "https://cdn.onesignal.com"],
+        "style-src": ["'self'", "'unsafe-inline'"],
+        "font-src": ["'self'", "https://fonts.gstatic.com", "data:"],
+        "frame-src": [
+          "'self'",
+          "https://player.vimeo.com",
+          "https://www.youtube.com",
+          "https://www.google.com", // reCAPTCHA
+          "https://cdn.onesignal.com"
+        ],
+        // If you use Workers/Blob URLs:
+        "worker-src": ["'self'", "blob:"],
+        // (Optional) if you serve media:
+        "media-src": ["'self'", "blob:"],
+        // Don’t put 'report-uri' here; it’s its own directive:
+        "report-uri": [] // Helmet sets this differently; see below
+      },
+      // set via helmet.csp options or separate middleware:
+      reportOnly: false
+    },
+    // Use helmet’s `reportUri` or add `Report-To`/`report-to` manually if you need reporting
+  })
+);
+
+Notes
+	•	Remove 'unsafe-dynamic'; if you intended modern dynamic policy, that is 'strict-dynamic' (and it only works with nonces/hashes + ignores host allowlists). If you’re not ready for nonces/hashes, don’t use it.
+	•	Don’t include paths or query strings in sources. Use origins like https://api.onesignal.com, not /api/....
+	•	If you didn’t set script-src-elem, script-src governs both element and inline script loads (as your error notes). That’s fine—just keep everything under script-src.
+
+Next.js header version (if you set headers in next.config.js)
+
+// next.config.js
+const securityHeaders = [
+  {
+    key: 'Content-Security-Policy',
+    value: [
+      "default-src 'self'",
+      "script-src 'self' 'unsafe-inline' https://replit.com https://player.vimeo.com https://www.youtube.com https://s.ytimg.com https://cdn.onesignal.com https://api.onesignal.com https://www.googletagmanager.com https://*.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://www.google.com https://www.gstatic.com",
+      "connect-src 'self' https://api.onesignal.com https://www.google-analytics.com https://*.google-analytics.com https://www.googletagmanager.com https://logs.browser-intake-us5-datadoghq.com",
+      "img-src 'self' data: blob: https://*.gstatic.com https://*.googleusercontent.com https://*.google-analytics.com https://cdn.onesignal.com",
+      "style-src 'self' 'unsafe-inline'",
+      "font-src 'self' https://fonts.gstatic.com data:",
+      "frame-src 'self' https://player.vimeo.com https://www.youtube.com https://www.google.com https://cdn.onesignal.com",
+      "worker-src 'self' blob:",
+      // add a semicolon between directives — DO NOT append 'report-uri' to default-src!
+    ].join('; ')
+  }
+];
+
+module.exports = {
+  async headers() {
+    return [
+      { source: "/(.*)", headers: securityHeaders }
+    ];
+  }
+};
+
+
+⸻
+
+C) OneSignal specifics
+
+Your blocking error:
+
+Refused to load the script 'https://api.onesignal.com/sync/...'
+because it violates CSP "script-src ... https://cdn.onesignal.com ..."
+
+You allowed cdn.onesignal.com but not api.onesignal.com. Add https://api.onesignal.com to:
+	•	script-src (loads JSONP/SDK helpers like /sync/...),
+	•	connect-src (SDK XHR/fetch calls).
+
+Also verify:
+	1.	Service Worker files at the site root (for typical web push):
+Place these in your public root (exact names):
+
+	•	/OneSignalSDKWorker.js
+	•	/OneSignalSDKUpdaterWorker.js
+If your app isn’t at domain root or you need a custom worker path, configure serviceWorkerParam in OneSignal init to match (but the classic docs still expect root).
+
+	2.	HTTPS & correct subdomain
+Web Push needs HTTPS. If you’re on a *.replit.dev origin, ensure that’s the exact origin registered in the OneSignal dashboard for your app id.
+	3.	Do not block 3rd-party cookies if you rely on them
+(Usually fine, but some Safari/Firefox settings can limit tracking. OneSignal should still work; analytics might degrade.)
+	4.	Initialization timeouts
+Your logs show a “not available within timeout” then “event tracking initialized successfully”. That’s a race caused by the blocked script + your fallback. Once CSP allows the API domain, the timeout/fallback should disappear.
+
+⸻
+
+ReCAPTCHA & other vendors (seen in your logs)
+
+If you load reCAPTCHA, add:
+	•	script-src: https://www.google.com, https://www.gstatic.com
+	•	frame-src: https://www.google.com (reCAPTCHA iframe)
+	•	connect-src: usually not needed for captcha, but harmless to include GA/GTMs already present.
+
+Datadog (already in your logs):
+	•	connect-src: https://logs.browser-intake-us5-datadoghq.com
+
+⸻
+
+Permissions-Policy / iframe example (clean)
+
+<iframe
+  src="..."
+  sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
+  allow="geolocation; microphone; camera; clipboard-read; clipboard-write; publickey-credentials-get"
+></iframe>
+
+(Only list features you truly need.)
+
+⸻
+
+Quick checklist to unblock you
+	1.	Replace allow-downloads-without-user-activation → allow-downloads (or remove).
+	2.	Delete all unrecognized features from iframe allow header/attr (see list above).
+	3.	Fix CSP syntax: add missing semicolons between directives; remove unsafe-dynamic; remove any source with query strings; don’t append report-uri onto default-src.
+	4.	Add OneSignal domains: https://cdn.onesignal.com and https://api.onesignal.com to script-src, connect-src, and frame-src if they embed.
+	5.	Ensure Service Workers at /OneSignalSDKWorker.js and /OneSignalSDKUpdaterWorker.js.
+	6.	Re-run and verify console: you should see the OneSignal SDK load without CSP rejections and no sandbox/feature-policy warnings.
+
+If you paste your current CSP header (as actually sent over the wire), I can return a drop-in corrected version tailored to your exact vendors.
