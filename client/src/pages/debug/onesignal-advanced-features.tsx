@@ -195,18 +195,19 @@ export default function OneSignalAdvancedFeatures() {
     }
   };
 
-  // Show loading only for the first few seconds, then show interface with warnings
-  const [showLoadingTimeout, setShowLoadingTimeout] = useState(false);
+  // Force show interface after short timeout to prevent infinite loading
+  const [forceShow, setForceShow] = useState(false);
   
   useEffect(() => {
     const timer = setTimeout(() => {
-      setShowLoadingTimeout(true);
-    }, 10000); // Show interface after 10 seconds even if not initialized
+      setForceShow(true);
+    }, 5000); // Show interface after 5 seconds regardless of OneSignal state
     
     return () => clearTimeout(timer);
   }, []);
 
-  if (!isInitialized && isLoading && !showLoadingTimeout) {
+  // Only show loading for the first 5 seconds
+  if (!forceShow && isLoading) {
     return (
       <AdminLayout title="OneSignal Advanced Features">
         <div className="flex items-center justify-center p-8">
