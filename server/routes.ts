@@ -6274,6 +6274,10 @@ export async function registerRoutes(app: Express): Promise<any> {
     }
   });
 
+  // System Settings routes
+  const systemSettingsController = await import('./controllers/system-settings.js');
+  app.get('/api/admin/system-settings', authController.requireAuth, authController.requireAdmin, systemSettingsController.getSystemSettings);
+
   // Admin availability check endpoint - all availability checks
   app.get('/api/admin/projects/availability', authController.requireAuth, async (req, res) => {
     try {
