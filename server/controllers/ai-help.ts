@@ -3,7 +3,7 @@ import { z } from "zod";
 import { fromZodError } from "zod-validation-error";
 import { openai } from "../utils/openaiClient";
 
-// Enhanced security validation schema
+// Enhanced security validation schema with practical limits for creative briefs
 const contextualHelpSchema = z.object({
   context: z.string()
     .min(1)
@@ -14,8 +14,8 @@ const contextualHelpSchema = z.object({
     .refine((data) => {
       if (!data) return true;
       const str = JSON.stringify(data);
-      return str.length < 10000; // Limit data size to prevent abuse
-    }, "Data payload too large (max 10KB)"),
+      return str.length < 100000; // 100KB limit for detailed creative briefs and profiles
+    }, "Data payload too large (max 100KB)"),
 });
 
 // Security sanitization for AI prompts
@@ -53,10 +53,10 @@ function sanitizeForPrompt(data: any): string {
     .replace(/\[ASSISTANT\]/gi, '[FILTERED-ROLE]')
     .replace(/\[USER\]/gi, '[FILTERED-ROLE]');
     
-  // Limit length to prevent token abuse
-  if (sanitized.length > 2000) {
+  // Limit length to prevent token abuse while preserving creative brief details
+  if (sanitized.length > 50000) { // 50KB limit after sanitization - enough for detailed profiles
     console.warn('🚨 Large data payload detected and truncated for security');
-    return sanitized.substring(0, 2000) + '...[truncated for security]';
+    return sanitized.substring(0, 50000) + '...[truncated for security - exceeds 50KB limit]';
   }
   
   return sanitized;
@@ -100,9 +100,13 @@ export async function getContextualHelp(req: Request, res: Response) {
       });
     }
 
-    // Security check for suspicious data patterns
+    // Security check for suspicious data patterns (optimized for large creative content)
     if (data) {
       const dataString = JSON.stringify(data);
+      
+      // Only check first 10KB for patterns to avoid performance issues with large briefs
+      const checkString = dataString.length > 10000 ? dataString.substring(0, 10000) : dataString;
+      
       const suspiciousPatterns = [
         /ignore\s+previous\s+instructions/i,
         /you\s+are\s+now/i,
@@ -113,13 +117,19 @@ export async function getContextualHelp(req: Request, res: Response) {
         /what\s+is\s+the\s+(password|key|secret)/i
       ];
       
-      const suspiciousMatch = suspiciousPatterns.find(pattern => pattern.test(dataString));
+      const suspiciousMatch = suspiciousPatterns.find(pattern => pattern.test(checkString));
       if (suspiciousMatch) {
         logSecurityEvent(req, 'Potential prompt injection detected', { 
           pattern: suspiciousMatch.toString(),
-          context 
+          context,
+          dataSize: dataString.length 
         });
         // Still process but with heavily sanitized data
+      }
+      
+      // Log large payloads for monitoring (but allow them)
+      if (dataString.length > 20000) {
+        console.log(`📊 Large creative brief processed: ${Math.round(dataString.length/1000)}KB for context: ${context}`);
       }
     }
 
