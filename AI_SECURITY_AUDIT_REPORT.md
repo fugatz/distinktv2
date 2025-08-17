@@ -54,42 +54,46 @@ function sanitizeForPrompt(data: any): string {
 }
 ```
 
-### 🚨 2. MISSING RATE LIMITING - CRITICAL
-**Location:** All AI endpoints  
-**Risk Level:** CRITICAL  
-**Impact:** DoS attacks, cost abuse  
+### 🚨 2. MISSING RATE LIMITING - HIGH (Updated Priority)
+**Location:** User-accessible AI endpoints  
+**Risk Level:** HIGH (Reduced from CRITICAL due to admin context)  
+**Impact:** DoS attacks, cost abuse from authenticated users  
 
 **Issue:** No rate limiting on expensive AI API calls
-- `/api/contextual-help` - unlimited requests
-- AI matching endpoints - unlimited expensive operations
+- **User-accessible endpoints:** `/api/projects/:id/generate-*-matches` - unlimited requests from any authenticated user
+- **Admin endpoints:** Less critical but still need protection
 - No cost protection mechanisms
 
 **Attack Vector:**
 ```bash
-# Attacker can spam expensive AI calls
+# Any authenticated user can spam expensive AI calls
 for i in {1..1000}; do
-  curl -X POST "/api/contextual-help" \
+  curl -X POST "/api/projects/1/generate-director-matches" \
+    -H "Authorization: Bearer $USER_TOKEN" \
     -H "Content-Type: application/json" \
-    -d '{"context":"project-creation","data":{"large":"data"}}' &
+    -d '{"criteria":"expensive"}' &
 done
 ```
 
-**Recommended Fix:**
+**Recommended Tiered Rate Limiting:**
 ```javascript
-// Implement rate limiting middleware
-import rateLimit from 'express-rate-limit';
-
-const aiRateLimit = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 10, // limit each IP to 10 AI requests per windowMs
-  message: 'Too many AI requests, try again later',
-  standardHeaders: true,
-  legacyHeaders: false,
+// Tiered rate limiting based on user type
+const userAIRateLimit = rateLimit({
+  windowMs: 60 * 60 * 1000, // 1 hour
+  max: 10, // limit authenticated users to 10 AI requests per hour
+  message: 'AI request limit exceeded, try again later',
 });
 
-// Apply to AI endpoints
-app.use('/api/contextual-help', aiRateLimit);
-app.use('/api/ai-matching', aiRateLimit);
+const adminAIRateLimit = rateLimit({
+  windowMs: 60 * 60 * 1000, // 1 hour  
+  max: 50, // admins get higher limits for operational needs
+  message: 'Admin AI request limit exceeded',
+});
+
+// Apply to user-accessible AI endpoints
+app.use('/api/projects/:id/generate-*-matches', userAIRateLimit);
+// Admin endpoints get more generous limits
+app.use('/api/projects/:id/generate-matches', adminAIRateLimit);
 ```
 
 ### 🚨 3. INSUFFICIENT INPUT VALIDATION - HIGH
