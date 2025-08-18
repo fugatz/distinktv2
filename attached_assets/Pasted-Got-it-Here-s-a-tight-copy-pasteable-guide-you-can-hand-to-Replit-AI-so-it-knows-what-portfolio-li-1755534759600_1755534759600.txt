@@ -1,0 +1,302 @@
+Got it. Here’s a tight, copy-pasteable guide you can hand to Replit AI so it knows what portfolio links to pass to OneSignal, how to store them as Data Tags, and how to select the best link per role for your templated {{ portfolio_url }} in the welcome email.
+
+I’ve included REST calls and TypeScript snippets. Citations point to the relevant OneSignal docs for tags, personalization/Liquid, users/subscriptions, unsubscribe, and Journeys/events.
+
+⸻
+
+Distinkt → OneSignal: Portfolio Link Passing Guide (for Replit AI)
+
+1) What to send to OneSignal
+
+Always set:
+	•	external_id (your platform user id) — for identity and cross-channel linking.  ￼
+
+Set/update these Data Tags (strings) per user:
+	•	first_name, last_name
+	•	role ∈ {director,editor,photographer,creator}
+	•	city, timezone
+	•	instagram, website
+	•	Portfolio candidates (send all you have):
+	•	reel_url (YouTube/Vimeo)
+	•	vimeo_url
+	•	youtube_url
+	•	behance_url
+	•	dribbble_url
+	•	photo_portfolio_url (photographers)
+	•	editor_portfolio_url (editors)
+	•	director_portfolio_url (directors)
+	•	creator_portfolio_url (creators)
+	•	personal_site_url
+
+We’ll also compute and set a single canonical tag used by the email Liquid:
+	•	portfolio_url (chosen by the selection logic below)
+
+(Data Tags are the recommended way to personalize in Liquid.)  ￼
+
+⸻
+
+2) Portfolio selection logic (server-side)
+
+The goal is to compute one canonical portfolio_url per user from whatever links exist:
+
+type Role = "director" | "editor" | "photographer" | "creator";
+
+function pickPortfolioUrl(role: Role, tags: Record<string, string | undefined>): string | undefined {
+  // Normalize helpers
+  const first = (...urls: (string | undefined)[]) => urls.find(u => !!u && u.trim().length > 0);
+
+  // Role-specific priority
+  const byRole = {
+    director: first(
+      tags.director_portfolio_url,
+      tags.reel_url,
+      tags.vimeo_url,
+      tags.youtube_url,
+      tags.personal_site_url,
+      tags.website,
+      tags.behance_url
+    ),
+    editor: first(
+      tags.editor_portfolio_url,
+      tags.reel_url,
+      tags.vimeo_url,
+      tags.youtube_url,
+      tags.personal_site_url,
+      tags.website
+    ),
+    photographer: first(
+      tags.photo_portfolio_url,
+      tags.behance_url,
+      tags.dribbble_url,
+      tags.personal_site_url,
+      tags.website,
+      tags.instagram
+    ),
+    creator: first(
+      tags.creator_portfolio_url,
+      tags.youtube_url,
+      tags.vimeo_url,
+      tags.instagram,
+      tags.personal_site_url,
+      tags.website
+    )
+  } as const;
+
+  const fallback = first(
+    tags.personal_site_url,
+    tags.website,
+    tags.reel_url,
+    tags.vimeo_url,
+    tags.youtube_url,
+    tags.behance_url,
+    tags.dribbble_url,
+    tags.instagram
+  );
+
+  return byRole[role] || fallback;
+}
+
+After computing, always write portfolio_url to OneSignal as a tag, so the email can render:
+
+{% if portfolio_url %}
+  <a href="{{ portfolio_url }}">Open Portfolio</a>
+{% endif %}
+
+(Liquid + Data Tags for personalization.)  ￼
+
+⸻
+
+3) OneSignal API calls (REST)
+
+Prereqs: use the new Users/Subscriptions APIs; set external_id; then update tags. (Identity verification recommended.)  ￼
+
+3.1 Create (or ensure) the User with external_id
+
+If you don’t already create users via OneSignal’s Users API, do it at signup. (Otherwise, skip to tags update.)  ￼
+
+POST https://api.onesignal.com/apps/{APP_ID}/users
+Authorization: Bearer {{ONESIGNAL_REST_API_KEY}}
+Content-Type: application/json
+
+{
+  "identity": { "external_id": "{{USER_ID}}" }
+}
+
+3.2 Add an Email Subscription (if needed)
+
+If you want OneSignal to email this user, attach their email as a Subscription.  ￼
+
+POST https://api.onesignal.com/apps/{APP_ID}/users/by/external_id/{{USER_ID}}/subscriptions
+Authorization: Bearer {{ONESIGNAL_REST_API_KEY}}
+Content-Type: application/json
+
+{
+  "type": "Email",
+  "token": "{{USER_EMAIL}}"
+}
+
+3.3 Update Data Tags (portfolio + others)
+
+Use Update User to set tags (key/value).  ￼
+
+PATCH https://api.onesignal.com/apps/{APP_ID}/users/by/external_id/{{USER_ID}}
+Authorization: Bearer {{ONESIGNAL_REST_API_KEY}}
+Content-Type: application/json
+
+{
+  "properties": {
+    "tags": {
+      "first_name": "{{FIRST_NAME}}",
+      "last_name": "{{LAST_NAME}}",
+      "role": "{{ROLE}}",
+      "city": "{{CITY}}",
+      "timezone": "{{TIMEZONE}}",
+      "instagram": "{{INSTAGRAM}}",
+      "website": "{{WEBSITE}}",
+
+      "reel_url": "{{REEL_URL}}",
+      "vimeo_url": "{{VIMEO_URL}}",
+      "youtube_url": "{{YOUTUBE_URL}}",
+      "behance_url": "{{BEHANCE_URL}}",
+      "dribbble_url": "{{DRIBBBLE_URL}}",
+      "photo_portfolio_url": "{{PHOTO_PORTFOLIO_URL}}",
+      "editor_portfolio_url": "{{EDITOR_PORTFOLIO_URL}}",
+      "director_portfolio_url": "{{DIRECTOR_PORTFOLIO_URL}}",
+      "creator_portfolio_url": "{{CREATOR_PORTFOLIO_URL}}",
+
+      "portfolio_url": "{{CANONICAL_PORTFOLIO_URL}}"
+    }
+  }
+}
+
+(Managing tags via API / CSV is supported.)  ￼
+
+⸻
+
+4) Triggering the Welcome Journey
+
+Two common approaches:
+
+A) Segment-based (simple)
+	•	Maintain a “New Users” segment (e.g., tag review_stage = pending).
+	•	When you set tags (above), that user enters the Journey. (Journeys work off Segments or Events.)  ￼
+
+B) Event-based (precise)
+	•	Fire a custom event after you finish writing tags:
+
+POST https://api.onesignal.com/apps/{APP_ID}/events
+Authorization: Bearer {{ONESIGNAL_REST_API_KEY}}
+Content-Type: application/json
+
+{
+  "name": "welcome_start",
+  "user": { "external_id": "{{USER_ID}}" },
+  "properties": {
+    "role": "{{ROLE}}",
+    "portfolio_url": "{{CANONICAL_PORTFOLIO_URL}}"
+  }
+}
+
+	•	Configure the Journey to enter on welcome_start.  ￼
+
+⸻
+
+5) TypeScript helper (server)
+
+import fetch from "node-fetch";
+
+const APP_ID = process.env.ONESIGNAL_APP_ID!;
+const API_KEY = process.env.ONESIGNAL_REST_API_KEY!;
+
+async function onesignal<T>(
+  path: string,
+  init: RequestInit & { method: "POST" | "PATCH" | "GET" }
+): Promise<T> {
+  const res = await fetch(`https://api.onesignal.com${path}`, {
+    ...init,
+    headers: {
+      Authorization: `Bearer ${API_KEY}`,
+      "Content-Type": "application/json",
+      ...(init.headers || {})
+    }
+  });
+  if (!res.ok) throw new Error(`${init.method} ${path} ${res.status}: ${await res.text()}`);
+  return res.json() as Promise<T>;
+}
+
+export async function upsertUserAndPortfolioTags(u: {
+  userId: string;
+  email?: string;
+  role: Role;
+  tags: Record<string, string | undefined>;
+}) {
+  // 1) Ensure user
+  await onesignal(`/apps/${APP_ID}/users`, {
+    method: "POST",
+    body: JSON.stringify({ identity: { external_id: u.userId } })
+  }).catch(() => {}); // ignore if exists
+
+  // 2) Ensure email subscription
+  if (u.email) {
+    await onesignal(`/apps/${APP_ID}/users/by/external_id/${u.userId}/subscriptions`, {
+      method: "POST",
+      body: JSON.stringify({ type: "Email", token: u.email })
+    }).catch(() => {}); // ignore if already attached
+  }
+
+  // 3) Compute canonical portfolio_url
+  const portfolio_url = pickPortfolioUrl(u.role, u.tags);
+  const tags = { ...u.tags, portfolio_url };
+
+  // 4) Update tags
+  await onesignal(`/apps/${APP_ID}/users/by/external_id/${u.userId}`, {
+    method: "PATCH",
+    body: JSON.stringify({ properties: { tags } })
+  });
+
+  // 5) (Optional) Trigger welcome event (if Journey is event-based)
+  await onesignal(`/apps/${APP_ID}/events`, {
+    method: "POST",
+    body: JSON.stringify({
+      name: "welcome_start",
+      user: { external_id: u.userId },
+      properties: { role: u.role, portfolio_url }
+    })
+  }).catch(() => {});
+}
+
+
+⸻
+
+6) Email template hook points
+
+Your welcome email already uses:
+
+{% if portfolio_url %}
+  <a href="{{ portfolio_url }}" style="color:#5a7d7d;font-weight:bold;">Open Portfolio</a>
+{% endif %}
+
+Make sure portfolio_url is present via tags as shown above. (Liquid personalization + [unsubscribe_url] best practice.)  ￼
+
+If you prefer sending one-off, API-time values instead of tags, you can pass custom_data with the Create Message API and render {{ message.custom_data.portfolio_url }} in the template—but tags are simpler for Journeys.  ￼
+
+⸻
+
+7) Unsubscribe link reminder
+
+Use OneSignal’s tokenized link in your HTML:
+
+<a href="[unsubscribe_url]">Unsubscribe</a>
+
+(OneSignal inserts the correct per-recipient link. If you host a custom page, use the Unsubscribe with token API from that page.)  ￼
+
+⸻
+
+TL;DR for Replit AI
+	1.	Map platform user → external_id.
+	2.	Send all portfolio-ish links as tags + compute and store portfolio_url via the selection logic above.
+	3.	Update tags with PATCH /apps/{APP_ID}/users/by/external_id/{USER_ID}.  ￼
+	4.	Trigger the welcome Journey (segment or welcome_start event).  ￼
+	5.	Email Liquid references {{ portfolio_url }}.  ￼
+
+If you want, I can also generate a Replit AI task prompt block that tells it exactly where in your codebase to add these functions and how to keep changes minimal.
