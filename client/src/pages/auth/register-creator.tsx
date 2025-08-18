@@ -108,31 +108,18 @@ export default function RegisterCreator() {
     setIsLoading(true);
 
     try {
-      // Create complete creator registration in one atomic operation
-      console.log("Creating complete creator registration...");
-      const registrationResponse = await fetch("/api/creators/register", {
+      // Use unified registration endpoint for account creation
+      console.log("Creating creator account via unified registration...");
+      const registrationResponse = await fetch("/api/auth/register", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          // User account data
           email: formData.email,
           password: formData.password,
           name: `${formData.firstName} ${formData.lastName}`,
-          role: "creator",
-          // Creator profile data
-          displayName: formData.displayName,
-          bio: formData.bio,
-          location: formData.location,
-          website: formData.website,
-          primaryPlatform: formData.primaryPlatform,
-          experienceLevel: formData.experienceLevel,
-          contentNiches: formData.contentNiches,
-          followersCount: parseInt(formData.followersCount) || 0,
-          averageViews: parseInt(formData.averageViews) || 0,
-          collaborationRate: parseFloat(formData.collaborationRate) || 0,
-          availableForWork: formData.availableForWork
+          role: "creator"
         })
       });
 
