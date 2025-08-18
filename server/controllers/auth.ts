@@ -227,17 +227,8 @@ export async function register(req: Request, res: Response) {
         
         console.log("✅ Session saved successfully for new user");
         
-        // Enhanced OneSignal sync with comprehensive tag projection
-        try {
-          // Use enhanced projector sync for comprehensive tag mapping
-          await oneSignalProjectorSync.syncUser(user.id);
-          console.log(`✅ Enhanced OneSignal sync complete for new user: ${user.email} (${user.role})`);
-        } catch (onesignalError) {
-          console.error(`OneSignal sync failed for user ${user.id}:`, onesignalError);
-          // Don't fail registration if OneSignal fails
-        }
-        
-        // Send email verification (OneSignal journey triggered after verification)
+        // Send ONLY email verification during registration 
+        // (OneSignal sync and journey happen after verification)
         try {
           await sendEmailVerification(user.id);
           console.log(`✅ Email verification sent for user ${user.id}`);

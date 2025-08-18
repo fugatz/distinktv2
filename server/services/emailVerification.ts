@@ -2,6 +2,7 @@
 import { storage } from "../storage";
 import { oneSignalUserManagement } from "./onesignal-user-management";
 import { onUserRegisteredEnhanced } from "./journeyWelcomeEmailBased";
+import { oneSignalProjectorSync } from "./onesignal-projector-sync";
 import crypto from "crypto";
 
 /**
@@ -78,13 +79,18 @@ export async function verifyEmailAndTriggerJourney(token: string) {
 
     console.log(`✅ Email verified for user ${user.id} (${user.email})`);
 
-    // Now trigger the OneSignal welcome journey
+    // Now do full OneSignal setup: sync user AND trigger welcome journey
     try {
+      // First sync user to OneSignal (this was skipped during registration)
+      await oneSignalProjectorSync.syncUser(user.id);
+      console.log(`✅ OneSignal user sync complete for verified user ${user.id}`);
+      
+      // Then trigger the welcome journey
       await onUserRegisteredEnhanced(user.id);
       console.log(`✅ OneSignal welcome journey triggered for verified user ${user.id}`);
     } catch (journeyError) {
-      console.error(`OneSignal journey failed for user ${user.id}:`, journeyError);
-      // Don't fail verification if journey fails
+      console.error(`OneSignal setup failed for user ${user.id}:`, journeyError);
+      // Don't fail verification if OneSignal fails
     }
 
     return user;
