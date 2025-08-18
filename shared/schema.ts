@@ -278,6 +278,9 @@ export const directorProfiles = pgTable("director_profiles", {
   visaDetails: jsonb("visa_details").$type<{country: string, type: string, expiration: string}[]>(),
   workRestrictions: text("work_restrictions"),
   
+  // Language capabilities
+  languages: text("languages").array().default(["English"]),
+  
   // New optimized location fields
   locationStrategy: text("location_strategy").$type<"anywhere" | "inclusive" | "exclusive" | "home_base_only">().default("anywhere"),
   preferredCountries: text("preferred_countries").array().default([]), // Only for 'inclusive' strategy
@@ -339,6 +342,8 @@ export const insertDirectorProfileSchema = createInsertSchema(directorProfiles).
   // Citizenship and work authorization fields
   visaDetails: true,
   workRestrictions: true,
+  // Language capabilities
+  languages: true,
   // New optimized location fields
   locationStrategy: true,
   preferredCountries: true,
@@ -366,6 +371,9 @@ export const photographerProfiles = pgTable("photographer_profiles", {
   experienceLevel: text("experience_level"), // 'emerging', 'mid-level', 'established', 'veteran'
   portfolioUrls: jsonb("portfolio_urls").$type<string[]>().default([]),
   photoUrl: text("photo_url"),
+  
+  // Language capabilities
+  languages: text("languages").array().default(["English"]),
   
   // Photographer-specific fields
   specialty: text("specialty").array().default([]), // ['fashion', 'commercial', 'portrait', 'product', 'editorial']
@@ -436,6 +444,8 @@ export const insertPhotographerProfileSchema = createInsertSchema(photographerPr
   experienceLevel: true,
   portfolioUrls: true,
   photoUrl: true,
+  // Language capabilities
+  languages: true,
   specialty: true,
   equipmentList: true,
   studioAccess: true,
@@ -493,6 +503,9 @@ export const editorProfiles = pgTable("editor_profiles", {
   experienceLevel: text("experience_level"), // 'emerging', 'mid-level', 'established', 'veteran'
   portfolioUrls: jsonb("portfolio_urls").$type<string[]>().default([]),
   photoUrl: text("photo_url"),
+  
+  // Language capabilities
+  languages: text("languages").array().default(["English"]),
   
   // Editor-specific fields
   softwareProficiency: jsonb("software_proficiency").$type<{[key: string]: string}>().default({}), // {premiere: "expert", resolve: "intermediate"}
@@ -554,6 +567,8 @@ export const insertEditorProfileSchema = createInsertSchema(editorProfiles).pick
   experienceLevel: true,
   portfolioUrls: true,
   photoUrl: true,
+  // Language capabilities
+  languages: true,
   softwareProficiency: true,
   editingStyle: true,
   specialties: true,

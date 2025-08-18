@@ -220,7 +220,7 @@ export async function buildRoleDerived(user: { id: number; role: string }): Prom
           locationStrategy: (profile.locationStrategy as LocationStrategy) || "home_base",
           homeBaseCountry: profile.homeBaseCountry,
           homeBaseCity: profile.homeBaseCity,
-          languages: [], // Add if stored in profile
+          languages: profile.languages || ["English"],
           territories: profile.territories || [],
           availableRegions: profile.availableRegions || [],
           availableForWork: profile.availableForWork,
@@ -240,7 +240,7 @@ export async function buildRoleDerived(user: { id: number; role: string }): Prom
           locationStrategy: (profile.locationStrategy as LocationStrategy) || "home_base",
           homeBaseCountry: profile.homeBaseCountry,
           homeBaseCity: profile.homeBaseCity,
-          languages: [], // Add if stored
+          languages: profile.languages || ["English"],
           territories: [profile.territories].filter(Boolean),
           availableForWork: profile.availableForWork,
           experienceLevel: profile.experienceLevel as ExperienceLevel,
@@ -259,7 +259,7 @@ export async function buildRoleDerived(user: { id: number; role: string }): Prom
           locationStrategy: (profile.locationStrategy as LocationStrategy) || "home_base",
           homeBaseCountry: profile.homeBaseCountry,
           homeBaseCity: profile.homeBaseCity,
-          languages: [], // Add if stored
+          languages: profile.languages || ["English"],
           territories: [profile.territories].filter(Boolean),
           availableForWork: profile.availableForWork,
           experienceLevel: profile.experienceLevel as ExperienceLevel,
