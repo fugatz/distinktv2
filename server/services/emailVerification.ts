@@ -33,8 +33,8 @@ export async function sendEmailVerification(userId: number) {
       used: false
     });
 
-    // Send simple verification email
-    const verificationUrl = `${process.env.FRONTEND_URL || 'https://distinkt.co'}/verify-email?token=${token}`;
+    // Send simple verification email - point directly to API endpoint
+    const verificationUrl = `${process.env.FRONTEND_URL || 'https://distinkt.co'}/api/auth/verify-email?token=${token}`;
     
     // Send truly simple verification email via OneSignal (not the welcome template)
     await oneSignalUserManagement.sendSimpleVerificationEmail(user.email, {

@@ -28,21 +28,15 @@ export async function verifyEmail(req: Request, res: Response) {
         
         console.log("✅ User logged in after email verification");
         
-        // Send back user without password
-        const { password, ...userWithoutPassword } = user;
-        return res.status(200).json({
-          message: "Email verified successfully",
-          user: userWithoutPassword,
-          verified: true
-        });
+        // Redirect to dashboard instead of returning JSON
+        return res.redirect('/dashboard?verified=true');
       });
     });
     
   } catch (error) {
     console.error("Email verification error:", error);
-    return res.status(400).json({ 
-      message: error instanceof Error ? error.message : "Email verification failed" 
-    });
+    // Redirect to error page instead of returning JSON
+    return res.redirect(`/?error=${encodeURIComponent(error instanceof Error ? error.message : "Email verification failed")}`);
   }
 }
 
