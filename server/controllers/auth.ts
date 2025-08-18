@@ -184,9 +184,14 @@ export async function register(req: Request, res: Response) {
     // Hash password for new user
     const hashedPassword = bcrypt.hashSync(userData.password, 10);
     
+    // Ensure name is provided and not empty (required for OneSignal personalization)
+    if (!userData.name || userData.name.trim().length < 2) {
+      return res.status(400).json({ message: "Name is required and must be at least 2 characters" });
+    }
+
     // Create user with hashed password and enhanced OneSignal fields
     const user = await storage.createUser({
-      name: userData.name,
+      name: userData.name.trim(),
       email: userData.email,
       password: hashedPassword,
       role: userData.role as UserRole,

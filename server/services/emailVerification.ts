@@ -22,6 +22,11 @@ export async function sendEmailVerification(userId: number) {
       return;
     }
 
+    // Ensure user has a name for OneSignal personalization before proceeding
+    if (!user.name || user.name.trim().length < 2) {
+      throw new Error(`User ${userId} missing required name for verification email personalization`);
+    }
+
     // Generate verification token
     const token = crypto.randomBytes(32).toString('hex');
     const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
