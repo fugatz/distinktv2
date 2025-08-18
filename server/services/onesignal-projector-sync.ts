@@ -71,7 +71,7 @@ export interface RoleDerived {
 
 // ----- NORMALIZERS -----
 const normalizeCity = (raw?: string | null) =>
-  (raw || "").trim().toLowerCase().replace(/\s+/g, "_").replace(/[^\w-]/g, "");
+  (raw || "").trim().toLowerCase().replace(/\s+/g, "_");
 
 const normalizeCountry = (raw?: string | null) =>
   (raw || "").trim().toUpperCase().substring(0, 2); // ISO-2 format
@@ -89,7 +89,7 @@ const pickTop = <T>(arr: T[] | undefined, n: number) =>
 // ----- PROJECTOR -----
 export interface ProjectedOneSignal {
   externalId: string;
-  emailSubscription?: { type: "Email"; token: string; enabled: boolean } | null;
+  emailSubscription?: { type: "Email"; token: string } | null;
   tags: Record<string, string>;
   syncHash: string;
 }
@@ -179,8 +179,7 @@ export function projectOneSignalFromUser(
     externalId: user.id.toString(),
     emailSubscription: user.jobAlertsOptIn ? {
       type: "Email",
-      token: user.email,
-      enabled: true
+      token: user.email
     } : null,
     tags,
     syncHash,
@@ -409,8 +408,7 @@ export class OneSignalProjectorSync {
       await onesignalRequest("PATCH", `/users/by/external_id/${userId}`, {
         subscriptions: [{
           type: "Email",
-          token: user.email,
-          enabled: enabled
+          token: user.email
         }]
       });
 
