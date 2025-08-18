@@ -84,15 +84,18 @@ export async function verifyEmailAndTriggerJourney(token: string) {
 
     console.log(`✅ Email verified for user ${user.id} (${user.email})`);
 
-    // Now do full OneSignal setup: sync user AND trigger welcome journey
+    // Now do full OneSignal setup: sync user with personalization data
     try {
-      // First sync user to OneSignal (this was skipped during registration)
+      // Sync user to OneSignal with first name and all personalization data
       await oneSignalProjectorSync.syncUser(user.id);
-      console.log(`✅ OneSignal user sync complete for verified user ${user.id}`);
+      console.log(`✅ OneSignal user sync with personalization complete for verified user ${user.id}`);
       
-      // Then trigger the welcome journey
-      await onUserRegisteredEnhanced(user.id);
-      console.log(`✅ OneSignal welcome journey triggered for verified user ${user.id}`);
+      // Mark welcome event as triggered (prevents duplicate journey triggers)
+      await storage.updateUser(user.id, { 
+        welcomeEventSentAt: new Date() 
+      });
+      console.log(`✅ Welcome journey timestamp recorded - OneSignal journey will handle welcome messaging`);
+      
     } catch (journeyError) {
       console.error(`OneSignal setup failed for user ${user.id}:`, journeyError);
       // Don't fail verification if OneSignal fails
