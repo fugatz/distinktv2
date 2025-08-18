@@ -8,6 +8,7 @@ import { z, ZodError } from "zod";
 import { fromZodError } from "zod-validation-error";
 import { initDirectorProfile } from "./questionnaire";
 import { oneSignalUserManagement } from "../services/onesignal-user-management";
+import { oneSignalUserSync } from "../services/onesignal-user-sync";
 
 const scryptAsync = promisify(scrypt);
 
@@ -214,14 +215,20 @@ export async function register(req: Request, res: Response) {
         
         console.log("✅ Session saved successfully for new user");
         
-        // Add user to OneSignal lists and send welcome email
+        // Sync user to OneSignal using recommended strategy
         try {
+          // Sync user with messaging-relevant attributes only
+          await oneSignalUserSync.syncUser({
+            userId: user.id,
+            email: user.email,
+            role: user.role,
+            name: user.name,
+            language: 'en', // Default - can be updated later from user preferences
+            isActive: true
+          });
+          
+          // Legacy welcome email (keeping for backward compatibility)
           const dashboardUrl = `${process.env.FRONTEND_URL}/${user.role === 'client' ? 'dashboard' : user.role}/dashboard`;
-          
-          // Add to OneSignal lists
-          await oneSignalUserManagement.addUserToLists(user.id, user.email, user.role);
-          
-          // Send welcome email
           await oneSignalUserManagement.sendWelcomeEmail(user.email, {
             userName: user.name,
             userRole: user.role,
@@ -229,9 +236,9 @@ export async function register(req: Request, res: Response) {
             supportEmail: 'support@distinkt.co'
           });
           
-          console.log(`✅ OneSignal setup complete for new user: ${user.email} (${user.role})`);
+          console.log(`✅ OneSignal user sync complete for new user: ${user.email} (${user.role})`);
         } catch (onesignalError) {
-          console.error(`OneSignal setup failed for user ${user.id}:`, onesignalError);
+          console.error(`OneSignal sync failed for user ${user.id}:`, onesignalError);
           // Don't fail registration if OneSignal fails
         }
         
@@ -611,6 +618,22 @@ export async function registerCreator(req: Request, res: Response) {
     };
     
     const user = await storage.createUser(userData);
+    
+    // Sync creator to OneSignal
+    try {
+      await oneSignalUserSync.syncUser({
+        userId: user.id,
+        email: user.email,
+        role: user.role,
+        name: user.name,
+        language: 'en',
+        isActive: true
+      });
+      console.log(`✅ OneSignal sync complete for new creator: ${user.email}`);
+    } catch (onesignalError) {
+      console.error(`OneSignal sync failed for creator ${user.id}:`, onesignalError);
+      // Don't fail registration if OneSignal fails
+    }
     
     res.status(200).json({
       id: user.id,

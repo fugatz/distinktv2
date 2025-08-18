@@ -1,0 +1,88 @@
+Short answer: keep Distinkt as the source of truth; mirror only the messaging-relevant attributes into OneSignal (role, country, city, language, opt-ins). Don’t manage full “state” in OneSignal—treat it as a delivery/segmentation layer that your non-technical teammates can use via Segments and Journeys.
+
+Here’s a clean, scalable setup:
+
+What to store in OneSignal (per user)
+
+Use the Users API with your own external_id and attach:
+	•	Subscriptions (email, push, SMS) so you can actually send email.  ￼
+	•	Data Tags / Properties for segmentation:
+	•	role (e.g., editor, director, creator, photographer, client)
+	•	is_talent (true|false)
+	•	country (ISO-2, e.g., US)
+	•	city (normalized, kebab or lower case, e.g., chicago)
+	•	lang (BCP-47, e.g., es)
+These are exactly what OneSignal’s tags/properties are for (they drive segmentation and personalization).  ￼
+
+How your team will target audiences
+	•	Create dynamic Segments in the dashboard such as:
+	•	“All Users” (everyone with any email subscription)
+	•	“All Talent” (is_talent = true)
+	•	“All Clients” (role = client)
+	•	“Chicago Editors” (city = chicago AND role = editor)
+	•	“Spanish Talent” (lang starts with es AND is_talent = true)
+Segments auto-update as tags change.  ￼
+
+When sending, choose Segments (or aliases by external_id) in the Create Message flow/API. You can’t mix targeting modes in one send.  ￼
+
+Should we manage “state” in OneSignal?
+	•	No for canonical state. Keep the authoritative profile (roles, location, compliance consents) in Distinkt’s DB and sync a minimal projection to OneSignal. This avoids drift, enables migrations, and lets you compute segments server-side later if you ever change providers.
+	•	Yes for marketing-state flags that drive automations (e.g., onboarding_pending = true, clear it when done). That’s a standard Journeys pattern.  ￼
+
+Minimal server flow (TypeScript-ish)
+
+On user create/update in Distinkt:
+	1.	Create/Upsert User (with your external_id) and add an email subscription.
+	2.	Set tags for role/country/city/lang.
+
+// 1) Create/Upsert User with email subscription
+await fetch(`https://api.onesignal.com/apps/${APP_ID}/users`, {
+  method: 'POST',
+  headers: {
+    'Authorization': `Bearer ${REST_API_KEY}`,
+    'Content-Type': 'application/json'
+  },
+  body: JSON.stringify({
+    external_id: user.id,                 // your user id
+    properties: {                         // optional top-level user props
+      lang: user.lang || 'en'
+    },
+    subscriptions: [{
+      type: 'Email',
+      token: user.email                   // email address
+    }]
+  })
+});
+
+// 2) Update tags/properties (role, city, country, is_talent)
+await fetch(`https://api.onesignal.com/apps/${APP_ID}/users/by/external_id/${user.id}`, {
+  method: 'PATCH',
+  headers: {
+    'Authorization': `Bearer ${REST_API_KEY}`,
+    'Content-Type': 'application/json'
+  },
+  body: JSON.stringify({
+    tags: {
+      role: user.role,                    // 'editor' | 'director' | ...
+      is_talent: String(user.isTalent),   // 'true' | 'false' as string
+      country: user.country,              // 'US'
+      city: user.city?.toLowerCase()      // 'chicago'
+    }
+  })
+});
+
+	•	API references: Create User, Create Subscription, Users model docs.  ￼
+
+Journeys & non-technical sending
+	•	With the above tags, your team can build Segments and Journeys in the dashboard (no code) to target “All Chicago Editors,” “All Spanish Talent,” etc.  ￼ ￼
+
+Practical tips
+	•	Normalize values (“chicago”, “los_angeles”; ISO-2 country) to prevent duplicate segments.
+	•	Keep the tag set small and purposeful; OneSignal enforces tag limits per plan.  ￼
+	•	If a user moves, just PATCH the tags—Segments auto-recompute.  ￼
+	•	For privacy/compliance, rely on OneSignal’s email subscription status and your own consent flags; don’t dump unnecessary PII into tags.  ￼
+	•	For ad-hoc sends (e.g., “all users”), prefer Segments rather than uploading raw lists—keeps targeting consistent.  ￼
+
+Bottom line
+	•	Best practice: Distinkt DB = single source of truth. OneSignal = synchronized, minimal profile for delivery + segmentation (role/country/city/lang/consent).
+	•	This gives non-technical teammates a friendly UI (Segments/Journeys) without turning OneSignal into your user database.

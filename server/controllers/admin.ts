@@ -2,6 +2,7 @@ import { Request, Response } from "express";
 import { storage } from "../storage";
 import * as bcrypt from "bcrypt";
 import { eq, and, or, desc } from "drizzle-orm";
+import { oneSignalUserSync } from "../services/onesignal-user-sync";
 
 async function hashPassword(password: string) {
   return bcrypt.hashSync(password, 10);
@@ -60,6 +61,22 @@ export async function createUser(req: Request, res: Response) {
       status: "active",
       verified: true,
     });
+    
+    // Sync admin-created user to OneSignal
+    try {
+      await oneSignalUserSync.syncUser({
+        userId: user.id,
+        email: user.email,
+        role: user.role,
+        name: user.name,
+        language: 'en',
+        isActive: true
+      });
+      console.log(`✅ OneSignal sync complete for admin-created user: ${user.email} (${user.role})`);
+    } catch (onesignalError) {
+      console.error(`OneSignal sync failed for admin-created user ${user.id}:`, onesignalError);
+      // Don't fail user creation if OneSignal fails
+    }
     
     res.status(201).json(user);
   } catch (error) {

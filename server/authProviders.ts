@@ -3,6 +3,7 @@ import { Strategy as GoogleStrategy } from "passport-google-oauth20";
 import { Strategy as AppleStrategy } from "passport-apple";
 import type { Express } from "express";
 import { storage } from "./storage";
+import { oneSignalUserSync } from "./services/onesignal-user-sync";
 
 // Setup Google and Apple authentication
 export function setupSocialProviders(app: Express) {
@@ -85,6 +86,22 @@ export function setupSocialProviders(app: Express) {
               lastNotificationSentAt: null
             });
             console.log("✅ Created new user:", user);
+            
+            // Sync new Google user to OneSignal
+            try {
+              await oneSignalUserSync.syncUser({
+                userId: user.id,
+                email: user.email,
+                role: user.role,
+                name: user.name,
+                language: 'en',
+                isActive: true
+              });
+              console.log("✅ OneSignal sync complete for Google user:", user.email);
+            } catch (onesignalError) {
+              console.error("OneSignal sync failed for Google user:", onesignalError);
+              // Don't fail OAuth if OneSignal fails
+            }
             
             console.log("🎉 Google auth successful - returning user");
             return done(null, user);
@@ -216,6 +233,22 @@ export function setupSocialProviders(app: Express) {
                 pushOptInDate: null,
                 lastNotificationSentAt: null
               });
+              
+              // Sync new Apple user to OneSignal
+              try {
+                await oneSignalUserSync.syncUser({
+                  userId: user.id,
+                  email: user.email,
+                  role: user.role,
+                  name: user.name,
+                  language: 'en',
+                  isActive: true
+                });
+                console.log("✅ OneSignal sync complete for Apple user:", user.email);
+              } catch (onesignalError) {
+                console.error("OneSignal sync failed for Apple user:", onesignalError);
+                // Don't fail OAuth if OneSignal fails
+              }
             }
             
             return done(null, user);
