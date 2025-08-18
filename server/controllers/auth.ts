@@ -10,7 +10,7 @@ import { initDirectorProfile } from "./questionnaire";
 import { oneSignalUserManagement } from "../services/onesignal-user-management";
 import { oneSignalUserSync } from "../services/onesignal-user-sync";
 import { oneSignalProjectorSync } from "../services/onesignal-projector-sync";
-import { onUserRegisteredEnhanced } from "../services/journeyWelcomeEmailBased";
+import { sendEmailVerification } from "../services/emailVerification";
 
 const scryptAsync = promisify(scrypt);
 
@@ -237,13 +237,13 @@ export async function register(req: Request, res: Response) {
           // Don't fail registration if OneSignal fails
         }
         
-        // Trigger OneSignal Welcome Journey (enhanced email-based approach)
+        // Send email verification (OneSignal journey triggered after verification)
         try {
-          await onUserRegisteredEnhanced(user.id);
-          console.log(`✅ OneSignal Welcome Journey triggered for user ${user.id}`);
-        } catch (journeyError) {
-          console.error(`OneSignal Welcome Journey failed for user ${user.id}:`, journeyError);
-          // Don't fail registration if journey fails
+          await sendEmailVerification(user.id);
+          console.log(`✅ Email verification sent for user ${user.id}`);
+        } catch (verificationError) {
+          console.error(`Email verification failed for user ${user.id}:`, verificationError);
+          // Don't fail registration if verification email fails
         }
         
         // If the user is a director, create a director profile

@@ -20,6 +20,7 @@ import { Server } from 'socket.io';
 import { v4 as uuidv4 } from 'uuid';
 import multer from 'multer';
 import * as authController from './controllers/auth.js';
+import * as emailVerificationController from './controllers/emailVerification.js';
 import { extractBrief } from "./controllers/briefExtractionController.js";
 import * as messagingController from "./controllers/messaging.js";
 import * as signaturesController from "./controllers/signatures.js";
@@ -659,6 +660,10 @@ export async function registerRoutes(app: Express): Promise<any> {
   app.post("/api/auth/login", authController.login);
   app.post("/api/auth/logout", authController.logout);
   app.post("/api/auth/change-password", authController.requireAuth, authController.changePassword);
+  
+  // Email verification routes
+  app.get("/api/auth/verify-email", emailVerificationController.verifyEmail);
+  app.post("/api/auth/resend-verification", authController.requireAuth, emailVerificationController.resendVerification);
   
   // Test API route
   app.get("/api/auth/test-api", (req, res) => {
