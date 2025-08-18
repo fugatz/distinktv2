@@ -36,13 +36,10 @@ export async function sendEmailVerification(userId: number) {
     // Send simple verification email
     const verificationUrl = `${process.env.FRONTEND_URL || 'https://distinkt.co'}/verify-email?token=${token}`;
     
-    // Simple, functional verification email using the existing welcome email function
-    // This is just for verification - OneSignal journey will send the beautiful welcome
-    await oneSignalUserManagement.sendWelcomeEmail(user.email, {
+    // Send truly simple verification email via OneSignal (not the welcome template)
+    await oneSignalUserManagement.sendSimpleVerificationEmail(user.email, {
       userName: user.name,
-      userRole: 'verification', // Special role to indicate this is verification
-      dashboardUrl: verificationUrl, // Use verification URL as the "dashboard" link
-      supportEmail: 'support@distinkt.co'
+      verificationUrl: verificationUrl
     });
 
     console.log(`✅ Email verification sent to ${user.email}`);

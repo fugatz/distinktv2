@@ -9,6 +9,11 @@ export interface WelcomeEmailData {
   supportEmail: string;
 }
 
+export interface VerificationEmailData {
+  userName: string;
+  verificationUrl: string;
+}
+
 export interface AvailabilityCheckData {
   talentName: string;
   projectTitle: string;
@@ -106,6 +111,72 @@ export class OneSignalUserManagement {
 
     } catch (error) {
       console.error('Failed to add user to OneSignal lists:', error);
+      return false;
+    }
+  }
+
+  /**
+   * Send simple email verification (functional only)
+   */
+  async sendSimpleVerificationEmail(email: string, verificationData: VerificationEmailData): Promise<boolean> {
+    try {
+      if (!this.appId || !this.restApiKey) {
+        console.warn('OneSignal not configured, skipping verification email');
+        return false;
+      }
+
+      const simpleVerificationTemplate = `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+          <h2>Please verify your email address</h2>
+          <p>Hi ${verificationData.userName},</p>
+          <p>Please verify your email address to complete your Distinkt.co registration:</p>
+          <div style="text-align: center; margin: 30px 0;">
+            <a href="${verificationData.verificationUrl}" 
+               style="background-color: #007bff; color: white; padding: 15px 30px; text-decoration: none; border-radius: 5px; display: inline-block; font-weight: bold;">
+              Verify Email Address
+            </a>
+          </div>
+          <p>Or copy and paste this link: <a href="${verificationData.verificationUrl}">${verificationData.verificationUrl}</a></p>
+          <p>This link expires in 24 hours.</p>
+          <p>Thanks,<br>Distinkt Team</p>
+        </div>
+      `;
+
+      const notificationData = {
+        app_id: this.appId,
+        include_email_tokens: [email],
+        email_subject: "Please verify your email address",
+        email_body: simpleVerificationTemplate,
+        headings: { en: "Verify Your Email" },
+        contents: { en: "Please verify your email to complete registration" },
+        data: {
+          email_type: 'verification',
+          verification_url: verificationData.verificationUrl
+        }
+      };
+
+      const response = await fetch('https://onesignal.com/api/v1/notifications', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Basic ${this.restApiKey}`,
+        },
+        body: JSON.stringify(notificationData),
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error('OneSignal verification email failed:', response.status, errorText);
+        return false;
+      }
+
+      const result = await response.json();
+      console.log(`✅ Verification email sent to: ${email}`);
+      
+      return true;
+
+    } catch (error) {
+      console.error('Failed to send verification email:', error);
       return false;
     }
   }
