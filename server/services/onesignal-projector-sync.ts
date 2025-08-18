@@ -177,9 +177,10 @@ export function projectOneSignalFromUser(
 
   return {
     externalId: user.id.toString(),
-    emailSubscription: user.jobAlertsOptIn ? {
+    emailSubscription: user.email ? {
       type: "Email",
-      token: user.email
+      token: user.email,
+      enabled: !!user.jobAlertsOptIn // Control subscription status via enabled flag
     } : null,
     tags,
     syncHash,
@@ -342,7 +343,7 @@ export class OneSignalProjectorSync {
 
       const result: SyncResult = { createdUser: false, ensuredEmailSubscription: false, patchedTags: false };
 
-      // 3. Upsert user (POST /users is idempotent by external_id)
+      // 3. Upsert user with tags and subscription in single request
       // Extract first name from full name for personalization
       const firstName = user.name?.split(' ')[0] || user.name || 'there';
       
@@ -354,17 +355,13 @@ export class OneSignalProjectorSync {
           full_name: user.name || '',
           email: user.email
         },
+        tags: projection.tags, // Include tags in initial creation
         ...(projection.emailSubscription && { 
           subscriptions: [projection.emailSubscription] 
         }),
       });
       result.createdUser = true;
-
-      // 4. Update tags with comprehensive projection
-      await onesignalRequest("PATCH", `/users/by/external_id/${projection.externalId}`, {
-        tags: projection.tags,
-      });
-      result.patchedTags = true;
+      result.patchedTags = true; // Tags were included in creation
       result.newHash = projection.syncHash;
 
       // 5. Update local sync tracking
