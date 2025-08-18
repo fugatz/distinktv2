@@ -179,8 +179,8 @@ export function projectOneSignalFromUser(
     externalId: user.id.toString(),
     emailSubscription: user.email ? {
       type: "Email",
-      token: user.email,
-      enabled: !!user.jobAlertsOptIn // Control subscription status via enabled flag
+      token: user.email
+      // Note: Job alert preferences controlled via tags (job_alerts_opt_in)
     } : null,
     tags,
     syncHash,
