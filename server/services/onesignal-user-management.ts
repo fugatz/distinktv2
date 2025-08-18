@@ -245,7 +245,8 @@ export class OneSignalUserManagement {
 
       const updatePayload = {
         app_id: this.appId,
-        identifier: email, 
+        identifier: email,
+        device_type: 11, // Email device type
         tags: tags
       };
 
@@ -280,6 +281,98 @@ export class OneSignalUserManagement {
       new_user_list: 'false',
       user_status: 'established'
     });
+  }
+
+  /**
+   * Trigger onboarding journey for a user
+   * This enrolls the user into the automated onboarding sequence
+   */
+  async triggerOnboardingJourney(email: string, userData: {
+    userName: string;
+    userRole: string;
+    userId: number;
+    signupDate?: string;
+  }): Promise<boolean> {
+    try {
+      if (!this.appId || !this.restApiKey) {
+        console.warn('OneSignal not configured, skipping onboarding journey');
+        return false;
+      }
+
+      // Tags that trigger entry into the onboarding journey
+      const onboardingTags = {
+        // Journey trigger tags
+        onboarding_status: 'started',
+        journey_trigger: 'onboarding',
+        
+        // User data for personalization
+        user_name: userData.userName,
+        user_role: userData.userRole,
+        user_id: userData.userId.toString(),
+        
+        // Onboarding progress tracking
+        onboarding_step: 'welcome',
+        onboarding_start_date: userData.signupDate || new Date().toISOString().split('T')[0],
+        
+        // Segmentation tags
+        new_user: 'true',
+        first_session: 'true',
+        profile_complete: 'false',
+        
+        // Journey metadata
+        entry_point: 'manual_trigger',
+        journey_version: 'v1'
+      };
+
+      console.log(`🚀 Triggering onboarding journey for: ${email}`);
+      console.log('📋 Journey tags:', onboardingTags);
+
+      // Send tags to enroll user in journey
+      const tagResult = await this.updateUserTags(email, onboardingTags);
+
+      if (tagResult) {
+        console.log(`✅ Onboarding journey triggered for: ${email}`);
+        console.log(`🎯 User will receive automated onboarding sequence`);
+        return true;
+      } else {
+        console.error(`❌ Failed to trigger onboarding journey for: ${email}`);
+        return false;
+      }
+
+    } catch (error) {
+      console.error('Failed to trigger onboarding journey:', error);
+      return false;
+    }
+  }
+
+  /**
+   * Update onboarding progress step
+   */
+  async updateOnboardingProgress(email: string, step: string, data?: Record<string, any>): Promise<boolean> {
+    const progressTags = {
+      onboarding_step: step,
+      onboarding_last_update: new Date().toISOString(),
+      ...data
+    };
+
+    console.log(`📈 Updating onboarding progress for ${email}: ${step}`);
+    return await this.updateUserTags(email, progressTags);
+  }
+
+  /**
+   * Mark onboarding as completed
+   */
+  async completeOnboarding(email: string): Promise<boolean> {
+    const completionTags = {
+      onboarding_status: 'completed',
+      onboarding_step: 'completed',
+      onboarding_completion_date: new Date().toISOString().split('T')[0],
+      profile_complete: 'true',
+      new_user: 'false'
+    };
+
+    console.log(`🎉 Marking onboarding as completed for: ${email}`);
+    return await this.updateUserTags(email, completionTags);
   }
 
   /**
