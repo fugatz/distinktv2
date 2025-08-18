@@ -343,9 +343,17 @@ export class OneSignalProjectorSync {
       const result: SyncResult = { createdUser: false, ensuredEmailSubscription: false, patchedTags: false };
 
       // 3. Upsert user (POST /users is idempotent by external_id)
+      // Extract first name from full name for personalization
+      const firstName = user.name?.split(' ')[0] || user.name || 'there';
+      
       await onesignalRequest("POST", "/users", {
         external_id: projection.externalId,
-        properties: { lang: projection.tags.lang_primary || "en" },
+        properties: { 
+          lang: projection.tags.lang_primary || "en",
+          first_name: firstName,
+          full_name: user.name || '',
+          email: user.email
+        },
         ...(projection.emailSubscription && { 
           subscriptions: [projection.emailSubscription] 
         }),
