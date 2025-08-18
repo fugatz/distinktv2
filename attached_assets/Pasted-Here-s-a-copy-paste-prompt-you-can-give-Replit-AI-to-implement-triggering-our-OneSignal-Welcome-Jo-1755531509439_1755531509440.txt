@@ -1,0 +1,153 @@
+Here’s a copy-paste prompt you can give Replit AI to implement triggering our OneSignal “Welcome” Journey when a user registers.
+
+⸻
+
+Task: Trigger OneSignal “Welcome” Journey on first-time user registration
+
+Context
+	•	We already use OneSignal Users API and store users with our external_id (our DB user id).
+	•	There is an existing Journey in the dashboard named “Welcome” configured to fire once per user for first-time users. Journeys are event-driven (not called by journey UUID).
+	•	We need code that, on successful user signup, (1) upserts the user to OneSignal and (2) fires the Journey’s trigger event (e.g., user_registered) exactly once.
+
+Requirements
+	1.	Do not call a Journey by ID. Send an Event instead:
+	•	Endpoint: POST /apps/{app_id}/users/by/external_id/{external_id}/events
+	•	Event name must match the Journey trigger, e.g., user_registered.
+	2.	Implement a TypeScript service:
+	•	syncUserToOneSignal(user) — idempotent upsert (email subscription if opted-in).
+	•	fireJourneyEvent(userId, eventName, properties?) — posts the event.
+	•	onUserRegistered(userId) — orchestrates both, only fires once per user.
+	3.	Idempotency: Persist a boolean flag or timestamp (welcome_event_sent_at) in our DB. If set, skip re-firing.
+	4.	Environment variables:
+	•	ONESIGNAL_APP_ID
+	•	ONESIGNAL_REST_API_KEY
+	5.	Error handling & retries:
+	•	On HTTP 5xx or network errors: 3 retries with exponential backoff.
+	•	Log structured errors; do not crash request thread.
+	6.	Compliance:
+	•	Only create email subscription if the user has job_alerts_opt_in = true.
+	7.	Unit test (or integration test stub) that verifies:
+	•	User upsert is called.
+	•	Event is posted once.
+	•	Subsequent registrations do not post again if welcome_event_sent_at is set.
+
+API references (for you to implement; don’t browse):
+	•	Upsert user: POST https://api.onesignal.com/apps/${APP_ID}/users
+	•	Fire event: POST https://api.onesignal.com/apps/${APP_ID}/users/by/external_id/${EXTERNAL_ID}/events
+
+Implementation details
+
+1) OneSignal HTTP helpers
+
+// server/services/onesignalClient.ts
+import fetch from "node-fetch";
+
+const APP_ID = process.env.ONESIGNAL_APP_ID!;
+const REST = process.env.ONESIGNAL_REST_API_KEY!;
+
+async function osPost(path: string, body: any) {
+  const res = await fetch(`https://api.onesignal.com/apps/${APP_ID}${path}`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${REST}`, "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) throw new Error(`OneSignal POST ${path} ${res.status}: ${await res.text()}`);
+  return res.json();
+}
+
+export async function upsertUser(params: {
+  externalId: string;
+  email?: string;
+  lang?: string;
+  createEmailSub?: boolean; // only if opted-in
+}) {
+  const subscriptions = params.createEmailSub && params.email
+    ? [{ type: "Email", token: params.email }]
+    : undefined;
+
+  return osPost("/users", {
+    external_id: params.externalId,
+    properties: { lang: params.lang || "en" },
+    ...(subscriptions ? { subscriptions } : {}),
+  });
+}
+
+export async function postEvent(externalId: string, name: string, properties?: Record<string, any>) {
+  return osPost(`/users/by/external_id/${externalId}/events`, {
+    event: { name, ...(properties ? { properties } : {}) },
+  });
+}
+
+2) Orchestrator
+
+// server/services/journeyWelcome.ts
+import { upsertUser, postEvent } from "./onesignalClient";
+import db from "../db"; // your DB adapter
+
+const WELCOME_EVENT = "user_registered"; // MUST match Journey trigger in dashboard
+
+function sleep(ms: number) { return new Promise(r => setTimeout(r, ms)); }
+async function withRetries<T>(fn: () => Promise<T>, tries = 3) {
+  let attempt = 0, delay = 500;
+  while (true) {
+    try { return await fn(); }
+    catch (e) {
+      attempt++;
+      if (attempt >= tries) throw e;
+      await sleep(delay);
+      delay *= 2;
+    }
+  }
+}
+
+export async function onUserRegistered(userId: string) {
+  const user = await db.users.findById(userId);
+  if (!user) throw new Error(`User ${userId} not found`);
+
+  // If we already fired the Welcome event, skip
+  if (user.welcome_event_sent_at) return;
+
+  // 1) Upsert user to OneSignal
+  await withRetries(() =>
+    upsertUser({
+      externalId: user.id,
+      email: user.email,
+      lang: user.lang || "en",
+      createEmailSub: !!user.job_alerts_opt_in,
+    })
+  );
+
+  // 2) Fire the Journey trigger event once
+  await withRetries(() =>
+    postEvent(user.id, WELCOME_EVENT, {
+      role: user.role,
+      city: user.home_city_norm || null,
+    })
+  );
+
+  // 3) Mark as sent
+  await db.users.update(user.id, { welcome_event_sent_at: new Date() });
+}
+
+3) Hook it up
+	•	Call onUserRegistered(user.id) at the end of your signup flow (after DB commit).
+	•	Add a safe re-entrant job/queue step if signup is async (e.g., bullmq task welcomeJourney.enqueue(userId)).
+
+4) Quick CURL for manual test
+
+# After a user is upserted, fire the event directly:
+curl -X POST "https://api.onesignal.com/apps/$ONESIGNAL_APP_ID/users/by/external_id/$USER_ID/events" \
+  -H "Authorization: Bearer $ONESIGNAL_REST_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"event":{"name":"user_registered","properties":{"role":"editor","city":"chicago"}}}'
+
+Acceptance Criteria
+	•	Creating a new user triggers OneSignal upsert and a single user_registered event.
+	•	Re-registering / re-running does not re-fire the event once welcome_event_sent_at is set.
+	•	Errors are retried (3x) and logged; the signup request does not crash the server.
+
+NOTE: Ensure the Journey trigger name in the dashboard is exactly user_registered, and the Journey is Live or Scheduled. Journeys ignore events while in Draft.
+
+⸻
+
+Please implement exactly as above, keep functions pure and testable, and wire onUserRegistered() into the signup flow.

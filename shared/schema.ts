@@ -208,6 +208,9 @@ export const users = pgTable("users", {
   // Communication preferences for OneSignal segmentation
   newsletterOptIn: boolean("newsletter_opt_in").default(false),
   jobAlertsOptIn: boolean("job_alerts_opt_in").default(false),
+  
+  // OneSignal Journey tracking
+  welcomeEventSentAt: timestamp("welcome_event_sent_at"), // Timestamp when welcome journey was triggered
 });
 
 export const insertUserSchema = createInsertSchema(users).pick({

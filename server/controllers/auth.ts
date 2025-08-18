@@ -10,6 +10,7 @@ import { initDirectorProfile } from "./questionnaire";
 import { oneSignalUserManagement } from "../services/onesignal-user-management";
 import { oneSignalUserSync } from "../services/onesignal-user-sync";
 import { oneSignalProjectorSync } from "../services/onesignal-projector-sync";
+import { onUserRegisteredEnhanced } from "../services/journeyWelcomeEmailBased";
 
 const scryptAsync = promisify(scrypt);
 
@@ -206,6 +207,8 @@ export async function register(req: Request, res: Response) {
       // Communication preferences
       newsletterOptIn: false,
       jobAlertsOptIn: false,
+      // Journey tracking
+      welcomeEventSentAt: null,
     });
     
     // Use Passport login for consistent authentication handling
@@ -228,20 +231,19 @@ export async function register(req: Request, res: Response) {
         try {
           // Use enhanced projector sync for comprehensive tag mapping
           await oneSignalProjectorSync.syncUser(user.id);
-          
-          // Send welcome email using management service
-          const dashboardUrl = `${process.env.FRONTEND_URL}/${user.role === 'client' ? 'dashboard' : user.role}/dashboard`;
-          await oneSignalUserManagement.sendWelcomeEmail(user.email, {
-            userName: user.name,
-            userRole: user.role,
-            dashboardUrl: dashboardUrl,
-            supportEmail: 'support@distinkt.co'
-          });
-          
           console.log(`✅ Enhanced OneSignal sync complete for new user: ${user.email} (${user.role})`);
         } catch (onesignalError) {
           console.error(`OneSignal sync failed for user ${user.id}:`, onesignalError);
           // Don't fail registration if OneSignal fails
+        }
+        
+        // Trigger OneSignal Welcome Journey (enhanced email-based approach)
+        try {
+          await onUserRegisteredEnhanced(user.id);
+          console.log(`✅ OneSignal Welcome Journey triggered for user ${user.id}`);
+        } catch (journeyError) {
+          console.error(`OneSignal Welcome Journey failed for user ${user.id}:`, journeyError);
+          // Don't fail registration if journey fails
         }
         
         // If the user is a director, create a director profile
