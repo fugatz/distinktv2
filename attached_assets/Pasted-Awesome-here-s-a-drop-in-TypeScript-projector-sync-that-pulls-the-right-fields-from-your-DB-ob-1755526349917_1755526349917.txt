@@ -1,0 +1,280 @@
+Awesome—here’s a drop-in TypeScript projector + sync that:
+	•	pulls the right fields from your DB objects,
+	•	normalizes them,
+	•	builds a compact OneSignal tags map,
+	•	computes a stable sync hash (to skip no-op PATCHes), and
+	•	performs an idempotent upsert of the OneSignal user + email subscription.
+
+Paste this into your server (e.g., server/services/onesignalSync.ts).
+
+// server/services/onesignalSync.ts
+import crypto from "crypto";
+import fetch from "node-fetch";
+
+// ----- CONFIG -----
+const ONESIGNAL_APP_ID = process.env.ONESIGNAL_APP_ID!;
+const ONESIGNAL_REST_API_KEY = process.env.ONESIGNAL_REST_API_KEY!;
+
+// ----- INPUT TYPES (adapt to your schema) -----
+export type Role = "director" | "photographer" | "editor" | "creator" | "client";
+export type ExperienceLevel = "junior" | "mid" | "senior";
+export type AvailabilityStatus = "open_for_work" | "booked" | "limited";
+
+export interface UserRow {
+  id: string;                         // uuid
+  email: string;
+  name?: string | null;
+  role: Role;
+  status?: "active" | "pending" | "suspended";
+  verified?: boolean;
+
+  // Comms / consent
+  newsletter_opt_in?: boolean;
+  job_alerts_opt_in?: boolean;
+
+  // Optional cached home base on users (recommended)
+  home_city?: string | null;          // raw
+  home_country?: string | null;       // ISO-2
+  home_city_norm?: string | null;     // normalized
+
+  // OneSignal bookkeeping
+  onesignal_external_id?: string | null;       // usually = id
+  onesignal_email_subscription_id?: string | null;
+  onesignal_sync_hash?: string | null;
+}
+
+export interface RoleDerived {
+  // Location strategy & geography
+  locationStrategy?: "home_base" | "travel_hub" | "regional" | "global";
+  languages?: string[];               // e.g., ["es","en"]
+  regionsServed?: string[];           // e.g., ["north_america","europe"]
+
+  // Availability / experience
+  availabilityStatus?: AvailabilityStatus;
+  experienceLevel?: ExperienceLevel;  // or derive from years
+
+  // Skills / tags
+  primarySkill?: string;              // e.g., "editing", "doc_direction"
+  allTagSlugs?: string[];             // unified tag slugs (industry/style/technical)
+  commercialExperience?: boolean;     // optional eligibility flags
+  eligibleUSWork?: boolean;           // optional
+}
+
+// ----- NORMALIZERS -----
+const normalizeCity = (raw?: string | null) =>
+  (raw || "").trim().toLowerCase().replace(/\s+/g, "_");
+
+const normISO2 = (raw?: string | null) =>
+  (raw || "").trim().toUpperCase(); // validate upstream
+
+const slugify = (s?: string | null) =>
+  (s || "")
+    .toLowerCase()
+    .trim()
+    .replace(/[^\w\s-]/g, "")
+    .replace(/\s+/g, "_");
+
+const pickTop = <T>(arr: T[] | undefined, n: number) =>
+  Array.isArray(arr) ? arr.slice(0, n) : [];
+
+// ----- PROJECTOR -----
+export interface ProjectedOneSignal {
+  externalId: string;
+  emailSubscription?: { type: "Email"; token: string } | null;
+  tags: Record<string, string>;
+  syncHash: string;
+}
+
+/**
+ * Build the minimal, high-signal tag projection for OneSignal.
+ * Distinkt DB remains the source of truth.
+ */
+export function projectOneSignalFromUser(
+  user: UserRow,
+  roleData: RoleDerived
+): ProjectedOneSignal {
+  const isTalent = user.role !== "client";
+  const homeCityNorm = user.home_city_norm || normalizeCity(user.home_city || undefined);
+  const homeCountry = normISO2(user.home_country || undefined);
+
+  const langPrimary = roleData.languages?.[0] || "en";
+  const langs = (roleData.languages || []).map(slugify).join(",");
+
+  const regionsServed = (roleData.regionsServed || []).map(slugify).join(",");
+  const primarySkill = slugify(roleData.primarySkill);
+  const topTags = pickTop(roleData.allTagSlugs?.map(slugify), 5).join(",");
+
+  // Compose tags (ALL string values)
+  const tags: Record<string, string> = {
+    role: user.role,
+    is_talent: String(isTalent),
+    account_status: user.status || "active",
+    verified: String(!!user.verified),
+
+    loc_strategy: roleData.locationStrategy || "home_base",
+    home_city: homeCityNorm || "",
+    home_country: homeCountry || "",
+    regions_served: regionsServed,
+
+    lang_primary: langPrimary,
+    langs,
+
+    job_alerts_opt_in: String(!!user.job_alerts_opt_in),
+    newsletter_opt_in: String(!!user.newsletter_opt_in),
+
+    primary_skill: primarySkill,
+    top_tags: topTags,
+
+    availability_status: roleData.availabilityStatus || "open_for_work",
+    experience_level: roleData.experienceLevel || "mid",
+
+    // Optional, only include if known to avoid noisy updates
+    ...(roleData.eligibleUSWork !== undefined && {
+      eligible_us_work: String(roleData.eligibleUSWork),
+    }),
+    ...(roleData.commercialExperience !== undefined && {
+      commercial_experience: String(roleData.commercialExperience),
+    }),
+  };
+
+  // Stable hash of what we mirror (sorted keys)
+  const sorted = Object.keys(tags)
+    .sort()
+    .reduce((acc, k) => ((acc[k] = tags[k]), acc), {} as Record<string, string>);
+  const syncHash = crypto.createHash("sha256").update(JSON.stringify(sorted)).digest("hex");
+
+  return {
+    externalId: user.id,
+    emailSubscription: user.job_alerts_opt_in ? { type: "Email", token: user.email } : null,
+    tags,
+    syncHash,
+  };
+}
+
+// ----- ONESIGNAL API HELPERS -----
+async function onesignalPost(path: string, body: any) {
+  const res = await fetch(`https://api.onesignal.com/apps/${ONESIGNAL_APP_ID}${path}`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${ONESIGNAL_REST_API_KEY}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(`OneSignal POST ${path} ${res.status}: ${text}`);
+  }
+  return res.json();
+}
+
+async function onesignalPatch(path: string, body: any) {
+  const res = await fetch(`https://api.onesignal.com/apps/${ONESIGNAL_APP_ID}${path}`, {
+    method: "PATCH",
+    headers: {
+      Authorization: `Bearer ${ONESIGNAL_REST_API_KEY}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(`OneSignal PATCH ${path} ${res.status}: ${text}`);
+  }
+  return res.json();
+}
+
+// ----- UPSERT + SYNC (idempotent) -----
+export interface SyncResult {
+  createdUser?: boolean;
+  ensuredEmailSubscription?: boolean;
+  patchedTags?: boolean;
+  newHash?: string;
+}
+
+/**
+ * Idempotent upsert of (a) user with external_id, (b) email subscription if opted-in,
+ * and (c) tags patch only when the hash changes.
+ */
+export async function syncUserToOneSignal(
+  user: UserRow,
+  roleData: RoleDerived
+): Promise<SyncResult> {
+  const proj = projectOneSignalFromUser(user, roleData);
+  const result: SyncResult = { createdUser: false, ensuredEmailSubscription: false, patchedTags: false };
+
+  // 1) Upsert user (POST /users is idempotent by external_id)
+  await onesignalPost("/users", {
+    external_id: proj.externalId,
+    properties: { lang: proj.tags.lang_primary || "en" },
+    // If you pass subscriptions here repeatedly, OS dedupes by token+type.
+    // You can also create subscriptions separately; both are valid.
+    ...(proj.emailSubscription && { subscriptions: [proj.emailSubscription] }),
+  });
+  result.createdUser = true;
+
+  // 2) Ensure email subscription exists/active if opted in (optional step if not included above)
+  if (proj.emailSubscription) {
+    // no-op if already exists; OneSignal dedupes by token
+    result.ensuredEmailSubscription = true;
+  }
+
+  // 3) Patch tags only if hash changed
+  if (proj.syncHash !== user.onesignal_sync_hash) {
+    await onesignalPatch(`/users/by/external_id/${proj.externalId}`, {
+      tags: proj.tags,
+    });
+    result.patchedTags = true;
+    result.newHash = proj.syncHash;
+  }
+
+  return result;
+}
+
+Example usage (in your user service)
+
+// server/services/userService.ts
+import { syncUserToOneSignal, RoleDerived } from "./onesignalSync";
+import db from "../db"; // your db adapter
+
+export async function onUserCreatedOrUpdated(userId: string) {
+  const user = await db.users.findById(userId);                 // -> UserRow shape
+  const roleData: RoleDerived = await buildRoleDerived(user);   // pull from role table JSONB
+
+  const res = await syncUserToOneSignal(user, roleData);
+
+  if (res.newHash) {
+    await db.users.update(userId, { onesignal_sync_hash: res.newHash, onesignal_last_synced_at: new Date() });
+  }
+}
+
+// Example: compose RoleDerived from your role tables / JSONB
+async function buildRoleDerived(user: { id: string; role: string }): Promise<RoleDerived> {
+  switch (user.role) {
+    case "editor": {
+      const r = await db.editors.findByUserId(user.id);
+      return {
+        locationStrategy: r.locationStrategy,
+        languages: r.languages,                      // e.g., ["es","en"]
+        regionsServed: r.regionsServed,              // e.g., ["north_america","europe"]
+        availabilityStatus: r.availabilityData?.status,
+        experienceLevel: r.experienceLevel,
+        primarySkill: r.specialty || "editing",
+        allTagSlugs: r.tagSlugs,                     // from unified tags join
+        commercialExperience: r.commercialExperience,
+        eligibleUSWork: r.eligibleUSWork,
+      };
+    }
+    // Repeat for director/photographer/creator...
+    default:
+      return {};
+  }
+}
+
+Notes
+	•	All tag values are strings (OneSignal requirement). Booleans are stringified.
+	•	Keep top_tags ≤ 5 and regions_served concise.
+	•	If you don’t cache home_city_norm on users, the projector will normalize home_city on the fly.
+	•	The hash prevents noisy PATCHes and rate-limit pain.
+
+If you want, I can tailor buildRoleDerived() to your exact table/column names once you drop a snippet of your role tables’ JSONB structure.

@@ -9,6 +9,7 @@ import { fromZodError } from "zod-validation-error";
 import { initDirectorProfile } from "./questionnaire";
 import { oneSignalUserManagement } from "../services/onesignal-user-management";
 import { oneSignalUserSync } from "../services/onesignal-user-sync";
+import { oneSignalProjectorSync } from "../services/onesignal-projector-sync";
 
 const scryptAsync = promisify(scrypt);
 
@@ -182,7 +183,7 @@ export async function register(req: Request, res: Response) {
     // Hash password for new user
     const hashedPassword = bcrypt.hashSync(userData.password, 10);
     
-    // Create user with hashed password
+    // Create user with hashed password and enhanced OneSignal fields
     const user = await storage.createUser({
       name: userData.name,
       email: userData.email,
@@ -197,6 +198,14 @@ export async function register(req: Request, res: Response) {
       pushOptInStatus: false,
       pushOptInDate: null,
       lastNotificationSentAt: null,
+      // Enhanced OneSignal sync fields
+      homeCityNormalized: null,
+      homeCountryCode: null,
+      onesignalSyncHash: null,
+      onesignalLastSyncedAt: null,
+      // Communication preferences
+      newsletterOptIn: false,
+      jobAlertsOptIn: false,
     });
     
     // Use Passport login for consistent authentication handling
@@ -215,19 +224,12 @@ export async function register(req: Request, res: Response) {
         
         console.log("✅ Session saved successfully for new user");
         
-        // Sync user to OneSignal using recommended strategy
+        // Enhanced OneSignal sync with comprehensive tag projection
         try {
-          // Sync user with messaging-relevant attributes only
-          await oneSignalUserSync.syncUser({
-            userId: user.id,
-            email: user.email,
-            role: user.role,
-            name: user.name,
-            language: 'en', // Default - can be updated later from user preferences
-            isActive: true
-          });
+          // Use enhanced projector sync for comprehensive tag mapping
+          await oneSignalProjectorSync.syncUser(user.id);
           
-          // Legacy welcome email (keeping for backward compatibility)
+          // Send welcome email using management service
           const dashboardUrl = `${process.env.FRONTEND_URL}/${user.role === 'client' ? 'dashboard' : user.role}/dashboard`;
           await oneSignalUserManagement.sendWelcomeEmail(user.email, {
             userName: user.name,
@@ -236,7 +238,7 @@ export async function register(req: Request, res: Response) {
             supportEmail: 'support@distinkt.co'
           });
           
-          console.log(`✅ OneSignal user sync complete for new user: ${user.email} (${user.role})`);
+          console.log(`✅ Enhanced OneSignal sync complete for new user: ${user.email} (${user.role})`);
         } catch (onesignalError) {
           console.error(`OneSignal sync failed for user ${user.id}:`, onesignalError);
           // Don't fail registration if OneSignal fails

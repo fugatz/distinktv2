@@ -1,11 +1,10 @@
 /**
- * OneSignal User Synchronization Service
+ * OneSignal User Synchronization Service (Legacy)
  * 
- * Implements the recommended strategy:
- * - Keep Distinkt as source of truth
- * - Mirror only messaging-relevant attributes (role, country, city, language, opt-ins)
- * - Use Users API with external_id for proper user management
- * - Support segmentation via tags for marketing automation
+ * NOTE: This service is being replaced by onesignal-projector-sync.ts
+ * which provides enhanced tag mapping and optimization.
+ * 
+ * Legacy implementation kept for backwards compatibility during transition.
  */
 
 interface OneSignalUserData {

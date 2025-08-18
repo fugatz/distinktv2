@@ -198,6 +198,16 @@ export const users = pgTable("users", {
   pushOptInStatus: boolean("push_opt_in_status").default(false),
   pushOptInDate: timestamp("push_opt_in_date"),
   lastNotificationSentAt: timestamp("last_notification_sent_at"),
+  
+  // Enhanced OneSignal sync fields (recommended schema tweaks)
+  homeCityNormalized: text("home_city_normalized"), // Cached normalized city for fast segmentation
+  homeCountryCode: text("home_country_code"), // Cached ISO-2 country code
+  onesignalSyncHash: text("onesignal_sync_hash"), // Hash of last synced data to prevent unnecessary updates
+  onesignalLastSyncedAt: timestamp("onesignal_last_synced_at"), // When last sync occurred
+  
+  // Communication preferences for OneSignal segmentation
+  newsletterOptIn: boolean("newsletter_opt_in").default(false),
+  jobAlertsOptIn: boolean("job_alerts_opt_in").default(false),
 });
 
 export const insertUserSchema = createInsertSchema(users).pick({
@@ -208,6 +218,10 @@ export const insertUserSchema = createInsertSchema(users).pick({
   profileImageUrl: true,
   verified: true,
   status: true,
+  homeCityNormalized: true,
+  homeCountryCode: true,
+  newsletterOptIn: true,
+  jobAlertsOptIn: true,
 });
 
 export type InsertUser = z.infer<typeof insertUserSchema>;
