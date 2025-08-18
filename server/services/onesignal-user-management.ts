@@ -129,7 +129,6 @@ export class OneSignalUserManagement {
         email_body: welcomeTemplate,
         headings: { en: `Welcome to Distinkt.co!` },
         contents: { en: `Your ${welcomeData.userRole} account is ready. Start exploring opportunities!` },
-        template_id: 'welcome_email_template',
         data: {
           user_role: welcomeData.userRole,
           welcome_type: 'new_user',
