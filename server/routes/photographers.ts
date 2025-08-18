@@ -1,9 +1,13 @@
 import { Router } from 'express';
 import { db } from '../db';
-import { photographerProfiles, photographerPortfolioItems, photographerTags, users, photographerUnavailableDates } from '@shared/schema';
+import { photographerProfiles, photographerPortfolioItems, photographerTags, users, photographerUnavailableDates, insertUserSchema, UserRole } from '@shared/schema';
 import { eq, and, ilike, gte, lte, count, desc, sql } from 'drizzle-orm';
 import { requireAuth, requireAdmin, requirePhotographer } from '../controllers/auth';
 import { storage } from '../storage';
+import * as bcrypt from "bcrypt";
+import { z, ZodError } from "zod";
+import { fromZodError } from "zod-validation-error";
+import { sendEmailVerification } from "../services/emailVerification";
 
 // Helper function for role-based access control
 function requireRole(roles: string[]) {
@@ -21,6 +25,133 @@ function requireRole(roles: string[]) {
 }
 
 const router = Router();
+
+// Photographer registration schema - extends user registration with photographer-specific fields
+const photographerRegisterSchema = insertUserSchema.extend({
+  bio: z.string().min(10, "Bio must be at least 10 characters").max(500, "Bio cannot exceed 500 characters"),
+  location: z.string().min(2, "Location must be at least 2 characters"),
+  experienceLevel: z.string().min(1, "Please select your experience level"),
+  website: z.string().url("Please enter a valid URL").or(z.string().length(0)),
+  portfolioWebsite: z.string().url("Please enter a valid URL for your portfolio").or(z.string().length(0)),
+  availableForWork: z.boolean().default(true),
+  agreeToTerms: z.boolean().refine(value => value === true, {
+    message: "You must agree to the terms of service",
+  })
+});
+
+// Photographer registration endpoint - atomic registration with profile creation
+router.post('/register', async (req, res) => {
+  try {
+    console.log('📸 Photographer registration request received');
+    
+    // Validate request data
+    const registrationData = photographerRegisterSchema.parse(req.body);
+    
+    // Check if user already exists
+    const existingUser = await storage.getUserByEmail(registrationData.email);
+    if (existingUser && existingUser.status !== "archived") {
+      return res.status(400).json({ message: "User with this email already exists" });
+    }
+    
+    // Hash password
+    const hashedPassword = bcrypt.hashSync(registrationData.password, 10);
+    
+    // Create user account
+    const user = await storage.createUser({
+      name: registrationData.name.trim(),
+      email: registrationData.email,
+      password: hashedPassword,
+      role: "photographer" as UserRole,
+      verified: false,
+      status: "active",
+      profileImageUrl: null,
+      urlSlug: null,
+      onesignalPlayerIds: null,
+      onesignalExternalId: null,
+      pushOptInStatus: false,
+      pushOptInDate: null,
+      lastNotificationSentAt: null,
+      homeCityNormalized: null,
+      homeCountryCode: null,
+      onesignalSyncHash: null,
+      onesignalLastSyncedAt: null,
+      newsletterOptIn: false,
+      jobAlertsOptIn: false,
+      welcomeEventSentAt: null,
+    });
+    
+    console.log(`✅ User account created for photographer: ${user.id}`);
+    
+    // Create photographer profile
+    const photographerProfile = await db
+      .insert(photographerProfiles)
+      .values({
+        userId: user.id,
+        bio: registrationData.bio,
+        location: registrationData.location,
+        experienceLevel: registrationData.experienceLevel,
+        website: registrationData.website || null,
+        portfolioWebsite: registrationData.portfolioWebsite || null,
+        availableForWork: registrationData.availableForWork,
+        specialty: [],
+        dayRate: null,
+        portfolioUrls: [],
+        photoUrl: null,
+        languages: ['English'], // Default language
+      })
+      .returning();
+    
+    console.log(`✅ Photographer profile created: ${photographerProfile[0].id}`);
+    
+    // Authenticate user using Passport for consistency
+    req.login(user as any, (loginErr) => {
+      if (loginErr) {
+        console.error("❌ Login error for new photographer:", loginErr);
+        return res.status(500).json({ message: "Authentication failed" });
+      }
+      
+      // Save session for PostgreSQL persistence
+      req.session.save(async (saveErr) => {
+        if (saveErr) {
+          console.error("❌ Session save error for new photographer:", saveErr);
+          return res.status(500).json({ message: "Session save failed" });
+        }
+        
+        console.log("✅ Session saved successfully for new photographer");
+        
+        // Send email verification
+        try {
+          await sendEmailVerification(user.id);
+          console.log(`✅ Email verification sent for photographer ${user.id}`);
+        } catch (verificationError) {
+          console.error(`Email verification failed for photographer ${user.id}:`, verificationError);
+          // Don't fail registration if verification email fails
+        }
+        
+        // Return success response with user data (without password)
+        const { password, ...userWithoutPassword } = user;
+        return res.status(201).json({
+          user: userWithoutPassword,
+          photographerProfile: photographerProfile[0],
+          message: "Photographer registration successful"
+        });
+      });
+    });
+    
+  } catch (error) {
+    console.error('❌ Photographer registration error:', error);
+    
+    if (error instanceof ZodError) {
+      const validationError = fromZodError(error);
+      return res.status(400).json({ message: validationError.message });
+    }
+    
+    return res.status(500).json({ 
+      message: "Failed to register photographer", 
+      error: error instanceof Error ? error.message : String(error) 
+    });
+  }
+});
 
 // Get photographer profile by user ID - for dashboard usage
 router.get('/user/:userId', async (req, res) => {
