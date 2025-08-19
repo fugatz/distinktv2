@@ -197,19 +197,19 @@ export default function PhotographerPortfolio() {
   );
 
   // Get photographer profile
-  const { data: photographerProfile, isLoading: profileLoading } = useQuery({
+  const { data: photographerProfile, isLoading: profileLoading } = useQuery<PhotographerProfile>({
     queryKey: ["/api/photographer/profile"],
     enabled: !!user && user.role === 'photographer',
   });
 
   // Get portfolio items
-  const { data: portfolioResponse, isLoading: portfolioLoading, refetch } = useQuery({
+  const { data: portfolioResponse, isLoading: portfolioLoading, refetch } = useQuery<any>({
     queryKey: [`/api/photographers/${photographerProfile?.id}/portfolio`],
     enabled: !!photographerProfile?.id,
   });
 
-  // Extract portfolio items from response
-  const portfolioItems = Array.isArray(portfolioResponse) ? portfolioResponse : 
+  // Extract portfolio items from response  
+  const portfolioItems: PortfolioItem[] = Array.isArray(portfolioResponse) ? portfolioResponse : 
                          Array.isArray(portfolioResponse?.portfolioItems) ? portfolioResponse.portfolioItems : 
                          [];
 
@@ -410,7 +410,7 @@ export default function PhotographerPortfolio() {
             </p>
           </div>
           <div className="flex items-center gap-4">
-            <Link href={`/portfolio/photographer/${photographerProfile?.id || 0}`}>
+            <Link href={`/portfolio/photographer/${photographerProfile?.id || ''}`}>
               <Button variant="outline">
                 <Eye className="h-4 w-4 mr-2" />
                 View Public Portfolio
@@ -491,12 +491,13 @@ export default function PhotographerPortfolio() {
           <AddPortfolioItemModal
             isOpen={isAddModalOpen}
             onClose={() => setIsAddModalOpen(false)}
-            talentId={photographerProfile.id}
+            talentId={photographerProfile?.id || 0}
             talentType="photographer"
             onSuccess={() => {
               // Force refetch portfolio data
               if (photographerProfile?.id) {
                 queryClient.invalidateQueries({ queryKey: [`/api/photographers/${photographerProfile.id}/portfolio`] });
+                queryClient.refetchQueries({ queryKey: [`/api/photographers/${photographerProfile.id}/portfolio`] });
               }
               refetch();
               setIsAddModalOpen(false);
@@ -522,7 +523,7 @@ export default function PhotographerPortfolio() {
               This is your profile picture that appears in your public profile. Use "Add New Photo" above for portfolio items.
             </p>
             
-            {photographerProfile && (
+            {photographerProfile?.id && (
               <div className="flex items-center gap-3">
                 <Avatar className="h-12 w-12">
                   <AvatarImage src={profilePhotoUrl} alt="Profile Photo" />
