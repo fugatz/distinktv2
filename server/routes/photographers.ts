@@ -13,25 +13,9 @@ import path from 'path';
 import fs from 'fs';
 import { uploadFileToStorage } from '../services/object-storage.js';
 
-// Configure multer for portfolio image uploads
-const uploadDir = path.join(process.cwd(), 'public', 'uploads');
-if (!fs.existsSync(uploadDir)) {
-  fs.mkdirSync(uploadDir, { recursive: true });
-}
-
-const multerStorage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    cb(null, uploadDir);
-  },
-  filename: (req, file, cb) => {
-    const uniquePrefix = Date.now() + "-" + Math.round(Math.random() * 1E9);
-    const fileExtension = path.extname(file.originalname);
-    cb(null, uniquePrefix + fileExtension);
-  }
-});
-
+// Configure multer for portfolio image uploads (using memory storage for object storage)
 const upload = multer({
-  storage: multerStorage,
+  storage: multer.memoryStorage(),
   limits: {
     fileSize: 10 * 1024 * 1024, // 10 MB
   },

@@ -109,20 +109,8 @@ const photoStorage = multer.diskStorage({
   }
 });
 
-// Configure storage for portfolio images
-const portfolioStorage = multer.diskStorage({
-  destination: function (req, file, cb) {
-    // Enhanced: Ensure directory exists before saving
-    ensureDirectoryExists(portfolioDir);
-    cb(null, portfolioDir);
-  },
-  filename: function (req, file, cb) {
-    // Enhanced: Sanitize original filename and preserve extension
-    const ext = path.extname(file.originalname).toLowerCase();
-    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-    cb(null, 'portfolio-' + uniqueSuffix + ext);
-  }
-});
+// Configure storage for portfolio images (using memory storage for object storage)
+const portfolioStorage = multer.memoryStorage();
 
 // Enhanced: More robust file filter with better error handling
 const imageFileFilter = (req: Request, file: Express.Multer.File, cb: multer.FileFilterCallback) => {
