@@ -364,6 +364,23 @@ export default function PhotographerPortfolioEdit() {
                     <SelectItem value="food">Food</SelectItem>
                     <SelectItem value="architecture">Architecture</SelectItem>
                     <SelectItem value="landscape">Landscape</SelectItem>
+                    <SelectItem value="pr">PR</SelectItem>
+                    <SelectItem value="red_carpet">Red Carpet</SelectItem>
+                    <SelectItem value="candid">Candid</SelectItem>
+                    <SelectItem value="documentary">Documentary</SelectItem>
+                    <SelectItem value="sports">Sports</SelectItem>
+                    <SelectItem value="music">Music</SelectItem>
+                    <SelectItem value="fine_art">Fine Art</SelectItem>
+                    <SelectItem value="travel">Travel</SelectItem>
+                    <SelectItem value="aerial_drone">Aerial / Drone</SelectItem>
+                    <SelectItem value="automotive">Automotive</SelectItem>
+                    <SelectItem value="lifestyle">Lifestyle</SelectItem>
+                    <SelectItem value="corporate">Corporate</SelectItem>
+                    <SelectItem value="real_estate">Real Estate</SelectItem>
+                    <SelectItem value="boudoir">Boudoir</SelectItem>
+                    <SelectItem value="newborn_family">Newborn / Family</SelectItem>
+                    <SelectItem value="pet_animal">Pet / Animal</SelectItem>
+                    <SelectItem value="science_medical">Science / Medical</SelectItem>
                     <SelectItem value="other">Other</SelectItem>
                   </SelectContent>
                 </Select>
