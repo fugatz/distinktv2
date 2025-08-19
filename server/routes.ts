@@ -665,6 +665,20 @@ export async function registerRoutes(app: Express): Promise<any> {
   app.post("/api/auth/logout", authController.logout);
   app.post("/api/auth/change-password", authController.requireAuth, authController.changePassword);
   
+  // Role-specific registration endpoints
+  app.post("/api/editors/register", async (req, res) => {
+    try {
+      // Ensure role is set to editor
+      req.body.role = "editor";
+      
+      // Call the main registration function
+      await authController.register(req, res);
+    } catch (error) {
+      console.error('Editor registration error:', error);
+      res.status(500).json({ message: "Editor registration failed" });
+    }
+  });
+  
   // Email verification routes
   app.get("/api/auth/verify-email", emailVerificationController.verifyEmail);
   app.post("/api/auth/resend-verification", authController.requireAuth, emailVerificationController.resendVerification);
