@@ -8,6 +8,42 @@ import * as bcrypt from "bcrypt";
 import { z, ZodError } from "zod";
 import { fromZodError } from "zod-validation-error";
 import { sendEmailVerification } from "../services/emailVerification";
+import multer from 'multer';
+import path from 'path';
+import fs from 'fs';
+
+// Configure multer for portfolio image uploads
+const uploadDir = path.join(process.cwd(), 'public', 'uploads');
+if (!fs.existsSync(uploadDir)) {
+  fs.mkdirSync(uploadDir, { recursive: true });
+}
+
+const multerStorage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    cb(null, uploadDir);
+  },
+  filename: (req, file, cb) => {
+    const uniquePrefix = Date.now() + "-" + Math.round(Math.random() * 1E9);
+    const fileExtension = path.extname(file.originalname);
+    cb(null, uniquePrefix + fileExtension);
+  }
+});
+
+const upload = multer({
+  storage: multerStorage,
+  limits: {
+    fileSize: 10 * 1024 * 1024, // 10 MB
+  },
+  fileFilter: (req, file, cb) => {
+    const allowedTypes = [".jpg", ".jpeg", ".png", ".gif", ".webp"];
+    const ext = path.extname(file.originalname).toLowerCase();
+    if (allowedTypes.includes(ext)) {
+      cb(null, true);
+    } else {
+      cb(new Error("Only image files are allowed"));
+    }
+  }
+});
 
 // Helper function for role-based access control
 function requireRole(roles: string[]) {
@@ -358,6 +394,28 @@ router.get('/portfolio/:itemId', requireAuth, async (req, res) => {
     res.json(item[0]);
   } catch (error) {
     console.error('Error fetching photographer portfolio item:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// Upload portfolio image
+router.post('/portfolio/upload', requireAuth, requireRole(['photographer', 'admin']), upload.single('file'), async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ error: 'No file uploaded' });
+    }
+
+    const fileName = req.file.filename;
+    const url = `/uploads/${fileName}`;
+
+    res.json({ 
+      url,
+      filename: fileName,
+      originalName: req.file.originalname,
+      size: req.file.size
+    });
+  } catch (error) {
+    console.error('Error uploading portfolio image:', error);
     res.status(500).json({ error: 'Internal server error' });
   }
 });

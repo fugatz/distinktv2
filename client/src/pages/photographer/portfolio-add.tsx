@@ -86,7 +86,7 @@ const PhotographerPortfolioAdd: React.FC = () => {
       const formData = new FormData();
       formData.append('file', file);
       
-      const response = await fetch(`/api/photographers/${photographerData.id}/portfolio/upload`, {
+      const response = await fetch(`/api/photographers/portfolio/upload`, {
         method: 'POST',
         body: formData,
         credentials: 'include',
@@ -132,11 +132,10 @@ const PhotographerPortfolioAdd: React.FC = () => {
 
   const createMutation = useMutation({
     mutationFn: async (data: PortfolioItemForm) => {
-      const profileId = photographerData?.id;
-      if (!profileId) {
+      if (!photographerData?.id) {
         throw new Error('Photographer profile not found');
       }
-      const response = await apiRequest('POST', `/api/photographers/${profileId}/portfolio`, {
+      const response = await apiRequest('POST', `/api/photographers/portfolio`, {
         ...data,
         tags: data.tags ? data.tags.split(',').map(t => t.trim()) : [],
       });
