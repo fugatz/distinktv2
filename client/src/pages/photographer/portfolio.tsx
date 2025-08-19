@@ -70,6 +70,23 @@ const categoryDisplayNames: Record<string, string> = {
   'food': 'Food',
   'architecture': 'Architecture',
   'landscape': 'Landscape',
+  'pr': 'PR',
+  'red_carpet': 'Red Carpet',
+  'candid': 'Candid',
+  'documentary': 'Documentary',
+  'sports': 'Sports',
+  'music': 'Music',
+  'fine_art': 'Fine Art',
+  'travel': 'Travel',
+  'aerial_drone': 'Aerial / Drone',
+  'automotive': 'Automotive',
+  'lifestyle': 'Lifestyle',
+  'corporate': 'Corporate',
+  'real_estate': 'Real Estate',
+  'boudoir': 'Boudoir',
+  'newborn_family': 'Newborn / Family',
+  'pet_animal': 'Pet / Animal',
+  'science_medical': 'Science / Medical',
   'other': 'Other'
 };
 
