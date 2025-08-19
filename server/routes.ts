@@ -48,6 +48,7 @@ import cronFollowupRoutes from './routes/cron-followups.js';
 import adminAvailabilityCheckRoutes from './routes/admin/availability-checks.js';
 import availabilityCheckRoutes from './routes/availability-checks.js';
 import { serveObjectStorageFile } from './controllers/object-storage-proxy.js';
+import { uploadFileToStorage } from './services/object-storage.js';
 import * as tiktokAuthController from './controllers/tiktok-auth.js';
 import * as tiktokController from './controllers/tiktokController.js';
 
@@ -2914,7 +2915,16 @@ export async function registerRoutes(app: Express): Promise<any> {
         return sendError(res, 400, "No image file provided");
       }
       
-      const imageUrl = `/uploads/portfolio/${req.file.filename}`;
+      // Generate unique filename for object storage
+      const timestamp = Date.now();
+      const filename = `photographers-${photographerId}-${timestamp}-${req.file.originalname}`;
+      
+      // Upload to object storage instead of local disk
+      const imageUrl = await uploadFileToStorage(
+        filename, 
+        req.file.buffer, 
+        req.file.mimetype
+      );
       
       res.json({
         success: true,

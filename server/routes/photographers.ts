@@ -11,6 +11,7 @@ import { sendEmailVerification } from "../services/emailVerification";
 import multer from 'multer';
 import path from 'path';
 import fs from 'fs';
+import { uploadFileToStorage } from '../services/object-storage.js';
 
 // Configure multer for portfolio image uploads
 const uploadDir = path.join(process.cwd(), 'public', 'uploads');
@@ -405,12 +406,22 @@ router.post('/:photographerId/portfolio/upload', requireAuth, requireRole(['phot
       return res.status(400).json({ error: 'No file uploaded' });
     }
 
-    const fileName = req.file.filename;
-    const url = `/uploads/${fileName}`;
+    const photographerId = parseInt(req.params.photographerId);
+    
+    // Generate unique filename for object storage
+    const timestamp = Date.now();
+    const filename = `photographers-${photographerId}-${timestamp}-${req.file.originalname}`;
+    
+    // Upload to object storage instead of local disk
+    const url = await uploadFileToStorage(
+      filename, 
+      req.file.buffer, 
+      req.file.mimetype
+    );
 
     res.json({ 
       url,
-      filename: fileName,
+      filename: filename,
       originalName: req.file.originalname,
       size: req.file.size
     });
