@@ -44,6 +44,9 @@ import oneSignalWebhookRoutes from './routes/onesignal-webhook.js';
 import oneSignalAnalyticsRoutes from './routes/onesignal-analytics.js';
 import availabilityResponseNewRoutes from './routes/availability-response.js';
 import cronFollowupRoutes from './routes/cron-followups.js';
+// Admin availability check routes
+import adminAvailabilityCheckRoutes from './routes/admin/availability-checks.js';
+import availabilityCheckRoutes from './routes/availability-checks.js';
 import { serveObjectStorageFile } from './controllers/object-storage-proxy.js';
 import * as tiktokAuthController from './controllers/tiktok-auth.js';
 import * as tiktokController from './controllers/tiktokController.js';
@@ -6242,6 +6245,13 @@ export async function registerRoutes(app: Express): Promise<any> {
   app.use('/api/webhooks', oneSignalWebhookRoutes);
   app.use('/api/availability-response', availabilityResponseNewRoutes);
   app.use('/api/cron', cronFollowupRoutes);
+  
+  // Register new admin availability check routes
+  app.use('/api/admin', adminAvailabilityCheckRoutes);
+  console.log('✅ Admin availability check routes registered');
+  
+  app.use('/api', availabilityCheckRoutes);
+  console.log('✅ Availability check routes registered');
   
   // Admin project endpoint for availability dashboard
   app.get('/api/admin/projects/:projectId', authController.requireAuth, async (req, res) => {

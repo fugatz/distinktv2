@@ -73,6 +73,7 @@ import DirectorDashboardMain from "@/pages/director-dashboard";
 const DirectorProjects = React.lazy(() => import("@/pages/director/projects"));
 const DirectorQuestionnairePage = React.lazy(() => import("@/pages/director-questionnaire-page"));
 const DirectorProfileEdit = React.lazy(() => import("@/pages/director-profile-edit"));
+import AdminAvailabilityChecks from "@/pages/AdminAvailabilityChecks";
 const EditorQuestionnairePage = React.lazy(() => import("@/pages/editor-questionnaire-page"));
 const PhotographerQuestionnairePage = React.lazy(() => import("@/pages/photographer-questionnaire-page"));
 const CreatorQuestionnairePage = React.lazy(() => import("@/pages/creator-questionnaire-page"));
@@ -439,6 +440,7 @@ function Router() {
       <ProtectedRoute path="/admin/change-password" component={() => <AdminChangePasswordPage />} adminOnly={true} />
       <ProtectedRoute path="/admin/bulk-upload" component={() => <AdminBulkUpload />} adminOnly={true} />
       <ProtectedRoute path="/admin/music-analysis" component={() => <AdminMusicAnalysis />} adminOnly={true} />
+      <ProtectedRoute path="/admin/availability-checks" component={() => <AdminAvailabilityChecks />} adminOnly={true} />
       <ProtectedRoute path="/admin/music-personality" component={() => <AdminMusicPersonality />} adminOnly={true} />
       <ProtectedRoute path={ROUTES.ADMIN_DIRECTOR_AGREEMENTS} component={() => <DirectorAgreementsPage />} adminOnly={true} />
       <ProtectedRoute path={ROUTES.ADMIN_AGREEMENTS} component={() => <AgreementsPage />} adminOnly={true} />
