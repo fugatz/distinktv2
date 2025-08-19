@@ -399,7 +399,7 @@ router.get('/portfolio/:itemId', requireAuth, async (req, res) => {
 });
 
 // Upload portfolio image
-router.post('/portfolio/upload', requireAuth, requireRole(['photographer', 'admin']), upload.single('file'), async (req, res) => {
+router.post('/:photographerId/portfolio/upload', requireAuth, requireRole(['photographer', 'admin']), upload.single('file'), async (req, res) => {
   try {
     if (!req.file) {
       return res.status(400).json({ error: 'No file uploaded' });
@@ -421,26 +421,35 @@ router.post('/portfolio/upload', requireAuth, requireRole(['photographer', 'admi
 });
 
 // Add portfolio item
-router.post('/portfolio', requireAuth, requireRole(['photographer', 'admin']), async (req, res) => {
+router.post('/:photographerId/portfolio', requireAuth, requireRole(['photographer', 'admin']), async (req, res) => {
   try {
     const portfolioData = req.body;
+    const photographerId = parseInt(req.params.photographerId);
     const userId = req.user!.id;
 
-    // Get photographer profile
+    if (isNaN(photographerId)) {
+      return res.status(400).json({ error: 'Invalid photographer ID' });
+    }
+
+    // Verify ownership - photographer can only add to their own portfolio or admin can add to any
     const profile = await db
-      .select({ id: photographerProfiles.id })
+      .select({ id: photographerProfiles.id, userId: photographerProfiles.userId })
       .from(photographerProfiles)
-      .where(eq(photographerProfiles.userId, userId))
+      .where(eq(photographerProfiles.id, photographerId))
       .limit(1);
 
     if (!profile[0]) {
       return res.status(404).json({ error: 'Photographer profile not found' });
     }
 
+    if (profile[0].userId !== userId && req.user!.role !== 'admin') {
+      return res.status(403).json({ error: 'Unauthorized' });
+    }
+
     const [portfolioItem] = await db
       .insert(photographerPortfolioItems)
       .values({
-        photographerId: profile[0].id,
+        photographerId: photographerId,
         ...portfolioData,
       })
       .returning();
