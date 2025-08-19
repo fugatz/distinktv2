@@ -708,7 +708,7 @@ export class DBStorage {
         .limit(1);
       
       if (!directorProfile[0]) {
-        return null; // No director profile found
+        throw new Error('Director profile not found for user');
       }
       
       const directorId = directorProfile[0].id;
@@ -840,7 +840,7 @@ export class DBStorage {
       return response;
     } catch (error) {
       console.error("Error getting complete questionnaire data:", error);
-      return null;
+      throw error;
     }
   }
 
@@ -857,10 +857,10 @@ export class DBStorage {
         return result[0].professionalLinksData;
       }
       
-      return null;
+      return undefined;
     } catch (error) {
       console.error("Error getting director professional links:", error);
-      return null;
+      throw error;
     }
   }
 
@@ -872,10 +872,10 @@ export class DBStorage {
         .from(directorCreativeStyles)
         .where(eq(directorCreativeStyles.directorId, directorId))
         .limit(1);
-      return result[0] || null;
+      return result[0] || undefined;
     } catch (error) {
       console.error("Error getting director creative style:", error);
-      return null;
+      throw error;
     }
   }
 
@@ -898,10 +898,10 @@ export class DBStorage {
         .from(directorProjectPreferences)
         .where(eq(directorProjectPreferences.directorId, directorId))
         .limit(1);
-      return fallbackResult[0] || null;
+      return fallbackResult[0] || undefined;
     } catch (error) {
       console.error("Error getting director project preferences:", error);
-      return null;
+      throw error;
     }
   }
 
@@ -912,10 +912,10 @@ export class DBStorage {
         .from(directorOpenEndedResponses)
         .where(eq(directorOpenEndedResponses.directorId, directorId))
         .limit(1);
-      return result[0] || null;
+      return result[0] || undefined;
     } catch (error) {
       console.error("Error getting director open ended responses:", error);
-      return null;
+      throw error;
     }
   }
 
@@ -1471,10 +1471,10 @@ export class DBStorage {
         .where(eq(creatorPortfolioItems.id, itemId))
         .limit(1);
       
-      return item || null;
+      return item || undefined;
     } catch (error) {
       console.error('Error getting creator portfolio item:', error);
-      return null;
+      throw error;
     }
   }
 
@@ -2900,7 +2900,7 @@ export class DBStorage {
       // Get team member details
       const teamMember = await this.getTeamMember(teamMemberId);
       if (!teamMember) {
-        return null;
+        throw new Error('Team member not found');
       }
 
       // Get projects associated with the client profile
@@ -2914,7 +2914,7 @@ export class DBStorage {
       };
     } catch (error) {
       console.error("Error getting team member projects data:", error);
-      return null;
+      throw error;
     }
   }
 
@@ -2964,10 +2964,10 @@ export class DBStorage {
         .where(eq(portfolioItems.id, id))
         .limit(1);
       
-      return item || null;
+      return item || undefined;
     } catch (error) {
       console.error('Error getting portfolio item:', error);
-      return null;
+      throw error;
     }
   }
 
@@ -3027,10 +3027,10 @@ export class DBStorage {
         .where(eq(editorPortfolioItems.id, itemId))
         .limit(1);
       
-      return item || null;
+      return item || undefined;
     } catch (error) {
       console.error('Error getting editor portfolio item:', error);
-      return null;
+      throw error;
     }
   }
 
@@ -3142,10 +3142,10 @@ export class DBStorage {
         .where(eq(photographerPortfolioItems.id, itemId))
         .limit(1);
       
-      return item || null;
+      return item || undefined;
     } catch (error) {
       console.error('Error getting photographer portfolio item:', error);
-      return null;
+      throw error;
     }
   }
 
@@ -3498,10 +3498,10 @@ export class DBStorage {
         .where(eq(directorWorkingStyles.directorId, directorId))
         .limit(1);
       
-      return result[0] || null;
+      return result[0] || undefined;
     } catch (error) {
       console.error("Error getting director working style:", error);
-      return null;
+      throw error;
     }
   }
 
