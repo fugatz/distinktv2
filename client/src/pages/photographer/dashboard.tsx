@@ -31,6 +31,7 @@ const PhotographerDashboard: React.FC = () => {
     name: string;
     bio?: string;
     location?: string;
+    experienceLevel?: string;
     specialty?: string;
     dayRate?: number;
     agreementAccepted?: boolean;
@@ -78,8 +79,8 @@ const PhotographerDashboard: React.FC = () => {
   const safeProjects = Array.isArray(recentProjects) ? recentProjects : [];
   const safeOpportunities = Array.isArray(jobOpportunities) ? jobOpportunities : [];
 
-  // Profile completion checks
-  const profileComplete = !!(photographerProfile?.bio && photographerProfile?.location && photographerProfile?.specialty && photographerProfile?.dayRate);
+  // Profile completion checks - updated to match registration fields
+  const profileComplete = !!(photographerProfile?.bio && photographerProfile?.location && photographerProfile?.experienceLevel);
   const portfolioComplete = safePortfolio.length >= 3;
   const agreementComplete = !!photographerProfile?.agreementAccepted;
 
@@ -134,7 +135,7 @@ const PhotographerDashboard: React.FC = () => {
                 <StatusCheck 
                   label="Profile Complete" 
                   complete={profileComplete}
-                  description={profileComplete ? "All required fields filled" : "Missing bio, location, specialty, or rate"}
+                  description={profileComplete ? "All required fields filled" : "Missing bio, location, or experience level"}
                   actionHref="/photographer/profile/edit"
                   actionText="Edit Profile"
                 />
