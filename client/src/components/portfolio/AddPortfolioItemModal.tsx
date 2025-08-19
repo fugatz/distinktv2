@@ -283,6 +283,11 @@ export default function AddPortfolioItemModal({
       
       reset();
       
+      // Clear uploaded state
+      setUploadedFile(null);
+      setUploadedImageUrl('');
+      setImagePreview('');
+      
       // Handle callbacks
       if (onSuccess) {
         onSuccess();

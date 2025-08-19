@@ -488,8 +488,14 @@ export default function PhotographerPortfolio() {
             talentId={photographerProfile.id}
             talentType="photographer"
             onSuccess={() => {
+              // Force refetch portfolio data
+              queryClient.invalidateQueries({ queryKey: [`/api/photographers/${photographerProfile.id}/portfolio`] });
               refetch();
               setIsAddModalOpen(false);
+              toast({
+                title: 'Portfolio Updated',
+                description: 'Your portfolio has been refreshed with the new item.',
+              });
             }}
           />
         )}
@@ -501,8 +507,12 @@ export default function PhotographerPortfolio() {
               <div className="flex items-center gap-2">
                 <h3 className="font-medium text-sm">Profile Photo</h3>
                 <Badge variant="outline" className="text-xs">Optional</Badge>
+                <Badge variant="secondary" className="text-xs">Not Portfolio Item</Badge>
               </div>
             </div>
+            <p className="text-xs text-gray-600 mb-3">
+              This is your profile picture that appears in your public profile. Use "Add New Photo" above for portfolio items.
+            </p>
             
             {photographerProfile && (
               <div className="flex items-center gap-3">
