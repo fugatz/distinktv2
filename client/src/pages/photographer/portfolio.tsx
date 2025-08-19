@@ -529,9 +529,13 @@ export default function PhotographerPortfolio() {
                 currentImageUrl={profilePhotoUrl}
                 onImageUpdated={(newUrl) => {
                   setProfilePhotoUrl(newUrl);
-                  // Invalidate React Query cache to refresh profile data
+                  // Comprehensive cache invalidation to update sidebar and profile
                   queryClient.invalidateQueries({ queryKey: ["/api/photographer/profile"] });
+                  queryClient.invalidateQueries({ queryKey: ["/api/photographer/profile/current"] });
                   queryClient.invalidateQueries({ queryKey: ["/api/me"] });
+                  // Force refetch to ensure immediate UI update
+                  queryClient.refetchQueries({ queryKey: ["/api/photographer/profile"] });
+                  queryClient.refetchQueries({ queryKey: ["/api/me"] });
                 }}
               />
             ) : (

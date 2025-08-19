@@ -145,6 +145,34 @@ export const uploadProfileImage = async (req: Request, res: Response) => {
       console.log(`🔄 [DB UPDATE] Updating profile image for user ${userId} to: ${photoUrl} (Admin route: ${isAdminRoute})`);
       await dbStorage.updateUser(parseInt(userId as string), { profileImageUrl: photoUrl });
       
+      // Also update the talent-specific profile table's photoUrl field
+      const talentType = req.path.split('/')[2]; // 'directors', 'photographers', 'editors', 'creators'
+      const talentId = req.params.id;
+      
+      if (talentId && ['directors', 'photographers', 'editors', 'creators'].includes(talentType)) {
+        console.log(`🔄 [TALENT UPDATE] Updating ${talentType} profile photoUrl for ID ${talentId}`);
+        
+        try {
+          switch (talentType) {
+            case 'directors':
+              await dbStorage.updateDirectorById(parseInt(talentId), { photoUrl });
+              break;
+            case 'photographers':
+              await dbStorage.updatePhotographerById(parseInt(talentId), { photoUrl });
+              break;
+            case 'editors':
+              await dbStorage.updateEditorById(parseInt(talentId), { photoUrl });
+              break;
+            case 'creators':
+              await dbStorage.updateCreatorById(parseInt(talentId), { photoUrl });
+              break;
+          }
+          console.log(`✅ [TALENT UPDATE] Successfully updated ${talentType} profile photoUrl`);
+        } catch (talentError) {
+          console.error(`❌ [TALENT UPDATE FAILED] Error updating ${talentType} profile:`, talentError);
+        }
+      }
+      
       // Verify what was actually written
       const updatedUser = await dbStorage.getUser(parseInt(userId as string));
       console.log('[TEST #1 - DB VERIFY] After database update', {
