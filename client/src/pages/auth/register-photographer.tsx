@@ -317,11 +317,8 @@ export default function PhotographerRegistration() {
                   <FormControl>
                     <Input 
                       placeholder="New York, USA" 
-                      value={field.value || ""} 
-                      onChange={field.onChange}
-                      onBlur={field.onBlur}
-                      autoComplete="address-level2"
-                      name="location"
+                      {...field}
+                      autoComplete="off"
                       type="text"
                     />
                   </FormControl>
