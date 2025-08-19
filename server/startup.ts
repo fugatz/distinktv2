@@ -78,7 +78,7 @@ export class StartupManager {
   private async initializeStorage(): Promise<void> {
     // Storage is already initialized, just verify it works
     try {
-      await storage.getAllUsers(false);
+      await storage.getAllUsers();
       return;
     } catch (error) {
       console.error("Storage initialization failed:", error);
