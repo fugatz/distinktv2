@@ -219,7 +219,7 @@ export default function EditorRegistration() {
                 <FormItem>
                   <FormLabel>Full Name</FormLabel>
                   <FormControl>
-                    <Input placeholder="Your full name" {...field} />
+                    <Input placeholder="Your full name" autoComplete="off" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -233,7 +233,7 @@ export default function EditorRegistration() {
                 <FormItem>
                   <FormLabel>Email Address</FormLabel>
                   <FormControl>
-                    <Input placeholder="your@email.com" type="email" {...field} />
+                    <Input placeholder="your@email.com" type="email" autoComplete="off" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -247,7 +247,7 @@ export default function EditorRegistration() {
                 <FormItem>
                   <FormLabel>Password</FormLabel>
                   <FormControl>
-                    <Input placeholder="Create a secure password" type="password" {...field} />
+                    <Input placeholder="Create a secure password" type="password" autoComplete="off" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -261,7 +261,7 @@ export default function EditorRegistration() {
                 <FormItem>
                   <FormLabel>Confirm Password</FormLabel>
                   <FormControl>
-                    <Input placeholder="Confirm your password" type="password" {...field} />
+                    <Input placeholder="Confirm your password" type="password" autoComplete="off" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -300,6 +300,7 @@ export default function EditorRegistration() {
                     <Textarea 
                       placeholder="Share your editing style, software expertise, and creative approach..."
                       className="min-h-[120px]"
+                      autoComplete="off"
                       {...field} 
                     />
                   </FormControl>
@@ -320,7 +321,7 @@ export default function EditorRegistration() {
                       value={field.value || ""} 
                       onChange={field.onChange}
                       onBlur={field.onBlur}
-                      autoComplete="address-level2"
+                      autoComplete="off"
                       name="location"
                       type="text"
                     />
@@ -362,7 +363,7 @@ export default function EditorRegistration() {
                 <FormItem>
                   <FormLabel>Editing Style (Optional)</FormLabel>
                   <FormControl>
-                    <Input placeholder="e.g., Cinematic, Fast-paced, Documentary style" {...field} />
+                    <Input placeholder="e.g., Cinematic, Fast-paced, Documentary style" autoComplete="off" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -386,7 +387,7 @@ export default function EditorRegistration() {
                 <FormItem>
                   <FormLabel>Personal Website (Optional)</FormLabel>
                   <FormControl>
-                    <Input placeholder="https://yourwebsite.com" {...field} />
+                    <Input placeholder="https://yourwebsite.com" autoComplete="off" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
