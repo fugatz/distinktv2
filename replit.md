@@ -36,6 +36,7 @@ The platform employs a multi-role architecture, standardizing processes and AI m
 - **User System**: Multi-role user system (Client, Director, Photographer, Editor, Creator, Admin) with comprehensive profile schemas stored using JSONB.
 - **Key Features**: Geographic matching, tag-based categorization for skills, and detailed questionnaire responses.
 - **Image Storage**: Profile images stored in standardized `users.profileImageUrl` field.
+- **Portfolio Schema Standardization**: All portfolio item schemas (director, photographer, editor, creator) now use standardized `imageUrl` and `thumbnailUrl` fields, eliminating TypeScript type mismatches and ensuring consistent UI behavior across all talent types.
 - **Enhanced OneSignal Fields**: Cached location data (`homeCityNormalized`, `homeCountryCode`), sync optimization (`onesignalSyncHash`, `onesignalLastSyncedAt`), and communication preferences (`newsletterOptIn`, `jobAlertsOptIn`) for efficient segmentation. **Language Support** - All role profile tables now include standardized `languages` TEXT[] fields defaulting to ['English'] enabling multilingual talent segmentation and automated messaging in user's preferred language.
 
 ### Key Features and Workflow

@@ -2606,9 +2606,11 @@ export const photographerPortfolioItems = pgTable("photographer_portfolio_items"
   agencyName: text("agency_name"),
   year: integer("year"),
   
-  // Media fields for photos
+  // Media fields for photos - standardized to match director schema
   mediaType: text("media_type").default("image"), // 'image', 'gallery', 'video'
-  mediaUrls: jsonb("media_urls").$type<{primary: string, thumbnail: string, gallery?: string[]}>().notNull(),
+  imageUrl: text("image_url"),
+  thumbnailUrl: text("thumbnail_url"),
+  mediaUrls: jsonb("media_urls").$type<{primary: string, thumbnail: string, gallery?: string[]}>(),
   platform: text("platform"), // 'cloudinary', 'instagram', 'behance'
   platformId: text("platform_id"),
   
@@ -2638,6 +2640,8 @@ export const insertPhotographerPortfolioItemSchema = createInsertSchema(photogra
   agencyName: true,
   year: true,
   mediaType: true,
+  imageUrl: true,
+  thumbnailUrl: true,
   mediaUrls: true,
   platform: true,
   platformId: true,
@@ -2666,8 +2670,9 @@ export const editorPortfolioItems = pgTable("editor_portfolio_items", {
   agencyName: text("agency_name"),
   year: integer("year"),
   
-  // Media fields
+  // Media fields - standardized to match director schema
   mediaType: text("media_type").default("video"),
+  imageUrl: text("image_url"),
   videoUrl: text("video_url"),
   thumbnailUrl: text("thumbnail_url"),
   vimeoId: text("vimeo_id"),
@@ -2699,6 +2704,7 @@ export const insertEditorPortfolioItemSchema = createInsertSchema(editorPortfoli
   agencyName: true,
   year: true,
   mediaType: true,
+  imageUrl: true,
   videoUrl: true,
   thumbnailUrl: true,
   vimeoId: true,
