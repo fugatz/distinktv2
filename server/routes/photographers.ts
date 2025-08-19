@@ -98,6 +98,45 @@ router.post('/register', async (req, res) => {
         portfolioUrls: [],
         photoUrl: null,
         languages: ['English'], // Default language
+        equipmentList: {},
+        studioAccess: false,
+        studioLocation: null,
+        publicationCredits: [],
+        shootingStyle: null,
+        postProductionCapable: true,
+        gender: null,
+        nationality: null,
+        territories: null,
+        passports: [],
+        instagramUrl: null,
+        snapchatUrl: null,
+        phoneNumber: null,
+        immigrationStatus: null,
+        agreementAccepted: false,
+        agreementAcceptedDate: null,
+        agreementAcceptedByAdmin: false,
+        agreementVersion: null,
+        signatureRequestId: null,
+        signatureUrl: null,
+        signatureStatus: null,
+        signatureCompletedAt: null,
+        questionnaireCompleted: false,
+        questionnaireCompletedAt: null,
+        pressContent: null,
+        extendedBio: null,
+        contactInfo: null,
+        visaDetails: null,
+        workRestrictions: null,
+        locationStrategy: null,
+        preferredCountries: null,
+        excludedCountries: null,
+        homeBaseCountry: null,
+        homeBaseCity: null,
+        homeBaseLat: null,
+        homeBaseLng: null,
+        maxTravelDistance: null,
+        remoteWorkAvailable: null,
+        locationNotes: null,
       })
       .returning();
     
@@ -133,7 +172,8 @@ router.post('/register', async (req, res) => {
         return res.status(201).json({
           user: userWithoutPassword,
           photographerProfile: photographerProfile[0],
-          message: "Photographer registration successful"
+          message: "Photographer registration successful",
+          redirectTo: "/photographer/dashboard"
         });
       });
     });
