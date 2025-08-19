@@ -509,78 +509,35 @@ export default function PhotographerPortfolio() {
           />
         )}
 
-        {/* Profile Image Upload Section - Moved to Bottom */}
-        <Card className="border-l-4 border-l-blue-500 mt-8">
-          <CardContent className="p-3">
-            <div className="flex items-center justify-between mb-2">
-              <div className="flex items-center gap-2">
-                <h3 className="font-medium text-sm">Profile Photo</h3>
-                <Badge variant="outline" className="text-xs">Optional</Badge>
-                <Badge variant="secondary" className="text-xs">Not Portfolio Item</Badge>
+        {/* Profile Image Upload Section - Following Directors Pattern */}
+        <Card>
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <h2 className="text-xl font-semibold">Profile Photo</h2>
+                <p className="text-sm text-muted-foreground">
+                  Add a professional photo to your profile to help clients connect with your work
+                </p>
               </div>
             </div>
-            <p className="text-xs text-gray-600 mb-3">
-              This is your profile picture that appears in your public profile. Use "Add New Photo" above for portfolio items.
-            </p>
             
-            {photographerProfile?.id && (
-              <div className="flex items-center gap-3">
-                <Avatar className="h-12 w-12">
-                  <AvatarImage src={profilePhotoUrl} alt="Profile Photo" />
-                  <AvatarFallback className="text-xs">
-                    {user?.name?.split(' ').map(n => n[0]).join('').toUpperCase() || 'PH'}
-                  </AvatarFallback>
-                </Avatar>
-                <div className="flex gap-2">
-                  <input
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    id="compact-profile-upload"
-                    onChange={async (e) => {
-                      const file = e.target.files?.[0];
-                      if (!file) return;
-                      
-                      const formData = new FormData();
-                      formData.append('profileImage', file);
-                      
-                      try {
-                        const response = await fetch(`/api/photographers/${photographerProfile.id}/profile-image`, {
-                          method: 'POST',
-                          body: formData,
-                          credentials: 'include',
-                        });
-                        const result = await response.json();
-                        if (result.photoUrl) {
-                          setProfilePhotoUrl(result.photoUrl);
-                          // Invalidate all relevant queries to update sidebar avatar
-                          queryClient.invalidateQueries({ queryKey: ['/api/me'] });  // Auth/user data
-                          queryClient.invalidateQueries({ queryKey: ['/api/photographer/profile'] });  // Profile hook
-                          queryClient.invalidateQueries({ queryKey: ['/api/photographer/profile/current'] });  // Current profile
-                          toast({
-                            title: "Profile image updated",
-                            description: "Your profile image has been uploaded and sidebar updated.",
-                          });
-                        }
-                      } catch (error) {
-                        toast({
-                          title: "Upload failed",
-                          description: "Please try again.",
-                          variant: "destructive",
-                        });
-                      }
-                    }}
-                  />
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="text-xs h-7"
-                    onClick={() => document.getElementById('compact-profile-upload')?.click()}
-                  >
-                    <Upload className="h-3 w-3 mr-1" />
-                    Upload New
-                  </Button>
-                </div>
+            {photographerProfile && photographerProfile.id ? (
+              <ProfileImageUpload
+                talentType="photographer"
+                talentId={photographerProfile.id}
+                talentName={user?.name || 'Photographer'}
+                currentImageUrl={profilePhotoUrl}
+                onImageUpdated={(newUrl) => {
+                  setProfilePhotoUrl(newUrl);
+                  // Invalidate React Query cache to refresh profile data
+                  queryClient.invalidateQueries({ queryKey: ["/api/photographer/profile"] });
+                  queryClient.invalidateQueries({ queryKey: ["/api/me"] });
+                }}
+              />
+            ) : (
+              <div className="text-center py-8 text-muted-foreground">
+                <p>Loading profile data...</p>
+                <p className="text-sm">Please wait a moment for your profile to initialize.</p>
               </div>
             )}
           </CardContent>
