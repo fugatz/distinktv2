@@ -19,7 +19,7 @@ import { ArrowLeft, Camera, Upload, X, FileImage } from 'lucide-react';
 const portfolioItemSchema = z.object({
   title: z.string().min(1, 'Title is required'),
   description: z.string().min(1, 'Description is required'),
-  category: z.enum(['commercial', 'editorial', 'portrait', 'event', 'product', 'landscape', 'other']),
+  category: z.enum(['fashion', 'commercial', 'editorial', 'portrait', 'wedding', 'event', 'product', 'food', 'architecture', 'landscape', 'pr', 'red_carpet', 'candid', 'documentary', 'sports', 'music', 'fine_art', 'travel', 'aerial_drone', 'automotive', 'lifestyle', 'corporate', 'real_estate', 'boudoir', 'newborn_family', 'pet_animal', 'science_medical', 'other']),
   client: z.string().optional(),
   year: z.number().min(2000).max(new Date().getFullYear()),
   cameraUsed: z.string().optional(),
@@ -47,12 +47,33 @@ const portfolioItemSchema = z.object({
 type PortfolioItemForm = z.infer<typeof portfolioItemSchema>;
 
 const CATEGORIES = [
+  { value: 'fashion', label: 'Fashion' },
   { value: 'commercial', label: 'Commercial' },
   { value: 'editorial', label: 'Editorial' },
   { value: 'portrait', label: 'Portrait' },
+  { value: 'wedding', label: 'Wedding' },
   { value: 'event', label: 'Event' },
   { value: 'product', label: 'Product' },
+  { value: 'food', label: 'Food' },
+  { value: 'architecture', label: 'Architecture' },
   { value: 'landscape', label: 'Landscape' },
+  { value: 'pr', label: 'PR' },
+  { value: 'red_carpet', label: 'Red Carpet' },
+  { value: 'candid', label: 'Candid' },
+  { value: 'documentary', label: 'Documentary' },
+  { value: 'sports', label: 'Sports' },
+  { value: 'music', label: 'Music' },
+  { value: 'fine_art', label: 'Fine Art' },
+  { value: 'travel', label: 'Travel' },
+  { value: 'aerial_drone', label: 'Aerial / Drone' },
+  { value: 'automotive', label: 'Automotive' },
+  { value: 'lifestyle', label: 'Lifestyle' },
+  { value: 'corporate', label: 'Corporate' },
+  { value: 'real_estate', label: 'Real Estate' },
+  { value: 'boudoir', label: 'Boudoir' },
+  { value: 'newborn_family', label: 'Newborn / Family' },
+  { value: 'pet_animal', label: 'Pet / Animal' },
+  { value: 'science_medical', label: 'Science / Medical' },
   { value: 'other', label: 'Other' },
 ];
 
