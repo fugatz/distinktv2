@@ -230,12 +230,15 @@ export default function PhotographerPortfolio() {
   // Reorder mutation - MOVED TO TOP BEFORE ANY EARLY RETURNS
   const reorderMutation = useMutation({
     mutationFn: async (items: { id: number; displayOrder: number }[]) => {
-      return apiRequest('POST', `/api/photographers/${photographerProfile?.id}/portfolio/reorder`, {
+      if (!photographerProfile?.id) throw new Error('No photographer profile');
+      return apiRequest('POST', `/api/photographers/${photographerProfile.id}/portfolio/reorder`, {
         items
       });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [`/api/photographers/${photographerProfile?.id}/portfolio`] });
+      if (photographerProfile?.id) {
+        queryClient.invalidateQueries({ queryKey: [`/api/photographers/${photographerProfile.id}/portfolio`] });
+      }
       toast({
         title: 'Success',
         description: 'Portfolio order updated',
@@ -253,12 +256,15 @@ export default function PhotographerPortfolio() {
   // Toggle featured mutation - MOVED TO TOP BEFORE ANY EARLY RETURNS
   const toggleFeaturedMutation = useMutation({
     mutationFn: async ({ itemId, featured }: { itemId: number; featured: boolean }) => {
-      return apiRequest('PATCH', `/api/photographers/${photographerProfile?.id}/portfolio/${itemId}/featured`, {
+      if (!photographerProfile?.id) throw new Error('No photographer profile');
+      return apiRequest('PATCH', `/api/photographers/${photographerProfile.id}/portfolio/${itemId}/featured`, {
         featured
       });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [`/api/photographers/${photographerProfile?.id}/portfolio`] });
+      if (photographerProfile?.id) {
+        queryClient.invalidateQueries({ queryKey: [`/api/photographers/${photographerProfile.id}/portfolio`] });
+      }
       toast({
         title: 'Success',
         description: 'Featured status updated',
@@ -404,7 +410,7 @@ export default function PhotographerPortfolio() {
             </p>
           </div>
           <div className="flex items-center gap-4">
-            <Link href={`/portfolio/photographer/${photographerProfile.id}`}>
+            <Link href={`/portfolio/photographer/${photographerProfile?.id || 0}`}>
               <Button variant="outline">
                 <Eye className="h-4 w-4 mr-2" />
                 View Public Portfolio
@@ -470,7 +476,7 @@ export default function PhotographerPortfolio() {
                   <SortablePortfolioItem
                     key={item.id}
                     item={item}
-                    photographerId={photographerProfile.id}
+                    photographerId={photographerProfile?.id || 0}
                     onDelete={handleDeleteItem}
                     onToggleFeatured={handleToggleFeatured}
                   />
@@ -489,7 +495,9 @@ export default function PhotographerPortfolio() {
             talentType="photographer"
             onSuccess={() => {
               // Force refetch portfolio data
-              queryClient.invalidateQueries({ queryKey: [`/api/photographers/${photographerProfile.id}/portfolio`] });
+              if (photographerProfile?.id) {
+                queryClient.invalidateQueries({ queryKey: [`/api/photographers/${photographerProfile.id}/portfolio`] });
+              }
               refetch();
               setIsAddModalOpen(false);
               toast({
