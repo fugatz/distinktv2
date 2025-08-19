@@ -1345,11 +1345,11 @@ export class DBStorage {
           console.warn(`Unexpected softwareProficiency data type for editor ${id}:`, typeof value, value);
         }
       } else if (key === 'visaDetails') {
-        // Handle JSON array fields with validation
+        // Handle JSON array fields with validation - properly cast to expected type
         if (Array.isArray(value)) {
-          cleanProfile[key] = value;
+          cleanProfile[key] = value as any;
         } else if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
-          cleanProfile[key] = [value];
+          cleanProfile[key] = [value] as any;
         } else if (value !== undefined && value !== null) {
           console.warn(`Unexpected visaDetails data type for editor ${id}:`, typeof value, value);
         }
@@ -1421,9 +1421,9 @@ export class DBStorage {
           console.warn(`Unexpected JSON array field data type for creator ${id} field ${key}:`, typeof value, value);
         }
       } else if (key === 'audienceDemographics' || key === 'verifiedStatus') {
-        // Handle JSON object fields with validation
+        // Handle JSON object fields with validation - properly cast to expected type
         if (typeof value === 'object' && value !== null && !Array.isArray(value) && !(value instanceof Date)) {
-          cleanProfile[key] = value;
+          cleanProfile[key] = value as any;
         } else if (value !== undefined && value !== null) {
           console.warn(`Unexpected JSON object data type for creator ${id} field ${key}:`, typeof value, value);
         }
@@ -1456,7 +1456,6 @@ export class DBStorage {
     return items.map(item => ({
       ...item,
       // Preserve original URLs without modification to avoid breaking Object Storage or external URLs
-      imageUrl: item.imageUrl,
       thumbnailUrl: item.thumbnailUrl,
       // Explicitly preserve embedCode for TikTok videos
       embedCode: item.embedCode
@@ -3010,7 +3009,6 @@ export class DBStorage {
       return items.map(item => ({
         ...item,
         // Preserve original URLs without modification to avoid breaking Object Storage or external URLs
-        imageUrl: item.imageUrl,
         thumbnailUrl: item.thumbnailUrl
       }));
     } catch (error) {
@@ -3111,8 +3109,7 @@ export class DBStorage {
       return items.map(item => ({
         ...item,
         // Preserve original URLs without modification to avoid breaking Object Storage or external URLs
-        imageUrl: item.imageUrl,
-        thumbnailUrl: item.thumbnailUrl
+        mediaUrls: item.mediaUrls
       }));
     } catch (error) {
       console.error('Error getting photographer portfolio items:', error);
