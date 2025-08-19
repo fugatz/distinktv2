@@ -26,7 +26,16 @@ const PhotographerDashboard: React.FC = () => {
   const { user } = useAuth();
 
   // Fetch photographer profile
-  const { data: photographerProfile, isLoading } = useQuery({
+  const { data: photographerProfile, isLoading } = useQuery<{
+    id: number;
+    name: string;
+    bio?: string;
+    location?: string;
+    specialty?: string;
+    dayRate?: number;
+    agreementAccepted?: boolean;
+    [key: string]: any;
+  }>({
     queryKey: [`/api/photographers/profile/${user?.id}`],
     enabled: !!user?.id,
   });
@@ -34,7 +43,9 @@ const PhotographerDashboard: React.FC = () => {
   const photographerId = photographerProfile?.id;
 
   // Fetch portfolio items
-  const { data: portfolioItems } = useQuery({
+  const { data: portfolioItems } = useQuery<{
+    portfolioItems: any[];
+  }>({
     queryKey: [`/api/photographers/${photographerId}/portfolio`],
     enabled: !!photographerId,
   });
@@ -68,9 +79,9 @@ const PhotographerDashboard: React.FC = () => {
   const safeOpportunities = Array.isArray(jobOpportunities) ? jobOpportunities : [];
 
   // Profile completion checks
-  const profileComplete = safeProfile.bio && safeProfile.location && safeProfile.specialty && safeProfile.dayRate;
+  const profileComplete = !!(photographerProfile?.bio && photographerProfile?.location && photographerProfile?.specialty && photographerProfile?.dayRate);
   const portfolioComplete = safePortfolio.length >= 3;
-  const agreementComplete = safeProfile.agreementAccepted;
+  const agreementComplete = !!photographerProfile?.agreementAccepted;
 
   const StatusCheck = ({ label, complete, description, actionHref, actionText }: { 
     label: string; 
@@ -102,12 +113,12 @@ const PhotographerDashboard: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 py-6">
         {/* Header */}
         <div className="mb-6">
-          <h1 className="text-2xl font-bold">Welcome back, {safeProfile.name || user?.name}</h1>
+          <h1 className="text-2xl font-bold">Welcome back, {photographerProfile?.name || user?.name}</h1>
           <p className="text-gray-600">Your photography dashboard</p>
         </div>
 
         {/* Agreement Banner */}
-        <PhotographerAgreementBanner />
+        {photographerId && <PhotographerAgreementBanner photographerId={photographerId} />}
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Left Column - Status Checks */}
