@@ -832,7 +832,18 @@ router.get('/:photographerId/questionnaire', requireAuth, async (req, res) => {
       return res.status(400).json({ error: 'Invalid photographer ID' });
     }
 
-    const questionnaire = await storage.getCompletePhotographerQuestionnaireData(req.user!.id);
+    // Get the user ID for this photographer profile
+    const photographerProfile = await db
+      .select({ userId: photographerProfiles.userId })
+      .from(photographerProfiles)
+      .where(eq(photographerProfiles.id, photographerId))
+      .limit(1);
+
+    if (!photographerProfile[0]) {
+      return res.status(404).json({ error: 'Photographer not found' });
+    }
+
+    const questionnaire = await storage.getCompletePhotographerQuestionnaireData(photographerProfile[0].userId);
     res.json(questionnaire);
   } catch (error) {
     console.error('Error fetching photographer questionnaire:', error);
