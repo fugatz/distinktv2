@@ -17,15 +17,63 @@ import { useToast } from '@/hooks/use-toast';
 // Portfolio item schema
 const portfolioItemSchema = z.object({
   title: z.string().min(1, "Title is required"),
-  videoUrl: z.string().url("Must be a valid URL"),
-  thumbnailUrl: z.string().url("Must be a valid URL").optional().or(z.literal("")),
+  videoUrl: z.string().min(1, "Video URL is required").refine(
+    (val) => {
+      if (!val) return false;
+      // Accept relative paths (uploaded files) or full URLs
+      if (val.startsWith('/uploads/') || val.startsWith('/api/')) {
+        return true;
+      }
+      // Check if it's a valid URL
+      try {
+        new URL(val);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    { message: "Must be a valid URL or uploaded file" }
+  ),
+  thumbnailUrl: z.string().refine(
+    (val) => {
+      if (!val || val === '') return true;
+      // Accept relative paths (uploaded files) or full URLs
+      if (val.startsWith('/uploads/') || val.startsWith('/api/')) {
+        return true;
+      }
+      // Check if it's a valid URL
+      try {
+        new URL(val);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    { message: "Must be a valid URL or uploaded file" }
+  ).optional().or(z.literal("")),
   category: z.string().min(1, "Category is required"),
   client: z.string().optional(),
   description: z.string().optional(),
 });
 
 const portfolioSchema = z.object({
-  reelUrl: z.string().url("Must be a valid URL").optional().or(z.literal("")),
+  reelUrl: z.string().refine(
+    (val) => {
+      if (!val || val === '') return true;
+      // Accept relative paths (uploaded files) or full URLs
+      if (val.startsWith('/uploads/') || val.startsWith('/api/')) {
+        return true;
+      }
+      // Check if it's a valid URL
+      try {
+        new URL(val);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    { message: "Must be a valid URL or uploaded file" }
+  ).optional().or(z.literal("")),
   items: z.array(portfolioItemSchema).default([]),
 });
 

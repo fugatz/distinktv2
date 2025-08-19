@@ -12,8 +12,40 @@ import { useState } from "react";
 // Portfolio item schema
 const portfolioItemSchema = z.object({
   title: z.string().min(2, { message: "Title is required." }),
-  videoUrl: z.string().url({ message: "Must be a valid URL." }),
-  thumbnailUrl: z.string().url({ message: "Must be a valid URL." }).optional().or(z.literal("")),
+  videoUrl: z.string().min(1, { message: "Video URL is required." }).refine(
+    (val) => {
+      if (!val) return false;
+      // Accept relative paths (uploaded files) or full URLs
+      if (val.startsWith('/uploads/') || val.startsWith('/api/')) {
+        return true;
+      }
+      // Check if it's a valid URL
+      try {
+        new URL(val);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    { message: "Must be a valid URL or uploaded file." }
+  ),
+  thumbnailUrl: z.string().refine(
+    (val) => {
+      if (!val || val === '') return true;
+      // Accept relative paths (uploaded files) or full URLs
+      if (val.startsWith('/uploads/') || val.startsWith('/api/')) {
+        return true;
+      }
+      // Check if it's a valid URL
+      try {
+        new URL(val);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    { message: "Must be a valid URL or uploaded file." }
+  ).optional().or(z.literal("")),
   category: z.string().min(1, { message: "Category is required." }),
   client: z.string().optional(),
   description: z.string().max(500, { message: "Description cannot exceed 500 characters." }).optional().or(z.literal("")),
@@ -21,7 +53,23 @@ const portfolioItemSchema = z.object({
 
 // Entire portfolio schema
 const portfolioSchema = z.object({
-  reelUrl: z.string().url({ message: "Must be a valid URL." }).optional().or(z.literal("")),
+  reelUrl: z.string().refine(
+    (val) => {
+      if (!val || val === '') return true;
+      // Accept relative paths (uploaded files) or full URLs
+      if (val.startsWith('/uploads/') || val.startsWith('/api/')) {
+        return true;
+      }
+      // Check if it's a valid URL
+      try {
+        new URL(val);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    { message: "Must be a valid URL or uploaded file." }
+  ).optional().or(z.literal("")),
   items: z.array(portfolioItemSchema).min(1, { message: "Add at least one portfolio item." }),
 });
 
@@ -68,7 +116,23 @@ export function PortfolioStep({ defaultValues, onSaveData }: PortfolioStepProps)
   // Form for the reel URL
   const reelForm = useForm({
     resolver: zodResolver(z.object({
-      reelUrl: z.string().url({ message: "Must be a valid URL." }).optional().or(z.literal("")),
+      reelUrl: z.string().refine(
+        (val) => {
+          if (!val || val === '') return true;
+          // Accept relative paths (uploaded files) or full URLs
+          if (val.startsWith('/uploads/') || val.startsWith('/api/')) {
+            return true;
+          }
+          // Check if it's a valid URL
+          try {
+            new URL(val);
+            return true;
+          } catch {
+            return false;
+          }
+        },
+        { message: "Must be a valid URL or uploaded file." }
+      ).optional().or(z.literal("")),
     })),
     defaultValues: {
       reelUrl: defaultValues.reelUrl || "",

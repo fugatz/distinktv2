@@ -27,6 +27,10 @@ const portfolioItemSchema = z.object({
   imageUrl: z.string().min(1, 'Image is required').refine(
     (val) => {
       if (!val) return false;
+      // Accept relative paths (uploaded files) or full URLs
+      if (val.startsWith('/uploads/') || val.startsWith('/api/')) {
+        return true;
+      }
       // Check if it's a valid URL
       try {
         new URL(val);
@@ -35,7 +39,7 @@ const portfolioItemSchema = z.object({
         return false;
       }
     },
-    { message: 'Must be a valid URL' }
+    { message: 'Must be a valid URL or uploaded image' }
   ),
   tags: z.string().optional(),
 });

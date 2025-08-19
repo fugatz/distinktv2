@@ -40,8 +40,40 @@ import { useToast } from '@/hooks/use-toast';
 const portfolioItemSchema = z.object({
   title: z.string().min(1, 'Title is required').max(100, 'Title must be less than 100 characters'),
   description: z.string().max(500, 'Description must be less than 500 characters').optional(),
-  contentUrl: z.string().url('Must be a valid URL'),
-  thumbnailUrl: z.string().url('Must be a valid URL').optional().or(z.literal('')),
+  contentUrl: z.string().min(1, 'Content URL is required').refine(
+    (val) => {
+      if (!val) return false;
+      // Accept relative paths (uploaded files) or full URLs
+      if (val.startsWith('/uploads/') || val.startsWith('/api/')) {
+        return true;
+      }
+      // Check if it's a valid URL
+      try {
+        new URL(val);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    { message: 'Must be a valid URL or uploaded file' }
+  ),
+  thumbnailUrl: z.string().refine(
+    (val) => {
+      if (!val || val === '') return true;
+      // Accept relative paths (uploaded files) or full URLs
+      if (val.startsWith('/uploads/') || val.startsWith('/api/')) {
+        return true;
+      }
+      // Check if it's a valid URL
+      try {
+        new URL(val);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    { message: 'Must be a valid URL or uploaded file' }
+  ).optional().or(z.literal('')),
   platform: z.enum(['tiktok', 'instagram', 'youtube', 'twitter', 'linkedin', 'facebook']),
   contentType: z.enum(['sponsored', 'organic', 'campaign', 'ugc']),
   format: z.enum(['video', 'image', 'carousel', 'story', 'reel', 'short']),
