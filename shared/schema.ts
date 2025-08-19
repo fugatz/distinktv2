@@ -830,6 +830,62 @@ export const availabilityNotificationLogs = pgTable("availability_notification_l
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// Additional availability check supporting tables (PRD implementation)
+
+// Availability check configuration per project
+export const availabilityCheckConfig = pgTable("availability_check_config", {
+  id: serial("id").primaryKey(),
+  projectType: varchar("project_type"),
+  locationPreferenceWeight: integer("location_preference_weight"),
+  legalRequirementWeight: integer("legal_requirement_weight"),
+  rateNegotiationEnabled: boolean("rate_negotiation_enabled"),
+  maxRateVariancePercent: integer("max_rate_variance_percent"),
+  autoDeclineOnLegalFail: boolean("auto_decline_on_legal_fail"),
+  requireLocationConfirmation: boolean("require_location_confirmation"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// Availability check analytics per project
+export const availabilityCheckAnalytics = pgTable("availability_check_analytics", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").references(() => projects.id).notNull(),
+  totalInvited: integer("total_invited"),
+  totalResponded: integer("total_responded"),
+  interestedCount: integer("interested_count"),
+  notInterestedCount: integer("not_interested_count"),
+  noResponseCount: integer("no_response_count"),
+  legalEligibleCount: integer("legal_eligible_count"),
+  legalIneligibleCount: integer("legal_ineligible_count"),
+  locationAcceptedCount: integer("location_accepted_count"),
+  locationDeclinedCount: integer("location_declined_count"),
+  rateAcceptedCount: integer("rate_accepted_count"),
+  rateNegotiatedCount: integer("rate_negotiated_count"),
+  avgResponseTimeHours: numeric("avg_response_time_hours"),
+  avgNegotiatedRateVariance: numeric("avg_negotiated_rate_variance"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// Email tracking for availability checks (SendGrid/email provider integration)
+export const availabilityCheckEmails = pgTable("availability_check_emails", {
+  id: serial("id").primaryKey(),
+  availabilityCheckId: integer("availability_check_id").references(() => availabilityChecks.id).notNull(),
+  emailProvider: text("email_provider").default("sendgrid"),
+  emailId: text("email_id"),
+  templateId: integer("template_id").references(() => availabilityEmailTemplates.id),
+  emailStatus: text("email_status").default("queued"),
+  sentAt: timestamp("sent_at"),
+  deliveredAt: timestamp("delivered_at"),
+  openedAt: timestamp("opened_at"),
+  clickedAt: timestamp("clicked_at"),
+  bouncedAt: timestamp("bounced_at"),
+  bounceReason: text("bounce_reason"),
+  responseStartedAt: timestamp("response_started_at"),
+  responseSubmittedAt: timestamp("response_submitted_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 export const insertAvailabilityCheckSequenceSchema = createInsertSchema(availabilityCheckSequences).pick({
   name: true,
   description: true,
@@ -871,6 +927,24 @@ export const insertAvailabilityNotificationLogSchema = createInsertSchema(availa
   metadata: true,
 });
 
+// New PRD supporting table schemas
+export const insertAvailabilityCheckConfigSchema = createInsertSchema(availabilityCheckConfig).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertAvailabilityCheckAnalyticsSchema = createInsertSchema(availabilityCheckAnalytics).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertAvailabilityCheckEmailsSchema = createInsertSchema(availabilityCheckEmails).omit({
+  id: true,
+  createdAt: true,
+});
+
 export type InsertAvailabilityCheckSequence = z.infer<typeof insertAvailabilityCheckSequenceSchema>;
 export type AvailabilityCheckSequence = typeof availabilityCheckSequences.$inferSelect;
 
@@ -882,6 +956,16 @@ export type AvailabilityNotificationLog = typeof availabilityNotificationLogs.$i
 
 export type InsertAvailabilityEmailTemplate = z.infer<typeof insertAvailabilityEmailTemplateSchema>;
 export type AvailabilityEmailTemplate = typeof availabilityEmailTemplates.$inferSelect;
+
+// New PRD supporting table types
+export type InsertAvailabilityCheckConfig = z.infer<typeof insertAvailabilityCheckConfigSchema>;
+export type AvailabilityCheckConfig = typeof availabilityCheckConfig.$inferSelect;
+
+export type InsertAvailabilityCheckAnalytics = z.infer<typeof insertAvailabilityCheckAnalyticsSchema>;
+export type AvailabilityCheckAnalytics = typeof availabilityCheckAnalytics.$inferSelect;
+
+export type InsertAvailabilityCheckEmails = z.infer<typeof insertAvailabilityCheckEmailsSchema>;
+export type AvailabilityCheckEmails = typeof availabilityCheckEmails.$inferSelect;
 
 // Creator social media accounts
 export const creatorSocialAccounts = pgTable("creator_social_accounts", {
