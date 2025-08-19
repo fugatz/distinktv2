@@ -553,11 +553,13 @@ export default function PhotographerPortfolio() {
                         const result = await response.json();
                         if (result.photoUrl) {
                           setProfilePhotoUrl(result.photoUrl);
-                          // Also invalidate user query to update sidebar
-                          queryClient.invalidateQueries({ queryKey: ['/api/auth/current'] });
+                          // Invalidate all relevant queries to update sidebar avatar
+                          queryClient.invalidateQueries({ queryKey: ['/api/me'] });  // Auth/user data
+                          queryClient.invalidateQueries({ queryKey: ['/api/photographer/profile'] });  // Profile hook
+                          queryClient.invalidateQueries({ queryKey: ['/api/photographer/profile/current'] });  // Current profile
                           toast({
                             title: "Profile image updated",
-                            description: "Your profile image has been uploaded.",
+                            description: "Your profile image has been uploaded and sidebar updated.",
                           });
                         }
                       } catch (error) {
