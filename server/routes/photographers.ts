@@ -661,27 +661,6 @@ router.get('/search', async (req, res) => {
     const limitNum = parseInt(limit as string) || 20;
     const offset = (pageNum - 1) * limitNum;
 
-    let query = db
-      .select({
-        id: photographerProfiles.id,
-        userId: photographerProfiles.userId,
-        bio: photographerProfiles.bio,
-        location: photographerProfiles.location,
-        website: photographerProfiles.website,
-        availableForWork: photographerProfiles.availableForWork,
-        experienceLevel: photographerProfiles.experienceLevel,
-        portfolioUrls: photographerProfiles.portfolioUrls,
-        photoUrl: photographerProfiles.photoUrl,
-        specialty: photographerProfiles.specialty,
-        dayRate: photographerProfiles.dayRate,
-        userName: users.name,
-        userEmail: users.email,
-        portfolioCount: count(photographerPortfolioItems.id),
-      })
-      .from(photographerProfiles)
-      .innerJoin(users, eq(photographerProfiles.userId, users.id))
-      .leftJoin(photographerPortfolioItems, eq(photographerPortfolioItems.photographerId, photographerProfiles.id));
-
     // Apply filters
     const conditions = [];
 
@@ -709,10 +688,32 @@ router.get('/search', async (req, res) => {
       conditions.push(eq(photographerProfiles.experienceLevel, experienceLevel as string));
     }
 
-    // Apply conditions if any exist
-    if (conditions.length > 0) {
-      query = query.where(and(...conditions));
-    }
+    // Build query with conditions from the start
+    const baseQuery = db
+      .select({
+        id: photographerProfiles.id,
+        userId: photographerProfiles.userId,
+        bio: photographerProfiles.bio,
+        location: photographerProfiles.location,
+        website: photographerProfiles.website,
+        availableForWork: photographerProfiles.availableForWork,
+        experienceLevel: photographerProfiles.experienceLevel,
+        portfolioUrls: photographerProfiles.portfolioUrls,
+        photoUrl: photographerProfiles.photoUrl,
+        specialty: photographerProfiles.specialty,
+        dayRate: photographerProfiles.dayRate,
+        userName: users.name,
+        userEmail: users.email,
+        portfolioCount: count(photographerPortfolioItems.id),
+      })
+      .from(photographerProfiles)
+      .innerJoin(users, eq(photographerProfiles.userId, users.id))
+      .leftJoin(photographerPortfolioItems, eq(photographerPortfolioItems.photographerId, photographerProfiles.id))
+      .$dynamic();
+
+    const query = conditions.length > 0 
+      ? baseQuery.where(and(...conditions))
+      : baseQuery;
 
     const results = await query
       .groupBy(photographerProfiles.id, users.id)
@@ -721,14 +722,15 @@ router.get('/search', async (req, res) => {
       .offset(offset);
 
     // Get total count for pagination
-    let countQuery = db
+    const baseCountQuery = db
       .select({ count: count() })
       .from(photographerProfiles)
-      .innerJoin(users, eq(photographerProfiles.userId, users.id));
+      .innerJoin(users, eq(photographerProfiles.userId, users.id))
+      .$dynamic();
     
-    if (conditions.length > 0) {
-      countQuery = countQuery.where(and(...conditions));
-    }
+    const countQuery = conditions.length > 0 
+      ? baseCountQuery.where(and(...conditions))
+      : baseCountQuery;
 
     const countResult = await countQuery;
     const totalCount = countResult[0]?.count || 0;
