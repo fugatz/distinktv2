@@ -176,3 +176,9 @@
   backdrop-filter: blur(10px);
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
+
+/* Drag and drop CSS guard for video iframes */
+body.dragging iframe,
+body.dragging video {
+  pointer-events: none !important;
+}

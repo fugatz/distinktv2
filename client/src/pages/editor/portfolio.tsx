@@ -169,10 +169,8 @@ const EditorPortfolio: React.FC = () => {
   };
 
   const sensors = useSensors(
-    useSensor(PointerSensor),
-    useSensor(KeyboardSensor, {
-      coordinateGetter: sortableKeyboardCoordinates,
-    })
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }), // avoids click vs drag conflict
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
   );
   
 
@@ -204,7 +202,16 @@ const EditorPortfolio: React.FC = () => {
     },
   });
 
+  const handleDragStart = () => {
+    document.body.classList.add('dragging');
+  };
+
+  const handleDragCancel = () => {
+    document.body.classList.remove('dragging');
+  };
+
   const handleDragEnd = (event: DragEndEvent) => {
+    document.body.classList.remove('dragging');
     console.log('🐛 DRAG END EVENT:', event);
     const { active, over } = event;
     console.log('🐛 Active:', active?.id, 'Over:', over?.id);
@@ -343,6 +350,8 @@ const EditorPortfolio: React.FC = () => {
           <DndContext
             sensors={sensors}
             collisionDetection={closestCenter}
+            onDragStart={handleDragStart}
+            onDragCancel={handleDragCancel}
             onDragEnd={handleDragEnd}
           >
             <SortableContext items={filteredPortfolioItems.map(item => item.id)} strategy={verticalListSortingStrategy}>
