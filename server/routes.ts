@@ -3034,7 +3034,7 @@ export async function registerRoutes(app: Express): Promise<any> {
     }
   });
 
-  // POST endpoint for adding editor portfolio items
+  // POST endpoint for adding editor portfolio items with automatic thumbnail generation
   app.post("/api/editors/:id/portfolio", authController.requireAuth, async (req, res) => {
     try {
       const editorId = parseInt(req.params.id);
@@ -3050,10 +3050,35 @@ export async function registerRoutes(app: Express): Promise<any> {
         return sendError(res, 403, "Unauthorized");
       }
       
-      const portfolioData = {
+      let portfolioData = {
         editorId,
         ...req.body
       };
+      
+      // Auto-generate thumbnail for video URLs if not provided
+      if (portfolioData.videoUrl && !portfolioData.thumbnailUrl) {
+        try {
+          console.log('🎬 Auto-generating thumbnail for editor video:', portfolioData.videoUrl);
+          
+          // Import Vimeo service for thumbnail generation
+          const { getVimeoThumbnail } = await import('./services/vimeo-service.js');
+          
+          // Check if it's a Vimeo URL and generate thumbnail
+          if (portfolioData.videoUrl.includes('vimeo.com')) {
+            const thumbnailUrl = await getVimeoThumbnail(portfolioData.videoUrl, true);
+            if (thumbnailUrl) {
+              portfolioData.thumbnailUrl = thumbnailUrl;
+              console.log('✅ Generated Vimeo thumbnail:', thumbnailUrl);
+            }
+          }
+          // TODO: Add YouTube thumbnail generation here
+          // TODO: Add other video platform support
+          
+        } catch (thumbnailError) {
+          console.error('⚠️  Thumbnail generation failed (continuing without thumbnail):', thumbnailError);
+          // Continue without thumbnail - not a fatal error
+        }
+      }
       
       const newItem = await storage.addEditorPortfolioItem(portfolioData);
       res.status(201).json(newItem);

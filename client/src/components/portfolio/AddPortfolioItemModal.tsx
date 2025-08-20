@@ -527,8 +527,8 @@ export default function AddPortfolioItemModal({
             />
           </div>
 
-          {/* Category field for director and photographer */}
-          {(effectiveTalentType === 'director' || effectiveTalentType === 'photographer') && (
+          {/* Category field for director, editor and photographer */}
+          {(effectiveTalentType === 'director' || effectiveTalentType === 'editor' || effectiveTalentType === 'photographer') && (
             <div>
               <Label htmlFor="category">Category *</Label>
               <Select
@@ -539,7 +539,7 @@ export default function AddPortfolioItemModal({
                   <SelectValue placeholder="Select category" />
                 </SelectTrigger>
                 <SelectContent>
-                  {effectiveTalentType === 'director' ? (
+                  {(effectiveTalentType === 'director' || effectiveTalentType === 'editor') ? (
                     <>
                       <SelectItem value="commercial">Commercial</SelectItem>
                       <SelectItem value="music_video">Music Video</SelectItem>
@@ -547,6 +547,10 @@ export default function AddPortfolioItemModal({
                       <SelectItem value="documentary">Documentary</SelectItem>
                       <SelectItem value="short_film">Short Film</SelectItem>
                       <SelectItem value="social_content">Social Content</SelectItem>
+                      <SelectItem value="narrative">Narrative</SelectItem>
+                      <SelectItem value="online_content">Online Content</SelectItem>
+                      <SelectItem value="branded_content">Branded Content</SelectItem>
+                      <SelectItem value="corporate">Corporate</SelectItem>
                       <SelectItem value="other">Other</SelectItem>
                     </>
                   ) : (
@@ -587,7 +591,7 @@ export default function AddPortfolioItemModal({
           )}
 
           {/* Client and Year fields */}
-          {(effectiveTalentType === 'director' || effectiveTalentType === 'photographer') && (
+          {(effectiveTalentType === 'director' || effectiveTalentType === 'editor' || effectiveTalentType === 'photographer') && (
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <Label htmlFor={effectiveTalentType === 'director' ? 'clientName' : 'client'}>
