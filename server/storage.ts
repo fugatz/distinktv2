@@ -3012,12 +3012,12 @@ export class DBStorage {
         .where(eq(editorPortfolioItems.editorId, editorId))
         .orderBy(desc(editorPortfolioItems.displayOrder), desc(editorPortfolioItems.featured));
       
-      // Return items without aggressive URL transformation to prevent Object Storage conflicts
+      // Return items with proper URL fallback logic to match director pattern
       return items.map(item => ({
         ...item,
-        // Preserve original URLs without modification to avoid breaking Object Storage or external URLs
-        imageUrl: item.imageUrl,
-        thumbnailUrl: item.thumbnailUrl
+        // Ensure thumbnail and image URLs are properly mapped with fallback logic
+        thumbnailUrl: item.thumbnailUrl || item.imageUrl || null,
+        imageUrl: item.imageUrl || item.thumbnailUrl || null
       }));
     } catch (error) {
       console.error('Error getting editor portfolio items:', error);
