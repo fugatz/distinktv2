@@ -1,3 +1,4 @@
+console.log('🚨 EDITOR PORTFOLIO LOADING - This should appear if the right file is loading');
 import React, { useState } from 'react';
 import { useAuth } from '@/lib/auth';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
