@@ -185,19 +185,6 @@ export default function EditorRegistration() {
   const canContinueStep1 = form.watch("name") && form.watch("email") && form.watch("password") && form.watch("confirmPassword");
   const canContinueStep2 = form.watch("bio") && form.watch("location") && form.watch("experienceLevel");
 
-  // Debug logging
-  console.log("Editor form debug:", {
-    step,
-    totalSteps,
-    canContinueStep1,
-    canContinueStep2,
-    formValues: {
-      name: form.watch("name"),
-      email: form.watch("email"),
-      password: form.watch("password"),
-      confirmPassword: form.watch("confirmPassword")
-    }
-  });
 
   const renderStep = () => {
     switch (step) {
@@ -525,7 +512,7 @@ export default function EditorRegistration() {
                       (step === 1 && !canContinueStep1) ||
                       (step === 2 && !canContinueStep2)
                     }
-                    className="flex-1 bg-sage-600 hover:bg-sage-700"
+                    className="flex-1 bg-sage-600 hover:bg-sage-700 text-white"
                   >
                     Continue
                     <ChevronRight className="ml-2 h-4 w-4" />
@@ -534,7 +521,7 @@ export default function EditorRegistration() {
                   <Button
                     type="submit"
                     disabled={isLoading || !form.formState.isValid}
-                    className="flex-1 bg-sage-600 hover:bg-sage-700"
+                    className="flex-1 bg-sage-600 hover:bg-sage-700 text-white"
                   >
                     {isLoading ? "Creating Account..." : "Create Editor Account"}
                   </Button>
