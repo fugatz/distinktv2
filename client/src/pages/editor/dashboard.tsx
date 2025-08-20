@@ -241,7 +241,7 @@ const EditorDashboard: React.FC = () => {
   const safeProfile = editorProfile || {};
   const safePortfolio = Array.isArray(portfolioItems?.portfolioItems) ? portfolioItems.portfolioItems : [];
   
-  const profileComplete = safeProfile.bio && safeProfile.location && safeProfile.experienceLevel && safeProfile.dayRate;
+  const profileComplete = safeProfile.bio && safeProfile.location && safeProfile.experienceLevel && (safeProfile.dayRate || safeProfile.day_rate);
   const portfolioComplete = safePortfolio.length >= 3;
   const agreementComplete = safeProfile.agreementAccepted;
 
