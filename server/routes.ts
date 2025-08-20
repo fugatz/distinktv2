@@ -4109,6 +4109,37 @@ export async function registerRoutes(app: Express): Promise<any> {
       const user = await storage.getUser(editor.userId);
       const portfolioItems = await storage.getEditorPortfolioItems(editorId);
       
+      // Auto-generate missing thumbnails for video items
+      if (portfolioItems && portfolioItems.length > 0) {
+        const { getVimeoThumbnail } = await import('./services/vimeo-service.js');
+        
+        for (const item of portfolioItems) {
+          // If item has video URL but no thumbnail, try to generate one
+          if (item.videoUrl && !item.thumbnailUrl) {
+            try {
+              let thumbnailUrl = null;
+              
+              // Check if it's a Vimeo URL and generate thumbnail
+              if (item.videoUrl.includes('vimeo.com')) {
+                thumbnailUrl = await getVimeoThumbnail(item.videoUrl, true);
+                console.log(`🎬 Generated public portfolio thumbnail for editor item ${item.id}:`, thumbnailUrl);
+              }
+              
+              // Update the item with thumbnail if we got one
+              if (thumbnailUrl) {
+                await storage.updateEditorPortfolioItem(item.id, {
+                  thumbnailUrl: thumbnailUrl
+                });
+                item.thumbnailUrl = thumbnailUrl; // Update in-memory for this response
+              }
+            } catch (thumbnailError) {
+              console.error(`⚠️  Failed to generate thumbnail for editor item ${item.id}:`, thumbnailError);
+              // Continue without thumbnail - not a fatal error
+            }
+          }
+        }
+      }
+      
       res.json({
         id: editor.id,
         name: user?.name || 'Unknown Editor',
