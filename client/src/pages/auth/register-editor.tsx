@@ -498,7 +498,7 @@ export default function EditorRegistration() {
                     type="button"
                     variant="outline"
                     onClick={prevStep}
-                    className="flex-1"
+                    className="flex-1 border-gray-300 text-gray-700 hover:bg-gray-50"
                   >
                     Previous
                   </Button>
@@ -512,7 +512,7 @@ export default function EditorRegistration() {
                       (step === 1 && !canContinueStep1) ||
                       (step === 2 && !canContinueStep2)
                     }
-                    className="flex-1 bg-sage-600 hover:bg-sage-700 text-white"
+                    className="flex-1 bg-blue-600 hover:bg-blue-700 text-white"
                   >
                     Continue
                     <ChevronRight className="ml-2 h-4 w-4" />
@@ -521,7 +521,7 @@ export default function EditorRegistration() {
                   <Button
                     type="submit"
                     disabled={isLoading || !form.formState.isValid}
-                    className="flex-1 bg-sage-600 hover:bg-sage-700 text-white"
+                    className="flex-1 bg-blue-600 hover:bg-blue-700 text-white"
                   >
                     {isLoading ? "Creating Account..." : "Create Editor Account"}
                   </Button>
