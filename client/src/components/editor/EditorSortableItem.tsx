@@ -62,12 +62,12 @@ export function EditorSortableItem({
       ref={setNodeRef}
       style={style}
       className="overflow-hidden"
+      {...attributes}
     >
       <CardContent className="p-0">
         <div className="flex">
           {/* Drag Handle */}
           <div
-            {...attributes}
             {...listeners}
             className="flex items-center justify-center w-12 bg-gray-50 cursor-move hover:bg-gray-100"
             style={{ touchAction: 'none' }}
@@ -78,7 +78,10 @@ export function EditorSortableItem({
           </div>
 
           {/* Video Preview */}
-          <div className="relative w-48 h-27 bg-black flex-shrink-0">
+          <div 
+            className="relative w-48 h-27 bg-black flex-shrink-0"
+            style={{ pointerEvents: isDragging ? 'none' : 'auto' }}
+          >
             {item.videoUrl ? (
               <VideoPlayer
                 url={item.videoUrl}
