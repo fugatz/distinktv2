@@ -537,6 +537,12 @@ export class DBStorage {
     return profile;
   }
 
+  // Editor profiles
+  async createEditorProfile(profile: Omit<EditorProfile, 'id' | 'createdAt' | 'updatedAt'>): Promise<EditorProfile> {
+    const [newProfile] = await db.insert(editorProfiles).values(profile).returning();
+    return newProfile;
+  }
+
   async getDirectorProfiles(): Promise<any[]> {
     // Get all users with director role and their profile data
     const directorsWithUsers = await db
