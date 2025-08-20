@@ -2,27 +2,22 @@ import React, { useState } from 'react';
 import { useAuth } from '@/lib/auth';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useLocation } from 'wouter';
-import { motion } from 'framer-motion';
 import { 
   Film, 
-  Eye, 
-  Edit,
-  Trash2,
   Plus,
   Star,
-  ExternalLink,
-  Grip
+  Play,
+  Camera
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { useToast } from '@/hooks/use-toast';
 import EditorLayout from '@/components/editor/layout';
 import AddPortfolioItemModal from '@/components/portfolio/AddPortfolioItemModal';
 import { ProfileImageUpload } from '@/components/profile/ProfileImageUpload';
-import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, DragEndEvent } from '@dnd-kit/core';
-import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable';
-import { SortablePortfolioItem } from '@/components/portfolio/SortablePortfolioItem';
+import { VideoPlayer } from '@/components/portfolio/VideoPlayer';
 import { apiRequest } from '@/lib/queryClient';
 
 interface EditorProfile {
@@ -56,6 +51,24 @@ interface PortfolioItem {
   updatedAt: string;
 }
 
+const categoryDisplayNames: Record<string, string> = {
+  commercial: "Commercial",
+  music_video: "Music Video", 
+  feature: "Feature",
+  documentary: "Documentary",
+  short_film: "Short Film",
+  social_content: "Social Content",
+  narrative: "Narrative",
+  online_content: "Online Content",
+  branded_content: "Branded Content",
+  corporate: "Corporate",
+  other: "Other"
+};
+
+const formatCategoryName = (category: string) => {
+  return categoryDisplayNames[category] || category.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase());
+};
+
 const EditorPortfolio: React.FC = () => {
   const { user } = useAuth();
   const [, navigate] = useLocation();
@@ -64,13 +77,6 @@ const EditorPortfolio: React.FC = () => {
   const [profilePhotoUrl, setProfilePhotoUrl] = useState<string | null>(null);
   const queryClient = useQueryClient();
   const { toast } = useToast();
-
-  const sensors = useSensors(
-    useSensor(PointerSensor),
-    useSensor(KeyboardSensor, {
-      coordinateGetter: sortableKeyboardCoordinates,
-    })
-  );
 
   // Get current user's editor profile
   const { data: editorProfile, isLoading: profileLoading } = useQuery<EditorProfile>({
@@ -277,27 +283,19 @@ const EditorPortfolio: React.FC = () => {
   return (
     <EditorLayout>
       <div className="space-y-6">
-        {/* Header */}
-        <div className="flex justify-between items-start">
+        <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">My Portfolio</h1>
-            <p className="text-gray-600">Manage your editing portfolio and showcase your best work</p>
+            <h1 className="text-3xl font-bold">My Portfolio</h1>
+            <p className="text-muted-foreground mt-2">
+              Manage your creative work and showcase your best projects
+            </p>
           </div>
-          <div className="flex gap-4">
-            <Button
-              variant="outline"
-              onClick={() => navigate(`/portfolio/editor/${editorProfile.id}`)}
-              className="flex items-center gap-2"
-            >
-              <Eye className="h-4 w-4" />
-              View Public Portfolio
-            </Button>
-            <Button
-              onClick={() => setIsAddModalOpen(true)}
-              className="flex items-center gap-2 bg-[#6A8D8D] hover:bg-[#5A7D7D]"
-            >
-              <Plus className="h-4 w-4" />
-              Add Edit
+          <div className="flex items-center gap-4">
+            <Badge variant="outline" className="text-sm">
+              {selectedCategory === 'all' ? portfolioItems.length : filteredPortfolioItems.length} Project{(selectedCategory === 'all' ? portfolioItems.length : filteredPortfolioItems.length) !== 1 ? 's' : ''}
+            </Badge>
+            <Button onClick={() => setIsAddModalOpen(true)}>
+              Add New Project
             </Button>
           </div>
         </div>
@@ -336,114 +334,193 @@ const EditorPortfolio: React.FC = () => {
           </CardContent>
         </Card>
 
-        {/* Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Total Edits</CardTitle>
-              <Film className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{portfolioItems.length}</div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Featured</CardTitle>
-              <Star className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">
-                {portfolioItems.filter(item => item.featured).length}
-              </div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Categories</CardTitle>
-              <Badge variant="secondary">{categoriesWithItems.length}</Badge>
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{categoriesWithItems.length}</div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Public Portfolio</CardTitle>
-              <ExternalLink className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => navigate(`/portfolio/editor/${editorProfile.id}`)}
-                className="text-xs"
-              >
-                View Public
-              </Button>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Category Filter */}
-        {allCategories.length > 1 && (
-          <div className="flex gap-2 flex-wrap">
-            {allCategories.map((category) => (
-              <Button
-                key={category}
-                variant={selectedCategory === category ? "default" : "outline"}
-                size="sm"
-                onClick={() => setSelectedCategory(category)}
-                className={selectedCategory === category ? "bg-[#6A8D8D] hover:bg-[#5A7D7D]" : ""}
-              >
-                {category === 'all' ? 'All' : category.charAt(0).toUpperCase() + category.slice(1)}
-                <Badge variant="secondary" className="ml-2">
-                  {category === 'all' ? portfolioItems.length : portfolioByCategory[category]?.length || 0}
-                </Badge>
-              </Button>
-            ))}
-          </div>
-        )}
-
-        {/* Portfolio Items */}
-        {filteredPortfolioItems.length === 0 ? (
+        {portfolioItems.length === 0 ? (
           <Card className="text-center py-16">
-            <CardContent>
-              <Film className="h-16 w-16 text-gray-400 mx-auto mb-4" />
-              <h3 className="text-xl font-semibold text-gray-900 mb-2">No edits yet</h3>
-              <p className="text-gray-600 mb-6">Start building your portfolio by adding your best editing work</p>
-              <Button
-                onClick={() => setIsAddModalOpen(true)}
-                className="bg-[#6A8D8D] hover:bg-[#5A7D7D]"
-              >
-                <Plus className="h-4 w-4 mr-2" />
-                Add Your First Edit
-              </Button>
+            <CardContent className="space-y-4">
+              <div className="w-16 h-16 mx-auto bg-gray-100 rounded-full flex items-center justify-center">
+                <Film className="w-8 h-8 text-gray-400" />
+              </div>
+              <div>
+                <h3 className="text-lg font-semibold mb-2">No Portfolio Items Yet</h3>
+                <p className="text-muted-foreground mb-4">
+                  Start building your portfolio by adding your best creative work
+                </p>
+                <Button onClick={() => setIsAddModalOpen(true)}>
+                  Add Your First Project
+                </Button>
+              </div>
             </CardContent>
           </Card>
         ) : (
-          <DndContext
-            sensors={sensors}
-            collisionDetection={closestCenter}
-            onDragEnd={handleDragEnd}
-          >
-            <SortableContext
-              items={filteredPortfolioItems.map(item => item.id.toString())}
-              strategy={verticalListSortingStrategy}
-            >
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {filteredPortfolioItems.map((item) => (
-                  <SortablePortfolioItem
-                    key={item.id}
-                    item={item}
-                    onToggleFeatured={handleToggleFeatured}
-                    onDelete={handleDelete}
-                    talentType="editor"
-                  />
-                ))}
+          <div className="space-y-8">
+            {/* Category tabs */}
+            {allCategories.length > 1 && (
+              <div className="border-b">
+                <nav className="flex space-x-8">
+                  {allCategories.map((category) => {
+                    const itemCount = category === 'all' 
+                      ? portfolioItems.length 
+                      : portfolioByCategory[category]?.length || 0;
+                    const isActive = selectedCategory === category;
+                    
+                    return (
+                      <button
+                        key={category}
+                        onClick={() => setSelectedCategory(category)}
+                        className={`py-2 px-1 text-sm font-medium border-b-2 transition-colors ${
+                          isActive
+                            ? 'text-foreground border-primary'
+                            : 'text-muted-foreground border-transparent hover:text-foreground hover:border-gray-300'
+                        }`}
+                      >
+                        {category === 'all' ? 'All' : formatCategoryName(category)} ({itemCount})
+                      </button>
+                    );
+                  })}
+                </nav>
               </div>
-            </SortableContext>
-          </DndContext>
+            )}
+
+            {/* Portfolio grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {filteredPortfolioItems
+                .sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || a.displayOrder - b.displayOrder)
+                .map((item) => (
+                  <Dialog key={item.id}>
+                    <DialogTrigger asChild>
+                      <Card className="cursor-pointer hover:shadow-lg transition-shadow group">
+                        <div className="relative aspect-video bg-gray-100 overflow-hidden rounded-t-lg">
+                          {item.featured && (
+                            <Badge className="absolute top-2 left-2 z-10" variant="default">
+                              Featured
+                            </Badge>
+                          )}
+                          
+                          {item.thumbnailUrl ? (
+                            <img
+                              src={item.thumbnailUrl}
+                              alt={item.title}
+                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                            />
+                          ) : (
+                            <div className="w-full h-full flex items-center justify-center bg-gray-200 group-hover:bg-gray-300 transition-colors">
+                              <Film className="w-12 h-12 text-gray-400" />
+                            </div>
+                          )}
+                          
+                          {item.videoUrl && (
+                            <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/20">
+                              <div className="w-12 h-12 bg-white/90 rounded-full flex items-center justify-center">
+                                <Play className="w-6 h-6 text-gray-900 ml-1" />
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                        
+                        <CardContent className="p-4">
+                          <div className="space-y-2">
+                            <h3 className="font-semibold line-clamp-1">{item.title}</h3>
+                            {item.description && (
+                              <p className="text-sm text-muted-foreground line-clamp-2">
+                                {item.description}
+                              </p>
+                            )}
+                            
+                            <div className="flex items-center justify-between text-xs text-muted-foreground">
+                              <div className="flex items-center gap-4">
+                                {item.clientName && (
+                                  <div className="flex items-center gap-1">
+                                    <span>{item.clientName}</span>
+                                  </div>
+                                )}
+                                {item.year && (
+                                  <div className="flex items-center gap-1">
+                                    <span>{item.year}</span>
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    </DialogTrigger>
+                    
+                    <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+                      <DialogHeader>
+                        <DialogTitle className="flex items-center gap-2">
+                          <span>{item.title}</span>
+                          {item.featured && (
+                            <Badge variant="default">Featured</Badge>
+                          )}
+                        </DialogTitle>
+                      </DialogHeader>
+                      
+                      <div className="space-y-6">
+                        {/* Media */}
+                        {item.videoUrl && (
+                          <div className="aspect-video bg-black rounded-lg overflow-hidden">
+                            <VideoPlayer
+                              url={item.videoUrl}
+                              title={item.title}
+                              className="w-full h-full"
+                              controls={true}
+                              autoplay={false}
+                              muted={false}
+                            />
+                          </div>
+                        )}
+                        
+                        {/* Project details */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                          <div className="space-y-4">
+                            <div>
+                              <h4 className="font-semibold mb-2">Project Details</h4>
+                              <div className="space-y-2 text-sm">
+                                {item.clientName && (
+                                  <div className="flex items-center gap-2">
+                                    <span>Client: {item.clientName}</span>
+                                  </div>
+                                )}
+                                {item.year && (
+                                  <div className="flex items-center gap-2">
+                                    <span>Year: {item.year}</span>
+                                  </div>
+                                )}
+                                <div className="flex items-center gap-2">
+                                  <span>Category: {item.category}</span>
+                                </div>
+                                {item.agencyName && (
+                                  <div className="flex items-center gap-2">
+                                    <span>Agency: {item.agencyName}</span>
+                                  </div>
+                                )}
+                                {item.directorName && (
+                                  <div className="flex items-center gap-2">
+                                    <span>Director: {item.directorName}</span>
+                                  </div>
+                                )}
+                                {item.role && (
+                                  <div className="flex items-center gap-2">
+                                    <span>Role: {item.role}</span>
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                            
+                            {item.description && (
+                              <div>
+                                <h4 className="font-semibold mb-2">Description</h4>
+                                <p className="text-sm text-muted-foreground">{item.description}</p>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    </DialogContent>
+                  </Dialog>
+                ))}
+            </div>
+          </div>
         )}
 
         {/* Add Portfolio Item Modal */}
