@@ -269,8 +269,8 @@ export function SortablePortfolioItem({
         {renderMedia()}
         
         {/* Drag Handle Indicator */}
-        <div className="absolute top-2 right-2 bg-white/90 rounded p-2 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
-          <GripVertical className="h-5 w-5 text-gray-700" />
+        <div className="absolute top-2 right-2 bg-white/95 rounded-md p-1.5 opacity-70 group-hover:opacity-100 transition-opacity pointer-events-none shadow-sm">
+          <GripVertical className="h-4 w-4 text-gray-600" />
         </div>
         
         {/* Hover Actions */}
