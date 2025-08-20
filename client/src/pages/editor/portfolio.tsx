@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { useAuth } from '@/lib/auth';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useLocation } from 'wouter';
+import { DndContext, closestCenter, DragEndEvent } from '@dnd-kit/core';
+import { arrayMove, SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { 
   Film, 
   Plus,
@@ -181,50 +183,6 @@ const EditorPortfolio: React.FC = () => {
     },
   });
 
-  // Featured toggle mutation
-  const toggleFeaturedMutation = useMutation({
-    mutationFn: async ({ itemId, featured }: { itemId: number; featured: boolean }) => {
-      return apiRequest('PATCH', `/api/editors/${editorProfile?.id}/portfolio/${itemId}/featured`, {
-        featured
-      });
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [`/api/editors/${editorProfile?.id}/portfolio`] });
-      toast({
-        title: "Success",
-        description: "Portfolio item updated successfully",
-      });
-    },
-    onError: (error: Error) => {
-      toast({
-        title: "Error",
-        description: error.message || "Failed to update portfolio item",
-        variant: "destructive",
-      });
-    },
-  });
-
-  // Delete mutation
-  const deleteMutation = useMutation({
-    mutationFn: async (itemId: number) => {
-      return apiRequest('DELETE', `/api/editors/${editorProfile?.id}/portfolio/${itemId}`);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [`/api/editors/${editorProfile?.id}/portfolio`] });
-      toast({
-        title: "Success",
-        description: "Portfolio item deleted successfully",
-      });
-    },
-    onError: (error: Error) => {
-      toast({
-        title: "Error",
-        description: error.message || "Failed to delete portfolio item",
-        variant: "destructive",
-      });
-    },
-  });
-
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
 
@@ -234,16 +192,6 @@ const EditorPortfolio: React.FC = () => {
 
       const newItems = arrayMove(portfolioItems, oldIndex, newIndex);
       reorderMutation.mutate(newItems);
-    }
-  };
-
-  const handleToggleFeatured = (itemId: number, currentFeatured: boolean) => {
-    toggleFeaturedMutation.mutate({ itemId, featured: !currentFeatured });
-  };
-
-  const handleDelete = (itemId: number) => {
-    if (window.confirm('Are you sure you want to delete this portfolio item?')) {
-      deleteMutation.mutate(itemId);
     }
   };
 
