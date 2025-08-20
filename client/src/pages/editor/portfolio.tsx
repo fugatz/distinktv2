@@ -168,7 +168,6 @@ const EditorPortfolio: React.FC = () => {
     }
   };
 
-  // Configure drag and drop sensors
   const sensors = useSensors(
     useSensor(PointerSensor),
     useSensor(KeyboardSensor, {
@@ -336,16 +335,14 @@ const EditorPortfolio: React.FC = () => {
           >
             <SortableContext items={filteredPortfolioItems.map(item => item.id)} strategy={verticalListSortingStrategy}>
               <div className="space-y-4">
-                {filteredPortfolioItems
-                  .sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || a.displayOrder - b.displayOrder)
-                  .map((item) => (
-                    <EditorSortableItem
-                      key={item.id}
-                      item={item}
-                      onToggleFeatured={handleToggleFeatured}
-                      onDelete={handleDelete}
-                    />
-                  ))}
+                {filteredPortfolioItems.map((item) => (
+                  <EditorSortableItem
+                    key={item.id}
+                    item={item}
+                    onToggleFeatured={handleToggleFeatured}
+                    onDelete={handleDelete}
+                  />
+                ))}
               </div>
             </SortableContext>
           </DndContext>
