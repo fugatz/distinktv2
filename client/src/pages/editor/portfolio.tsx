@@ -308,18 +308,28 @@ const EditorPortfolio: React.FC = () => {
             </CardContent>
           </Card>
         ) : (
-          <div className="space-y-4">
-            {filteredPortfolioItems
-              .sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || a.displayOrder - b.displayOrder)
-              .map((item) => (
-                <EditorSortableItem
-                  key={item.id}
-                  item={item}
-                  onToggleFeatured={handleToggleFeatured}
-                  onDelete={handleDelete}
-                />
-              ))}
-          </div>
+          <DndContext
+            collisionDetection={closestCenter}
+            onDragEnd={handleDragEnd}
+          >
+            <SortableContext
+              items={filteredPortfolioItems.map(item => item.id)}
+              strategy={verticalListSortingStrategy}
+            >
+              <div className="space-y-4">
+                {filteredPortfolioItems
+                  .sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || a.displayOrder - b.displayOrder)
+                  .map((item) => (
+                    <EditorSortableItem
+                      key={item.id}
+                      item={item}
+                      onToggleFeatured={handleToggleFeatured}
+                      onDelete={handleDelete}
+                    />
+                  ))}
+              </div>
+            </SortableContext>
+          </DndContext>
         )}
 
         {/* Add Portfolio Item Modal */}
