@@ -6,7 +6,7 @@ import { promisify } from "util";
 import { insertUserSchema, UserRole } from "../../shared/schema";
 import { z, ZodError } from "zod";
 import { fromZodError } from "zod-validation-error";
-import { initDirectorProfile } from "./questionnaire";
+import { initDirectorProfile, initEditorProfile } from "./questionnaire";
 import { oneSignalUserManagement } from "../services/onesignal-user-management";
 import { oneSignalUserSync } from "../services/onesignal-user-sync";
 import { oneSignalProjectorSync } from "../services/onesignal-projector-sync";
@@ -170,60 +170,19 @@ export async function register(req: Request, res: Response) {
             // If the user is an editor, ensure they have an editor profile
             if (updatedUser.role === "editor") {
               try {
-                const existingProfile = await storage.getEditorProfileByUserId(updatedUser.id);
-                if (!existingProfile) {
-                  const editorProfile = await storage.createEditorProfile({
-                    userId: updatedUser.id,
-                    bio: '',
-                    location: '',
-                    website: '',
-                    experienceLevel: 'beginner',
-                    editingStyle: '',
-                    remoteCapable: true,
-                    availableForWork: true,
-                    portfolioUrls: [],
-                    photoUrl: null,
-                    languages: ['English'],
-                    softwareList: {},
-                    collaborationStyle: null,
-                    genres: [],
-                    studioAccess: false,
-                    studioLocation: null,
-                    portfolioWebsite: '',
-                    dayRate: null,
-                    passports: [],
-                    instagramUrl: null,
-                    vimeoUrl: null,
-                    phoneNumber: null,
-                    immigrationStatus: null,
-                    agreementAccepted: false,
-                    agreementAcceptedDate: null,
-                    agreementAcceptedByAdmin: false,
-                    agreementVersion: null,
-                    signatureRequestId: null,
-                    signatureUrl: null,
-                    signatureStatus: 'not_started',
-                    signatureCompletedAt: null,
-                    questionnaireCompleted: false,
-                    questionnaireCompletedAt: null,
-                    pressContent: null,
-                    extendedBio: null,
-                    contactInfo: null,
-                    visaDetails: {},
-                    workRestrictions: null,
-                    locationStrategy: 'anywhere',
-                    preferredCountries: [],
-                    excludedCountries: [],
-                    homeBaseCountry: null,
-                    homeBaseCity: null,
-                    homeBaseLat: null,
-                    homeBaseLng: null,
-                    maxTravelDistance: null,
-                    remoteWorkAvailable: true,
-                    locationNotes: ''
-                  });
-                  console.log(`Editor profile created for reactivated user: ${updatedUser.id}`);
-                }
+                // Create a fake request and response to use the initEditorProfile function
+                const profileReq = { params: { editorId: updatedUser.id.toString() } } as unknown as Request;
+                const profileRes = {
+                  status: () => ({ 
+                    json: (data: any) => {
+                      console.log(`Editor profile created or found for reactivated user: [USER_DATA_REDACTED]`);
+                    } 
+                  })
+                } as unknown as Response;
+                
+                // Initialize the editor profile
+                await initEditorProfile(profileReq, profileRes);
+                console.log(`Editor profile initialization complete for reactivated user`);
               } catch (profileError) {
                 console.error(`Failed to create editor profile for reactivated user: [ERROR_DETAILS_REDACTED]`);
                 // We don't fail the reactivation if profile creation fails, just log it
@@ -330,58 +289,19 @@ export async function register(req: Request, res: Response) {
         // If the user is an editor, create an editor profile
         if (user.role === "editor") {
           try {
-            const editorProfile = await storage.createEditorProfile({
-              userId: user.id,
-              bio: req.body.bio || '',
-              location: req.body.location || '',
-              website: req.body.website || '',
-              experienceLevel: req.body.experienceLevel || 'beginner',
-              editingStyle: req.body.editingStyle || '',
-              remoteCapable: req.body.remoteCapable ?? true,
-              availableForWork: req.body.availableForWork ?? true,
-              // Set default values for required fields
-              portfolioUrls: [],
-              photoUrl: null,
-              languages: ['English'],
-              softwareList: {},
-              collaborationStyle: null,
-              genres: [],
-              studioAccess: false,
-              studioLocation: null,
-              portfolioWebsite: req.body.website || '',
-              dayRate: null,
-              passports: [],
-              instagramUrl: null,
-              vimeoUrl: null,
-              phoneNumber: null,
-              immigrationStatus: null,
-              agreementAccepted: false,
-              agreementAcceptedDate: null,
-              agreementAcceptedByAdmin: false,
-              agreementVersion: null,
-              signatureRequestId: null,
-              signatureUrl: null,
-              signatureStatus: 'not_started',
-              signatureCompletedAt: null,
-              questionnaireCompleted: false,
-              questionnaireCompletedAt: null,
-              pressContent: null,
-              extendedBio: null,
-              contactInfo: null,
-              visaDetails: {},
-              workRestrictions: null,
-              locationStrategy: 'anywhere',
-              preferredCountries: [],
-              excludedCountries: [],
-              homeBaseCountry: null,
-              homeBaseCity: null,
-              homeBaseLat: null,
-              homeBaseLng: null,
-              maxTravelDistance: null,
-              remoteWorkAvailable: req.body.remoteCapable ?? true,
-              locationNotes: ''
-            });
-            console.log(`Editor profile created for user ${user.id}:`, editorProfile.id);
+            // Create a fake request and response to use the initEditorProfile function
+            const profileReq = { params: { editorId: user.id.toString() } } as unknown as Request;
+            const profileRes = {
+              status: () => ({ 
+                json: (data: any) => {
+                  console.log(`Editor profile created or found for user ${user.id}:`, data);
+                } 
+              })
+            } as unknown as Response;
+            
+            // Initialize the editor profile
+            await initEditorProfile(profileReq, profileRes);
+            console.log(`Editor profile initialization complete for user ${user.id}`);
           } catch (profileError) {
             console.error(`Failed to create editor profile for user ${user.id}:`, profileError);
             // We don't fail the registration if profile creation fails, just log it

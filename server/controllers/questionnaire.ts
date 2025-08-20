@@ -15,6 +15,76 @@ import {
 } from "../../shared/schema";
 import { z } from "zod";
 
+// Initialize editor profile if it doesn't exist
+export async function initEditorProfile(req: Request, res: Response) {
+  try {
+    const editorUserId = parseInt(req.params.editorId);
+    if (isNaN(editorUserId)) {
+      return res.status(400).json({ message: "Invalid editor user ID" });
+    }
+    
+    console.log(`Checking for existing editor profile for user ID ${editorUserId}`);
+    
+    // First, check if a profile already exists for this user
+    const existingProfile = await storage.getEditorProfileByUserId(editorUserId);
+    if (existingProfile) {
+      console.log(`Found existing editor profile with ID ${existingProfile.id} for user ID ${editorUserId}`);
+      return res.status(200).json({ 
+        message: "Editor profile already exists", 
+        profile: existingProfile,
+        editorId: existingProfile.id // Return the actual editor profile ID
+      });
+    }
+    
+    // Find the user associated with this user ID
+    const user = await storage.getUser(editorUserId);
+    if (!user) {
+      return res.status(404).json({ message: "No user found with this ID", userId: editorUserId });
+    }
+    
+    if (user.role !== "editor") {
+      return res.status(403).json({ 
+        message: "This user is not an editor and cannot have an editor profile", 
+        userId: editorUserId,
+        userRole: user.role
+      });
+    }
+    
+    console.log(`Creating new editor profile for user ${editorUserId}`);
+    
+    // Create the editor profile with default values
+    const newProfile = await storage.createEditorProfile({
+      userId: editorUserId,
+      bio: "",
+      location: "",
+      website: "",
+      experienceLevel: "emerging",
+      editingStyle: "",
+      remoteCapable: true,
+      availableForWork: true,
+      portfolioUrls: [],
+      languages: ["English"],
+      locationStrategy: "anywhere",
+      remoteWorkAvailable: true
+    });
+    
+    console.log(`Successfully created editor profile with ID ${newProfile.id} for user ${editorUserId}`);
+    
+    return res.status(201).json({ 
+      message: "Editor profile created successfully", 
+      profile: newProfile,
+      editorId: newProfile.id
+    });
+    
+  } catch (error) {
+    console.error("Error in initEditorProfile:", error);
+    return res.status(500).json({ 
+      message: "Internal server error", 
+      error: error instanceof Error ? error.message : String(error)
+    });
+  }
+}
+
 // Initialize director profile if it doesn't exist
 export async function initDirectorProfile(req: Request, res: Response) {
   try {
