@@ -115,8 +115,8 @@ export default function EditorRegistration() {
       experienceLevel: "",
       website: "",
       editingStyle: "",
-      remoteCapable: true,
-      availableForWork: true,
+      remoteCapable: false,
+      availableForWork: false,
       agreeToTerms: false,
     },
     shouldUnregister: false,
@@ -220,7 +220,7 @@ export default function EditorRegistration() {
                 <FormItem>
                   <FormLabel>Full Name</FormLabel>
                   <FormControl>
-                    <Input placeholder="Your full name" autoComplete="off" {...field} />
+                    <Input placeholder="Your full name" autoComplete="new-password" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -234,7 +234,7 @@ export default function EditorRegistration() {
                 <FormItem>
                   <FormLabel>Email Address</FormLabel>
                   <FormControl>
-                    <Input placeholder="your@email.com" type="email" autoComplete="off" {...field} />
+                    <Input placeholder="your@email.com" type="email" autoComplete="new-password" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -248,7 +248,7 @@ export default function EditorRegistration() {
                 <FormItem>
                   <FormLabel>Password</FormLabel>
                   <FormControl>
-                    <Input placeholder="Create a secure password" type="password" autoComplete="off" {...field} />
+                    <Input placeholder="Create a secure password" type="password" autoComplete="new-password" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -262,7 +262,7 @@ export default function EditorRegistration() {
                 <FormItem>
                   <FormLabel>Confirm Password</FormLabel>
                   <FormControl>
-                    <Input placeholder="Confirm your password" type="password" autoComplete="off" {...field} />
+                    <Input placeholder="Confirm your password" type="password" autoComplete="new-password" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -473,7 +473,7 @@ export default function EditorRegistration() {
     <div className="min-h-screen bg-gradient-to-br from-sage-50 via-white to-teal-50 flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)}>
+          <form onSubmit={form.handleSubmit(onSubmit)} autoComplete="new-password">
             <Card className="shadow-lg border-0">
               <CardHeader className="space-y-4">
                 <div className="flex items-center justify-between">
