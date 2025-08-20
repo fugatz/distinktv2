@@ -19,6 +19,26 @@ export function useProfileImage(user: { role: string; id: number; profileImageUr
     };
   }
 
+  // For editors, fetch from editor profile  
+  const { data: editorProfile, isLoading: editorLoading } = useQuery({
+    queryKey: ['/api/editor/profile/current'],
+    enabled: user.role === 'editor',
+  });
+
+  if (user.role === 'editor') {
+    console.log('🔍 Sidebar Profile Avatar Debug:', {
+      userId: user.id,
+      userRole: user.role,
+      userProfileImageUrl: user.profileImageUrl,
+      editorProfilePhotoUrl: (editorProfile as any)?.photoUrl,
+      timestamp: Date.now()
+    });
+    return {
+      profileImageUrl: user.profileImageUrl || (editorProfile as any)?.photoUrl,
+      isLoading: editorLoading,
+    };
+  }
+
   // For photographers, fetch from photographer profile
   const { data: photographerProfile, isLoading: photographerLoading } = useQuery({
     queryKey: ['/api/photographer/profile'],
