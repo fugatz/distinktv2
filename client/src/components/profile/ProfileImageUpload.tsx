@@ -98,6 +98,9 @@ export function ProfileImageUpload({
         // CRITICAL: Invalidate auth query to update profile image immediately
         queryClient.invalidateQueries({ queryKey: ["/api/me"] });
         
+        // CRITICAL: Invalidate talent profile cache to update sidebar immediately
+        queryClient.invalidateQueries({ queryKey: [`/api/${talentType}/profile/current`] });
+        
         toast({
           title: "Profile image updated",
           description: "Your profile image has been successfully uploaded.",
