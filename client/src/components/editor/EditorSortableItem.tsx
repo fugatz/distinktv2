@@ -70,6 +70,9 @@ export function EditorSortableItem({
             {...attributes}
             {...listeners}
             className="flex items-center justify-center w-12 bg-gray-50 cursor-move hover:bg-gray-100"
+            style={{ touchAction: 'none' }}
+            onMouseDown={() => console.log('🐛 MOUSE DOWN on drag handle')}
+            onPointerDown={() => console.log('🐛 POINTER DOWN on drag handle')}
           >
             <GripVertical className="h-5 w-5 text-gray-400" />
           </div>

@@ -322,6 +322,7 @@ const EditorPortfolio: React.FC = () => {
 
 
         {portfolioItems.length === 0 ? (
+          console.log('🐛 NO PORTFOLIO ITEMS - showing empty state'),
           <Card className="text-center py-16">
             <CardContent className="space-y-4">
               <div className="w-16 h-16 mx-auto bg-gray-100 rounded-full flex items-center justify-center">
