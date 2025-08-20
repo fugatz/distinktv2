@@ -187,10 +187,10 @@ const EditorPortfolio: React.FC = () => {
     const { active, over } = event;
 
     if (over && active.id !== over.id) {
-      const oldIndex = portfolioItems.findIndex((item) => item.id.toString() === active.id);
-      const newIndex = portfolioItems.findIndex((item) => item.id.toString() === over.id);
+      const oldIndex = filteredPortfolioItems.findIndex((item) => item.id.toString() === active.id);
+      const newIndex = filteredPortfolioItems.findIndex((item) => item.id.toString() === over.id);
 
-      const newItems = arrayMove(portfolioItems, oldIndex, newIndex);
+      const newItems = arrayMove(filteredPortfolioItems, oldIndex, newIndex);
       reorderMutation.mutate(newItems);
     }
   };
@@ -313,7 +313,7 @@ const EditorPortfolio: React.FC = () => {
             onDragEnd={handleDragEnd}
           >
             <SortableContext
-              items={filteredPortfolioItems.map(item => item.id)}
+              items={filteredPortfolioItems.map(item => item.id.toString())}
               strategy={verticalListSortingStrategy}
             >
               <div className="space-y-4">

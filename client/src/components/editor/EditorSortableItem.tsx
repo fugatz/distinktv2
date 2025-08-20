@@ -49,7 +49,7 @@ export function EditorSortableItem({
     transform,
     transition,
     isDragging,
-  } = useSortable({ id: item.id });
+  } = useSortable({ id: item.id.toString() });
 
   const style = {
     transform: CSS.Transform.toString(transform),
