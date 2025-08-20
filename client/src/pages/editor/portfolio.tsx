@@ -1,4 +1,3 @@
-console.log('🚨🚨🚨 EDITOR PORTFOLIO DEFINITELY LOADING NOW 🚨🚨🚨');
 import React, { useState } from 'react';
 import { useAuth } from '@/lib/auth';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -176,11 +175,6 @@ const EditorPortfolio: React.FC = () => {
     })
   );
   
-  console.log('🐛 DND DEBUG:', {
-    portfolioItemsCount: filteredPortfolioItems.length,
-    itemIds: filteredPortfolioItems.map(item => item.id),
-    sensorsConfigured: sensors.length
-  });
 
   // Reorder mutation
   const reorderMutation = useMutation({
@@ -299,6 +293,12 @@ const EditorPortfolio: React.FC = () => {
     ? portfolioItems 
     : portfolioItems.filter(item => item.category === selectedCategory);
 
+  console.log('🐛 DND DEBUG:', {
+    portfolioItemsCount: filteredPortfolioItems.length,
+    itemIds: filteredPortfolioItems.map(item => item.id),
+    sensorsConfigured: sensors.length
+  });
+
   const handleItemAdded = () => {
     queryClient.invalidateQueries({ queryKey: [`/api/editors/${editorProfile?.id}/portfolio`] });
     setIsAddModalOpen(false);
@@ -323,7 +323,6 @@ const EditorPortfolio: React.FC = () => {
 
 
         {portfolioItems.length === 0 ? (
-          console.log('🐛 NO PORTFOLIO ITEMS - showing empty state'),
           <Card className="text-center py-16">
             <CardContent className="space-y-4">
               <div className="w-16 h-16 mx-auto bg-gray-100 rounded-full flex items-center justify-center">
