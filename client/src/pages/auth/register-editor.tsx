@@ -185,6 +185,20 @@ export default function EditorRegistration() {
   const canContinueStep1 = form.watch("name") && form.watch("email") && form.watch("password") && form.watch("confirmPassword");
   const canContinueStep2 = form.watch("bio") && form.watch("location") && form.watch("experienceLevel");
 
+  // Debug logging
+  console.log("Editor form debug:", {
+    step,
+    totalSteps,
+    canContinueStep1,
+    canContinueStep2,
+    formValues: {
+      name: form.watch("name"),
+      email: form.watch("email"),
+      password: form.watch("password"),
+      confirmPassword: form.watch("confirmPassword")
+    }
+  });
+
   const renderStep = () => {
     switch (step) {
       case 1:
