@@ -169,8 +169,10 @@ const EditorPortfolio: React.FC = () => {
   };
 
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }), // avoids click vs drag conflict
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
   );
   
 
@@ -202,7 +204,8 @@ const EditorPortfolio: React.FC = () => {
     },
   });
 
-  const handleDragStart = () => {
+  const handleDragStart = (event: any) => {
+    console.log('🐛 DRAG START!!!', event);
     document.body.classList.add('dragging');
   };
 
@@ -212,7 +215,7 @@ const EditorPortfolio: React.FC = () => {
 
   const handleDragEnd = (event: DragEndEvent) => {
     document.body.classList.remove('dragging');
-    console.log('🐛 DRAG END EVENT:', event);
+    console.log('🐛 DRAG END EVENT!!!:', event);
     const { active, over } = event;
     console.log('🐛 Active:', active?.id, 'Over:', over?.id);
 
