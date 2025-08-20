@@ -174,6 +174,12 @@ const EditorPortfolio: React.FC = () => {
       coordinateGetter: sortableKeyboardCoordinates,
     })
   );
+  
+  console.log('🐛 DND DEBUG:', {
+    portfolioItemsCount: filteredPortfolioItems.length,
+    itemIds: filteredPortfolioItems.map(item => item.id),
+    sensorsConfigured: sensors.length
+  });
 
   // Reorder mutation
   const reorderMutation = useMutation({
@@ -204,13 +210,18 @@ const EditorPortfolio: React.FC = () => {
   });
 
   const handleDragEnd = (event: DragEndEvent) => {
+    console.log('🐛 DRAG END EVENT:', event);
     const { active, over } = event;
+    console.log('🐛 Active:', active?.id, 'Over:', over?.id);
 
     if (over && active.id !== over.id) {
+      console.log('🐛 Reordering items...');
       const oldIndex = filteredPortfolioItems.findIndex((item) => item.id === active.id);
       const newIndex = filteredPortfolioItems.findIndex((item) => item.id === over.id);
+      console.log('🐛 Old index:', oldIndex, 'New index:', newIndex);
 
       const newItems = arrayMove(filteredPortfolioItems, oldIndex, newIndex);
+      console.log('🐛 New items order:', newItems.map(item => ({ id: item.id, title: item.title })));
       reorderMutation.mutate(newItems);
     }
   };
