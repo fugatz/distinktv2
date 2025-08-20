@@ -751,7 +751,8 @@ export async function registerRoutes(app: Express): Promise<any> {
         id: user.id,
         email: user.email,
         name: user.name,
-        role: user.role 
+        role: user.role,
+        profileImageUrl: user.profile_image_url || user.profileImageUrl || null
       } 
     });
   };

@@ -1,6 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 
 export function useProfileImage(user: { role: string; id: number; profileImageUrl?: string | null }) {
+  console.log('🔍 useProfileImage called with user:', {
+    id: user.id,
+    role: user.role, 
+    profileImageUrl: user.profileImageUrl,
+    timestamp: Date.now()
+  });
   // For users that store profile images in the user table (like clients/admins)
   if (user.role === 'client' || user.role === 'admin') {
     return { profileImageUrl: user.profileImageUrl, isLoading: false };
