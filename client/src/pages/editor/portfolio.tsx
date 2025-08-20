@@ -330,14 +330,11 @@ const EditorPortfolio: React.FC = () => {
           </Card>
         ) : (
           <DndContext
+            sensors={sensors}
             collisionDetection={closestCenter}
             onDragEnd={handleDragEnd}
-            sensors={sensors}
           >
-            <SortableContext
-              items={filteredPortfolioItems.map(item => item.id)}
-              strategy={verticalListSortingStrategy}
-            >
+            <SortableContext items={filteredPortfolioItems.map(item => item.id)} strategy={verticalListSortingStrategy}>
               <div className="space-y-4">
                 {filteredPortfolioItems
                   .sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || a.displayOrder - b.displayOrder)
