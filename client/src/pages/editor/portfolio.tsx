@@ -2,8 +2,21 @@ import React, { useState } from 'react';
 import { useAuth } from '@/lib/auth';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useLocation } from 'wouter';
-import { DndContext, closestCenter, DragEndEvent } from '@dnd-kit/core';
-import { arrayMove, SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
+import { 
+  DndContext, 
+  closestCenter, 
+  DragEndEvent,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors 
+} from '@dnd-kit/core';
+import { 
+  arrayMove, 
+  SortableContext, 
+  verticalListSortingStrategy,
+  sortableKeyboardCoordinates 
+} from '@dnd-kit/sortable';
 import { 
   Film, 
   Plus,
@@ -155,6 +168,14 @@ const EditorPortfolio: React.FC = () => {
     }
   };
 
+  // Configure drag and drop sensors
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  );
+
   // Reorder mutation
   const reorderMutation = useMutation({
     mutationFn: async (newItems: PortfolioItem[]) => {
@@ -187,8 +208,8 @@ const EditorPortfolio: React.FC = () => {
     const { active, over } = event;
 
     if (over && active.id !== over.id) {
-      const oldIndex = filteredPortfolioItems.findIndex((item) => item.id.toString() === active.id);
-      const newIndex = filteredPortfolioItems.findIndex((item) => item.id.toString() === over.id);
+      const oldIndex = filteredPortfolioItems.findIndex((item) => item.id === active.id);
+      const newIndex = filteredPortfolioItems.findIndex((item) => item.id === over.id);
 
       const newItems = arrayMove(filteredPortfolioItems, oldIndex, newIndex);
       reorderMutation.mutate(newItems);
@@ -311,9 +332,10 @@ const EditorPortfolio: React.FC = () => {
           <DndContext
             collisionDetection={closestCenter}
             onDragEnd={handleDragEnd}
+            sensors={sensors}
           >
             <SortableContext
-              items={filteredPortfolioItems.map(item => item.id.toString())}
+              items={filteredPortfolioItems.map(item => item.id)}
               strategy={verticalListSortingStrategy}
             >
               <div className="space-y-4">
