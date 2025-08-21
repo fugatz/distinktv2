@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowLeft, Camera, Film, Edit3, CheckCircle, ChevronRight, Building2, Sparkles, Scissors } from "lucide-react";
+import { ArrowLeft, Camera, Film, CheckCircle, ChevronRight, Building2, Sparkles, Scissors } from "lucide-react";
 import { Link } from "wouter";
 import { cn } from "@/lib/utils";
 import StarBorder from "@/components/ui/star-border";
