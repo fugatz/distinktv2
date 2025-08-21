@@ -33,6 +33,8 @@ const availabilitySchema = z.object({
   travelRadius: z.string().optional(),
   dayRate: z.string().optional(),
   availabilityNotes: z.string().optional(),
+  // Legacy field - ignore from server but keep in schema for backward compatibility
+  currentAvailability: z.string().optional(),
 });
 
 interface UnavailableDate {
@@ -72,6 +74,8 @@ export default function AvailabilityForm({
       travelRadius: initialData?.travelRadius || "",
       dayRate: initialData?.dayRate || "",
       availabilityNotes: initialData?.availabilityNotes || "",
+      // Ignore currentAvailability from server - we use calendar system now
+      currentAvailability: undefined,
     },
   });
 
@@ -105,6 +109,8 @@ export default function AvailabilityForm({
         travelRadius: initialData.travelRadius || "",
         dayRate: initialData.dayRate || "",
         availabilityNotes: initialData.availabilityNotes || "",
+        // Ignore currentAvailability from server - we use calendar system now
+        currentAvailability: undefined,
       });
     }
   }, [initialData, form]);
@@ -216,8 +222,11 @@ export default function AvailabilityForm({
         endpoint = `/api/users/${userId}/questionnaire/availability`;
       }
       
+      // Remove legacy currentAvailability field before sending to server
+      const { currentAvailability, ...cleanData } = data;
+      
       // apiRequest already handles the response parsing and error throwing
-      const result = await apiRequest("POST", endpoint, { ...data });
+      const result = await apiRequest("POST", endpoint, { ...cleanData });
       return result;
     },
     onSuccess: () => {
