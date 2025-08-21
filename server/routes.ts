@@ -2075,6 +2075,22 @@ export async function registerRoutes(app: Express): Promise<any> {
         }
       } else if (user.role === 'creator') {
         profile = await storage.getCreatorProfileByUserId(userId);
+        if (!profile) {
+          // Create new creator profile
+          profile = await storage.createCreatorProfile({
+            userId,
+            displayName: `${user.firstName || ''} ${user.lastName || ''}`.trim() || 'Creator',
+            bio: '',
+            location: '',
+            website: '',
+            primaryPlatform: 'tiktok',
+            experienceLevel: 'intermediate',
+            contentNiches: [],
+            isActive: true,
+            createdAt: new Date(),
+            updatedAt: new Date(),
+          });
+        }
       } else if (user.role === 'photographer') {
         profile = await storage.getPhotographerProfileByUserId(userId);
       } else if (user.role === 'editor') {
