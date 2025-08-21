@@ -4,6 +4,7 @@ import { openai } from "../utils/openaiClient";
 import { buildBriefIntel, buildTagMapping } from '../services/brief/extraction';
 import { generateThumbnails } from '../services/brief/assetWorker';
 import type { Tag } from '../services/brief/types';
+import { z } from "zod";
 
 // Extract the utility function from routes
 const sendError = (res: any, statusCode: number, message: string, details?: any) => {
@@ -11,6 +12,125 @@ const sendError = (res: any, statusCode: number, message: string, details?: any)
   if (details) errorResponse.details = details;
   return res.status(statusCode).json(errorResponse);
 };
+
+// === CHATGPT'S ZOD VALIDATION SCHEMA ===
+const Deliverable = z.object({
+  type: z.string(),
+  count: z.number().nullable().default(null),
+  duration_sec: z.number().nullable().default(null),
+  aspect_ratio: z.string().nullable().default(null),
+  notes: z.string().nullable().default(null)
+});
+
+const ExtractionSchema = z.object({
+  project: z.object({
+    title: z.string().nullable(),
+    summary: z.string().nullable(),
+    business_challenge: z.string().nullable(),
+    objectives: z.array(z.string()),
+    kpis: z.array(z.string())
+  }),
+  budget: z.object({
+    currency: z.string().nullable(),
+    min: z.number().nullable(),
+    max: z.number().nullable(),
+    confidence: z.number().min(0).max(1),
+    evidence: z.string().nullable()
+  }),
+  timeline: z.object({
+    start_date: z.string().nullable(),
+    end_date: z.string().nullable(),
+    milestones: z.array(z.object({ name: z.string(), date: z.string().nullable() })),
+    confidence: z.number().min(0).max(1),
+    evidence: z.string().nullable()
+  }),
+  deliverables: z.array(Deliverable),
+  locations: z.array(z.string()),
+  target_audience: z.object({
+    demographics: z.array(z.string()),
+    psychographics: z.array(z.string()),
+    markets: z.array(z.string()),
+    evidence: z.string().nullable()
+  }),
+  creative_direction: z.object({
+    tone: z.array(z.string()),
+    style_refs: z.array(z.string()),
+    notes: z.string().nullable()
+  }),
+  tags: z.object({
+    raw: z.array(z.string()),
+    canonical: z.array(z.string())
+  }),
+  meta: z.object({
+    source_type: z.enum(["email","pdf","doc"]).nullable(),
+    extraction_version: z.string(),
+    no_data_flags: z.object({
+      budget: z.boolean(),
+      timeline: z.boolean(),
+      deliverables: z.boolean(),
+      audience: z.boolean(),
+      objectives: z.boolean()
+    })
+  })
+});
+
+// === SAFE PARSING FUNCTION ===
+function safeParseExtraction(jsonString: string) {
+  try {
+    console.log("🔍 RAW AI RESPONSE:", {
+      length: jsonString.length,
+      first200: jsonString.substring(0, 200),
+      last200: jsonString.substring(Math.max(0, jsonString.length - 200))
+    });
+    
+    const data = JSON.parse(jsonString);
+    const parsed = ExtractionSchema.safeParse(data);
+    if (!parsed.success) {
+      console.error("❌ ZOD VALIDATION FAILED:", parsed.error.flatten());
+      return { ok: false, error: parsed.error.flatten() };
+    }
+    console.log("✅ ZOD VALIDATION PASSED");
+    return { ok: true, data: parsed.data };
+  } catch (e) {
+    console.error("❌ JSON PARSING FAILED:", String(e));
+    return { ok: false, error: String(e) };
+  }
+}
+
+// === TEXT PRE-PROCESSING FUNCTIONS ===
+function normalizeTextForExtraction(text: string): { normalized: string, hints: string[] } {
+  const hints: string[] = [];
+  let normalized = text;
+  
+  // Collapse multiple spaces, standardize bullets
+  normalized = normalized.replace(/\s+/g, ' ').replace(/[•*]/g, '-');
+  
+  // Extract budget hints using regex
+  const budgetMatches = normalized.match(/\b(\$?\d+(\.\d+)?\s?(k|m|mm)|\$\d{2,3}(,\d{3})*)\b/gi);
+  if (budgetMatches) {
+    hints.push(`Budget hints detected: ${budgetMatches.join(', ')}`);
+  }
+  
+  // Extract timeline hints
+  const timelineMatches = normalized.match(/\b(20\d{2}-\d{2}-\d{2}|Q[1-4]\s+20\d{2}|[A-Za-z]{3,9}\s+\d{1,2},?\s+20\d{2})\b/gi);
+  if (timelineMatches) {
+    hints.push(`Timeline hints detected: ${timelineMatches.join(', ')}`);
+  }
+  
+  // Extract deliverable hints
+  const deliverableMatches = normalized.match(/\b(:\d{2}|\d{1,2}x|\d+\s?(videos?|stills?|cuts?|reels?|stories?))\b/gi);
+  if (deliverableMatches) {
+    hints.push(`Deliverable hints detected: ${deliverableMatches.join(', ')}`);
+  }
+  
+  // Normalize money formats
+  normalized = normalized.replace(/(\$|USD|US\$|USD\$)/g, 'USD');
+  normalized = normalized.replace(/(\d+)k\b/gi, (match, num) => `${parseInt(num) * 1000}`);
+  normalized = normalized.replace(/(\d+)m\b/gi, (match, num) => `${parseInt(num) * 1000000}`);
+  normalized = normalized.replace(/(\d+)mm\b/gi, (match, num) => `${parseInt(num) * 1000000}`);
+  
+  return { normalized, hints };
+}
 
 // Extract generateBenchmarkData function from routes
 async function generateBenchmarkData(extractedData: any) {
@@ -313,108 +433,107 @@ Provide confidence scores based on the limited text available from a presentatio
     const OpenAI = (await import('openai')).default;
     const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
-    // Enhanced system prompt with improved structure and step-by-step reasoning
-    const systemPrompt = `You are an expert AI assistant that extracts structured data from creative briefs—regardless of format or completeness. Use careful reasoning ("think step by step") and provide confidence signals for each field. If uncertain, signal it and return null.
+    // === CHATGPT'S STRICTER SYSTEM PROMPT ===
+    const systemPrompt = `You are an information extractor for Distinkt brief intake. 
+TASK: Read the provided brief text and return ONLY a single JSON object that conforms EXACTLY to the schema below. 
+- Do not add fields. Do not omit required keys. Use null for unknown scalars, [] for unknown arrays.
+- If a field is not explicitly present, set it null/[] and set the matching no_data_flags.* to true.
+- Extract short evidence quotes (1–20 words) that justify each non-null section (budget, timeline, audience). 
+- Do NOT infer or hallucinate numbers, dates, or counts.
 
-### Task:
-Extract the following fields and output valid JSON matching this schema (only these keys in this order). Follow the example exactly.
+OUTPUT RULES
+- Return strict JSON, no prose. 
+- Numbers must be numbers. Dates must be ISO 8601 (YYYY-MM-DD) when explicit; otherwise null.
+- Budget: parse ranges from text ("$250k–$400k", "under 50k"). Normalize currency (USD/EUR/GBP) if stated; else leave USD if ambiguous.
+- Timeline: prefer explicit dates; if only months/quarters are given, leave dates null and include those words in evidence.
+- Deliverables: normalize types (video, still, cutdown, story, reel), count if stated, parse durations (e.g., ":30" → 30).
+- Tags: return both raw extracted tags and canonical tags (you will map obvious synonyms to canonical sets like {automotive, beauty, cpg, fintech, tech, fashion, sports, travel, food_bev, gaming, health, luxury, entertainment} and {ugc, docu, cinematic, product, lifestyle, comedy, tutorial, live_action, mixed_media, animation}).
 
-Schema:
+SCHEMA (copy exactly):
 {
-  "documentMode": "text-heavy" | "image-heavy" | "mixed",
-  "fields": {
-    "title": { "value": string|null, "confidence": "high"|"medium"|"low", "confidenceScore": number },
-    "description": { "value": string|null, "confidence": "high"|"medium"|"low", "confidenceScore": number },
-    "briefSummary": { "value": string|null, "confidence": "high"|"medium"|"low", "confidenceScore": number },
-    "background": { "value": string|null, "confidence": "high"|"medium"|"low", "confidenceScore": number },
-    "businessChallenge": { "value": string|null, "confidence": "high"|"medium"|"low", "confidenceScore": number },
-    "campaignObjectives": { "value": string[]|null, "confidence": "high"|"medium"|"low", "confidenceScore": number },
-    "deliverables": { "value": string[]|null, "confidence": "high"|"medium"|"low", "confidenceScore": number },
-    "budget": { "value": { "min": number|null, "max": number|null }|null, "confidence": "high"|"medium"|"low", "confidenceScore": number },
-    "timeline": { "value": object|null, "confidence": "high"|"medium"|"low", "confidenceScore": number },
-    "location": { "value": string|null, "confidence": "high"|"medium"|"low", "confidenceScore": number },
-    "targetAudience": { "value": string|null, "confidence": "high"|"medium"|"low", "confidenceScore": number },
-    "projectType": { "value": string|null, "confidence": "high"|"medium"|"low", "confidenceScore": number },
-    "keyInsights": { "value": string|null, "confidence": "high"|"medium"|"low", "confidenceScore": number },
-    "creativeDirection": { "value": string|null, "confidence": "high"|"medium"|"low", "confidenceScore": number },
-    "campaignProposition": { "value": string|null, "confidence": "high"|"medium"|"low", "confidenceScore": number },
-    "toneAndManner": { "value": string|null, "confidence": "high"|"medium"|"low", "confidenceScore": number },
-    "notes": { "value": string|null, "confidence": "high"|"medium"|"low", "confidenceScore": number }
+  "project": {
+    "title": "",
+    "summary": "",
+    "business_challenge": "",
+    "objectives": ["..."],
+    "kpis": ["..."]
   },
-  "metadata": {
-    "extractionQuality": number,            // 0–100
-    "ambiguities": string[],
-    "suggestions": string[],
-    "missingFields": string[]
+  "budget": {
+    "currency": "USD",
+    "min": null,
+    "max": null,
+    "confidence": 0.0,
+    "evidence": "..."
+  },
+  "timeline": {
+    "start_date": null,
+    "end_date": null,
+    "milestones": [{"name": "", "date": null}],
+    "confidence": 0.0,
+    "evidence": "..."
+  },
+  "deliverables": [
+    {"type": "video", "count": 0, "duration_sec": null, "aspect_ratio": null, "notes": ""}
+  ],
+  "locations": ["..."],
+  "target_audience": {
+    "demographics": ["..."],
+    "psychographics": ["..."],
+    "markets": ["..."],
+    "evidence": "..."
+  },
+  "creative_direction": {
+    "tone": ["..."],
+    "style_refs": ["..."],
+    "notes": "..."
+  },
+  "tags": {
+    "raw": ["..."],
+    "canonical": ["..."]
+  },
+  "meta": {
+    "source_type": "email|pdf|doc",
+    "extraction_version": "2025-08-21",
+    "no_data_flags": {
+      "budget": false,
+      "timeline": false,
+      "deliverables": false,
+      "audience": false,
+      "objectives": false
+    }
   }
 }
 
-### Process:
-1. Think step by step about each field.
-2. If info is clear, fill with value + "high" confidence (~0.9–1.0).
-3. If inferred but plausible, "medium" (~0.6–0.8).
-4. If missing or unclear, set value to null and confidence "low" (~0.0–0.4); list it in metadata.missingFields.
-5. After populating, compute extractionQuality (0–100) based on completeness.
-6. List any ambiguities or suggestions.
+Return only JSON.`;
 
-### Field Definitions:
-- title: Project title or campaign name
-- description: Short description of what this project is
-- briefSummary: Polished 2–3 sentence summary of the creative idea, tone, and key product/brand insight
-- background: Any context, history, or client information
-- businessChallenge: The commercial problem this work is trying to solve
-- campaignObjectives: Array of 1–3 objectives
-- deliverables: Array of content outputs (e.g., ["2 x :15s TVCs"])
-- budget: Object with min/max numbers
-- timeline: Shoot date(s), bid due date, award date, etc.
-- location: Where the shoot is expected or ideal to happen
-- targetAudience: Who the campaign is meant to reach
-- projectType: Type of work (e.g., "TV commercial", "digital campaign")
-- keyInsights: Cultural/market truths that justify the creative
-- creativeDirection: Visual style, comedic or emotional tone, camera notes
-- campaignProposition: 1–2 sentence summary of the campaign's core brand message
-- toneAndManner: Specific tone and emotional personality the work should express
-- notes: Catch-all for any additional creative content that doesn't fit other fields, including script examples, spot concepts, creative executions, or unique creative elements
-
-Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cinematic techniques (e.g., slow-motion, practical effects, VFX), unique hooks, script examples, and spot concepts. Extract any script examples or creative executions into the notes field.`;
-
-    // Create comprehensive user prompt that explains the content sources
-    let userPrompt = `TASK: Thoroughly analyze ALL the provided content below to extract complete project information. Read through EVERYTHING carefully before extracting data.\n\n`;
-    
-    // Add context about what content we're analyzing
+    // === PRE-PROCESS ALL CONTENT ===
+    let allContent = '';
     if (emailContext && emailContext !== contentToProcess) {
-      userPrompt += `=== EMAIL/TEXT INPUT ===\n${emailContext}\n\n`;
+      allContent += `=== EMAIL/TEXT INPUT ===\n${emailContext}\n\n`;
     }
-    
     if (contentToProcess && contentToProcess !== emailContext) {
-      userPrompt += `=== DOCUMENT CONTENT ===\n${contentToProcess}\n\n`;
+      allContent += `=== DOCUMENT CONTENT ===\n${contentToProcess}\n\n`;
     } else if (!emailContext) {
-      userPrompt += `=== CONTENT ===\n${contentToProcess}\n\n`;
+      allContent += `=== CONTENT ===\n${contentToProcess}\n\n`;
     }
     
-    userPrompt += `\n=== CRITICAL INSTRUCTIONS ===
-STEP 1: Read through ALL content above completely before starting extraction
-STEP 2: Look for information in BOTH sections (email/text AND document content) 
-STEP 3: Extract ALL available details - do not skip partial or implicit information
-STEP 4: For each field, search the entire content thoroughly
-STEP 5: Combine and validate details from all sources
-STEP 6: Be comprehensive - extract everything available on first pass
-
-EXTRACTION FOCUS:
-- Project titles, names, or campaign names anywhere in the content
-- Budget ranges, costs, or financial information (even if mentioned casually)
-- Dates, timelines, deadlines, award dates, shoot dates
-- Deliverables like "2x :15s", "TV commercial", "digital assets"
-- Target audiences, demographics, or customer descriptions  
-- Creative directions, styles, tones (comedic, dramatic, natural, etc.)
-- Locations, shooting locations, or geographic preferences
-- Business challenges, objectives, or campaign goals
-- Brand propositions, key messages, or insights
-- Technical requirements, specifications, or creative notes
-
-Do not leave fields null if ANY relevant information exists in the content. Extract even partial or inferred information with appropriate confidence levels.`;
-
-    console.log("🎯 COMPREHENSIVE USER PROMPT LENGTH:", userPrompt.length);
+    // Apply ChatGPT's pre-processing
+    const { normalized, hints } = normalizeTextForExtraction(allContent);
+    
+    console.log("🔧 PRE-PROCESSING RESULTS:", {
+      originalLength: allContent.length,
+      normalizedLength: normalized.length,
+      hintsDetected: hints.length,
+      hints: hints
+    });
+    
+    // Create user prompt with hints
+    let userPrompt = normalized;
+    if (hints.length > 0) {
+      userPrompt = `DETECTED HINTS:\n${hints.join('\n')}\n\n===CONTENT===\n${normalized}`;
+    }
+    
+    console.log("🎯 USER PROMPT LENGTH:", userPrompt.length);
 
     const response = await openai.chat.completions.create({
       model: "gpt-5",
@@ -433,64 +552,142 @@ Do not leave fields null if ANY relevant information exists in the content. Extr
       max_completion_tokens: 8000 // Increased from 5000 for more comprehensive extraction
     });
 
-    const extractedData = JSON.parse(response.choices[0].message.content || '{}');
-
-    // Log what the AI returns for document mode debugging
-    console.log("📄 AI RAW RESPONSE documentMode:", extractedData.documentMode);
-
-    // Transform budget to enhanced PRD v2.3 format if needed
-    if (extractedData.fields?.budget?.value) {
-      console.log("🔄 TRANSFORMING BUDGET TO ENHANCED PRD v2.3 FORMAT");
-      const oldBudget = extractedData.fields.budget;
-      const min = oldBudget.value.min || 0;
-      const max = oldBudget.value.max || min;
-      
-      // Determine confirmation status from content
-      const confirmationKeywords = ['confirmed', 'approved', 'finalized', 'locked', 'secured'];
-      const confirmed = confirmationKeywords.some(keyword => 
-        contentToProcess.toLowerCase().includes(keyword)
-      );
-      
-      // Generate contextual notes
-      let notes = '';
-      if (contentToProcess.toLowerCase().includes('pushing for') || contentToProcess.toLowerCase().includes('additional')) {
-        notes = `Base budget confirmed at $${min.toLocaleString()}. Team exploring additional funding up to $${max.toLocaleString()} for enhanced production scope.`;
-      } else if (contentToProcess.toLowerCase().includes('pending') || contentToProcess.toLowerCase().includes('not finalized')) {
-        notes = `Budget range $${min.toLocaleString()} - $${max.toLocaleString()} under review. Final approval pending.`;
-      } else {
-        notes = `Project budget range: $${min.toLocaleString()} - $${max.toLocaleString()}.`;
-      }
-      
-      extractedData.fields.budget = {
-        min: min,
-        max: max,
-        confirmed: confirmed,
-        confidence: oldBudget.confidence || "medium",
-        confidenceScore: oldBudget.confidenceScore || 0.5,
-        notes: notes
-      };
-      console.log("✅ BUDGET TRANSFORMED TO ENHANCED FORMAT:", extractedData.fields.budget);
+    // === USE CHATGPT'S SAFE PARSING ===
+    const rawResponse = response.choices[0].message.content || '{}';
+    const parseResult = safeParseExtraction(rawResponse);
+    
+    if (!parseResult.ok) {
+      console.error("🚨 EXTRACTION PARSING FAILED:", parseResult.error);
+      return sendError(res, 500, "AI extraction failed validation", parseResult.error);
     }
+    
+    const extractedData = parseResult.data;
+    console.log("✅ EXTRACTION SUCCESSFUL - No data flags:", extractedData.meta.no_data_flags);
+
+    // === TRANSFORM CHATGPT SCHEMA TO LEGACY FORMAT ===
+    // The existing codebase expects the old schema structure, so we need to transform
+    // ChatGPT's new schema to be compatible with the existing logic
+    
+    console.log("🔄 TRANSFORMING CHATGPT SCHEMA TO LEGACY FORMAT");
+    
+    // Create the legacy extractedData structure
+    const legacyExtractedData: any = {
+      documentMode: "text-heavy", // Default since ChatGPT schema doesn't have this
+      fields: {},
+      metadata: {
+        extractionQuality: 80, // Default value
+        ambiguities: [],
+        suggestions: [],
+        missingFields: []
+      },
+      mapped_tags: extractedData.tags?.canonical || [],
+      canonicalTags: extractedData.tags?.canonical || [],
+      rawTagInsights: extractedData.tags?.raw || [],
+      raw_tag_insights: extractedData.tags?.raw || []
+    };
+    
+    // Transform ChatGPT fields to legacy format
+    if (extractedData.project?.title) {
+      legacyExtractedData.fields.title = { value: extractedData.project.title, confidence: "high", confidenceScore: 0.9 };
+    }
+    
+    if (extractedData.project?.summary) {
+      legacyExtractedData.fields.briefSummary = { value: extractedData.project.summary, confidence: "high", confidenceScore: 0.9 };
+    }
+    
+    if (extractedData.project?.business_challenge) {
+      legacyExtractedData.fields.businessChallenge = { value: extractedData.project.business_challenge, confidence: "high", confidenceScore: 0.9 };
+    }
+    
+    if (extractedData.project?.objectives?.length) {
+      legacyExtractedData.fields.campaignObjectives = { value: extractedData.project.objectives, confidence: "high", confidenceScore: 0.9 };
+    }
+    
+    if (extractedData.deliverables?.length) {
+      const deliverableStrings = extractedData.deliverables.map(d => 
+        `${d.count || 1} x ${d.type}${d.duration_sec ? ` (${d.duration_sec}s)` : ''}${d.notes ? ` - ${d.notes}` : ''}`
+      );
+      legacyExtractedData.fields.deliverables = { value: deliverableStrings, confidence: "high", confidenceScore: 0.9 };
+    }
+    
+    if (extractedData.budget && (extractedData.budget.min || extractedData.budget.max)) {
+      legacyExtractedData.fields.budget = {
+        value: {
+          min: extractedData.budget.min,
+          max: extractedData.budget.max
+        },
+        confidence: extractedData.budget.confidence > 0.7 ? "high" : extractedData.budget.confidence > 0.4 ? "medium" : "low",
+        confidenceScore: extractedData.budget.confidence
+      };
+    }
+    
+    if (extractedData.timeline && extractedData.timeline.evidence) {
+      legacyExtractedData.fields.timeline = { value: extractedData.timeline, confidence: "medium", confidenceScore: extractedData.timeline.confidence };
+    }
+    
+    if (extractedData.locations?.length) {
+      legacyExtractedData.fields.location = { value: extractedData.locations.join(', '), confidence: "high", confidenceScore: 0.9 };
+    }
+    
+    if (extractedData.target_audience && extractedData.target_audience.evidence) {
+      const audienceDescription = [
+        ...extractedData.target_audience.demographics,
+        ...extractedData.target_audience.psychographics,
+        ...extractedData.target_audience.markets
+      ].join(', ');
+      legacyExtractedData.fields.targetAudience = { value: audienceDescription, confidence: "high", confidenceScore: 0.9 };
+    }
+    
+    if (extractedData.creative_direction) {
+      const creativeDesc = [
+        ...extractedData.creative_direction.tone,
+        ...extractedData.creative_direction.style_refs
+      ].join(', ');
+      if (creativeDesc) {
+        legacyExtractedData.fields.creativeDirection = { value: creativeDesc, confidence: "medium", confidenceScore: 0.7 };
+      }
+    }
+    
+    // Update missing fields based on ChatGPT's no_data_flags
+    if (extractedData.meta?.no_data_flags) {
+      const flags = extractedData.meta.no_data_flags;
+      if (flags.budget) legacyExtractedData.metadata.missingFields.push('budget');
+      if (flags.timeline) legacyExtractedData.metadata.missingFields.push('timeline');
+      if (flags.deliverables) legacyExtractedData.metadata.missingFields.push('deliverables');
+      if (flags.audience) legacyExtractedData.metadata.missingFields.push('targetAudience');
+      if (flags.objectives) legacyExtractedData.metadata.missingFields.push('campaignObjectives');
+    }
+    
+    console.log("✅ LEGACY TRANSFORMATION COMPLETE:", {
+      fieldsCount: Object.keys(legacyExtractedData.fields).length,
+      tagsCount: legacyExtractedData.mapped_tags.length,
+      missingFields: legacyExtractedData.metadata.missingFields
+    });
+    
+    // Use the transformed data for the rest of the function
+    // Replace ChatGPT extractedData with legacy-compatible structure
+    // Note: From this point forward, we use legacyExtractedData which has the expected schema
+    const transformedData = legacyExtractedData;
 
     // Document mode validation and fallback logic
     const validModes = ["text-heavy", "image-heavy", "mixed"];
-    if (!extractedData.documentMode || !validModes.includes(extractedData.documentMode)) {
+    if (!transformedData.documentMode || !validModes.includes(transformedData.documentMode)) {
       const docContent = contentToProcess.toLowerCase();
-      extractedData.documentMode =
+      transformedData.documentMode =
         docContent.includes("deck") || docContent.includes("slide") || docContent.includes("visual") || docContent.includes("presentation")
           ? "image-heavy"
           : docContent.includes("pdf") && docContent.includes("text")
           ? "mixed"
           : "text-heavy";
-      console.log("📄 DOCUMENT MODE VALIDATION/FALLBACK APPLIED:", extractedData.documentMode);
+      console.log("📄 DOCUMENT MODE VALIDATION/FALLBACK APPLIED:", transformedData.documentMode);
     } else {
-      console.log("📄 DOCUMENT MODE FROM AI:", extractedData.documentMode);
+      console.log("📄 DOCUMENT MODE FROM AI:", transformedData.documentMode);
     }
 
     // Generate Brief Summary if missing from AI response
-    if (extractedData.fields && !extractedData.fields.briefSummary) {
+    if (transformedData.fields && !transformedData.fields.briefSummary) {
       try {
-        const { title, background, businessChallenge } = extractedData.fields;
+        const { title, background, businessChallenge } = transformedData.fields;
         let briefSummaryText = '';
         
         if (title?.value && background?.value) {
@@ -507,7 +704,7 @@ Do not leave fields null if ANY relevant information exists in the content. Extr
         }
         
         if (briefSummaryText) {
-          extractedData.fields.briefSummary = {
+          transformedData.fields.briefSummary = {
             value: briefSummaryText,
             confidence: "medium",
             confidenceScore: 0.7
@@ -520,16 +717,16 @@ Do not leave fields null if ANY relevant information exists in the content. Extr
     }
 
     // Generate strategic fields if missing from AI response
-    if (extractedData.fields) {
+    if (transformedData.fields) {
       const content = contentToProcess.toLowerCase();
       
       // Generate keyInsights if missing
-      if (!extractedData.fields.keyInsights) {
+      if (!transformedData.fields.keyInsights) {
         const insightKeywords = ['insight', 'truth', 'behavior', 'cultural', 'audience'];
         for (const keyword of insightKeywords) {
           const match = contentToProcess.match(new RegExp(`${keyword}[^\\n.]*[.\\n]`, 'i'));
           if (match) {
-            extractedData.fields.keyInsights = {
+            transformedData.fields.keyInsights = {
               value: match[0].trim(),
               confidence: "medium",
               confidenceScore: 0.6
@@ -540,12 +737,12 @@ Do not leave fields null if ANY relevant information exists in the content. Extr
       }
 
       // Generate creativeDirection if missing
-      if (!extractedData.fields.creativeDirection) {
+      if (!transformedData.fields.creativeDirection) {
         const directionKeywords = ['creative direction', 'visual', 'cinematic', 'styling', 'production'];
         for (const keyword of directionKeywords) {
           const match = contentToProcess.match(new RegExp(`${keyword}[^\\n.]*[.\\n]`, 'i'));
           if (match) {
-            extractedData.fields.creativeDirection = {
+            transformedData.fields.creativeDirection = {
               value: match[0].trim(),
               confidence: "medium",
               confidenceScore: 0.6
@@ -556,9 +753,9 @@ Do not leave fields null if ANY relevant information exists in the content. Extr
       }
 
       // Generate campaignProposition if missing
-      if (!extractedData.fields.campaignProposition && extractedData.fields.title?.value) {
-        const proposition = `${extractedData.fields.title.value} delivers a compelling message that resonates with the target audience through strategic creative execution.`;
-        extractedData.fields.campaignProposition = {
+      if (!transformedData.fields.campaignProposition && transformedData.fields.title?.value) {
+        const proposition = `${transformedData.fields.title.value} delivers a compelling message that resonates with the target audience through strategic creative execution.`;
+        transformedData.fields.campaignProposition = {
           value: proposition,
           confidence: "medium",
           confidenceScore: 0.6
@@ -566,12 +763,12 @@ Do not leave fields null if ANY relevant information exists in the content. Extr
       }
 
       // Generate toneAndManner if missing
-      if (!extractedData.fields.toneAndManner) {
+      if (!transformedData.fields.toneAndManner) {
         const toneKeywords = ['tone', 'manner', 'voice', 'emotional', 'personality'];
         for (const keyword of toneKeywords) {
           const match = contentToProcess.match(new RegExp(`${keyword}[^\\n.]*[.\\n]`, 'i'));
           if (match) {
-            extractedData.fields.toneAndManner = {
+            transformedData.fields.toneAndManner = {
               value: match[0].trim(),
               confidence: "medium",
               confidenceScore: 0.6
@@ -582,6 +779,9 @@ Do not leave fields null if ANY relevant information exists in the content. Extr
       }
     }
 
+    // === USE TRANSFORMED DATA FOR ALL REMAINING OPERATIONS ===
+    // Note: All extractedData references below should use transformedData
+    
     // Add tag analysis directly here - analyze BOTH email text AND extracted text
     const combinedContentForTags = [emailContext, ...Object.values(documentsByType).flat()].filter(Boolean).join('\n\n');
     console.log("Starting direct tag analysis for content:", combinedContentForTags.substring(0, 200));
@@ -655,8 +855,8 @@ Do not leave fields null if ANY relevant information exists in the content. Extr
     });
     
     // Add tags to extracted data
-    extractedData.mapped_tags = mappedTags;
-    extractedData.raw_tag_insights = rawTagInsights;
+    transformedData.mapped_tags = mappedTags;
+    transformedData.raw_tag_insights = rawTagInsights;
     
     console.log("Direct tag analysis results:", { mappedTags, rawTagInsights });
 
