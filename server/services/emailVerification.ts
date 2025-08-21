@@ -42,10 +42,55 @@ export async function sendEmailVerification(userId: number) {
     // Send simple verification email - point directly to API endpoint
     const verificationUrl = `${process.env.FRONTEND_URL || 'https://distinkt.co'}/api/auth/verify-email?token=${token}`;
     
-    // Send truly simple verification email via OneSignal (not the welcome template)
-    await oneSignalUserManagement.sendSimpleVerificationEmail(user.email, {
-      userName: user.name,
-      verificationUrl: verificationUrl
+    // Send verification email via Gmail service instead of OneSignal for better delivery
+    const { emailService } = await import('./email-services');
+    
+    const verificationEmailHtml = `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+        <div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px; text-align: center;">
+          <h1 style="color: #333; margin-bottom: 20px;">Welcome to Distinkt.co!</h1>
+          <h2 style="color: #666; font-weight: normal;">Please verify your email address</h2>
+        </div>
+        
+        <div style="padding: 30px 20px;">
+          <p style="color: #333; font-size: 16px; line-height: 1.5;">Hi ${user.name},</p>
+          <p style="color: #666; font-size: 16px; line-height: 1.5;">
+            Thank you for joining Distinkt.co! Please verify your email address to complete your registration and access all platform features.
+          </p>
+          
+          <div style="text-align: center; margin: 40px 0;">
+            <a href="${verificationUrl}" 
+               style="background-color: #007bff; color: white; padding: 15px 30px; text-decoration: none; border-radius: 5px; display: inline-block; font-weight: bold; font-size: 16px;">
+              Verify Email Address
+            </a>
+          </div>
+          
+          <p style="color: #666; font-size: 14px; line-height: 1.5;">
+            Or copy and paste this link into your browser:<br>
+            <a href="${verificationUrl}" style="color: #007bff; word-break: break-all;">${verificationUrl}</a>
+          </p>
+          
+          <div style="background-color: #fff3cd; border: 1px solid #ffeaa7; border-radius: 4px; padding: 15px; margin: 20px 0;">
+            <p style="color: #856404; margin: 0; font-size: 14px;">
+              <strong>Important:</strong> This verification link expires in 24 hours for security reasons.
+            </p>
+          </div>
+        </div>
+        
+        <div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px; text-align: center; margin-top: 30px;">
+          <p style="color: #666; margin: 0; font-size: 14px;">
+            Thanks,<br>
+            <strong>The Distinkt Team</strong>
+          </p>
+        </div>
+      </div>
+    `;
+
+    await emailService.sendEmail({
+      to: user.email,
+      subject: "Please verify your email address - Distinkt.co",
+      html: verificationEmailHtml,
+      priority: 'high'
     });
 
     console.log(`✅ Email verification sent to ${user.email}`);
