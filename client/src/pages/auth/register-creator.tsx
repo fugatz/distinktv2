@@ -177,11 +177,12 @@ export default function RegisterCreator() {
           // Add a small delay to ensure session is properly saved
           setTimeout(() => {
             try {
-              navigate("/creator/dashboard");
+              // Force reload the authentication context after successful registration
+              window.location.href = "/creator/dashboard";
             } catch (error) {
               console.error("Navigation error:", error);
               // Fallback to login page if navigation fails
-              navigate("/login?redirect=/creator/dashboard");
+              window.location.href = "/login?redirect=/creator/dashboard";
             }
           }, 100);
         }, 2000);
@@ -216,11 +217,12 @@ export default function RegisterCreator() {
     // Add small delay to ensure session is established
     setTimeout(() => {
       try {
-        navigate("/creator/dashboard");
+        // Force reload the authentication context after successful registration
+        window.location.href = "/creator/dashboard";
       } catch (error) {
         console.error("Navigation error:", error);
         // Fallback to login page if navigation fails
-        navigate("/login?redirect=/creator/dashboard");
+        window.location.href = "/login?redirect=/creator/dashboard";
       }
     }, 100);
   };
