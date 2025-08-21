@@ -37,23 +37,7 @@ router.get('/user/:userId', requireAuth, async (req, res) => {
       return sendError(res, 404, 'Editor profile not found');
     }
 
-    // Transform snake_case fields to camelCase for frontend compatibility
-    const transformedProfile = {
-      ...profile,
-      experienceLevel: profile.experience_level,
-      editingStyle: profile.editing_style,
-      availableForWork: profile.available_for_work,
-      dayRate: profile.day_rate,
-      softwareProficiency: profile.software_proficiency,
-      colorGradingCapable: profile.color_grading_capable,
-      motionGraphicsCapable: profile.motion_graphics_capable,
-      soundDesignCapable: profile.sound_design_capable,
-      remoteCapable: profile.remote_capable,
-      hardwareSetup: profile.hardware_setup,
-      portfolioUrls: profile.portfolio_urls
-    };
-
-    sendSuccess(res, transformedProfile);
+    sendSuccess(res, profile);
   } catch (error) {
     console.error('Error fetching editor profile by user ID:', error);
     sendError(res, 500, 'Failed to fetch editor profile');
