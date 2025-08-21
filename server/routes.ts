@@ -2079,7 +2079,7 @@ export async function registerRoutes(app: Express): Promise<any> {
           // Create new creator profile
           profile = await storage.createCreatorProfile({
             userId,
-            displayName: `${user.firstName || ''} ${user.lastName || ''}`.trim() || 'Creator',
+            displayName: user.name || 'Creator',
             bio: '',
             location: '',
             website: '',
