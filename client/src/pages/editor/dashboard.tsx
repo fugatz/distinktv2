@@ -149,20 +149,20 @@ const EditorDashboard: React.FC = () => {
   const calculateEditorProfileCompletion = (profile: any) => {
     if (!profile) return 0;
     
-    // Core required fields that are displayed in the UI
+    // Core required fields that are displayed in the UI (FIXED: Use snake_case field names)
     const coreFields = [
       'bio',
       'location', 
-      'experienceLevel',
+      'experience_level', // FIXED: was 'experienceLevel' 
       // 'specialties' - REMOVED: No entry field exists for this
-      'editingStyle',
-      'availableForWork' // Boolean, should always be set
+      'editing_style', // FIXED: was 'editingStyle'
+      'available_for_work' // FIXED: was 'availableForWork' - Boolean, should always be set
     ];
     
-    // Optional but important fields shown in UI
+    // Optional but important fields shown in UI (FIXED: Use snake_case field names)
     const optionalFields = [
       'website',
-      'dayRate',
+      'day_rate', // FIXED: was 'dayRate'
       'software_proficiency', // Object/JSON field
       'color_grading_capable', // Boolean
       'motion_graphics_capable', // Boolean  
@@ -180,7 +180,7 @@ const EditorDashboard: React.FC = () => {
       if (field === 'specialties') {
         // Array field - check if it has items
         if (Array.isArray(value) && value.length > 0) completedCount++;
-      } else if (field === 'availableForWork') {
+      } else if (field === 'available_for_work') { // FIXED: snake_case field name
         // Boolean field - should always be set (true or false)
         if (typeof value === 'boolean') completedCount++;
       } else {
@@ -200,7 +200,7 @@ const EditorDashboard: React.FC = () => {
       } else if (['color_grading_capable', 'motion_graphics_capable', 'sound_design_capable', 'remote_capable'].includes(field)) {
         // Boolean fields - always count as complete since they have default values
         if (typeof value === 'boolean') completedCount++;
-      } else if (field === 'dayRate') {
+      } else if (field === 'day_rate') { // FIXED: Only check snake_case
         // Numeric field
         if (value && (typeof value === 'number' || !isNaN(parseInt(value)))) {
           completedCount++;
@@ -242,9 +242,31 @@ const EditorDashboard: React.FC = () => {
   const safeProfile = editorProfile || {};
   const safePortfolio = Array.isArray(portfolioItems) ? portfolioItems : [];
   
+  // Debug portfolio data
+  console.log('🔍 Portfolio Debug:', {
+    portfolioItems,
+    safePortfolio,
+    portfolioLength: safePortfolio.length,
+    portfolioQuery: `/api/editors/${editorProfile?.id}/portfolio`,
+    editorProfileId: editorProfile?.id
+  });
+  
   const profileComplete = safeProfile.bio && safeProfile.location && safeProfile.experience_level && safeProfile.day_rate;
   const portfolioComplete = safePortfolio.length >= 3;
   const agreementComplete = safeProfile.agreementAccepted;
+  
+  // Debug status checks
+  console.log('🔍 Status Check Debug:', {
+    profileComplete,
+    portfolioComplete,
+    agreementComplete,
+    profileData: {
+      bio: !!safeProfile.bio,
+      location: !!safeProfile.location,
+      experience_level: !!safeProfile.experience_level,
+      day_rate: !!safeProfile.day_rate
+    }
+  });
 
   const StatusCheck = ({ label, complete, description, actionHref, actionText }: { 
     label: string; 
