@@ -15,7 +15,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/lib/auth";
 import { ROUTES, EXPERIENCE_LEVELS } from "@/lib/constants";
 import { Link } from "wouter";
-import { ArrowLeft, Edit3, CheckCircle, Circle, ChevronRight, InfoIcon } from "lucide-react";
+import { ArrowLeft, Edit3, CheckCircle, Circle, ChevronRight, InfoIcon, Scissors } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { AuthProviderButtons } from "@/components/auth-provider-buttons";
 import { Separator } from "@/components/ui/separator";
@@ -193,7 +193,7 @@ export default function EditorRegistration() {
           <div className="space-y-6">
             <div className="text-center mb-6">
               <div className="mx-auto w-16 h-16 bg-sage-100 rounded-full flex items-center justify-center mb-4">
-                <Edit3 className="w-8 h-8 text-sage-600" />
+                <Scissors className="w-8 h-8 text-sage-600" />
               </div>
               <h2 className="text-2xl font-bold text-gray-900">Create Your Account</h2>
               <p className="text-gray-600">Set up your editor profile on Distinkt</p>
