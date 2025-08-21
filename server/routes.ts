@@ -1908,6 +1908,49 @@ export async function registerRoutes(app: Express): Promise<any> {
     }
   });
 
+  // Creator Agreement Route - for new creator registration
+  app.post('/api/boldsign/creator-agreement', async (req, res) => {
+    try {
+      console.log('Creating creator agreement via BoldSign...');
+      const { name, email, socialHandles } = req.body;
+
+      if (!name || !email) {
+        return res.status(400).json({ 
+          error: 'Missing required fields', 
+          message: 'Name and email are required' 
+        });
+      }
+
+      console.log(`Creating agreement for: ${name} (${email})`);
+      
+      const { createCreatorAgreementSigningUrl } = await import('./services/boldsign-embedded');
+      const result = await createCreatorAgreementSigningUrl(name, email);
+
+      if (!result.success) {
+        console.error('BoldSign creator agreement failed:', result.error);
+        return res.status(500).json({ 
+          error: 'Agreement creation failed', 
+          message: result.error 
+        });
+      }
+
+      console.log('BoldSign creator agreement created successfully');
+      res.json({
+        success: true,
+        embeddedSigningUrl: result.sendUrl,
+        documentId: result.documentId,
+        message: 'Creator agreement created successfully'
+      });
+
+    } catch (error) {
+      console.error('Creator agreement API error:', error);
+      res.status(500).json({ 
+        error: 'Internal server error', 
+        message: 'Failed to create creator agreement' 
+      });
+    }
+  });
+
   // Creator agreement creation endpoint
   app.post('/api/creators/:id/create-creator-agreement', authController.requireAuth, async (req, res) => {
     try {

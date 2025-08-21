@@ -2,7 +2,9 @@ import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { CheckCircle, ExternalLink, FileText, User } from 'lucide-react';
+import { Checkbox } from '@/components/ui/checkbox';
+import { CheckCircle, ExternalLink, FileText, User, Eye } from 'lucide-react';
+import { Link } from 'wouter';
 
 interface CreatorAgreementFlowProps {
   creatorData: {
@@ -30,6 +32,9 @@ export default function CreatorAgreementFlow({
   const [agreementData, setAgreementData] = useState<AgreementResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [step, setStep] = useState<'review' | 'signing' | 'complete'>('review');
+  const [agreementChecked, setAgreementChecked] = useState(false);
+  const [termsChecked, setTermsChecked] = useState(false);
+  const [privacyChecked, setPrivacyChecked] = useState(false);
 
   const handleCreateAgreement = async () => {
     setIsLoading(true);
@@ -105,12 +110,70 @@ export default function CreatorAgreementFlow({
             </div>
           </div>
 
-          <Alert>
-            <FileText className="h-4 w-4" />
-            <AlertDescription>
-              By proceeding, you'll be asked to sign the Distinkt.co Creator Agreement, which outlines the terms of our partnership and your rights as a creator on our platform.
-            </AlertDescription>
-          </Alert>
+          <div className="space-y-4">
+            <div className="bg-blue-50 p-4 rounded-lg">
+              <h3 className="font-medium mb-3 flex items-center gap-2">
+                <FileText className="w-4 h-4" />
+                Creator Agreement
+              </h3>
+              <p className="text-sm text-gray-700 mb-3">
+                Please review the Creator Agreement which outlines the terms of our partnership and your rights as a creator on our platform.
+              </p>
+              <Button 
+                variant="outline" 
+                size="sm" 
+                onClick={() => window.open('https://api.boldsign.com/v1/document/download?documentId=cdba9b15-5141-4a47-8bbc-cfe7d4fc3c38', '_blank')}
+                className="flex items-center gap-2"
+              >
+                <Eye className="w-4 h-4" />
+                View Full Agreement
+              </Button>
+            </div>
+
+            <div className="space-y-3">
+              <div className="flex items-start space-x-2">
+                <Checkbox 
+                  id="agreement" 
+                  checked={agreementChecked}
+                  onCheckedChange={(checked) => setAgreementChecked(checked === true)}
+                  className="mt-1"
+                />
+                <label htmlFor="agreement" className="text-sm text-gray-700 leading-relaxed cursor-pointer">
+                  I have reviewed and agree to the <strong>Creator Agreement</strong> and understand the terms of partnership with Distinkt.co
+                </label>
+              </div>
+              
+              <div className="flex items-start space-x-2">
+                <Checkbox 
+                  id="terms" 
+                  checked={termsChecked}
+                  onCheckedChange={(checked) => setTermsChecked(checked === true)}
+                  className="mt-1"
+                />
+                <label htmlFor="terms" className="text-sm text-gray-700 leading-relaxed cursor-pointer">
+                  I agree to the{' '}
+                  <Link href="/terms" className="text-blue-600 hover:underline font-medium">
+                    Terms of Service
+                  </Link>
+                </label>
+              </div>
+              
+              <div className="flex items-start space-x-2">
+                <Checkbox 
+                  id="privacy" 
+                  checked={privacyChecked}
+                  onCheckedChange={(checked) => setPrivacyChecked(checked === true)}
+                  className="mt-1"
+                />
+                <label htmlFor="privacy" className="text-sm text-gray-700 leading-relaxed cursor-pointer">
+                  I agree to the{' '}
+                  <Link href="/privacy" className="text-blue-600 hover:underline font-medium">
+                    Privacy Policy
+                  </Link>
+                </label>
+              </div>
+            </div>
+          </div>
 
           {error && (
             <Alert variant="destructive">
@@ -121,7 +184,7 @@ export default function CreatorAgreementFlow({
           <div className="flex gap-3 pt-4">
             <Button 
               onClick={handleCreateAgreement}
-              disabled={isLoading}
+              disabled={isLoading || !agreementChecked || !termsChecked || !privacyChecked}
               className="flex-1"
             >
               {isLoading ? 'Creating Agreement...' : 'Proceed to Agreement'}
@@ -130,6 +193,12 @@ export default function CreatorAgreementFlow({
               Cancel
             </Button>
           </div>
+          
+          {(!agreementChecked || !termsChecked || !privacyChecked) && (
+            <p className="text-xs text-gray-500 text-center">
+              Please review and accept all agreements before proceeding
+            </p>
+          )}
         </CardContent>
       </Card>
     );
