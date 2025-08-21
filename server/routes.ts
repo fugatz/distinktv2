@@ -6164,6 +6164,48 @@ export async function registerRoutes(app: Express): Promise<any> {
   app.post('/api/admin/messages', authController.requireAuth, authController.requireAdmin, messagingController.sendAdminMessage);
   app.put('/api/admin/messages/:messageId/moderate', authController.requireAuth, authController.requireAdmin, messagingController.moderateMessage);
   
+  // Create creator profile endpoint
+  app.post('/api/creators/profile', authController.requireAuth, async (req, res) => {
+    try {
+      if (req.user.role !== 'creator') {
+        return sendError(res, 403, "Creator role required");
+      }
+
+      // Check if creator profile already exists
+      const existingProfile = await storage.getCreatorProfileByUserId(req.user.id);
+      if (existingProfile) {
+        return sendError(res, 409, "Creator profile already exists");
+      }
+
+      // Create new creator profile
+      const profileData = {
+        userId: req.user.id,
+        displayName: req.body.displayName || `${req.user.firstName || ''} ${req.user.lastName || ''}`.trim() || 'Creator',
+        bio: req.body.bio || '',
+        location: req.body.location || '',
+        website: req.body.website || '',
+        primaryPlatform: req.body.primaryPlatform || 'tiktok',
+        experienceLevel: req.body.experienceLevel || 'intermediate',
+        contentNiches: req.body.contentNiches || [],
+        isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
+
+      const newProfile = await storage.createCreatorProfile(profileData);
+      console.log('✅ Creator profile created successfully for user ID:', req.user.id);
+      
+      res.status(201).json({
+        success: true,
+        profile: newProfile,
+        message: "Creator profile created successfully"
+      });
+    } catch (error) {
+      console.error('Error creating creator profile:', error);
+      sendError(res, 500, "Failed to create creator profile");
+    }
+  });
+
   // Creator dashboard endpoint
   app.get('/api/creators/dashboard', authController.requireAuth, async (req, res) => {
     try {
