@@ -157,8 +157,9 @@ export default function EditorRegistration() {
           description: "Please complete your talent agreement on your dashboard.",
         });
       }
-      
-      navigate(ROUTES.EDITOR_DASHBOARD);
+
+      // Force reload the authentication context after successful registration
+      window.location.href = result.redirectTo || ROUTES.EDITOR_DASHBOARD;
     } catch (error: any) {
       toast({
         title: "Registration failed",
