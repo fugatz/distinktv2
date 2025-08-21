@@ -11,7 +11,6 @@ import {
   Plus, 
   Trash2, 
   Edit, 
-  Search, 
   Monitor, 
   Headphones, 
   Palette,
@@ -493,8 +492,6 @@ export default function EditorSkillsPage() {
   const { user } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const [searchTerm, setSearchTerm] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [editingSkill, setEditingSkill] = useState<{ software: string; proficiency: number } | null>(null);
 
@@ -565,24 +562,16 @@ export default function EditorSkillsPage() {
     });
   }, [editorProfile?.softwareProficiency]);
 
-  const filteredSkills = useMemo(() => {
-    return skills.filter(skill => {
-      const matchesSearch = skill.software.toLowerCase().includes(searchTerm.toLowerCase());
-      const matchesCategory = selectedCategory === "All" || skill.category === selectedCategory;
-      return matchesSearch && matchesCategory;
-    });
-  }, [skills, searchTerm, selectedCategory]);
-
   const skillsByCategory = useMemo(() => {
     const grouped: { [key: string]: typeof skills } = {};
-    filteredSkills.forEach(skill => {
+    skills.forEach(skill => {
       if (!grouped[skill.category]) {
         grouped[skill.category] = [];
       }
       grouped[skill.category].push(skill);
     });
     return grouped;
-  }, [filteredSkills]);
+  }, [skills]);
 
   const totalSkills = skills.length;
   const averageProficiency = totalSkills > 0 
@@ -644,34 +633,7 @@ export default function EditorSkillsPage() {
           averageProficiency={averageProficiency}
         />
         
-        <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
-          <div className="flex-1 flex gap-4">
-            <div className="relative flex-1 max-w-sm">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
-              <Input
-                placeholder="Search software..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10"
-              />
-            </div>
-            <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-              <SelectTrigger className="w-48">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="All">All Categories</SelectItem>
-                {CATEGORIES.map((category) => (
-                  <SelectItem key={category.name} value={category.name}>
-                    <div className="flex items-center gap-2">
-                      {category.icon}
-                      {category.name}
-                    </div>
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+        <div className="flex justify-end">
           <Button onClick={() => setShowAddDialog(true)} className="gap-2">
             <Plus className="h-4 w-4" />
             Add Software
