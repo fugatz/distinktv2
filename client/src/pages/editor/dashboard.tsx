@@ -253,8 +253,8 @@ const EditorDashboard: React.FC = () => {
     editorProfileId: editorProfile?.id
   });
   
-  // FIXED: Use camelCase field names like director dashboard
-  const profileComplete = safeProfile.bio && safeProfile.location && safeProfile.experienceLevel && safeProfile.dayRate;
+  // FIXED: Use snake_case field names (actual database structure)
+  const profileComplete = safeProfile.bio && safeProfile.location && safeProfile.experience_level && safeProfile.day_rate;
   const portfolioComplete = safePortfolio.length >= 3;
   const agreementComplete = safeProfile.agreementAccepted;
   
@@ -266,8 +266,8 @@ const EditorDashboard: React.FC = () => {
     profileData: {
       bio: !!safeProfile.bio,
       location: !!safeProfile.location,
-      experienceLevel: !!safeProfile.experienceLevel, // FIXED: camelCase
-      dayRate: !!safeProfile.dayRate // FIXED: camelCase
+      experience_level: !!safeProfile.experience_level, // FIXED: snake_case (database format)
+      day_rate: !!safeProfile.day_rate // FIXED: snake_case (database format)
     }
   });
 
