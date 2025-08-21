@@ -473,8 +473,8 @@ export default function RegisterCreator() {
                         onClick={() => handleNicheToggle(niche)}
                         className={`p-2 text-sm rounded-md border transition-colors ${
                           formData.contentNiches.includes(niche)
-                            ? "bg-sage-600 text-white border-sage-600"
-                            : "bg-white text-gray-700 border-gray-200 hover:border-sage-300"
+                            ? "bg-gray-900 text-white border-gray-900"
+                            : "bg-white text-gray-700 border-gray-200 hover:border-gray-400"
                         }`}
                       >
                         {formData.contentNiches.includes(niche) && (
