@@ -162,12 +162,12 @@ const EditorDashboard: React.FC = () => {
     const optionalFields = [
       'website',
       'dayRate',
-      'softwareProficiency', // Object/JSON field
-      'colorGradingCapable', // Boolean
-      'motionGraphicsCapable', // Boolean  
-      'soundDesignCapable', // Boolean
-      'hardwareSetup',
-      'remoteCapable' // Boolean
+      'software_proficiency', // Object/JSON field
+      'color_grading_capable', // Boolean
+      'motion_graphics_capable', // Boolean  
+      'sound_design_capable', // Boolean
+      'hardware_setup',
+      'remote_capable' // Boolean
     ];
     
     let completedCount = 0;
@@ -191,12 +191,12 @@ const EditorDashboard: React.FC = () => {
     // Check optional fields  
     optionalFields.forEach(field => {
       const value = profile[field];
-      if (field === 'softwareProficiency') {
+      if (field === 'software_proficiency') {
         // Object field - check if it has any keys
         if (value && typeof value === 'object' && Object.keys(value).length > 0) {
           completedCount++;
         }
-      } else if (['colorGradingCapable', 'motionGraphicsCapable', 'soundDesignCapable', 'remoteCapable'].includes(field)) {
+      } else if (['color_grading_capable', 'motion_graphics_capable', 'sound_design_capable', 'remote_capable'].includes(field)) {
         // Boolean fields - always count as complete since they have default values
         if (typeof value === 'boolean') completedCount++;
       } else if (field === 'dayRate') {
@@ -228,12 +228,12 @@ const EditorDashboard: React.FC = () => {
       availableForWork: typeof editorProfile.available_for_work,
       website: !!editorProfile.website,
       dayRate: !!editorProfile.day_rate,
-      softwareProficiency: editorProfile.softwareProficiency ? Object.keys(editorProfile.softwareProficiency).length : 'null',
-      colorGradingCapable: typeof editorProfile.colorGradingCapable,
-      motionGraphicsCapable: typeof editorProfile.motionGraphicsCapable,
-      soundDesignCapable: typeof editorProfile.soundDesignCapable,
-      hardwareSetup: !!editorProfile.hardwareSetup,
-      remoteCapable: typeof editorProfile.remoteCapable,
+      softwareProficiency: editorProfile.software_proficiency ? Object.keys(editorProfile.software_proficiency).length : 'null',
+      colorGradingCapable: typeof editorProfile.color_grading_capable,
+      motionGraphicsCapable: typeof editorProfile.motion_graphics_capable,
+      soundDesignCapable: typeof editorProfile.sound_design_capable,
+      hardwareSetup: !!editorProfile.hardware_setup,
+      remoteCapable: typeof editorProfile.remote_capable,
     } : null
   });
 
