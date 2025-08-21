@@ -1,0 +1,308 @@
+Awesome — here’s a compact, copy‑pasteable test pack you can drop into your repo so Replit can verify the update quickly. It assumes Jest + TypeScript. If you’re on pure JS, the files still read fine with minor tweaks.
+
+⸻
+
+0) One tiny hook to enable mocking (once)
+
+Edit server/services/documentProcessor.ts so we can stub the model in tests:
+
+// ADD NEAR TOP (after imports)
+export type JSONCompleter = (args: { prompt: string }) => Promise<string>;
+export let __completeJSON__: JSONCompleter | null = null; // test hook
+
+// REPLACE your model call line with:
+const raw = __completeJSON__
+  ? await __completeJSON__({ prompt })
+  : await aiClient.completeJSON({ prompt }); // your existing path
+
+That’s the only prod file change needed for tests.
+
+⸻
+
+1) Test: Preparser (normalizes messy emails & detects hints)
+
+Create tests/preparser.spec.ts
+
+import { normalizeBriefText, detectHints } from "../server/services/brief/preparser";
+
+describe("preparser", () => {
+  it("normalizes bullets, whitespace, and currency shorthand", () => {
+    const raw = "• 1  x  :15  OLV  \n\n  $25k  budget";
+    const norm = normalizeBriefText(raw);
+    expect(norm).toContain("- 1 x :15 OLV");
+    expect(norm).not.toMatch(/\s{2,}/);
+    expect(norm).toContain("USD 25000");
+  });
+
+  it("detects money, ranges, dates, and deliverable shorthands", () => {
+    const raw = `
+      Budget: USD 125,000 - 200,000
+      Dates: Oct 28, 2025 | Award 2025-10-03 | Q4 2025
+      Deliverables: 2x :15, 1 x :60
+    `;
+    const hints = detectHints(normalizeBriefText(raw));
+    expect(hints.money.join(" ")).toMatch(/USD 125,000/);
+    expect(hints.dates.join(" ")).toMatch(/2025-10-03|Oct 28/);
+    expect(hints.deliverables.join(" ")).toMatch(/:15|:60/);
+  });
+});
+
+
+⸻
+
+2) Test: Post‑processing helpers (durations + tag canonicalization)
+
+Create tests/postprocess.spec.ts
+
+import { normalizeExtraction } from "../server/services/brief/postprocess";
+
+describe("postprocess", () => {
+  it("fills deliverable duration_sec from notes when missing", () => {
+    const x: any = {
+      deliverables: [{ type: "video", count: 1, duration_sec: null, notes: "Anthem :60 OLV" }],
+      tags: { raw: ["TV", "OLV", "gritty", "Kingsford", "food"], canonical: [] }
+    };
+    const out = normalizeExtraction(x);
+    expect(out.deliverables[0].duration_sec).toBe(60);
+  });
+
+  it("canonicalizes tags from raw", () => {
+    const x: any = {
+      deliverables: [],
+      tags: { raw: ["TV", "OLV", "gritty", "docu", "Kingsford"], canonical: [] }
+    };
+    const out = normalizeExtraction(x);
+    // Should include live_action and cinematic (from gritty/docu), and food_bev (Kingsford)
+    const c = out.tags.canonical;
+    expect(c).toEqual(expect.arrayContaining(["live_action", "cinematic", "food_bev"]));
+  });
+});
+
+
+⸻
+
+3) Test: Compatibility mapper (structured → legacy fields)
+
+Create tests/compatMapper.spec.ts
+
+import { foldStructuredIntoLegacy } from "../server/services/brief/compatMapper";
+
+const EF = (value: any, confidence = "high", confidenceScore = 0.9) => ({ value, confidence, confidenceScore });
+
+describe("compatMapper", () => {
+  it("seeds legacy timeline from milestones when missing", () => {
+    const fields: any = {
+      timelineMilestones: EF([{ name: "Award", date: "2025-10-03" }, { name: "Pre-Bid", date: "2025-09-03" }])
+    };
+    const out = foldStructuredIntoLegacy(fields);
+    expect(out.timeline.value).toMatch(/Award – 2025-10-03/);
+    expect(out.timeline.value).toMatch(/Pre-Bid – 2025-09-03/);
+  });
+
+  it("builds legacy deliverables strings from structured", () => {
+    const fields: any = {
+      deliverablesStructured: EF([
+        { type: "video", count: 1, duration: ":60", channel: "OLV", notes: "Anthem" },
+        { type: "video", count: 2, duration: ":15", channel: "TV/OLV" }
+      ])
+    };
+    const out = foldStructuredIntoLegacy(fields);
+    expect(out.deliverables.value.length).toBe(2);
+    expect(out.deliverables.value[0]).toMatch(/1 x :60 Anthem OLV/);
+    expect(out.deliverables.value[1]).toMatch(/2 x :15 .*TV\/OLV/);
+  });
+
+  it("mirrors locations array into single legacy location text", () => {
+    const fields: any = { locations: EF(["Likely offshore", "Los Angeles"]) };
+    const out = foldStructuredIntoLegacy(fields);
+    expect(out.location.value).toBe("Likely offshore, Los Angeles");
+  });
+
+  it("mirrors creativeTone into legacy creativeDirection sentence", () => {
+    const fields: any = { creativeTone: EF(["cinematic", "gritty", "docu", "playful"]) };
+    const out = foldStructuredIntoLegacy(fields);
+    expect(out.creativeDirection.value).toMatch(/cinematic, gritty, docu, playful/);
+  });
+
+  it("ensures budget min/max null when omitted", () => {
+    const fields: any = { budget: { confidence: "low", confidenceScore: 0.2, evidence: "TBD budget" } };
+    const out = foldStructuredIntoLegacy(fields);
+    expect(out.budget.min).toBeNull();
+    expect(out.budget.max).toBeNull();
+  });
+});
+
+
+⸻
+
+4) Test: End‑to‑end extraction with a mocked model (your Kingsford email)
+
+Create tests/extractor.integration.spec.ts
+
+import { extractStructuredDataFromText, __completeJSON__ } from "../server/services/documentProcessor";
+import { foldStructuredIntoLegacy } from "../server/services/brief/compatMapper";
+
+const KINGSFORD_EMAIL = `
+Date: Aug 21.
+Client: Kingsford "Savor It" Equity shoot.
+Producer: Camila Hummell Major
+Agency: FCB Chicago
+Shoot Dates: Shoot 2-3 days Oct 28 - Oct 29 (clients need to be back home on 10/30)
+Pre-Bid – 9/03
+Director Calls – 9/08 - 0/09
+Treatments & Bids Due –9/16 (by EOD)
+Award –10/03
+
+Budget:
+TBD (it's on the tighter side, like all Clorox brand budgets are)
+
+Type/Tone:
+- Anthem is cinematic & intimate/authentic & gritty visual storytelling vignettes with transitions. (Docu style touch.)
+- The :15s are more playful
+
+Deliverables:
+1 x :60 Anthem OLV.
+2 x :15s TV/OLV
+
+Location: Likely offshore
+`;
+
+// Minimal valid JSON the model *should* return (conforms to your new schema)
+function kingsfordModelJSON(): string {
+  return JSON.stringify({
+    project: {
+      title: 'Kingsford "Savor It" Equity shoot',
+      summary: null,
+      business_challenge: null,
+      objectives: [],
+      kpis: []
+    },
+    budget: {
+      currency: "USD",
+      min: null,
+      max: null,
+      confidence: 0.3,
+      evidence: "TBD (it's on the tighter side...)"
+    },
+    timeline: {
+      start_date: "2025-10-28",
+      end_date: "2025-10-29",
+      milestones: [
+        { name: "Pre-Bid", date: "2025-09-03" },
+        { name: "Director Calls", date: null }, // spans 9/08-9/09; leave null
+        { name: "Treatments & Bids Due", date: "2025-09-16" },
+        { name: "Award", date: "2025-10-03" }
+      ],
+      confidence: 0.9,
+      evidence: "Oct 28 - Oct 29; Pre-Bid – 9/03; Award –10/03"
+    },
+    deliverables: [
+      { type: "video", count: 1, duration_sec: 60, aspect_ratio: null, notes: "Anthem OLV" },
+      { type: "video", count: 2, duration_sec: 15, aspect_ratio: null, notes: "TV/OLV" }
+    ],
+    locations: ["Likely offshore"],
+    target_audience: { demographics: [], psychographics: [], markets: [], evidence: null },
+    creative_direction: { tone: ["cinematic","intimate","authentic","gritty","docu","playful"], style_refs: [], notes: null },
+    tags: { raw: ["anthem","cinematic","docu","gritty","playful","TV","OLV","Kingsford"], canonical: [] },
+    meta: {
+      source_type: "email",
+      extraction_version: "2025-08-21",
+      no_data_flags: { budget: false, timeline: false, deliverables: false, audience: true, objectives: true }
+    }
+  });
+}
+
+describe("extractor (mocked model)", () => {
+  beforeAll(() => {
+    // Inject mock completer that ignores prompt and returns deterministic JSON
+    // @ts-ignore
+    globalThis.originalCompleter = __completeJSON__;
+    // @ts-ignore
+    require("../server/services/documentProcessor").__completeJSON__ = async () => kingsfordModelJSON();
+  });
+
+  afterAll(() => {
+    // @ts-ignore
+    require("../server/services/documentProcessor").__completeJSON__ = globalThis.originalCompleter || null;
+  });
+
+  it("produces structured data and legacy-compatible fields", async () => {
+    let out: any = await extractStructuredDataFromText(KINGSFORD_EMAIL, "email");
+    // Run compatibility fold so legacy UI keeps working
+    out.fields = foldStructuredIntoLegacy(out.fields);
+
+    // Budget TBD handled
+    expect(out.fields.budget.min).toBeNull();
+    expect(out.fields.budget.max).toBeNull();
+    expect(String(out.fields.budget.evidence || "").toLowerCase()).toContain("tbd");
+
+    // Milestones & legacy timeline text
+    expect(out.timeline.milestones.length).toBeGreaterThanOrEqual(3);
+    expect(out.fields.timeline.value).toMatch(/Award|Pre-Bid|Treatments/);
+
+    // Deliverables both structured and legacy string
+    expect(out.deliverables.length).toBe(2);
+    expect(out.fields.deliverables.value[0]).toMatch(/1 x :?60/i);
+    expect(out.fields.deliverables.value[1]).toMatch(/2 x :?15/i);
+
+    // Creative tones mirrored into legacy text
+    expect(out.fields.creativeDirection.value).toMatch(/cinematic/);
+
+    // Tags canonicalization happens in postprocess
+    expect(out.tags.canonical.length).toBeGreaterThan(0);
+  });
+});
+
+
+⸻
+
+5) Optional: Budget parsing edge cases
+
+Create tests/budget.edge.spec.ts
+
+import { normalizeBriefText } from "../server/services/brief/preparser";
+
+describe("budget edge cases (preparser only)", () => {
+  it("converts $300k+ to numeric hint", () => {
+    const t = normalizeBriefText("budget about $300k+ all in");
+    expect(t).toContain("USD 300000");
+  });
+  it("converts 'under $50k' to numeric hint", () => {
+    const t = normalizeBriefText("under $50k preferred");
+    expect(t).toContain("USD 50000");
+  });
+});
+
+
+⸻
+
+6) Add a quick npm script (if needed)
+
+package.json
+
+{
+  "scripts": {
+    "test": "jest --runInBand"
+  }
+}
+
+If you’re using ts-jest, ensure your jest.config.ts (or jest.config.cjs) includes:
+
+export default {
+  preset: "ts-jest",
+  testEnvironment: "node",
+  testMatch: ["**/tests/**/*.spec.ts"]
+};
+
+
+⸻
+
+7) What these tests prove
+	•	Preparser: Does normalization; surfaces hints for the prompt.
+	•	Postprocess: Backfills durations; canonicalizes tags.
+	•	CompatMapper: Guarantees your legacy fields stay filled even if only structured fields are returned.
+	•	Integration (mocked): Your full extraction pipeline accepts a valid JSON, logs, validates, post-processes, and returns data that your existing UI can render (budget, timeline text, deliverables text, creative direction text) — without requiring the real model in CI.
+
+⸻
+
+If Replit AI hits any import path issues (common), tell it to adjust the relative ../server/... paths to match your repo layout.

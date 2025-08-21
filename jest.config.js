@@ -3,7 +3,7 @@ export default {
   preset: 'ts-jest',
   testEnvironment: 'node',
   roots: ['<rootDir>/tests'],
-  testMatch: ['**/*.test.ts'],
+  testMatch: ['**/tests/**/*.spec.ts'],
   transform: {
     '^.+\\.ts$': ['ts-jest', {
       tsconfig: {
