@@ -1,0 +1,192 @@
+Got it—thanks for the context. While you paste the original email and the current prompt, here’s a drop‑in fix pack so we can unstick structured fields right away.
+
+1) Harden the “extraction contract”
+
+Use a strict JSON schema and require evidence spans so we can tell when the model is guessing.
+
+{
+  "project": {
+    "title": "",
+    "summary": "",
+    "business_challenge": "",
+    "objectives": ["..."],
+    "kpis": ["..."]
+  },
+  "budget": {
+    "currency": "USD",
+    "min": null,
+    "max": null,
+    "confidence": 0.0,
+    "evidence": "..."
+  },
+  "timeline": {
+    "start_date": null,
+    "end_date": null,
+    "milestones": [{"name": "", "date": null}],
+    "confidence": 0.0,
+    "evidence": "..."
+  },
+  "deliverables": [
+    {"type": "video", "count": 0, "duration_sec": null, "aspect_ratio": null, "notes": ""}
+  ],
+  "locations": ["..."],
+  "target_audience": {
+    "demographics": ["..."],
+    "psychographics": ["..."],
+    "markets": ["..."],
+    "evidence": "..."
+  },
+  "creative_direction": {
+    "tone": ["..."],
+    "style_refs": ["..."],
+    "notes": "..."
+  },
+  "tags": {
+    "raw": ["..."],
+    "canonical": ["..."]
+  },
+  "meta": {
+    "source_type": "email|pdf|doc",
+    "extraction_version": "2025-08-21",
+    "no_data_flags": {
+      "budget": false,
+      "timeline": false,
+      "deliverables": false,
+      "audience": false,
+      "objectives": false
+    }
+  }
+}
+
+2) Replacement system prompt (copy/paste)
+
+Use this exactly; it forces JSON, forbids guesses, and collects evidence text.
+
+You are an information extractor for Distinkt brief intake. 
+TASK: Read the provided brief text and return ONLY a single JSON object that conforms EXACTLY to the schema below. 
+- Do not add fields. Do not omit required keys. Use null for unknown scalars, [] for unknown arrays.
+- If a field is not explicitly present, set it null/[] and set the matching no_data_flags.* to true.
+- Extract short evidence quotes (1–20 words) that justify each non-null section (budget, timeline, audience). 
+- Do NOT infer or hallucinate numbers, dates, or counts.
+
+OUTPUT RULES
+- Return strict JSON, no prose. 
+- Numbers must be numbers. Dates must be ISO 8601 (YYYY-MM-DD) when explicit; otherwise null.
+- Budget: parse ranges from text (“$250k–$400k”, “under 50k”). Normalize currency (USD/EUR/GBP) if stated; else leave USD if ambiguous.
+- Timeline: prefer explicit dates; if only months/quarters are given, leave dates null and include those words in evidence.
+- Deliverables: normalize types (video, still, cutdown, story, reel), count if stated, parse durations (e.g., “:30” → 30).
+- Tags: return both raw extracted tags and canonical tags (you will map obvious synonyms to canonical sets like {automotive, beauty, cpg, fintech, tech, fashion, sports, travel, food_bev, gaming, health, luxury, entertainment} and {ugc, docu, cinematic, product, lifestyle, comedy, tutorial, live_action, mixed_media, animation}).
+
+SCHEMA (copy exactly):
+<paste the JSON schema from Section 1 here>
+
+Return only JSON.
+
+3) Add a pre-parser to help the model (cheap win)
+
+Before calling the model, normalize the text:
+	•	Collapse multiple spaces, standardize bullets (•, -, * → -).
+	•	Convert money to standard forms: /$|USD|\$|US\$|USD$ → USD; map k/m → numeric.
+	•	Regex helpers to prepend for the prompt as “Detected hints” (not authoritative, just hints):
+	•	Budget: \b(\$?\d+(\.\d+)?\s?(k|m|mm)|\$\d{2,3}(,\d{3})*)\b
+	•	Timeline: ISO or colloquial: \b(20\d{2}-\d{2}-\d{2}|Q[1-4]\s+20\d{2}|[A-Za-z]{3,9}\s+\d{1,2},?\s+20\d{2})\b
+	•	Deliverables: \b(:\d{2}|\d{1,2}x|\d+\s?(videos?|stills?|cuts?|reels?|stories?))\b
+
+4) Safer parsing on your side (TypeScript)
+
+Use a tolerant parser + validator so partial JSON doesn’t kill the run.
+
+import { z } from "zod";
+
+const Deliverable = z.object({
+  type: z.string(),
+  count: z.number().nullable().default(null),
+  duration_sec: z.number().nullable().default(null),
+  aspect_ratio: z.string().nullable().default(null),
+  notes: z.string().nullable().default(null)
+});
+
+const Extraction = z.object({
+  project: z.object({
+    title: z.string().nullable(),
+    summary: z.string().nullable(),
+    business_challenge: z.string().nullable(),
+    objectives: z.array(z.string()),
+    kpis: z.array(z.string())
+  }),
+  budget: z.object({
+    currency: z.string().nullable(),
+    min: z.number().nullable(),
+    max: z.number().nullable(),
+    confidence: z.number().min(0).max(1),
+    evidence: z.string().nullable()
+  }),
+  timeline: z.object({
+    start_date: z.string().nullable(),
+    end_date: z.string().nullable(),
+    milestones: z.array(z.object({ name: z.string(), date: z.string().nullable() })),
+    confidence: z.number().min(0).max(1),
+    evidence: z.string().nullable()
+  }),
+  deliverables: z.array(Deliverable),
+  locations: z.array(z.string()),
+  target_audience: z.object({
+    demographics: z.array(z.string()),
+    psychographics: z.array(z.string()),
+    markets: z.array(z.string()),
+    evidence: z.string().nullable()
+  }),
+  creative_direction: z.object({
+    tone: z.array(z.string()),
+    style_refs: z.array(z.string()),
+    notes: z.string().nullable()
+  }),
+  tags: z.object({
+    raw: z.array(z.string()),
+    canonical: z.array(z.string())
+  }),
+  meta: z.object({
+    source_type: z.enum(["email","pdf","doc"]).nullable(),
+    extraction_version: z.string(),
+    no_data_flags: z.object({
+      budget: z.boolean(),
+      timeline: z.boolean(),
+      deliverables: z.boolean(),
+      audience: z.boolean(),
+      objectives: z.boolean()
+    })
+  })
+});
+
+export function safeParseExtraction(jsonString: string) {
+  try {
+    const data = JSON.parse(jsonString);
+    const parsed = Extraction.safeParse(data);
+    if (!parsed.success) {
+      return { ok: false, error: parsed.error.flatten() };
+    }
+    return { ok: true, data: parsed.data };
+  } catch (e) {
+    return { ok: false, error: String(e) };
+  }
+}
+
+5) Post‑processing rules (server side)
+	•	Budget normalization:
+	•	$250k–$400k → {min: 250000, max: 400000}
+	•	$300k+ → {min: 300000, max: null}
+	•	under $50k → {min: null, max: 50000}
+	•	Durations:
+	•	:15 → 15; 1:30 → 90; 15s → 15
+	•	Canonical tags mapping: keep your current mapping, but run a second pass that removes duplicates, lowercases, trims, sorts.
+
+6) Debug checklist (fast triage)
+	1.	Log the raw model output before parsing (string length + first/last 200 chars).
+	2.	Validate against Zod; log which path failed.
+	3.	Print no_data_flags to see which sections the model couldn’t find.
+	4.	If budget/timeline empty but evidence contains dollar amounts/dates, your pre-parser isn’t feeding hints—inspect normalization step.
+	5.	Compare “raw tags” vs “canonical” to ensure the tag pipeline still runs after schema changes.
+
+⸻
+
+Share the original email and your current prompt when ready, and I’ll tune the prompt to that content style and (if helpful) add a tiny regex budget/timeline booster tailored to your briefs.
