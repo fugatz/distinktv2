@@ -72,9 +72,9 @@ const EditorDashboard: React.FC = () => {
       const profile = editorProfile;
       
       // Check if basic profile fields are complete (simplified completion check)
-      const hasBasicInfo = profile.bio && profile.location && profile.experienceLevel;
-      const hasPortfolio = profile.portfolioUrls && profile.portfolioUrls.length > 0;
-      const hasSkills = profile.softwareProficiency && profile.softwareProficiency.length > 0;
+      const hasBasicInfo = profile.bio && profile.location && profile.experience_level;
+      const hasPortfolio = profile.portfolio_urls && profile.portfolio_urls.length > 0;
+      const hasSkills = profile.software_proficiency && Object.keys(profile.software_proficiency).length > 0;
       
       if (hasBasicInfo && (hasPortfolio || hasSkills)) {
         console.log('Editor profile sufficiently complete, auto-completing questionnaire...');
@@ -222,12 +222,12 @@ const EditorDashboard: React.FC = () => {
     fields: editorProfile ? {
       bio: !!editorProfile.bio,
       location: !!editorProfile.location,
-      experienceLevel: !!editorProfile.experienceLevel,
+      experienceLevel: !!editorProfile.experience_level,
       specialties: Array.isArray(editorProfile.specialties) ? editorProfile.specialties.length : 'not array',
-      editingStyle: !!editorProfile.editingStyle,
-      availableForWork: typeof editorProfile.availableForWork,
+      editingStyle: !!editorProfile.editing_style,
+      availableForWork: typeof editorProfile.available_for_work,
       website: !!editorProfile.website,
-      dayRate: !!editorProfile.dayRate,
+      dayRate: !!editorProfile.day_rate,
       softwareProficiency: editorProfile.softwareProficiency ? Object.keys(editorProfile.softwareProficiency).length : 'null',
       colorGradingCapable: typeof editorProfile.colorGradingCapable,
       motionGraphicsCapable: typeof editorProfile.motionGraphicsCapable,
@@ -241,7 +241,7 @@ const EditorDashboard: React.FC = () => {
   const safeProfile = editorProfile || {};
   const safePortfolio = Array.isArray(portfolioItems) ? portfolioItems : [];
   
-  const profileComplete = safeProfile.bio && safeProfile.location && safeProfile.experienceLevel && (safeProfile.dayRate || safeProfile.day_rate);
+  const profileComplete = safeProfile.bio && safeProfile.location && safeProfile.experience_level && safeProfile.day_rate;
   const portfolioComplete = safePortfolio.length >= 3;
   const agreementComplete = safeProfile.agreementAccepted;
 
@@ -399,7 +399,7 @@ const EditorDashboard: React.FC = () => {
                     <div className="flex items-center justify-between">
                       <span className="text-sm font-medium text-gray-700">Experience</span>
                       <span className="text-sm text-[#6A8D8D] font-medium capitalize">
-                        {editorProfile?.experienceLevel || 'Not specified'}
+                        {editorProfile?.experience_level || 'Not specified'}
                       </span>
                     </div>
                     
