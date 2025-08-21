@@ -6,9 +6,11 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
-import { AlertCircle, Users, DollarSign, TrendingUp, Calendar, Plus, Edit, Eye, Star, Heart, MessageSquare, Share2, BarChart3, Package, Camera, Video, Edit3, CheckCircle, FileText } from "lucide-react";
+import { AlertCircle, Users, DollarSign, TrendingUp, Calendar, Plus, Edit, Eye, Star, Heart, MessageSquare, Share2, BarChart3, Package, Camera, Video, Edit3, CheckCircle, FileText, X, ExternalLink } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { Link } from "wouter";
+import { ROUTES } from "@/lib/constants";
 
 interface CreatorProfile {
   id: number;
@@ -132,6 +134,19 @@ export function CreatorDashboard() {
     queryFn: () => apiRequest("/api/creators/matches")
   });
 
+  // Fetch agreement status
+  const { data: agreementStatus } = useQuery({
+    queryKey: [`/api/creators/${profile?.id}/agreement-status`],
+    queryFn: () => apiRequest(`/api/creators/${profile?.id}/agreement-status`),
+    enabled: !!profile?.id
+  });
+
+  // Fetch portfolio items to check portfolio readiness
+  const { data: portfolioItems = [] } = useQuery({
+    queryKey: ["/api/creators/portfolio"],
+    queryFn: () => apiRequest("/api/creators/portfolio")
+  });
+
   const updateAvailabilityMutation = useMutation({
     mutationFn: (available: boolean) => apiRequest("/api/creators/profile", {
       method: "PUT",
@@ -250,15 +265,109 @@ export function CreatorDashboard() {
                 </p>
               </div>
               <div className="flex gap-2">
-                <Button variant="outline" size="sm">
-                  <Edit className="h-4 w-4 mr-2" />
-                  Edit Profile
-                </Button>
+                <Link href={ROUTES.CREATOR_PROFILE_EDIT}>
+                  <Button variant="outline" size="sm">
+                    <Edit className="h-4 w-4 mr-2" />
+                    Edit Profile
+                  </Button>
+                </Link>
               </div>
             </div>
           </CardContent>
         </Card>
       )}
+
+      {/* Profile Status Section */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Star className="h-5 w-5" />
+            Profile Status
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {/* Profile Complete Status */}
+          <div className="flex items-center justify-between p-3 border rounded-lg">
+            <div className="flex items-center gap-3">
+              <div className={`w-3 h-3 rounded-full ${
+                profile?.displayName && profile?.bio && profile?.location 
+                  ? 'bg-green-500' 
+                  : 'bg-red-500'
+              }`} />
+              <div>
+                <p className="font-medium">Profile Complete</p>
+                <p className="text-sm text-muted-foreground">
+                  {profile?.displayName && profile?.bio && profile?.location 
+                    ? 'Profile information is complete'
+                    : 'Missing display name, bio, location, or website'
+                  }
+                </p>
+              </div>
+            </div>
+            <Link href={ROUTES.CREATOR_PROFILE_EDIT}>
+              <Button variant="link" size="sm" className="text-blue-600 hover:text-blue-800">
+                Edit Profile →
+              </Button>
+            </Link>
+          </div>
+
+          {/* Portfolio Ready Status */}
+          <div className="flex items-center justify-between p-3 border rounded-lg">
+            <div className="flex items-center gap-3">
+              <div className={`w-3 h-3 rounded-full ${
+                portfolioItems.length >= 3 
+                  ? 'bg-green-500' 
+                  : 'bg-red-500'
+              }`} />
+              <div>
+                <p className="font-medium">Portfolio Ready</p>
+                <p className="text-sm text-muted-foreground">
+                  {portfolioItems.length >= 3 
+                    ? `Portfolio complete with ${portfolioItems.length} items`
+                    : `Need at least 3 portfolio items`
+                  }
+                </p>
+              </div>
+            </div>
+            <Link href="/creator/portfolio/add">
+              <Button variant="link" size="sm" className="text-blue-600 hover:text-blue-800">
+                Add Work →
+              </Button>
+            </Link>
+          </div>
+
+          {/* Agreement Signed Status */}
+          <div className="flex items-center justify-between p-3 border rounded-lg">
+            <div className="flex items-center gap-3">
+              <div className={`w-3 h-3 rounded-full ${
+                agreementStatus?.agreementAccepted 
+                  ? 'bg-green-500' 
+                  : 'bg-red-500'
+              }`} />
+              <div>
+                <p className="font-medium">Agreement Signed</p>
+                <p className="text-sm text-muted-foreground">
+                  {agreementStatus?.agreementAccepted 
+                    ? 'Creator agreement signed and active'
+                    : 'Agreement signature required'
+                  }
+                </p>
+              </div>
+            </div>
+            {!agreementStatus?.agreementAccepted ? (
+              <Link href={`/creator/agreement/${profile?.id}`}>
+                <Button variant="link" size="sm" className="text-blue-600 hover:text-blue-800">
+                  Sign Agreement →
+                </Button>
+              </Link>
+            ) : (
+              <Button variant="link" size="sm" className="text-green-600 cursor-default">
+                Complete ✓
+              </Button>
+            )}
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Stats Overview */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
