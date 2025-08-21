@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowLeft, Camera, Film, Edit3, CheckCircle, ChevronRight, Building2, Sparkles } from "lucide-react";
+import { ArrowLeft, Camera, Film, Edit3, CheckCircle, ChevronRight, Building2, Sparkles, Scissors } from "lucide-react";
 import { Link } from "wouter";
 import { cn } from "@/lib/utils";
 import StarBorder from "@/components/ui/star-border";
@@ -53,7 +53,7 @@ const talentRoles = [
     id: "editor",
     title: "Editor",
     description: "Craft compelling narratives through post-production and editing",
-    icon: Edit3,
+    icon: Scissors,
     features: [
       "Showcase your editing expertise",
       "Connect with directors and agencies", 
