@@ -95,14 +95,14 @@ const EditorDashboard: React.FC = () => {
 
   // Fetch portfolio items
   const { data: portfolioItems } = useQuery<any>({
-    queryKey: [`/api/editors/${editorProfile?.id}/portfolio/stats`],
+    queryKey: [`/api/editors/${editorProfile?.id}/portfolio`],
     enabled: !!user?.id && !!editorProfile?.id,
   });
 
   // Fetch recent projects/opportunities
   const { data: recentProjects } = useQuery<any>({
-    queryKey: ['/api/projects', { role: 'editor' }],
-    enabled: !!user?.id,
+    queryKey: [`/api/editors/${editorProfile?.id}/projects/recent`],
+    enabled: !!user?.id && !!editorProfile?.id,
   });
 
   if (isLoading) {
@@ -239,7 +239,7 @@ const EditorDashboard: React.FC = () => {
 
   // Profile completion checks
   const safeProfile = editorProfile || {};
-  const safePortfolio = Array.isArray(portfolioItems?.portfolioItems) ? portfolioItems.portfolioItems : [];
+  const safePortfolio = Array.isArray(portfolioItems) ? portfolioItems : [];
   
   const profileComplete = safeProfile.bio && safeProfile.location && safeProfile.experienceLevel && (safeProfile.dayRate || safeProfile.day_rate);
   const portfolioComplete = safePortfolio.length >= 3;
@@ -439,7 +439,7 @@ const EditorDashboard: React.FC = () => {
                   <div className="grid grid-cols-2 gap-4">
                     <div className="text-center">
                       <div className="text-2xl font-bold text-[#6A8D8D]">
-                        {portfolioItems?.length || 0}
+                        {safePortfolio?.length || 0}
                       </div>
                       <div className="text-xs text-gray-600">Portfolio Items</div>
                     </div>
@@ -482,9 +482,9 @@ const EditorDashboard: React.FC = () => {
                   </Button>
                 </CardHeader>
                 <CardContent>
-                  {portfolioItems && portfolioItems.length > 0 ? (
+                  {safePortfolio && safePortfolio.length > 0 ? (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      {portfolioItems.slice(0, 4).map((item: any) => (
+                      {safePortfolio.slice(0, 4).map((item: any) => (
                         <div key={item.id} className="border rounded-lg p-4 hover:shadow-md transition-shadow">
                           <div className="flex items-center justify-between mb-2">
                             <h4 className="font-medium text-[#2C5530]">{item.title}</h4>
