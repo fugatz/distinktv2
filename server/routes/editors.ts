@@ -24,6 +24,26 @@ const sendSuccess = (res: any, data: any) => {
 
 const router = Router();
 
+// Get editor profile by user ID - for dashboard usage
+router.get('/user/:userId', async (req, res) => {
+  try {
+    const userId = parseInt(req.params.userId);
+    if (isNaN(userId)) {
+      return sendError(res, 400, 'Invalid user ID');
+    }
+
+    const profile = await storage.getEditorProfileByUserId(userId);
+    if (!profile) {
+      return sendError(res, 404, 'Editor profile not found');
+    }
+
+    sendSuccess(res, profile);
+  } catch (error) {
+    console.error('Error fetching editor profile by user ID:', error);
+    sendError(res, 500, 'Failed to fetch editor profile');
+  }
+});
+
 // Editor profile update schema
 const editorUpdateSchema = z.object({
   name: z.string().min(1).optional(),
