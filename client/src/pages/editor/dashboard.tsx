@@ -27,6 +27,7 @@ import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import EditorLayout from '@/components/editor/layout';
 import { EditorAgreementBanner } from '@/components/editor/editor-agreement-banner';
+import { ProfileImageUpload } from '@/components/profile/ProfileImageUpload';
 
 const EditorDashboard: React.FC = () => {
   const { user } = useAuth();
@@ -399,6 +400,59 @@ const EditorDashboard: React.FC = () => {
                       Edit Profile
                     </Link>
                   </Button>
+                </CardContent>
+              </Card>
+            </motion.div>
+
+            {/* Profile Image Upload */}
+            {editorProfile && editorProfile.id && (
+              <motion.div
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.15 }}
+              >
+                <ProfileImageUpload
+                  talentType="editor"
+                  talentId={editorProfile.id}
+                  talentName={user?.name || 'Editor'}
+                  currentImageUrl={user?.profileImageUrl}
+                  onImageUpdated={(newUrl) => {
+                    console.log('🖼️ Editor profile image updated:', newUrl);
+                    // Force reload to update sidebar and all profile displays
+                    window.location.reload();
+                  }}
+                />
+              </motion.div>
+            )}
+
+            {/* Quick Stats */}
+            <motion.div
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.2 }}
+            >
+              <Card>
+                <CardHeader className="pb-4">
+                  <CardTitle className="flex items-center text-[#2C5530]">
+                    <TrendingUp className="w-5 h-5 mr-2" />
+                    Quick Stats
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="text-center">
+                      <div className="text-2xl font-bold text-[#6A8D8D]">
+                        {safePortfolio?.length || 0}
+                      </div>
+                      <div className="text-xs text-gray-600">Portfolio Items</div>
+                    </div>
+                    <div className="text-center">
+                      <div className="text-2xl font-bold text-[#6A8D8D]">
+                        {recentProjects?.length || 0}
+                      </div>
+                      <div className="text-xs text-gray-600">Active Projects</div>
+                    </div>
+                  </div>
                 </CardContent>
               </Card>
             </motion.div>
