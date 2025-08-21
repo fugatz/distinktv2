@@ -2,26 +2,45 @@ import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Calendar } from "@/components/ui/calendar";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Checkbox } from "@/components/ui/checkbox";
 import { QuestionnaireUserRole, FormSectionProps } from "@/types/questionnaire";
 import { useToast } from "@/hooks/use-toast";
+import { format, parseISO } from "date-fns";
+import { type DateRange } from "react-day-picker";
+import { CalendarIcon, Trash2, Plus, CalendarClock } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogFooter,
+  DialogDescription,
+} from "@/components/ui/dialog";
 
 const availabilitySchema = z.object({
-  currentAvailability: z.enum(["immediately", "2weeks", "1month", "3months", "not-available"]),
   preferredProjectLength: z.enum(["short", "medium", "long", "ongoing"]),
   willingToTravel: z.boolean(),
   travelRadius: z.string().optional(),
   dayRate: z.string().optional(),
   availabilityNotes: z.string().optional(),
 });
+
+interface UnavailableDate {
+  id: number;
+  startDate: string;
+  endDate: string;
+  reason?: string;
+}
 
 type AvailabilityFormData = z.infer<typeof availabilitySchema>;
 
@@ -41,10 +60,13 @@ export default function AvailabilityForm({
 
   console.log('🔍 AvailabilityForm - initialData received:', initialData);
 
+  const [selectedDateRange, setSelectedDateRange] = useState<DateRange | undefined>();
+  const [reason, setReason] = useState("");
+  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+
   const form = useForm<AvailabilityFormData>({
     resolver: zodResolver(availabilitySchema),
     defaultValues: {
-      currentAvailability: initialData?.currentAvailability || undefined,
       preferredProjectLength: initialData?.preferredProjectLength || undefined,
       willingToTravel: initialData?.willingToTravel || false,
       travelRadius: initialData?.travelRadius || "",
@@ -53,11 +75,31 @@ export default function AvailabilityForm({
     },
   });
 
+  // Get talent ID for unavailable dates API
+  const getTalentId = () => {
+    if (role === QuestionnaireUserRole.DIRECTOR && directorId) return directorId;
+    if (role === QuestionnaireUserRole.EDITOR && editorId) return editorId;
+    if (role === QuestionnaireUserRole.PHOTOGRAPHER && photographerId) return photographerId;
+    if (role === QuestionnaireUserRole.CREATOR && creatorId) return creatorId;
+    return null;
+  };
+
+  const talentId = getTalentId();
+  const rolePlural = role === QuestionnaireUserRole.DIRECTOR ? 'directors' 
+    : role === QuestionnaireUserRole.EDITOR ? 'editors'
+    : role === QuestionnaireUserRole.PHOTOGRAPHER ? 'photographers' 
+    : 'creators';
+
+  // Fetch unavailable dates
+  const { data: unavailableDates = [] } = useQuery<UnavailableDate[]>({
+    queryKey: [`/api/${rolePlural}/${talentId}/unavailable-dates`],
+    enabled: !!talentId,
+  });
+
   // Reset form when initialData changes
   useEffect(() => {
     if (initialData) {
       form.reset({
-        currentAvailability: initialData.currentAvailability || undefined,
         preferredProjectLength: initialData.preferredProjectLength || undefined,
         willingToTravel: initialData.willingToTravel || false,
         travelRadius: initialData.travelRadius || "",
@@ -66,6 +108,88 @@ export default function AvailabilityForm({
       });
     }
   }, [initialData, form]);
+
+  // Add unavailable dates mutation
+  const addUnavailableDatesMutation = useMutation({
+    mutationFn: async (data: { startDate: string; endDate: string; reason?: string }) => {
+      const response = await fetch(`/api/${rolePlural}/${talentId}/unavailable-dates`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+        body: JSON.stringify(data),
+      });
+      if (!response.ok) throw new Error('Failed to add unavailable dates');
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/${rolePlural}/${talentId}/unavailable-dates`] });
+      toast({
+        title: 'Success',
+        description: 'Unavailable dates added successfully',
+      });
+      setIsAddDialogOpen(false);
+      setSelectedDateRange(undefined);
+      setReason("");
+    },
+    onError: () => {
+      toast({
+        title: 'Error',
+        description: 'Failed to add unavailable dates',
+        variant: 'destructive',
+      });
+    },
+  });
+
+  // Delete unavailable dates mutation
+  const deleteUnavailableDateMutation = useMutation({
+    mutationFn: async (id: number) => {
+      const response = await fetch(`/api/${rolePlural}/${talentId}/unavailable-dates/${id}`, {
+        method: 'DELETE',
+        credentials: 'include',
+      });
+      if (!response.ok) throw new Error('Failed to delete unavailable dates');
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/${rolePlural}/${talentId}/unavailable-dates`] });
+      toast({
+        title: 'Success',
+        description: 'Unavailable dates removed successfully',
+      });
+    },
+    onError: () => {
+      toast({
+        title: 'Error',
+        description: 'Failed to remove unavailable dates',
+        variant: 'destructive',
+      });
+    },
+  });
+
+  const handleAddUnavailableDates = () => {
+    if (!selectedDateRange?.from || !selectedDateRange?.to) {
+      toast({
+        title: 'Error',
+        description: 'Please select a date range',
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    addUnavailableDatesMutation.mutate({
+      startDate: selectedDateRange.from.toISOString(),
+      endDate: selectedDateRange.to.toISOString(),
+      reason: reason || undefined,
+    });
+  };
+
+  const formatDateRange = (startDate: string, endDate: string) => {
+    const start = format(parseISO(startDate), 'MMM d, yyyy');
+    const end = format(parseISO(endDate), 'MMM d, yyyy');
+    return start === end ? start : `${start} - ${end}`;
+  };
 
   const saveMutation = useMutation({
     mutationFn: async (data: AvailabilityFormData) => {
@@ -135,47 +259,105 @@ export default function AvailabilityForm({
       <CardContent>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-            <FormField
-              control={form.control}
-              name="currentAvailability"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Current Availability *</FormLabel>
-                  <FormDescription>
-                    When are you available to start new projects?
-                  </FormDescription>
-                  <FormControl>
-                    <RadioGroup
-                      onValueChange={field.onChange}
-                      value={field.value}
-                      className="grid grid-cols-1 gap-3"
-                    >
-                      <div className="flex items-center space-x-2">
-                        <RadioGroupItem value="immediately" id="avail-immediately" />
-                        <label htmlFor="avail-immediately">Immediately available</label>
+            {/* Unavailable Dates Calendar Section */}
+            <div className="space-y-4">
+              <div>
+                <FormLabel className="text-base font-medium">Availability Calendar</FormLabel>
+                <FormDescription>
+                  You are available for projects by default. Mark specific dates when you are unavailable.
+                </FormDescription>
+              </div>
+              
+              {/* Current unavailable dates list */}
+              {unavailableDates.length > 0 ? (
+                <div className="space-y-2">
+                  <h4 className="text-sm font-medium">Unavailable Dates:</h4>
+                  {unavailableDates.map((date) => (
+                    <div key={date.id} className="flex items-center justify-between p-3 border rounded-lg">
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <CalendarIcon className="h-4 w-4 text-muted-foreground" />
+                          <span className="font-medium">
+                            {formatDateRange(date.startDate, date.endDate)}
+                          </span>
+                        </div>
+                        {date.reason && (
+                          <p className="text-sm text-muted-foreground ml-6">{date.reason}</p>
+                        )}
                       </div>
-                      <div className="flex items-center space-x-2">
-                        <RadioGroupItem value="2weeks" id="avail-2weeks" />
-                        <label htmlFor="avail-2weeks">Available in 2 weeks</label>
-                      </div>
-                      <div className="flex items-center space-x-2">
-                        <RadioGroupItem value="1month" id="avail-1month" />
-                        <label htmlFor="avail-1month">Available in 1 month</label>
-                      </div>
-                      <div className="flex items-center space-x-2">
-                        <RadioGroupItem value="3months" id="avail-3months" />
-                        <label htmlFor="avail-3months">Available in 3+ months</label>
-                      </div>
-                      <div className="flex items-center space-x-2">
-                        <RadioGroupItem value="not-available" id="avail-not" />
-                        <label htmlFor="avail-not">Not currently available</label>
-                      </div>
-                    </RadioGroup>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => deleteUnavailableDateMutation.mutate(date.id)}
+                        disabled={deleteUnavailableDateMutation.isPending}
+                      >
+                        <Trash2 className="h-4 w-4 text-destructive/70" />
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-6 border rounded-lg bg-muted/20">
+                  <CalendarClock className="mx-auto h-8 w-8 text-muted-foreground/70 mb-2" />
+                  <p className="text-sm text-muted-foreground">
+                    No unavailable dates set. You are available for all dates.
+                  </p>
+                </div>
               )}
-            />
+              
+              {/* Add unavailable dates dialog */}
+              <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
+                <DialogTrigger asChild>
+                  <Button variant="outline" className="gap-2">
+                    <Plus className="h-4 w-4" />
+                    Add Unavailable Dates
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="max-w-md">
+                  <DialogHeader>
+                    <DialogTitle>Add Unavailable Dates</DialogTitle>
+                    <DialogDescription>
+                      Select the date range when you will be unavailable for projects.
+                    </DialogDescription>
+                  </DialogHeader>
+                  <div className="space-y-4">
+                    <Calendar
+                      mode="range"
+                      selected={selectedDateRange}
+                      onSelect={setSelectedDateRange}
+                      className="rounded-md border"
+                      disabled={(date) => date < new Date()}
+                    />
+                    <div>
+                      <label htmlFor="reason" className="text-sm font-medium">
+                        Reason (optional)
+                      </label>
+                      <Textarea
+                        id="reason"
+                        placeholder="e.g., Personal vacation, film shoot, etc."
+                        value={reason}
+                        onChange={(e) => setReason(e.target.value)}
+                        className="mt-1"
+                      />
+                    </div>
+                  </div>
+                  <DialogFooter>
+                    <Button
+                      variant="outline"
+                      onClick={() => setIsAddDialogOpen(false)}
+                    >
+                      Cancel
+                    </Button>
+                    <Button
+                      onClick={handleAddUnavailableDates}
+                      disabled={!selectedDateRange?.from || !selectedDateRange?.to || addUnavailableDatesMutation.isPending}
+                    >
+                      {addUnavailableDatesMutation.isPending ? 'Adding...' : 'Add Dates'}
+                    </Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+            </div>
 
             <FormField
               control={form.control}
