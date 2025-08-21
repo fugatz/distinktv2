@@ -1,0 +1,148 @@
+Nice—those docs confirm exactly how to embed Mave cleanly. Here’s a Replit‑ready set of snippets you can paste as-is, plus the tiny CSP tweak you’ll likely need.
+
+Option A — Drop‑in HTML (fastest)
+	1.	In your director page HTML:
+
+<!-- HEAD (once per page/app): load the Mave web components -->
+<script type="module" src="https://cdn.video-dns.com/npm/@maveio/components/+esm"></script>
+
+<!-- BODY: the player -->
+<mave-player
+  embed="NHraaE7qYl"
+  style="width:100%;max-width:960px;margin:0 auto;border-radius:12px;overflow:hidden;"
+  controls
+  muted
+  autoplay="false"
+  color="#0d9488"
+></mave-player>
+
+	•	The <mave-player> tag is their core component. Works like <video> (supports .play(), .pause(), and native events).  ￼
+	•	You can theme it with the color attribute.  ￼
+	•	“Getting started” also shows this pattern if you prefer pasting their snippet.  ￼
+
+Option B — React/TypeScript component (SSR-safe lazy load)
+
+If your director page is React:
+
+npm i @maveio/components
+
+Create src/components/DirectorMavePlayer.tsx:
+
+import { useEffect, useState } from "react";
+
+type Props = {
+  embed: string;           // "NHraaE7qYl"
+  autoplay?: boolean;
+  muted?: boolean;
+  controls?: boolean;
+  color?: string;          // e.g. "#0d9488"
+  className?: string;
+};
+
+export default function DirectorMavePlayer({
+  embed,
+  autoplay = false,
+  muted = true,
+  controls = true,
+  color,
+  className,
+}: Props) {
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    let canceled = false;
+    (async () => {
+      try {
+        // Load the web component only in the browser
+        await import("https://cdn.video-dns.com/npm/@maveio/components/+esm");
+        if (!canceled) setReady(true);
+      } catch (e) {
+        console.error("Mave load failed", e);
+      }
+    })();
+    return () => { canceled = true; };
+  }, []);
+
+  if (!ready) {
+    return <div style={{ aspectRatio: "16/9", width: "100%", background: "#eee", borderRadius: 12 }} />;
+  }
+
+  // @ts-ignore: custom element provided by the ESM above
+  return (
+    <mave-player
+      embed={embed}
+      style={{ width: "100%", maxWidth: 960, margin: "0 auto", borderRadius: 12, overflow: "hidden" }}
+      autoplay={autoplay}
+      muted={muted}
+      controls={controls}
+      color={color}
+      class={className}
+    />
+  );
+}
+
+Usage:
+
+// e.g., src/pages/DirectorProfile.tsx
+import DirectorMavePlayer from "@/components/DirectorMavePlayer";
+
+export default function DirectorProfile() {
+  return (
+    <div className="container">
+      <h1>Director Name</h1>
+      <DirectorMavePlayer embed="NHraaE7qYl" autoplay={false} muted={true} color="#0d9488" />
+    </div>
+  );
+}
+
+(You can also use their React package, but the Web Component is the canonical path; the docs emphasize <mave-player> as the core.  ￼ ￼)
+
+(Nice extra) Click‑to‑open “pop” player
+
+If you want a thumbnail/card that opens a modal player:
+
+<script type="module" src="https://cdn.video-dns.com/npm/@maveio/components/+esm"></script>
+
+<a href="#" x-mave-pop="NHraaE7qYl">▶ Watch Reel</a>
+
+<mave-pop embed="NHraaE7qYl">
+  <mave-player color="#0d9488"></mave-player>
+</mave-pop>
+
+The x-mave-pop attribute creates a player and “pops” it on click; you can also customize the pop container with <mave-pop>.  ￼
+
+CSP allowlist (Replit tends to be strict)
+
+Add/merge these domains so the component and media load:
+	•	script-src: https://cdn.video-dns.com
+	•	media-src / img-src / connect-src / frame-src: https://cdn.video-dns.com https://space-*.video-dns.com
+
+If you set CSP with a <meta http-equiv="Content-Security-Policy">:
+
+<meta http-equiv="Content-Security-Policy" content="
+  default-src 'self';
+  script-src 'self' 'unsafe-inline' https://cdn.video-dns.com;
+  style-src 'self' 'unsafe-inline';
+  img-src 'self' data: https: blob:;
+  media-src 'self' https://cdn.video-dns.com https://space-*.video-dns.com;
+  connect-src 'self' https://cdn.video-dns.com https://space-*.video-dns.com;
+  frame-src https://space-*.video-dns.com;
+">
+
+(Mave serves the component from cdn.video-dns.com and your actual videos via your space subdomain like space-896sx.video-dns.com—that’s the pattern their docs imply.)  ￼
+
+Minimal DB/UI fields (so “use my player” works platform‑wide)
+	•	reel_provider: enum (mave | vimeo | youtube | file | none)
+	•	reel_embed_id: text (e.g., NHraaE7qYl)
+	•	reel_color: text (hex)
+	•	reel_autoplay (bool), reel_muted (bool), reel_controls (bool)
+
+Render the right component based on reel_provider; for mave, pass reel_embed_id to <mave-player>.
+
+Quick test checklist
+	1.	Open DevTools → Network: you should see cdn.video-dns.com (component) and space-…video-dns.com (media) returning 200s.
+	2.	Console clear of CSP violations. If you see one, add the domain above.
+	3.	Toggle muted and autoplay to verify browser autoplay behavior.
+	4.	Add onplay, onpause, etc., as native events if you need tracking—the component fires standard video events.  ￼
+
+If you want, paste your current director profile JSX/HTML and your existing CSP meta/header—I’ll inline the exact changes.

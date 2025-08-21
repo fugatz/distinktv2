@@ -2,6 +2,64 @@ import React from 'react';
 import { cn } from '@/lib/utils';
 import DOMPurify from 'isomorphic-dompurify';
 
+// Mave Player Component
+interface MavePlayerProps {
+  embed: string;
+  autoplay?: boolean;
+  muted?: boolean;
+  controls?: boolean;
+  color?: string;
+  className?: string;
+}
+
+function MavePlayer({
+  embed,
+  autoplay = false,
+  muted = true,
+  controls = true,
+  color = "#0d9488",
+  className
+}: MavePlayerProps) {
+  const [ready, setReady] = React.useState(false);
+
+  React.useEffect(() => {
+    let canceled = false;
+    (async () => {
+      try {
+        // Load the web component only in the browser
+        // @ts-ignore: Dynamic import of ESM web component
+        await import("https://cdn.video-dns.com/npm/@maveio/components/+esm");
+        if (!canceled) setReady(true);
+      } catch (e) {
+        console.error("Mave load failed", e);
+      }
+    })();
+    return () => { canceled = true; };
+  }, []);
+
+  if (!ready) {
+    return (
+      <div 
+        style={{ aspectRatio: "16/9", width: "100%", background: "#eee", borderRadius: 12 }} 
+        className={cn("flex items-center justify-center text-gray-500", className)}
+      >
+        Loading Mave player...
+      </div>
+    );
+  }
+
+  // @ts-ignore: custom element provided by the ESM above
+  return React.createElement('mave-player', {
+    embed,
+    autoplay,
+    muted,
+    controls,
+    color,
+    className,
+    style: { width: "100%", maxWidth: 960, margin: "0 auto", borderRadius: 12, overflow: "hidden" }
+  });
+}
+
 interface VideoPlayerProps {
   url: string;
   title?: string;
@@ -24,8 +82,9 @@ export function VideoPlayer({
   iframelyKey = import.meta.env.VITE_IFRAMELY_API_KEY || '' // Use environment variable
 }: VideoPlayerProps) {
   const [embedUrl, setEmbedUrl] = React.useState<string>('');
-  const [provider, setProvider] = React.useState<'vimeo' | 'youtube' | 'tiktok-iframely' | 'tiktok-native' | 'direct'>('direct');
+  const [provider, setProvider] = React.useState<'vimeo' | 'youtube' | 'tiktok-iframely' | 'tiktok-native' | 'mave' | 'direct'>('direct');
   const [processedEmbed, setProcessedEmbed] = React.useState<string>('');
+  const [maveEmbedId, setMaveEmbedId] = React.useState<string>('');
   const embedContainerRef = React.useRef<HTMLDivElement>(null);
 
   // Enhanced URL validation function with strict security
@@ -36,7 +95,9 @@ export function VideoPlayer({
         'player.vimeo.com',
         'www.youtube-nocookie.com', 
         'cdn.iframe.ly',
-        'iframe.ly'
+        'iframe.ly',
+        'cdn.video-dns.com',
+        'space-*.video-dns.com'
       ];
       
       // Additional security: check protocol is HTTPS
@@ -78,6 +139,24 @@ export function VideoPlayer({
         const iframelyUrl = `https://cdn.iframe.ly/api/iframe?app=1&url=${encodeURIComponent(url)}&key=${iframelyKey}`;
         setEmbedUrl(iframelyUrl);
         setProvider('tiktok-iframely');
+      }
+    } else if (url.includes('mave.io') || url.includes('video-dns.com')) {
+      // Handle Mave videos - extract embed ID from various URL formats
+      let embedId = '';
+      
+      // Format: https://player.mave.io/NHraaE7qYl
+      // Format: https://space-123.video-dns.com/v/NHraaE7qYl
+      // Format: https://cdn.video-dns.com/embed/NHraaE7qYl
+      const maveMatch = url.match(/(?:player\.mave\.io\/|video-dns\.com\/(?:v\/|embed\/)?)([A-Za-z0-9_-]+)/);
+      
+      if (maveMatch && maveMatch[1]) {
+        embedId = maveMatch[1];
+        console.log('Detected Mave video with embed ID:', embedId);
+        setMaveEmbedId(embedId);
+        setProvider('mave');
+      } else {
+        console.warn('Could not extract Mave embed ID from URL:', url);
+        setProvider('direct');
       }
     } else if (url.includes('vimeo.com')) {
       const vimeoId = url.match(/vimeo\.com\/(\d+)/)?.[1];
@@ -198,6 +277,21 @@ export function VideoPlayer({
             />
           </div>
         </div>
+      </div>
+    );
+  }
+
+  // Render Mave player
+  if (provider === 'mave' && maveEmbedId) {
+    return (
+      <div className={cn("w-full h-full", className)}>
+        <MavePlayer
+          embed={maveEmbedId}
+          autoplay={autoplay}
+          muted={muted}
+          controls={controls}
+          className="w-full h-full"
+        />
       </div>
     );
   }
