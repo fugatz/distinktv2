@@ -2425,6 +2425,20 @@ export async function registerRoutes(app: Express): Promise<any> {
 
   // Creator-specific questionnaire endpoints (matching director pattern)
   app.get('/api/creators/:creatorId/questionnaire', authController.requireAuth, questionnaireController.getCreatorQuestionnaire);
+  app.get('/api/creators/questionnaire/current', authController.requireAuth, async (req, res) => {
+    try {
+      console.log('🔍 Fetching creator questionnaire for current user:', req.user.id);
+      if (req.user.role !== 'creator') {
+        return sendError(res, 403, "Creator access required");
+      }
+      const questionnaire = await storage.getCompleteCreatorQuestionnaireData(req.user.id);
+      console.log('✅ Creator questionnaire data fetched:', questionnaire ? 'found' : 'not found');
+      res.json(questionnaire || {});
+    } catch (error) {
+      console.error('Error fetching creator questionnaire:', error);
+      sendError(res, 500, 'Internal server error');
+    }
+  });
   app.post('/api/creators/:creatorId/questionnaire/basic-info', authController.requireAuth, questionnaireController.saveCreatorBasicInfo);
   app.post('/api/creators/:creatorId/questionnaire/creative-style', authController.requireAuth, questionnaireController.saveCreatorCreativeStyle);
   app.post('/api/creators/:creatorId/questionnaire/project-preferences', authController.requireAuth, questionnaireController.saveCreatorProjectPreferences);

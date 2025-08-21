@@ -415,6 +415,7 @@ function Router() {
       
       {/* Creator Routes - protected and creator only */}
       <ProtectedRoute path={ROUTES.CREATOR_QUESTIONNAIRE} component={() => <CreatorQuestionnairePage />} creatorOnly={true} />
+      <ProtectedRoute path="/creator-questionnaire-page" component={() => <CreatorQuestionnairePage />} creatorOnly={true} />
       <ProtectedRoute path={ROUTES.CREATOR_PROFILE_EDIT} component={() => <CreatorProfileEdit />} creatorOnly={true} />
       <ProtectedRoute path="/creator/profile/:id/edit" component={() => <CreatorProfileEdit />} creatorOnly={true} />
       <ProtectedRoute path="/creator/dashboard" component={() => <CreatorDashboard />} creatorOnly={true} />
