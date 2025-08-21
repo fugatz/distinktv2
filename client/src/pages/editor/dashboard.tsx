@@ -153,7 +153,7 @@ const EditorDashboard: React.FC = () => {
       'bio',
       'location', 
       'experienceLevel',
-      'specialties', // Array field
+      // 'specialties' - REMOVED: No entry field exists for this
       'editingStyle',
       'availableForWork' // Boolean, should always be set
     ];
@@ -223,7 +223,7 @@ const EditorDashboard: React.FC = () => {
       bio: !!editorProfile.bio,
       location: !!editorProfile.location,
       experienceLevel: !!editorProfile.experience_level,
-      specialties: Array.isArray(editorProfile.specialties) ? editorProfile.specialties.length : 'not array',
+      // specialties debug removed - field not used
       editingStyle: !!editorProfile.editing_style,
       availableForWork: typeof editorProfile.available_for_work,
       website: !!editorProfile.website,
@@ -374,26 +374,7 @@ const EditorDashboard: React.FC = () => {
                   
                   {/* Profile Details */}
                   <div className="space-y-4">
-                    {/* Specialization - Full width for better readability */}
-                    <div className="space-y-1">
-                      <span className="text-sm font-medium text-gray-700">Specialties</span>
-                      <div className="text-sm text-[#6A8D8D] leading-relaxed">
-                        {editorProfile?.specialties && editorProfile.specialties.length > 0 ? (
-                          <div className="flex flex-wrap gap-1">
-                            {editorProfile.specialties.map((specialty, index) => (
-                              <span 
-                                key={index}
-                                className="inline-block bg-[#E8F4F8] text-[#2C5530] px-2 py-1 rounded-full text-xs font-medium"
-                              >
-                                {specialty.replace('-', ' ')}
-                              </span>
-                            ))}
-                          </div>
-                        ) : (
-                          <span className="text-gray-500 italic">Not specified</span>
-                        )}
-                      </div>
-                    </div>
+                    {/* Specialties section removed - no input field exists for this field */}
                     
                     {/* Experience Level */}
                     <div className="flex items-center justify-between">
