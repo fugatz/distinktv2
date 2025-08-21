@@ -14,7 +14,7 @@ import { useToast } from "@/hooks/use-toast";
 
 const creativeStyleSchema = z.object({
   visualStyles: z.array(z.string()).min(1, "Select at least one visual style"),
-  influencingDirectors: z.array(z.string()).min(3, "Please select at least 3 influencing directors"),
+  influencingDirectors: z.array(z.string()).min(3),
   influenceAspects: z.array(z.string()).min(3, "Please select at least 3 influence aspects"),
   specialties: z.array(z.string()).optional(),
   softwareProficiency: z.array(z.string()).optional(),
