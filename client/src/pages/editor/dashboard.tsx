@@ -238,9 +238,11 @@ const EditorDashboard: React.FC = () => {
     } : null
   });
 
-  // Profile completion checks
+  // Profile completion checks (FIXED: Use director pattern with camelCase field names)
   const safeProfile = editorProfile || {};
-  const safePortfolio = Array.isArray(portfolioItems) ? portfolioItems : [];
+  const safePortfolio = Array.isArray((portfolioItems as any)?.portfolioItems) 
+    ? (portfolioItems as any).portfolioItems 
+    : [];
   
   // Debug portfolio data
   console.log('🔍 Portfolio Debug:', {
@@ -251,7 +253,8 @@ const EditorDashboard: React.FC = () => {
     editorProfileId: editorProfile?.id
   });
   
-  const profileComplete = safeProfile.bio && safeProfile.location && safeProfile.experience_level && safeProfile.day_rate;
+  // FIXED: Use camelCase field names like director dashboard
+  const profileComplete = safeProfile.bio && safeProfile.location && safeProfile.experienceLevel && safeProfile.dayRate;
   const portfolioComplete = safePortfolio.length >= 3;
   const agreementComplete = safeProfile.agreementAccepted;
   
@@ -263,8 +266,8 @@ const EditorDashboard: React.FC = () => {
     profileData: {
       bio: !!safeProfile.bio,
       location: !!safeProfile.location,
-      experience_level: !!safeProfile.experience_level,
-      day_rate: !!safeProfile.day_rate
+      experienceLevel: !!safeProfile.experienceLevel, // FIXED: camelCase
+      dayRate: !!safeProfile.dayRate // FIXED: camelCase
     }
   });
 
