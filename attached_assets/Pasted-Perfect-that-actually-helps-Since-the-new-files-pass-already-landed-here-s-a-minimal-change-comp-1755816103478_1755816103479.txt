@@ -1,0 +1,172 @@
+Perfect—that actually helps. Since the “new files” pass already landed, here’s a minimal‑change compatibility layer so your current schema + UI keep working without a refactor. It’s a set of tiny diffs and shims that map the new extraction output into your existing ExtractedBrief shape.
+
+⸻
+
+1) Schema: tiny, additive tweaks only
+
+A) Allow “TBD” budgets (nullable numerics) + optional evidence
+
+-  min: number;
+-  max: number;
++  min?: number | null;
++  max?: number | null;
++  evidence?: string; // short quote like "TBD (on the tighter side...)"
+
+B) Keep your original fields but add OPTIONAL structured mirrors
+
+No renames; your downstream code can ignore these if not needed.
+
+// Add these to your existing ExtractedBrief.fields (all optional):
+timelineMilestones?: ExtractedField<{ name: string; date: string | null }[]>;
+timelineStartDate?: ExtractedField<string | null>;
+timelineEndDate?: ExtractedField<string | null>;
+
+deliverablesStructured?: ExtractedField<Array<{
+  type: string;                 // "video"|"still"|"cutdown"|"story"|"reel"|etc
+  count?: number | null;
+  duration?: string | null;     // keep string (":15","1:30"), parse later if desired
+  channel?: string | null;      // "TV","OLV",etc
+  notes?: string | null;
+}>>;
+
+locations?: ExtractedField<string[]>; // alongside your existing single 'location'
+creativeTone?: ExtractedField<string[]>; 
+styleRefs?: ExtractedField<string[]>;
+
+No DB changes required if you store fields as JSON.
+
+⸻
+
+2) Compatibility mapper (drop‑in)
+
+Map the new extractor output (from the files Replit added) into your existing schema so current UI keeps rendering timelines/deliverables as strings even as we store structured extras.
+
+Create server/services/brief/compatMapper.ts:
+
+import { toSeconds } from "./postprocess"; // if you added it; otherwise inline helper
+
+type EF<T> = { value: T; confidence: "high"|"medium"|"low"; confidenceScore: number; evidence?: string };
+
+export function foldStructuredIntoLegacy(fields: any): any {
+  const out = { ...fields };
+
+  // 1) Budget: keep old fields working
+  if (out.budget) {
+    if (out.budget.min === undefined) out.budget.min = null;
+    if (out.budget.max === undefined) out.budget.max = null;
+  }
+
+  // 2) Timeline: preserve your existing text timeline, but if we have milestones
+  if (out.timelineMilestones?.value?.length && !out.timeline?.value) {
+    const lines = out.timelineMilestones.value
+      .map((m: {name:string; date:string|null}) => `${m.name}${m.date ? ` – ${m.date}` : ""}`);
+    out.timeline = ensureEF(lines.join(" | "), out.timelineMilestones);
+  }
+
+  // 3) Deliverables: preserve string list for legacy UI
+  if (!out.deliverables?.value?.length && out.deliverablesStructured?.value?.length) {
+    const strs = out.deliverablesStructured.value.map((d: any) => {
+      const parts = [];
+      if (d.count != null) parts.push(`${d.count} x`);
+      if (d.duration) parts.push(d.duration);
+      const label = d.notes || d.type || "deliverable";
+      parts.push(label);
+      if (d.channel) parts.push(d.channel);
+      return parts.join(" ").replace(/\s+/g, " ").trim();
+    });
+    out.deliverables = ensureEF(strs, out.deliverablesStructured);
+  }
+
+  // 4) Location: if structured exists, also seed legacy single location if missing
+  if (out.locations?.value?.length && !out.location?.value) {
+    out.location = ensureEF(out.locations.value.join(", "), out.locations);
+  }
+
+  // 5) Creative direction: seed legacy text if we only have arrays
+  if (!out.creativeDirection?.value && out.creativeTone?.value?.length) {
+    out.creativeDirection = ensureEF(out.creativeTone.value.join(", "), out.creativeTone);
+  }
+
+  return out;
+}
+
+function ensureEF<T>(value: T, from?: EF<any>): EF<T> {
+  return {
+    value,
+    confidence: from?.confidence ?? "medium",
+    confidenceScore: from?.confidenceScore ?? 0.6,
+    evidence: from?.evidence
+  };
+}
+
+Wire it in after your extraction step (no other changes):
+
+- const data = await extractStructuredDataFromText(text, "email");
++ let data = await extractStructuredDataFromText(text, "email");
++ data.fields = foldStructuredIntoLegacy(data.fields);
+
+
+⸻
+
+3) Prompt: make it generic, not overfit
+
+Update the already‑created buildExtractionPrompt to always fill your legacy fields AND (when present) the structured optionals. Keep rules broad:
+	•	Budget may be “TBD” → set min=null, max=null, include evidence.
+	•	Timeline: return milestones as {name,date} and a human‑readable timeline.value string if obvious.
+	•	Deliverables: return deliverablesStructured and a string list in deliverables.value.
+	•	Tone/style: fill creativeTone (array) and creativeDirection.value (string sentence).
+	•	Tags: keep your existing tags fields as you had them.
+
+Minimal change to your existing prompt rules section:
+
+- Return only the JSON object that matches the schema.
++ Return only the JSON object that matches the schema. Populate BOTH the legacy text fields and the optional structured fields when possible (e.g., deliverables & deliverablesStructured).
+
+
+⸻
+
+4) Controller: log the right things (helps triage without code churn)
+
+Small edit in briefExtractionController.ts (or wherever you respond):
+
+ console.log("[EXTRACT] no_data_flags:", data.meta?.no_data_flags);
++console.log("[EXTRACT] budget:", data.fields?.budget);
++console.log("[EXTRACT] timeline_text:", data.fields?.timeline?.value);
++console.log("[EXTRACT] timeline_milestones:", data.fields?.timelineMilestones?.value?.length || 0);
++console.log("[EXTRACT] deliverables_str:", data.fields?.deliverables?.value);
++console.log("[EXTRACT] deliverables_struct:", data.fields?.deliverablesStructured?.value?.length || 0);
+
+
+⸻
+
+5) Tests: keep them schema‑agnostic
+
+Rather than pinning exact arrays, assert presence + types. Example (Jest):
+
+expect(out.fields.budget.min).toBeNull(); // TBD ok
+expect(out.fields.deliverables.value?.length).toBeGreaterThan(0);
+expect(Array.isArray(out.fields.deliverablesStructured?.value ?? [])).toBe(true);
+
+// Legacy timeline still populated
+expect(typeof out.fields.timeline?.value).toBe("string");
+
+// If milestones exist, they shouldn't break legacy text
+if (out.fields.timelineMilestones?.value?.length) {
+  expect(out.fields.timeline.value!.length).toBeGreaterThan(0);
+}
+
+
+⸻
+
+6) What Replit AI should actually change (copy to it)
+	1.	In your schema file:
+	•	Make budget.min/max number | null and optional.
+	•	Add evidence?: string to ExtractedField and budget.
+	•	Append optional fields listed in section 1B to ExtractedBrief.fields.
+	2.	Create server/services/brief/compatMapper.ts (as above) and call foldStructuredIntoLegacy() after extraction.
+	3.	Prompt file: ensure it instructs the model to populate both legacy and structured fields when possible (one‑line rule change).
+	4.	Controller: add non‑intrusive logs shown above.
+
+That’s it. Your existing UI keeps consuming the same fields it already knows, and you gain structured data immediately—without forcing any frontend or DB changes.
+
+If you paste your current interfaces block later, I’ll do a quick pass to ensure the null | number widening and optionals won’t trip strict TypeScript settings (e.g., exactOptionalPropertyTypes).

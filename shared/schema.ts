@@ -2888,6 +2888,7 @@ export interface ExtractedField<T = string> {
   value: T;
   confidence: "high" | "medium" | "low";
   confidenceScore: number; // 0.0 to 1.0
+  evidence?: string; // Optional evidence text from source
 }
 
 export interface ExtractedBrief {
@@ -2900,12 +2901,13 @@ export interface ExtractedBrief {
     campaignObjectives?: ExtractedField<string[]>;
     deliverables?: ExtractedField<string[]>;
     budget?: {
-      min: number;
-      max: number;
+      min?: number | null;
+      max?: number | null;
       confirmed: boolean;
       confidence: "high" | "medium" | "low";
       confidenceScore: number;
       notes: string;
+      evidence?: string; // Short quote from source
     };
     timeline?: ExtractedField<string>;
     location?: ExtractedField<string>;
@@ -2916,6 +2918,20 @@ export interface ExtractedBrief {
     campaignProposition?: ExtractedField<string>;
     toneAndManner?: ExtractedField<string>;
     notes?: ExtractedField<string>;
+    // Optional structured fields for enhanced extraction
+    timelineMilestones?: ExtractedField<{ name: string; date: string | null }[]>;
+    timelineStartDate?: ExtractedField<string | null>;
+    timelineEndDate?: ExtractedField<string | null>;
+    deliverablesStructured?: ExtractedField<Array<{
+      type: string; // "video"|"still"|"cutdown"|"story"|"reel"|etc
+      count?: number | null;
+      duration?: string | null; // keep string (":15","1:30"), parse later if desired
+      channel?: string | null; // "TV","OLV",etc
+      notes?: string | null;
+    }>>;
+    locations?: ExtractedField<string[]>; // alongside existing single 'location'
+    creativeTone?: ExtractedField<string[]>;
+    styleRefs?: ExtractedField<string[]>;
   };
   mapped_tags?: string[];
   raw_tag_insights?: string[];

@@ -2,6 +2,7 @@ import { Request, Response } from "express";
 import { storage } from "../storage";
 import { openai } from "../utils/openaiClient";
 import { buildBriefIntel, buildTagMapping } from '../services/brief/extraction';
+import { foldStructuredIntoLegacy } from '../services/brief/compatMapper';
 import { generateThumbnails } from '../services/brief/assetWorker';
 import type { Tag } from '../services/brief/types';
 import { z } from "zod";
@@ -664,6 +665,20 @@ Return only JSON.`;
       missingFields: legacyExtractedData.metadata.missingFields
     });
     
+    // === ENHANCED LOGGING (PER COMPATIBILITY PLAN) ===
+    console.log("[EXTRACT] no_data_flags:", extractedData.meta?.no_data_flags);
+    console.log("[EXTRACT] budget:", legacyExtractedData.fields?.budget);
+    console.log("[EXTRACT] timeline_text:", legacyExtractedData.fields?.timeline?.value);
+    console.log("[EXTRACT] timeline_milestones:", legacyExtractedData.fields?.timelineMilestones?.value?.length || 0);
+    console.log("[EXTRACT] deliverables_str:", legacyExtractedData.fields?.deliverables?.value);
+    console.log("[EXTRACT] deliverables_struct:", legacyExtractedData.fields?.deliverablesStructured?.value?.length || 0);
+    
+    // === APPLY COMPATIBILITY MAPPER ===
+    // Transform structured fields to legacy format for backward compatibility
+    console.log("[EXTRACT] Applying compatibility mapper to fields...");
+    const compatibleFields = foldStructuredIntoLegacy(legacyExtractedData.fields);
+    legacyExtractedData.fields = compatibleFields;
+    
     // Use the transformed data for the rest of the function
     // Replace ChatGPT extractedData with legacy-compatible structure
     // Note: From this point forward, we use legacyExtractedData which has the expected schema
@@ -1246,7 +1261,7 @@ Return only JSON.`;
 
     // Send to client (keeps current API contract + our extras)
     res.json({
-      ...extractedData,
+      ...transformedData,
       // Add intel fields
       extracted: intel.extracted,
       inferred: intel.inferred,
@@ -1255,7 +1270,7 @@ Return only JSON.`;
       assets: intel.assets,
       // Add uploaded files info for client to process later
       uploadedFiles: uploadedFilesInfo,
-      // Tag results are already in extractedData.mapped_tags and extractedData.canonicalTags
+      // Tag results are already in transformedData.mapped_tags and transformedData.canonicalTags
       // No need to override them since we preserved the correctly extracted values
     });
 
