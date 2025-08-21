@@ -313,7 +313,7 @@ export default function EditorPortfolioEdit() {
                   <Input
                     id="videoUrl"
                     {...register('videoUrl')}
-                    placeholder="https://vimeo.com/123456789 or https://youtube.com/watch?v=..."
+                    placeholder="https://vimeo.com/123456789, https://youtube.com/watch?v=..., or https://player.mave.io/..."
                     disabled={!!uploadedFile || isUploading}
                   />
                   {errors.videoUrl && !uploadedFile && (

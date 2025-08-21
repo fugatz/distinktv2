@@ -92,7 +92,7 @@ export function EditPortfolioItemModal({
   const videoUrl = watch('videoUrl');
 
   React.useEffect(() => {
-    if (videoUrl && (videoUrl.includes('vimeo.com') || videoUrl.includes('youtube.com'))) {
+    if (videoUrl && (videoUrl.includes('vimeo.com') || videoUrl.includes('youtube.com') || videoUrl.includes('mave.io') || videoUrl.includes('video-dns.com'))) {
       setVideoPreview(videoUrl);
     }
   }, [videoUrl]);
@@ -167,7 +167,7 @@ export function EditPortfolioItemModal({
             <Input
               id="videoUrl"
               {...register('videoUrl')}
-              placeholder="https://vimeo.com/123456789 or https://youtube.com/watch?v=..."
+              placeholder="https://vimeo.com/123456789, https://youtube.com/watch?v=..., or https://player.mave.io/..."
             />
             {errors.videoUrl && (
               <p className="text-sm text-red-500 mt-1">{errors.videoUrl.message}</p>
