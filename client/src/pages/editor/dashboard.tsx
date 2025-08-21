@@ -149,38 +149,31 @@ const EditorDashboard: React.FC = () => {
   const calculateEditorProfileCompletion = (profile: any) => {
     if (!profile) return 0;
     
-    // Core required fields that are displayed in the UI (FIXED: Use snake_case field names)
+    // Core required fields that are displayed in the UI
     const coreFields = [
       'bio',
       'location', 
-      'experience_level', // FIXED: was 'experienceLevel' 
-      // 'specialties' - REMOVED: No entry field exists for this
-      'editing_style', // FIXED: was 'editingStyle'
-      'available_for_work' // FIXED: was 'availableForWork' - Boolean, should always be set
+      'experience_level',
+      'editing_style',
+      'available_for_work' // Boolean, should always be set
     ];
     
-    // Optional but important fields shown in UI (FIXED: Use snake_case field names)
+    // Optional but important fields shown in UI
     const optionalFields = [
       'website',
-      'day_rate', // FIXED: was 'dayRate'
+      'day_rate',
       'software_proficiency', // Object/JSON field
-      'color_grading_capable', // Boolean
-      'motion_graphics_capable', // Boolean  
-      'sound_design_capable', // Boolean
       'hardware_setup',
       'remote_capable' // Boolean
     ];
     
     let completedCount = 0;
-    let totalCount = coreFields.length + optionalFields.length;
+    let totalCount = coreFields.length + optionalFields.length + 1; // +1 for capabilities group
     
-    // Check core fields (more weight)
+    // Check core fields
     coreFields.forEach(field => {
       const value = profile[field];
-      if (field === 'specialties') {
-        // Array field - check if it has items
-        if (Array.isArray(value) && value.length > 0) completedCount++;
-      } else if (field === 'available_for_work') { // FIXED: snake_case field name
+      if (field === 'available_for_work') {
         // Boolean field - should always be set (true or false)
         if (typeof value === 'boolean') completedCount++;
       } else {
@@ -197,10 +190,10 @@ const EditorDashboard: React.FC = () => {
         if (value && typeof value === 'object' && Object.keys(value).length > 0) {
           completedCount++;
         }
-      } else if (['color_grading_capable', 'motion_graphics_capable', 'sound_design_capable', 'remote_capable'].includes(field)) {
-        // Boolean fields - always count as complete since they have default values
+      } else if (field === 'remote_capable') {
+        // Boolean field - always count as complete since it has default value
         if (typeof value === 'boolean') completedCount++;
-      } else if (field === 'day_rate') { // FIXED: Only check snake_case
+      } else if (field === 'day_rate') {
         // Numeric field
         if (value && (typeof value === 'number' || !isNaN(parseInt(value)))) {
           completedCount++;
@@ -210,6 +203,12 @@ const EditorDashboard: React.FC = () => {
         if (value && value.toString().trim() !== '') completedCount++;
       }
     });
+    
+    // FIXED: Check capabilities as a group - complete if ANY 1+ capability is true
+    const hasAnyCapability = profile.color_grading_capable || 
+                            profile.motion_graphics_capable || 
+                            profile.sound_design_capable;
+    if (hasAnyCapability) completedCount++;
     
     return Math.round((completedCount / totalCount) * 100);
   };
