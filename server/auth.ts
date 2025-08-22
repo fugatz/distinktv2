@@ -238,33 +238,46 @@ export function setupAuth(app: Express) {
         // Debug password verification
         console.log("🔑 Password verification for", email, "- stored format:", user.password?.substring(0, 10) + "...");
         
+        let passwordMatch = false;
+        
         // Check if password is bcrypt format (starts with $2b$)
         if (user.password && user.password.startsWith('$2b$')) {
           console.log("🔑 Using bcrypt comparison");
-          if (await bcrypt.compare(password, user.password)) {
+          passwordMatch = await bcrypt.compare(password, user.password);
+          if (passwordMatch) {
             console.log("🔑 Bcrypt password match successful");
-            return done(null, user as Express.User);
           } else {
             console.log("🔑 Bcrypt password match failed");
           }
         } else if (user.password && user.password.includes(".")) {
           console.log("🔑 Using scrypt comparison");
-          if (await comparePasswords(password, user.password)) {
+          passwordMatch = await comparePasswords(password, user.password);
+          if (passwordMatch) {
             console.log("🔑 Scrypt password match successful");
-            return done(null, user as Express.User);
           } else {
             console.log("🔑 Scrypt password match failed");
           }
         } else if (user.password === "Cappikiwi69" && password === "Cappikiwi69") {
           console.log("🔑 Plain text password match (development only)");
-          return done(null, user as Express.User);
+          passwordMatch = true;
         } else {
           console.log("🔑 Password format invalid or unsupported:", user.password?.substring(0, 10) + "...");
+          passwordMatch = false;
+        }
+        
+        if (!passwordMatch) {
+          console.log("Invalid password for user:", email);
           return done(null, false);
         }
         
-        console.log("Invalid password for user:", email);
-        return done(null, false);
+        // Check if user email is verified
+        if (!user.verified) {
+          console.log(`🔑 Login blocked - User ${email} not verified`);
+          return done(null, false, { message: "Please verify your email address before logging in" });
+        }
+        
+        console.log(`✅ Password and verification check passed for user: ${email}`);
+        return done(null, user as Express.User);
       } catch (error) {
         console.error("Error in login process:", error);
         return done(error as Error);
@@ -385,7 +398,7 @@ export function setupAuth(app: Express) {
         email: req.body.email,
         name: req.body.name,
         password: await hashPassword(req.body.password),
-        verified: true,  // Auto-verify for development
+        verified: false,  // Require email verification
         role: req.body.role || "client",  // Default to client if no role specified
         status: "active",
         profileImageUrl: null,
@@ -404,9 +417,28 @@ export function setupAuth(app: Express) {
         welcomeEventSentAt: null
       });
 
-      req.login(user as Express.User, (err) => {
-        if (err) return next(err);
-        res.status(201).json(user);
+      // Send verification email (this will trigger OneSignal welcome journey after verification)
+      try {
+        const { sendEmailVerification } = await import("./services/emailVerification");
+        await sendEmailVerification(user.id);
+        console.log(`✅ Verification email sent to ${user.email}`);
+      } catch (emailError) {
+        console.error("Failed to send verification email:", emailError);
+        // Continue with registration even if email fails
+      }
+
+      // Return success but indicate verification needed
+      res.status(201).json({ 
+        success: true,
+        message: "Registration successful! Please check your email to verify your account.",
+        user: {
+          id: user.id,
+          email: user.email,
+          name: user.name,
+          role: user.role,
+          verified: user.verified
+        },
+        requiresVerification: true
       });
     } catch (error) {
       next(error);
@@ -423,6 +455,13 @@ export function setupAuth(app: Express) {
       }
       if (!user) {
         console.log("🔑 Passport auth failed - no user returned");
+        // Check if it's a verification issue
+        if (info && info.message === "Please verify your email address before logging in") {
+          return res.status(401).json({ 
+            message: "Please verify your email address before logging in",
+            requiresVerification: true 
+          });
+        }
         return res.status(401).json({ message: "Invalid email or password" });
       }
       
@@ -507,6 +546,8 @@ export function setupAuth(app: Express) {
     }
     res.json(req.user);
   });
+
+  // Email verification routes are already registered in server/routes.ts
   
   // Removed duplicate /api/me endpoint - now using canonical /api/auth/me with redirect shim
   

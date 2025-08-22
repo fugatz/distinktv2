@@ -27,7 +27,7 @@ type AuthContextType = {
   isLoggedIn: boolean;
   loginMutation: UseMutationResult<User, Error, LoginData>;
   logoutMutation: UseMutationResult<void, Error, void>;
-  registerMutation: UseMutationResult<User, Error, InsertUser>;
+  registerMutation: UseMutationResult<{success: boolean, message: string, user: any, requiresVerification?: boolean}, Error, InsertUser>;
   changePasswordMutation: UseMutationResult<{message: string}, Error, ChangePasswordData>;
   login: (credentials: LoginData) => Promise<void>;
   logout: () => Promise<void>;
@@ -154,16 +154,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
     onError: (error) => {
       console.error("Login error:", error);
+      let errorMessage = error.message || "Please check your credentials and try again.";
+      
+      // Handle specific verification error
+      if (error.message?.includes("verify your email")) {
+        errorMessage = "Please check your email and click the verification link before logging in.";
+      }
+      
       toast({
         title: "Login failed",
-        description: error.message || "Please check your credentials and try again.",
+        description: errorMessage,
         variant: "destructive",
       });
     },
   });
 
-  // Registration mutation
-  const registerMutation = useMutation<User, Error, InsertUser>({
+  // Registration mutation - updated for email verification flow
+  const registerMutation = useMutation<{success: boolean, message: string, user: any, requiresVerification?: boolean}, Error, InsertUser>({
     mutationFn: async (userData) => {
       const response = await fetch(API_ROUTES.REGISTER, {
         method: "POST",
@@ -175,32 +182,39 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
       
       if (!response.ok) {
-        const errorText = await response.text();
-        throw new Error(errorText || "Registration failed");
+        const errorData = await response.json();
+        throw new Error(errorData.message || "Registration failed");
       }
       
       return response.json();
     },
-    onSuccess: (user) => {
-      console.log("Registration successful, setting user data:", user);
+    onSuccess: (data) => {
+      console.log("Registration response:", data);
       
-      // Set user data directly in cache to make it immediately available
-      queryClient.setQueryData(["/api/me"], { user });
-      
-      // CRITICAL: Also invalidate to trigger dependent queries that need fresh user ID
-      setTimeout(() => {
-        queryClient.invalidateQueries({ queryKey: ["/api/me"] });
-        // Also invalidate profile-related queries to ensure they fetch with correct user ID
-        queryClient.invalidateQueries({ queryKey: ["/api/director/profile/current"] });
-        queryClient.invalidateQueries({ queryKey: ["/api/creator/profile/current"] });
-        queryClient.invalidateQueries({ queryKey: ["/api/photographer/profile"] });
-        queryClient.invalidateQueries({ queryKey: ["/api/editor/profile/current"] });
-      }, 100);
-      
-      toast({
-        title: "Registration successful",
-        description: `Welcome to Distinkt.co, ${user.name}!`,
-      });
+      if (data.requiresVerification) {
+        // Email verification required - don't log user in yet
+        toast({
+          title: "Registration successful!",
+          description: "Please check your email to verify your account before logging in.",
+          duration: 8000,
+        });
+      } else {
+        // Auto-login case (for social auth or if verification is disabled)
+        queryClient.setQueryData(["/api/me"], { user: data.user });
+        
+        setTimeout(() => {
+          queryClient.invalidateQueries({ queryKey: ["/api/me"] });
+          queryClient.invalidateQueries({ queryKey: ["/api/director/profile/current"] });
+          queryClient.invalidateQueries({ queryKey: ["/api/creator/profile/current"] });
+          queryClient.invalidateQueries({ queryKey: ["/api/photographer/profile"] });
+          queryClient.invalidateQueries({ queryKey: ["/api/editor/profile/current"] });
+        }, 100);
+        
+        toast({
+          title: "Registration successful",
+          description: `Welcome to Distinkt.co, ${data.user.name}!`,
+        });
+      }
     },
     onError: (error) => {
       console.error("Registration error:", error);
