@@ -12,9 +12,12 @@ export function setupSocialProviders(app: Express) {
   const GOOGLE_CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET;
   // Dynamic callback URL based on environment
   const isDevelopment = process.env.NODE_ENV === 'development';
+  const isReplit = process.env.REPLIT_DOMAINS;
   const CALLBACK_URL = isDevelopment 
     ? 'http://localhost:5000/auth/google/callback'
-    : 'https://distinkt.co/auth/google/callback';
+    : isReplit 
+      ? `https://${process.env.REPLIT_DOMAINS?.split(',')[0]}/auth/google/callback`
+      : 'https://distinkt.co/auth/google/callback';
 
   // Configuration for Apple Sign In
   const APPLE_CLIENT_ID = process.env.APPLE_CLIENT_ID;
@@ -83,7 +86,14 @@ export function setupSocialProviders(app: Express) {
               onesignalExternalId: null,
               pushOptInStatus: false,
               pushOptInDate: null,
-              lastNotificationSentAt: null
+              lastNotificationSentAt: null,
+              homeCityNormalized: null,
+              homeCountryCode: null,
+              onesignalSyncHash: null,
+              onesignalLastSyncedAt: null,
+              newsletterOptIn: false,
+              jobAlertsOptIn: false,
+              welcomeEventSentAt: null
             });
             console.log("✅ Created new user:", user);
             
@@ -231,7 +241,14 @@ export function setupSocialProviders(app: Express) {
                 onesignalExternalId: null,
                 pushOptInStatus: false,
                 pushOptInDate: null,
-                lastNotificationSentAt: null
+                lastNotificationSentAt: null,
+                homeCityNormalized: null,
+                homeCountryCode: null,
+                onesignalSyncHash: null,
+                onesignalLastSyncedAt: null,
+                newsletterOptIn: false,
+                jobAlertsOptIn: false,
+                welcomeEventSentAt: null
               });
               
               // Sync new Apple user to OneSignal

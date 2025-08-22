@@ -324,13 +324,20 @@ export function setupAuth(app: Express) {
           role: "admin", 
           profileImageUrl: null,
           verified: true,
-          urlSlug: null,
           status: "active",
+          urlSlug: null,
           onesignalPlayerIds: null,
           onesignalExternalId: null,
           pushOptInStatus: false,
           pushOptInDate: null,
-          lastNotificationSentAt: null
+          lastNotificationSentAt: null,
+          homeCityNormalized: null,
+          homeCountryCode: null,
+          onesignalSyncHash: null,
+          onesignalLastSyncedAt: null,
+          newsletterOptIn: false,
+          jobAlertsOptIn: false,
+          welcomeEventSentAt: null
         });
         
         console.log(`✅ Created admin user - Email: ${adminEmail}`);
@@ -380,14 +387,21 @@ export function setupAuth(app: Express) {
         password: await hashPassword(req.body.password),
         verified: true,  // Auto-verify for development
         role: req.body.role || "client",  // Default to client if no role specified
-        urlSlug: null,
         status: "active",
         profileImageUrl: null,
+        urlSlug: null,
         onesignalPlayerIds: null,
         onesignalExternalId: null,
         pushOptInStatus: false,
         pushOptInDate: null,
-        lastNotificationSentAt: null
+        lastNotificationSentAt: null,
+        homeCityNormalized: null,
+        homeCountryCode: null,
+        onesignalSyncHash: null,
+        onesignalLastSyncedAt: null,
+        newsletterOptIn: false,
+        jobAlertsOptIn: false,
+        welcomeEventSentAt: null
       });
 
       req.login(user as Express.User, (err) => {
