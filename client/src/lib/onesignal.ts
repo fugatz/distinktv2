@@ -88,7 +88,11 @@ class OneSignalService {
       console.log('🔄 Initializing OneSignal with React package...');
       console.log('🔍 OneSignal config:', { appId: config.appId?.substring(0, 8) + '...' });
       
-      // Add timeout to prevent hanging
+      // Add timeout to prevent hanging initialization
+      const timeoutPromise = new Promise<never>((_, reject) => 
+        setTimeout(() => reject(new Error('OneSignal initialization timeout after 10 seconds')), 10000)
+      );
+      
       const initPromise = OneSignal.init({
         appId: config.appId,
         allowLocalhostAsSecureOrigin: config.allowLocalhostAsSecureOrigin ?? true,
@@ -137,11 +141,7 @@ class OneSignalService {
         },
       });
 
-      // Add timeout wrapper to prevent hanging - reduced timeout for better UX
-      const timeoutPromise = new Promise((_, reject) => {
-        setTimeout(() => reject(new Error('OneSignal initialization timeout after 10 seconds')), 10000);
-      });
-
+      // Race the initialization against timeout
       await Promise.race([initPromise, timeoutPromise]);
 
       this.initialized = true;

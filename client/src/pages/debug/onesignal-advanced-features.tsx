@@ -200,19 +200,23 @@ export default function OneSignalAdvancedFeatures() {
   
   useEffect(() => {
     const timer = setTimeout(() => {
+      console.log('⏰ OneSignal debug page force-show timeout reached');
       setForceShow(true);
-    }, 5000); // Show interface after 5 seconds regardless of OneSignal state
+    }, 3000); // Show interface after 3 seconds (reduced from 5) regardless of OneSignal state
     
     return () => clearTimeout(timer);
   }, []);
 
-  // Only show loading for the first 5 seconds
+  // Only show loading for the first 3 seconds
   if (!forceShow && isLoading) {
     return (
       <AdminLayout title="OneSignal Advanced Features">
         <div className="flex items-center justify-center p-8">
           <Loader2 className="h-8 w-8 animate-spin" />
           <span className="ml-2">Initializing OneSignal...</span>
+          <div className="text-sm text-muted-foreground mt-2">
+            This may take a moment...
+          </div>
         </div>
       </AdminLayout>
     );
