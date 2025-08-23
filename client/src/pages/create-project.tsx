@@ -230,7 +230,7 @@ const TagSelectorUI: React.FC<TagSelectorUIProps> = ({
               Saving...
             </>
           ) : (
-            'Save Project'
+            'Save Draft'
           )}
         </Button>
       </div>
