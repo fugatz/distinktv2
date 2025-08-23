@@ -1232,7 +1232,7 @@ const CreateProjectPage: React.FC = () => {
                   const formData = form.getValues();
                   saveProject.mutate({
                     ...formData,
-                    status: 'draft'
+                    status: 'draft' as const
                   });
                 }}
                 disabled={saveProject.isPending}
@@ -1261,7 +1261,7 @@ const CreateProjectPage: React.FC = () => {
                       console.log("✅ Form valid, submitting for review...");
                       saveProject.mutate({
                         ...formData,
-                        status: 'pending_review'
+                        status: 'pending_review' as const
                       }, {
                         onSuccess: () => {
                           toast({
@@ -2137,7 +2137,7 @@ const CreateProjectPage: React.FC = () => {
                           const formData = form.getValues();
                           saveProject.mutate({
                             ...formData,
-                            status: 'pending_review'
+                            status: 'pending_review' as const
                           });
                         }}
                       >
@@ -2180,7 +2180,7 @@ const CreateProjectPage: React.FC = () => {
                                 console.log("✅ Form valid, submitting for review...");
                                 saveProject.mutate({
                                   ...formData,
-                                  status: 'pending_review'
+                                  status: 'pending_review' as const
                                 }, {
                                   onSuccess: () => {
                                     toast({
