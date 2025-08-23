@@ -348,11 +348,21 @@ export async function extractBrief(req: Request, res: Response) {
               console.log('Continuing with fallback text for PDF processing failure');
             }
           } else if (file.mimetype === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
-            const mammoth = await import('mammoth');
-            console.log('🔍 DOCX DEBUG - About to parse DOCX buffer of size:', file.buffer.length);
-            const result = await mammoth.extractRawText({ buffer: file.buffer });
-            console.log('🔍 DOCX DEBUG - Successfully parsed DOCX, text length:', result.value.length);
-            extractedText = result.value;
+            try {
+              const mammoth = await import('mammoth');
+              console.log('🔍 DOCX DEBUG - About to parse DOCX buffer of size:', file.buffer.length);
+              const result = await mammoth.extractRawText({ buffer: file.buffer });
+              console.log('🔍 DOCX DEBUG - Successfully parsed DOCX, text length:', result.value.length);
+              console.log('🔍 DOCX DEBUG - First 200 chars:', result.value.substring(0, 200));
+              extractedText = result.value;
+              
+              if (!extractedText || extractedText.trim().length < 50) {
+                console.log('⚠️ DOCX DEBUG - Very little text extracted, may be formatting/table heavy');
+              }
+            } catch (docxError) {
+              console.error('❌ DOCX DEBUG - Mammoth extraction failed:', docxError);
+              extractedText = `[DOCX processing failed for ${file.originalname}. Error: ${docxError.message}]`;
+            }
           } else if (file.mimetype === 'text/plain') {
             extractedText = file.buffer.toString('utf-8');
           }
