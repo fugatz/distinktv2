@@ -1248,17 +1248,50 @@ const CreateProjectPage: React.FC = () => {
               </Button>
               <Button 
                 type="button"
-                onClick={() => {
+                onClick={async () => {
+                  console.log("🔍 Top Submit for Review clicked - validating form...");
                   const formData = form.getValues();
-                  const isValid = form.trigger();
-                  isValid.then(valid => {
-                    if (valid) {
+                  console.log("🔍 Form data:", formData);
+                  
+                  try {
+                    const isValid = await form.trigger();
+                    console.log("🔍 Form validation result:", isValid);
+                    
+                    if (isValid) {
+                      console.log("✅ Form valid, submitting for review...");
                       saveProject.mutate({
                         ...formData,
                         status: 'pending_review'
+                      }, {
+                        onSuccess: () => {
+                          toast({
+                            title: "Success", 
+                            description: "Project submitted for review successfully!",
+                          });
+                          setLocation('/projects');
+                        },
+                        onError: (error) => {
+                          console.error("❌ Submit for review failed:", error);
+                          toast({
+                            title: "Error",
+                            description: "Failed to submit project for review. Please try again.",
+                            variant: "destructive",
+                          });
+                        }
+                      });
+                    } else {
+                      console.log("❌ Form validation failed");
+                      const errors = form.formState.errors;
+                      console.log("🔍 Form errors:", errors);
+                      toast({
+                        title: "Validation Error",
+                        description: "Please fill in all required fields before submitting.",
+                        variant: "destructive",
                       });
                     }
-                  });
+                  } catch (error) {
+                    console.error("❌ Form validation error:", error);
+                  }
                 }}
                 disabled={saveProject.isPending}
               >
@@ -2133,18 +2166,51 @@ const CreateProjectPage: React.FC = () => {
                         </Button>
                         <Button 
                           type="button"
-                          onClick={() => {
+                          onClick={async () => {
                             // Submit the current form data with the status set to pending_review
+                            console.log("🔍 Submit for Review clicked - validating form...");
                             const formData = form.getValues();
-                            const isValid = form.trigger();
-                            isValid.then(valid => {
-                              if (valid) {
+                            console.log("🔍 Form data:", formData);
+                            
+                            try {
+                              const isValid = await form.trigger();
+                              console.log("🔍 Form validation result:", isValid);
+                              
+                              if (isValid) {
+                                console.log("✅ Form valid, submitting for review...");
                                 saveProject.mutate({
                                   ...formData,
                                   status: 'pending_review'
+                                }, {
+                                  onSuccess: () => {
+                                    toast({
+                                      title: "Success",
+                                      description: "Project submitted for review successfully!",
+                                    });
+                                    setLocation('/projects');
+                                  },
+                                  onError: (error) => {
+                                    console.error("❌ Submit for review failed:", error);
+                                    toast({
+                                      title: "Error",
+                                      description: "Failed to submit project for review. Please try again.",
+                                      variant: "destructive",
+                                    });
+                                  }
+                                });
+                              } else {
+                                console.log("❌ Form validation failed");
+                                const errors = form.formState.errors;
+                                console.log("🔍 Form errors:", errors);
+                                toast({
+                                  title: "Validation Error",
+                                  description: "Please fill in all required fields before submitting.",
+                                  variant: "destructive",
                                 });
                               }
-                            });
+                            } catch (error) {
+                              console.error("❌ Form validation error:", error);
+                            }
                           }}
                           disabled={saveProject.isPending}
                         >
