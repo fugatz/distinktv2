@@ -623,7 +623,24 @@ Return only JSON.`;
     }
     
     if (extractedData.timeline && extractedData.timeline.evidence) {
-      legacyExtractedData.fields.timeline = { value: extractedData.timeline, confidence: "medium", confidenceScore: extractedData.timeline.confidence };
+      // Convert timeline milestones to readable format
+      const milestonesText = extractedData.timeline.milestones?.length 
+        ? extractedData.timeline.milestones.map(m => `${m.name}${m.date ? ` (${m.date})` : ''}`).join('; ')
+        : '';
+      
+      const timelineText = [
+        extractedData.timeline.evidence,
+        milestonesText ? `Milestones: ${milestonesText}` : ''
+      ].filter(Boolean).join(' | ');
+      
+      legacyExtractedData.fields.timeline = { 
+        value: timelineText, 
+        confidence: "medium", 
+        confidenceScore: extractedData.timeline.confidence,
+        milestones: extractedData.timeline.milestones || [],
+        start_date: extractedData.timeline.start_date,
+        end_date: extractedData.timeline.end_date
+      };
     }
     
     if (extractedData.locations?.length) {
