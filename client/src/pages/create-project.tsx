@@ -752,7 +752,7 @@ const CreateProjectPage: React.FC = () => {
     notes: '',
     deadline: '',
     creativeLinksString: '',
-    status: 'draft',
+    status: 'draft' as const,
     
     // Role selection fields
     rolesNeeded: [] as string[],
@@ -768,7 +768,7 @@ const CreateProjectPage: React.FC = () => {
   const { data: existingProject, isLoading: isLoadingProject } = useQuery({
     queryKey: [API_ROUTES.PROJECT(existingProjectId || '')],
     enabled: isEditMode,
-  });
+  }) as { data: any, isLoading: boolean };
 
   // Query to fetch project tags if in edit mode
   const { data: projectTagsData } = useQuery({
@@ -783,7 +783,7 @@ const CreateProjectPage: React.FC = () => {
       const draftProject = {
         title: 'Untitled Project',
         description: 'Draft project created for document uploads',
-        status: 'draft',
+        status: 'draft' as const,
         clientId: undefined // Will be set by server based on authenticated user
       };
       
@@ -901,7 +901,7 @@ const CreateProjectPage: React.FC = () => {
         buildRequired: existingProject.buildRequired || false,
         prelightDays: existingProject.prelightDays || undefined,
         fullProductionBid: existingProject.fullProductionBid || false,
-        status: existingProject.status || 'draft',
+        status: (existingProject.status || 'draft') as const,
         creativeLinksString,
         deliverablesString,
         deadline: formattedDeadline,
