@@ -1092,7 +1092,8 @@ Return only JSON.`;
 
     // Store intel in project if projectId provided
     if (projectIdNum && projectIdNum > 0) {
-      await storage.updateProject(projectIdNum, {
+      // Prepare project field updates from extracted data
+      const projectUpdates: any = {
         intel: {
           extracted: intel.extracted || {},
           inferred: intel.inferred || {},
@@ -1105,6 +1106,50 @@ Return only JSON.`;
             palette: []
           }
         }
+      };
+
+      // Update project fields from AI extraction
+      const fields = transformedData.fields || {};
+      
+      if (fields.title?.value) {
+        projectUpdates.title = fields.title.value;
+      }
+      
+      if (fields.briefSummary?.value) {
+        projectUpdates.description = fields.briefSummary.value;
+      }
+      
+      if (fields.location?.value) {
+        projectUpdates.location = fields.location.value;
+      }
+      
+      if (fields.budget?.value) {
+        // Handle both object and number formats
+        if (typeof fields.budget.value === 'object' && fields.budget.value.min) {
+          projectUpdates.budget_min = fields.budget.value.min;
+          projectUpdates.budget_max = fields.budget.value.max || fields.budget.value.min;
+        } else if (typeof fields.budget.value === 'number') {
+          projectUpdates.budget_min = projectUpdates.budget_max = fields.budget.value;
+        }
+      }
+      
+      if (fields.timeline?.value && typeof fields.timeline.value === 'object') {
+        if (fields.timeline.value.start_date) {
+          projectUpdates.start_date = fields.timeline.value.start_date;
+        }
+        if (fields.timeline.value.end_date) {
+          projectUpdates.end_date = fields.timeline.value.end_date;
+        }
+      }
+
+      await storage.updateProject(projectIdNum, projectUpdates);
+      
+      console.log(`✅ Project ${projectIdNum} updated with extracted data:`, {
+        title: projectUpdates.title ? 'updated' : 'not changed',
+        description: projectUpdates.description ? 'updated' : 'not changed',
+        location: projectUpdates.location ? 'updated' : 'not changed',
+        budget: projectUpdates.budget_min ? `${projectUpdates.budget_min}-${projectUpdates.budget_max}` : 'not changed',
+        timeline: projectUpdates.start_date ? `${projectUpdates.start_date} to ${projectUpdates.end_date}` : 'not changed'
       });
     }
 

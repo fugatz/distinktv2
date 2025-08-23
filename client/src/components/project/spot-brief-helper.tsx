@@ -135,11 +135,6 @@ export const SpotBriefHelper: React.FC<SpotBriefHelperProps> = ({ onExtractedDat
   };
 
   const handleCombinedProcess = () => {
-    console.log('🔍 SPOT BRIEF DEBUG - handleCombinedProcess called');
-    console.log('🔍 SPOT BRIEF DEBUG - uploadedFiles.length:', uploadedFiles.length);
-    console.log('🔍 SPOT BRIEF DEBUG - briefText.length:', briefText.trim().length);
-    console.log('🔍 SPOT BRIEF DEBUG - uploadedFiles:', uploadedFiles.map(f => ({ name: f.name, size: f.size, type: f.type })));
-    
     if (uploadedFiles.length === 0 && !briefText.trim()) {
       toast({
         title: "No content to process",
@@ -154,31 +149,16 @@ export const SpotBriefHelper: React.FC<SpotBriefHelperProps> = ({ onExtractedDat
     // Add text content if provided
     if (briefText.trim()) {
       formData.append('text', briefText.trim());
-      console.log('🔍 SPOT BRIEF DEBUG - Added text to FormData, length:', briefText.trim().length);
     }
     
     // Add files if provided
-    uploadedFiles.forEach((file, index) => {
+    uploadedFiles.forEach(file => {
       formData.append('file', file);
-      console.log(`🔍 SPOT BRIEF DEBUG - Added file ${index} to FormData:`, { name: file.name, size: file.size, type: file.type });
     });
 
     // Add project ID if available
     if (projectId && projectId > 0) {
       formData.append('projectId', projectId.toString());
-      console.log(`✅ SpotBriefHelper: Adding projectId ${projectId} to FormData`);
-    } else {
-      console.warn(`⚠️ SpotBriefHelper: No valid projectId available (received: ${projectId})`);
-    }
-
-    // Debug FormData contents
-    console.log('🔍 SPOT BRIEF DEBUG - FormData entries:');
-    for (let [key, value] of formData.entries()) {
-      if (value instanceof File) {
-        console.log(`  ${key}: File(${value.name}, ${value.size} bytes, ${value.type})`);
-      } else {
-        console.log(`  ${key}: ${value}`);
-      }
     }
 
     processBrief.mutate({ type: 'file', content: formData });
