@@ -258,7 +258,7 @@ const ProjectCard: React.FC<{ project: ProjectWithRelations }> = ({ project }) =
           </div>
           <div className="flex items-center">
             <Film className="h-4 w-4 mr-2 text-muted-foreground" />
-            <span className="text-sm">{project.projectType || 'Type not specified'}</span>
+            <span className="text-sm">{Array.isArray(project.projectType) ? project.projectType.join(', ') : (project.projectType || 'Type not specified')}</span>
           </div>
         </div>
 

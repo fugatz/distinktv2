@@ -296,7 +296,7 @@ const ProjectDetailsPage: React.FC = () => {
                   <ul className="space-y-2">
                     <li className="flex items-center">
                       <Film className="h-4 w-4 mr-2 text-muted-foreground" />
-                      <span>Type: {project.projectType || 'Not specified'}</span>
+                      <span>Type: {Array.isArray(project.projectType) ? project.projectType.join(', ') : (project.projectType || 'Not specified')}</span>
                     </li>
                     <li className="flex items-center">
                       <MapPin className="h-4 w-4 mr-2 text-muted-foreground" />

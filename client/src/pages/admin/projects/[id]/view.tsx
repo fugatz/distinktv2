@@ -406,7 +406,7 @@ export default function ProjectViewPage() {
                     <BuildingIcon className="h-5 w-5 mr-2 text-muted-foreground" />
                     <div>
                       <h4 className="text-sm font-medium text-muted-foreground">Project Type</h4>
-                      <p>{project.projectType || "Not specified"}</p>
+                      <p>{Array.isArray(project.projectType) ? project.projectType.join(', ') : (project.projectType || "Not specified")}</p>
                     </div>
                   </div>
                 </div>
