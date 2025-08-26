@@ -252,7 +252,7 @@ export async function extractBrief(req: Request, res: Response) {
   const requestStartTime = Date.now();
   console.log('🚨 BRIEF EXTRACTION CALLED - Function entry point reached');
   try {
-    const { text, url, uploadMethod, projectId } = req.body;
+    const { text, url, uploadMethod, projectId, uploadField } = req.body;
     const projectIdNum = projectId ? parseInt(projectId, 10) : null;
     
     console.log('🔍 DEBUG - Request body projectId:', projectId, 'Parsed projectIdNum:', projectIdNum);
@@ -275,7 +275,7 @@ export async function extractBrief(req: Request, res: Response) {
       }
     }
     
-    console.log('Request body:', { text: text ? 'provided' : 'missing', url, uploadMethod, filesCount: files.length });
+    console.log('Request body:', { text: text ? 'provided' : 'missing', url, uploadMethod, uploadField, filesCount: files.length });
     
     let contentToProcess = text;
     let emailContext = text; // Store original text as email context
@@ -293,8 +293,24 @@ export async function extractBrief(req: Request, res: Response) {
     // Handle file uploads
     if (files && files.length > 0) {
       try {
-        // Classify document types based on filename patterns
-        const classifyDocument = (filename: string) => {
+        // Classify document types based on upload field context, fallback to filename patterns
+        const classifyDocument = (filename: string, uploadField?: string) => {
+          // Priority 1: Use upload field context if provided
+          if (uploadField) {
+            console.log(`🔍 UPLOAD FIELD CLASSIFICATION: Using upload field "${uploadField}" for file "${filename}"`);
+            switch (uploadField.toLowerCase()) {
+              case 'brief': return 'brief';
+              case 'creative_deck': return 'creative_deck';
+              case 'schedule': return 'schedule';
+              case 'budget': return 'budget';
+              case 'contract': return 'contract';
+              case 'reference': return 'reference';
+              default: break;
+            }
+          }
+          
+          // Priority 2: Fallback to filename patterns
+          console.log(`🔍 FILENAME CLASSIFICATION: Using filename patterns for file "${filename}"`);
           const lower = filename.toLowerCase();
           if (lower.includes('brief') || lower.includes('briefing')) return 'brief';
           if (lower.includes('creative') || lower.includes('deck') || lower.includes('presentation')) return 'creative_deck';
@@ -309,7 +325,7 @@ export async function extractBrief(req: Request, res: Response) {
         for (const file of files) {
           console.log(`Processing file: ${file.originalname} (${file.mimetype})`);
           
-          const docType = classifyDocument(file.originalname);
+          const docType = classifyDocument(file.originalname, uploadField);
           console.log(`Classified as: ${docType}`);
           
           let extractedText = '';

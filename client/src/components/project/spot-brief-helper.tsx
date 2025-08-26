@@ -151,10 +151,13 @@ export const SpotBriefHelper: React.FC<SpotBriefHelperProps> = ({ onExtractedDat
       formData.append('text', briefText.trim());
     }
     
-    // Add files if provided
+    // Add files if provided with upload context
     uploadedFiles.forEach(file => {
       formData.append('file', file);
     });
+    
+    // Add upload field context - this indicates it came from the "Upload Brief" section
+    formData.append('uploadField', 'brief');
 
     // Add project ID if available
     if (projectId && projectId > 0) {
