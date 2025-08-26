@@ -269,10 +269,17 @@ export async function generateThumbnails(options: {
     
   } catch (error) {
     console.error('❌ Thumbnail generation failed:', error);
+    console.error('❌ Stack trace:', (error as Error).stack);
+    console.error('❌ Error details:', {
+      message: (error as Error).message,
+      name: (error as Error).name,
+      code: (error as any).code,
+      errno: (error as any).errno
+    });
     return {
       thumbnailImageUrl: null,
       posterImageUrl: null,
-      assets: { error: error.message }
+      assets: { error: (error as Error).message }
     };
   }
 }
