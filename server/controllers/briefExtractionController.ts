@@ -452,6 +452,11 @@ TASK: Read the provided brief text and return ONLY a single JSON object that con
 - Extract short evidence quotes (1–20 words) that justify each non-null section (budget, timeline, audience). 
 - Do NOT infer or hallucinate numbers, dates, or counts.
 
+CRITICAL: DISTINGUISH BETWEEN AGENCY/CLIENT OBJECTIVES VS CAMPAIGN OBJECTIVES
+- project.objectives should contain THE CAMPAIGN/BRAND MARKETING OBJECTIVES for the actual commercial/content (e.g., "increase brand awareness", "drive sales", "launch new product")
+- DO NOT include agency logistics or internal objectives like "pull together director list", "award before fiscal year", "find talent", "shortlist directors" - these are NOT campaign objectives
+- Focus on what the brand/campaign is trying to achieve with consumers, not what the agency needs to do internally
+
 OUTPUT RULES
 - Return strict JSON, no prose. 
 - Numbers must be numbers. Dates must be ISO 8601 (YYYY-MM-DD) when explicit; otherwise null.
