@@ -1320,19 +1320,41 @@ Return only JSON.`;
                 console.log(`✅ [OBJECT STORAGE] Document uploaded with base64 encoding: ${documentUrl}`);
                 
                 // For thumbnail generation, we still need a local file temporarily
-                filePath = path.join('uploads', uniqueFileName);
+                filePath = path.join(process.cwd(), 'uploads', uniqueFileName);
+                
+                // Ensure uploads directory exists
+                const uploadsDir = path.join(process.cwd(), 'uploads');
+                if (!fs.existsSync(uploadsDir)) {
+                  await fs.promises.mkdir(uploadsDir, { recursive: true });
+                }
+                
                 await fs.promises.writeFile(filePath, file.buffer);
+                console.log(`📁 Temporary file created for thumbnails: ${filePath}`);
               } catch (storageError) {
                 console.error(`❌ [OBJECT STORAGE] Failed to upload document, falling back to filesystem:`, storageError);
                 // Fallback to filesystem
-                filePath = path.join('uploads', uniqueFileName);
+                filePath = path.join(process.cwd(), 'uploads', uniqueFileName);
+                
+                // Ensure uploads directory exists
+                const uploadsDir = path.join(process.cwd(), 'uploads');
+                if (!fs.existsSync(uploadsDir)) {
+                  await fs.promises.mkdir(uploadsDir, { recursive: true });
+                }
+                
                 await fs.promises.writeFile(filePath, file.buffer);
                 documentUrl = `/${filePath}`;
               }
             } else {
               // Development mode - use filesystem
               console.log(`📁 [DOCUMENTS] Using filesystem storage (development mode)`);
-              filePath = path.join('uploads', uniqueFileName);
+              filePath = path.join(process.cwd(), 'uploads', uniqueFileName);
+              
+              // Ensure uploads directory exists
+              const uploadsDir = path.join(process.cwd(), 'uploads');
+              if (!fs.existsSync(uploadsDir)) {
+                await fs.promises.mkdir(uploadsDir, { recursive: true });
+              }
+              
               await fs.promises.writeFile(filePath, file.buffer);
               documentUrl = `/${filePath}`;
             }
@@ -1388,10 +1410,10 @@ Return only JSON.`;
                 console.log(`🎨 Thumbnail generation completed:`, result);
                 
                 if (result.thumbnailImageUrl && result.posterImageUrl) {
-                  // Update project with the thumbnail URLs - use snake_case field names to match database schema
+                  // Update project with the thumbnail URLs - use camelCase field names to match schema
                   await storage.updateProject(projectIdNum, {
-                    thumbnail_image_url: result.thumbnailImageUrl,
-                    poster_image_url: result.posterImageUrl,
+                    thumbnailImageUrl: result.thumbnailImageUrl,
+                    posterImageUrl: result.posterImageUrl,
                     intel: {
                       ...intel,
                       assets: {
