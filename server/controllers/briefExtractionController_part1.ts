@@ -884,8 +884,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
             console.log(`☁️ [DOCUMENTS] Using Object Storage for document storage`);
             
             try {
-              const base64Data = file.buffer.toString('base64');
-              documentUrl = await uploadFileToStorage(uniqueFileName, base64Data, detectedMimeType);
+              documentUrl = await uploadFileToStorage(uniqueFileName, file.buffer, detectedMimeType);
               filePath = documentUrl; // For thumbnail generation, use the cloud URL
               
               console.log(`✅ [OBJECT STORAGE] Document uploaded: ${documentUrl}`);
@@ -946,8 +945,8 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
             console.log(`🎨 Starting thumbnail generation for PDF: ${filePath} (projectId: ${projectIdNum})`);
             
             try {
-              const { generateThumbnails } = await import('../services/documentProcessor');
-              const result = await generateThumbnails({ 
+              const documentProcessor = await import('../services/documentProcessor');
+              const result = await documentProcessor.generateThumbnails({ 
                 filePath, 
                 fileName: uniqueFileName, 
                 outputDir: 'public/uploads' 
