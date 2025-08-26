@@ -21,7 +21,7 @@ import { v4 as uuidv4 } from 'uuid';
 import multer from 'multer';
 import * as authController from './controllers/auth.js';
 import * as emailVerificationController from './controllers/emailVerification.js';
-import { extractBrief } from "./controllers/briefExtractionController";
+import { extractBrief } from "./controllers/briefExtractionController_part1";
 import * as messagingController from "./controllers/messaging.js";
 import * as signaturesController from "./controllers/signatures.js";
 import * as questionnaireController from "./controllers/questionnaire.js";
