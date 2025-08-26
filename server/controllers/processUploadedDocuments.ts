@@ -66,6 +66,50 @@ export async function processUploadedDocuments(req: Request, res: Response) {
         
         console.log('✅ PROCESS DOCS - Document saved to database:', createdDoc.id);
         
+        // Generate thumbnails for PDF files - same logic as document upload route
+        const isPDF = documentData.fileType === 'application/pdf' || 
+                     (fileInfo.fileName || fileInfo.originalname || '').toLowerCase().endsWith('.pdf');
+        
+        if (isPDF) {
+          console.log(`🎨 PROCESS DOCS - Starting thumbnail generation for PDF: ${fileInfo.fileName || fileInfo.originalname} (projectId: ${projectId})`);
+          
+          try {
+            const { generateThumbnails } = await import('../services/brief/assetWorker');
+            
+            // Use the file path from the uploaded file info
+            const pdfPath = fileInfo.filePath || fileInfo.path;
+            
+            if (pdfPath && !pdfPath.startsWith('http')) {
+              // Local file path - can generate thumbnails directly
+              const result = await generateThumbnails({ 
+                filePath: pdfPath, 
+                fileName: fileInfo.fileName || fileInfo.originalname || 'unknown.pdf', 
+                outputDir: 'public/uploads' 
+              });
+              
+              console.log(`🎨 PROCESS DOCS - Thumbnail generation completed:`, result);
+              
+              if (result.thumbnailImageUrl && result.posterImageUrl) {
+                // Update project with thumbnail URLs
+                await storage.updateProject(parseInt(projectId, 10), {
+                  thumbnailImageUrl: result.thumbnailImageUrl,
+                  posterImageUrl: result.posterImageUrl
+                });
+                console.log(`✅ PROCESS DOCS - Project ${projectId} updated with document thumbnails:`, { 
+                  thumbnailImageUrl: result.thumbnailImageUrl, 
+                  posterImageUrl: result.posterImageUrl
+                });
+              } else {
+                console.error(`❌ PROCESS DOCS - Document thumbnail generation returned null URLs for project ${projectId}`);
+              }
+            } else {
+              console.log(`🔍 PROCESS DOCS - Skipping thumbnail generation for HTTP/Object Storage path: ${pdfPath}`);
+            }
+          } catch (thumbnailError) {
+            console.error(`❌ PROCESS DOCS - [THUMBNAIL ERROR] Failed to generate thumbnails for uploaded document in project ${projectId}:`, thumbnailError);
+          }
+        }
+        
       } catch (error) {
         console.error('❌ PROCESS DOCS - Error processing file:', fileInfo, error);
         // Continue processing other files even if one fails
