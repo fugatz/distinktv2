@@ -43,7 +43,12 @@ const ExtractionSchema = z.object({
     end_date: z.string().nullable(),
     milestones: z.array(z.object({ name: z.string(), date: z.string().nullable() })),
     confidence: z.number().min(0).max(1),
-    evidence: z.string().nullable()
+    evidence: z.string().nullable(),
+    production_requirements: z.object({
+      schedule_notes: z.string().nullable(),
+      technical_specs: z.array(z.string()),
+      resource_requirements: z.array(z.string())
+    }).nullable()
   }),
   deliverables: z.array(Deliverable),
   locations: z.array(z.string()),
@@ -56,21 +61,35 @@ const ExtractionSchema = z.object({
   creative_direction: z.object({
     tone: z.array(z.string()),
     style_refs: z.array(z.string()),
-    notes: z.string().nullable()
+    notes: z.string().nullable(),
+    creative_references: z.object({
+      mood_board_insights: z.array(z.string()),
+      visual_style: z.array(z.string()),
+      reference_notes: z.string().nullable()
+    }).nullable()
   }),
   tags: z.object({
     raw: z.array(z.string()),
     canonical: z.array(z.string())
   }),
+  additional_insights: z.object({
+    supporting_materials: z.array(z.string()),
+    context_notes: z.string().nullable(),
+    special_requirements: z.array(z.string())
+  }).nullable(),
   meta: z.object({
     source_type: z.enum(["email","pdf","doc"]).nullable(),
     extraction_version: z.string(),
+    document_types_processed: z.array(z.string()),
     no_data_flags: z.object({
       budget: z.boolean(),
       timeline: z.boolean(),
       deliverables: z.boolean(),
       audience: z.boolean(),
-      objectives: z.boolean()
+      objectives: z.boolean(),
+      creative_references: z.boolean(),
+      production_requirements: z.boolean(),
+      additional_materials: z.boolean()
     })
   })
 });
@@ -478,10 +497,10 @@ CRITICAL: DISTINGUISH BETWEEN AGENCY/CLIENT OBJECTIVES VS CAMPAIGN OBJECTIVES
 
 DOCUMENT TYPES: You may receive multiple document types:
 - BRIEF DOCUMENTS: Primary source for campaign objectives, budget, timeline, deliverables
-- CREATIVE REFERENCE DOCUMENTS: Mood boards, visual references, creative decks - use for creative direction and style references
-- PRODUCTION REQUIREMENTS: Schedules, budgets, technical specs - use for timeline and deliverables details
-- ADDITIONAL MATERIALS: Supporting documents - use as supplementary context
-When extracting data, prioritize brief documents but enhance with information from other document types
+- CREATIVE REFERENCE DOCUMENTS: Mood boards, visual references, creative decks - extract insights for creative_direction.creative_references
+- PRODUCTION REQUIREMENTS: Schedules, budgets, technical specs - extract details for timeline.production_requirements  
+- ADDITIONAL MATERIALS: Supporting documents - extract relevant info for additional_insights
+When extracting data, prioritize brief documents but enhance with information from other document types. Fill the nested objects with insights from respective document types.
 
 OUTPUT RULES
 - Return strict JSON, no prose. 
@@ -512,7 +531,12 @@ SCHEMA (copy exactly):
     "end_date": null,
     "milestones": [{"name": "", "date": null}],
     "confidence": 0.0,
-    "evidence": "..."
+    "evidence": "...",
+    "production_requirements": {
+      "schedule_notes": "...",
+      "technical_specs": ["..."],
+      "resource_requirements": ["..."]
+    }
   },
   "deliverables": [
     {"type": "video", "count": 0, "duration_sec": null, "aspect_ratio": null, "notes": ""}
@@ -527,21 +551,35 @@ SCHEMA (copy exactly):
   "creative_direction": {
     "tone": ["..."],
     "style_refs": ["..."],
-    "notes": "..."
+    "notes": "...",
+    "creative_references": {
+      "mood_board_insights": ["..."],
+      "visual_style": ["..."],
+      "reference_notes": "..."
+    }
   },
   "tags": {
     "raw": ["..."],
     "canonical": ["..."]
   },
+  "additional_insights": {
+    "supporting_materials": ["..."],
+    "context_notes": "...",
+    "special_requirements": ["..."]
+  },
   "meta": {
     "source_type": "email|pdf|doc",
     "extraction_version": "2025-08-21",
+    "document_types_processed": ["brief", "creative_reference", "production_requirements", "additional_materials"],
     "no_data_flags": {
       "budget": false,
       "timeline": false,
       "deliverables": false,
       "audience": false,
-      "objectives": false
+      "objectives": false,
+      "creative_references": false,
+      "production_requirements": false,
+      "additional_materials": false
     }
   }
 }
