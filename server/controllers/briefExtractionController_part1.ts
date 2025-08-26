@@ -945,8 +945,8 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
             console.log(`🎨 Starting thumbnail generation for PDF: ${filePath} (projectId: ${projectIdNum})`);
             
             try {
-              const documentProcessor = await import('../services/documentProcessor');
-              const result = await documentProcessor.generateThumbnails({ 
+              const assetWorker = await import('../services/brief/assetWorker');
+              const result = await assetWorker.generateThumbnails({ 
                 filePath, 
                 fileName: uniqueFileName, 
                 outputDir: 'public/uploads' 
