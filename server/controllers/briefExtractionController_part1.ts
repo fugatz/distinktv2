@@ -848,14 +848,151 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     console.log(`🔍 DEBUG - Files to process: ${files?.length || 0}, ProjectId: ${projectIdNum || 'none (new project)'}`);
     
     // Array to store uploaded file info for response
-    const uploadedFiles: any[] = [];
+    const uploadedFilesInfo: any[] = [];
+
+    if (files && files.length > 0) {
+      const fs = await import('fs');
+      const path = await import('path');
+      
+      for (const file of files) {
+        try {
+          console.log(`🔍 DEBUG - Processing file: ${file.originalname}, size: ${file.size}, type: ${file.mimetype}`);
+          
+          // Enhanced MIME type detection
+          let detectedMimeType = file.mimetype;
+          const fileExt = file.originalname.toLowerCase().split('.').pop();
+          
+          if (fileExt === 'pdf' && file.mimetype !== 'application/pdf') {
+            console.log(`🔧 MIME Fix - Correcting ${file.mimetype} to application/pdf`);
+            detectedMimeType = 'application/pdf';
+          }
+          
+          // Create unique filename
+          const timestamp = Date.now();
+          const randomSuffix = Math.floor(Math.random() * 1000000);
+          const fileExtension = path.extname(file.originalname);
+          const uniqueFileName = `documents-${projectIdNum || 'temp'}-${timestamp}-${randomSuffix}${fileExtension}`;
+          
+          let documentUrl: string;
+          let filePath: string;
+          
+          // Import Object Storage utilities
+          const { uploadFileToStorage, isObjectStorageConfigured, isProductionEnvironment } = await import('../services/object-storage');
+          
+          // Use Object Storage in production
+          if (isObjectStorageConfigured() && isProductionEnvironment()) {
+            console.log(`☁️ [DOCUMENTS] Using Object Storage for document storage`);
+            
+            try {
+              const base64Data = file.buffer.toString('base64');
+              documentUrl = await uploadFileToStorage(uniqueFileName, base64Data, detectedMimeType);
+              filePath = documentUrl; // For thumbnail generation, use the cloud URL
+              
+              console.log(`✅ [OBJECT STORAGE] Document uploaded: ${documentUrl}`);
+            } catch (storageError) {
+              console.error(`❌ [OBJECT STORAGE] Upload failed:`, storageError);
+              throw storageError;
+            }
+          } else {
+            // Fallback to local storage
+            filePath = path.join(process.cwd(), 'public/uploads', uniqueFileName);
+            await fs.promises.writeFile(filePath, file.buffer);
+            documentUrl = `/uploads/${uniqueFileName}`;
+          }
+          
+          console.log(`💾 Document stored:`, { 
+            url: documentUrl,
+            size: file.size,
+            bufferSize: file.buffer.length 
+          });
+          
+          // Classify document type
+          const classifyDocument = (filename: string) => {
+            const lower = filename.toLowerCase();
+            if (lower.includes('brief')) return 'brief';
+            if (lower.includes('creative') || lower.includes('deck')) return 'creative_deck';
+            if (lower.includes('calendar') || lower.includes('schedule')) return 'schedule';
+            if (lower.includes('budget') || lower.includes('cost')) return 'budget';
+            if (lower.includes('contract') || lower.includes('agreement')) return 'contract';
+            return 'reference';
+          };
+          
+          // Save document to database
+          await storage.createProjectDocument({
+            projectId: projectIdNum,
+            fileName: file.originalname,
+            filePath: documentUrl,
+            fileSize: file.size,
+            fileType: detectedMimeType,
+            documentType: classifyDocument(file.originalname),
+            description: `Uploaded via AI Brief Analysis - ${classifyDocument(file.originalname)}`,
+            uploadedBy: req.user?.id || 160,
+            textContent: null,
+          });
+          console.log(`💾 Saved document to database: ${file.originalname} -> ${documentUrl}`);
+          
+          // Generate thumbnails for PDF files
+          const isPDF = detectedMimeType === 'application/pdf' || 
+                       file.originalname.toLowerCase().endsWith('.pdf');
+          
+          console.log(`🔍 PDF Detection Debug:`, {
+            fileName: file.originalname,
+            detectedMimeType,
+            isPDF,
+            filePath
+          });
+          
+          if (isPDF && projectIdNum) {
+            console.log(`🎨 Starting thumbnail generation for PDF: ${filePath} (projectId: ${projectIdNum})`);
+            
+            try {
+              const { generateThumbnails } = await import('../services/documentProcessor');
+              const result = await generateThumbnails({ 
+                filePath, 
+                fileName: uniqueFileName, 
+                outputDir: 'public/uploads' 
+              });
+              console.log(`🎨 Thumbnail generation completed:`, result);
+              
+              if (result.thumbnailImageUrl && result.posterImageUrl) {
+                console.log(`🔍 [DATABASE UPDATE] Updating project ${projectIdNum} with thumbnails`);
+                
+                const updateResult = await storage.updateProject(projectIdNum, {
+                  thumbnailImageUrl: result.thumbnailImageUrl,
+                  posterImageUrl: result.posterImageUrl,
+                });
+                
+                if (updateResult) {
+                  console.log(`✅ [DATABASE UPDATE] Thumbnails saved successfully`);
+                } else {
+                  console.error(`❌ [DATABASE UPDATE] Failed to save thumbnails`);
+                }
+              }
+            } catch (thumbnailError) {
+              console.error(`❌ Thumbnail generation failed:`, thumbnailError);
+            }
+          }
+          
+          // Store file info for response
+          uploadedFilesInfo.push({
+            originalName: file.originalname,
+            tempUrl: documentUrl,
+            size: file.size,
+            type: detectedMimeType
+          });
+          
+        } catch (fileError) {
+          console.error(`❌ Error processing file ${file.originalname}:`, fileError);
+        }
+      }
+    }
 
     // Return the extraction results
     return res.status(200).json({
       success: true,
       extractedData,
       intel,
-      uploadedFiles,
+      uploadedFiles: uploadedFilesInfo,
       projectId: projectIdNum
     });
   } catch (error) {
