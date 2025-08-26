@@ -412,28 +412,40 @@ This contextual information will be analyzed together with any uploaded document
           </TabsContent>
 
           <TabsContent value="link" className="space-y-4">
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 space-y-3">
+              <div className="flex items-start space-x-2">
+                <div className="w-2 h-2 bg-blue-500 rounded-full mt-2 flex-shrink-0"></div>
+                <div className="space-y-2">
+                  <p className="text-sm font-medium text-blue-900">
+                    Reference Link Only
+                  </p>
+                  <p className="text-sm text-blue-700">
+                    Google Docs links will be saved as reference materials for potential candidates to view, but will <strong>not be processed by AI</strong>. You'll need to manually enter the project details in the form fields below.
+                  </p>
+                </div>
+              </div>
+            </div>
+            
             <Input
               placeholder="https://docs.google.com/document/d/..."
               value={googleDocsUrl}
               onChange={(e) => setGoogleDocsUrl(e.target.value)}
             />
-            <p className="text-xs text-gray-500">
-              Make sure the document is publicly accessible or shared with viewing permissions.
-            </p>
             <Button 
               onClick={handleUrlProcess}
               disabled={processDocument.isPending || !googleDocsUrl.trim()}
               className="w-full"
+              variant="outline"
             >
               {processDocument.isPending ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Processing...
+                  Saving Link...
                 </>
               ) : (
                 <>
                   <Link className="mr-2 h-4 w-4" />
-                  Extract from URL
+                  Save Reference Link
                 </>
               )}
             </Button>

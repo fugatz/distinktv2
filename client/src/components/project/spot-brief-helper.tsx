@@ -305,6 +305,20 @@ export const SpotBriefHelper: React.FC<SpotBriefHelperProps> = ({ onExtractedDat
           </TabsContent>
 
           <TabsContent value="url" className="space-y-4">
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 space-y-3">
+              <div className="flex items-start space-x-2">
+                <div className="w-2 h-2 bg-blue-500 rounded-full mt-2 flex-shrink-0"></div>
+                <div className="space-y-2">
+                  <p className="text-sm font-medium text-blue-900">
+                    Reference Link Only
+                  </p>
+                  <p className="text-sm text-blue-700">
+                    Google Docs links will be saved as reference materials for potential candidates to view, but will <strong>not be processed by AI</strong>. You'll need to manually enter the project details in the form fields below.
+                  </p>
+                </div>
+              </div>
+            </div>
+            
             <div className="space-y-2">
               <label className="text-sm font-medium">Google Docs URL</label>
               <Input
@@ -317,16 +331,17 @@ export const SpotBriefHelper: React.FC<SpotBriefHelperProps> = ({ onExtractedDat
               onClick={handleProcessUrl} 
               disabled={processBrief.isPending || !googleDocsUrl.trim()}
               className="w-full"
+              variant="outline"
             >
               {processBrief.isPending ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  {processingStage}
+                  Saving Link...
                 </>
               ) : (
                 <>
                   <Link className="mr-2 h-4 w-4" />
-                  Process Google Doc
+                  Save Reference Link
                 </>
               )}
             </Button>
