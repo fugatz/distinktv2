@@ -1237,6 +1237,15 @@ Return only JSON.`;
       }
     }
 
+    // CRITICAL DEBUGGING: Check if we reach this point
+    console.log(`🚨 [CRITICAL DEBUG] Reached file processing section - this should appear in logs!`);
+    console.log(`🚨 [CRITICAL DEBUG] Current execution context:`, {
+      projectIdNum,
+      hasFiles: !!files,
+      filesLength: files?.length || 0,
+      hasReqFiles: !!req.files
+    });
+
     // Save uploaded documents to database and disk for thumbnail generation
     // CRITICAL FIX: Process files even without projectId for new projects
     console.log(`🔍 DEBUG - Files to process: ${files?.length || 0}, ProjectId: ${projectIdNum || 'none (new project)'}`);
