@@ -1372,6 +1372,14 @@ Return only JSON.`;
             const isPDF = detectedMimeType === 'application/pdf' || 
                          file.originalname.toLowerCase().endsWith('.pdf');
             
+            console.log(`🔍 PDF Detection Debug:`, {
+              fileName: file.originalname,
+              detectedMimeType,
+              originalMimeType: file.mimetype,
+              isPDF,
+              filePath
+            });
+            
             if (isPDF) {
               console.log(`🎨 Starting thumbnail generation for PDF: ${filePath} (projectId: ${projectIdNum})`);
               
