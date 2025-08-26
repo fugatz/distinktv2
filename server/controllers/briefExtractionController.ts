@@ -1222,15 +1222,19 @@ Return only JSON.`;
         }
       }
 
-      await storage.updateProject(projectIdNum, projectUpdates);
-      
-      console.log(`✅ Project ${projectIdNum} updated with extracted data:`, {
-        title: projectUpdates.title ? 'updated' : 'not changed',
-        description: projectUpdates.description ? 'updated' : 'not changed',
-        location: projectUpdates.location ? 'updated' : 'not changed',
-        budget: projectUpdates.budget_min ? `${projectUpdates.budget_min}-${projectUpdates.budget_max}` : 'not changed',
-        timeline: projectUpdates.start_date ? `${projectUpdates.start_date} to ${projectUpdates.end_date}` : 'not changed'
-      });
+      try {
+        await storage.updateProject(projectIdNum, projectUpdates);
+        console.log(`✅ Project ${projectIdNum} updated with extracted data:`, {
+          title: projectUpdates.title ? 'updated' : 'not changed',
+          description: projectUpdates.description ? 'updated' : 'not changed',
+          location: projectUpdates.location ? 'updated' : 'not changed',
+          budget: projectUpdates.budget_min ? `${projectUpdates.budget_min}-${projectUpdates.budget_max}` : 'not changed',
+          timeline: projectUpdates.start_date ? `${projectUpdates.start_date} to ${projectUpdates.end_date}` : 'not changed'
+        });
+      } catch (projectUpdateError) {
+        console.error(`❌ Failed to update project ${projectIdNum} with extracted data:`, projectUpdateError);
+        console.log(`⚠️ Continuing with file processing despite project update error...`);
+      }
     }
 
     // Save uploaded documents to database and disk for thumbnail generation
