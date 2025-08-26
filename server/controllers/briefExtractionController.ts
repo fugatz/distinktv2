@@ -301,6 +301,9 @@ export async function extractBrief(req: Request, res: Response) {
             switch (uploadField.toLowerCase()) {
               case 'brief': return 'brief';
               case 'creative_deck': return 'creative_deck';
+              case 'creative_reference': return 'creative_deck';
+              case 'production_requirements': return 'schedule';
+              case 'additional_materials': return 'reference';
               case 'schedule': return 'schedule';
               case 'budget': return 'budget';
               case 'contract': return 'contract';
@@ -473,6 +476,13 @@ CRITICAL: DISTINGUISH BETWEEN AGENCY/CLIENT OBJECTIVES VS CAMPAIGN OBJECTIVES
 - DO NOT include agency logistics or internal objectives like "pull together director list", "award before fiscal year", "find talent", "shortlist directors" - these are NOT campaign objectives
 - Focus on what the brand/campaign is trying to achieve with consumers, not what the agency needs to do internally
 
+DOCUMENT TYPES: You may receive multiple document types:
+- BRIEF DOCUMENTS: Primary source for campaign objectives, budget, timeline, deliverables
+- CREATIVE REFERENCE DOCUMENTS: Mood boards, visual references, creative decks - use for creative direction and style references
+- PRODUCTION REQUIREMENTS: Schedules, budgets, technical specs - use for timeline and deliverables details
+- ADDITIONAL MATERIALS: Supporting documents - use as supplementary context
+When extracting data, prioritize brief documents but enhance with information from other document types
+
 OUTPUT RULES
 - Return strict JSON, no prose. 
 - Numbers must be numbers. Dates must be ISO 8601 (YYYY-MM-DD) when explicit; otherwise null.
@@ -547,6 +557,17 @@ Return only JSON.`;
       allContent += `=== DOCUMENT CONTENT ===\n${contentToProcess}\n\n`;
     } else if (!emailContext) {
       allContent += `=== CONTENT ===\n${contentToProcess}\n\n`;
+    }
+    
+    // Add reference documents for additional context
+    if (documentsByType.creative_deck.length > 0) {
+      allContent += `=== CREATIVE REFERENCE DOCUMENTS ===\n${documentsByType.creative_deck.join('\n\n')}\n\n`;
+    }
+    if (documentsByType.schedule.length > 0) {
+      allContent += `=== PRODUCTION REQUIREMENTS ===\n${documentsByType.schedule.join('\n\n')}\n\n`;
+    }
+    if (documentsByType.reference.length > 0) {
+      allContent += `=== ADDITIONAL MATERIALS ===\n${documentsByType.reference.join('\n\n')}\n\n`;
     }
     
     // Apply ChatGPT's pre-processing

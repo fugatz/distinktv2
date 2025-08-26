@@ -99,34 +99,64 @@ export const ReferenceDocumentUploader: React.FC<ReferenceDocumentUploaderProps>
         }
       }
 
+      // Upload to both document storage AND AI extraction system
       const formData = new FormData();
-      formData.append('document', file);
+      formData.append('file', file); // Note: using 'file' not 'document' for AI extraction
       formData.append('projectId', currentProjectId.toString());
-      formData.append('documentType', documentType);
-      formData.append('description', '');
+      
+      // Map documentType to uploadField for AI extraction
+      let uploadField = documentType;
+      if (documentType === 'creative_deck') {
+        uploadField = 'creative_reference';
+      } else if (documentType === 'schedule') {
+        uploadField = 'production_requirements';
+      }
+      formData.append('uploadField', uploadField);
 
-      const response = await fetch(`/api/projects/${currentProjectId}/documents`, {
+      // First: Store the document via AI extraction endpoint (which also extracts content)
+      const aiResponse = await fetch('/api/ai/extract-brief', {
         method: 'POST',
         body: formData,
         credentials: 'include',
       });
 
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || 'Failed to upload document');
+      if (!aiResponse.ok) {
+        const errorData = await aiResponse.json();
+        throw new Error(errorData.error || 'Failed to process document');
       }
 
-      return response.json();
+      const aiData = await aiResponse.json();
+      
+      // Second: Also store in document storage for file management
+      const docFormData = new FormData();
+      docFormData.append('document', file);
+      docFormData.append('projectId', currentProjectId.toString());
+      docFormData.append('documentType', documentType);
+      docFormData.append('description', '');
+
+      const docResponse = await fetch(`/api/projects/${currentProjectId}/documents`, {
+        method: 'POST',
+        body: docFormData,
+        credentials: 'include',
+      });
+
+      const docData = docResponse.ok ? await docResponse.json() : null;
+
+      return { aiData, docData, projectId: currentProjectId };
     },
     onSuccess: (data) => {
       console.log('📁 Frontend received upload response:', data);
       
+      // Use document data if available, fallback to AI data
+      const fileData = data.docData || data.aiData;
+      const finalProjectId = data.projectId || projectId;
+      
       // Add the uploaded document to local state
       const newDocument: ReferenceDocument = {
-        id: data.id.toString(),
-        name: data.fileName,
-        size: data.fileSize || 0,
-        type: data.fileType || 'application/pdf',
+        id: fileData?.id?.toString() || Date.now().toString(),
+        name: fileData?.fileName || fileData?.originalName || 'Unknown file',
+        size: fileData?.fileSize || fileData?.size || 0,
+        type: fileData?.fileType || fileData?.type || 'application/pdf',
         thumbnail: undefined
       };
       
@@ -134,11 +164,12 @@ export const ReferenceDocumentUploader: React.FC<ReferenceDocumentUploaderProps>
       onDocumentsChange([...documents, newDocument]);
       
       // Invalidate the documents query to refresh the list
-      queryClient.invalidateQueries({ queryKey: [`/api/projects/${projectId}/documents`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/projects/${finalProjectId}/documents`] });
       
+      // Show success message with AI extraction note
       toast({
-        title: "Upload successful",
-        description: `${data.fileName} has been uploaded successfully`,
+        title: "Upload and analysis complete",
+        description: `${newDocument.name} has been uploaded and processed for AI analysis`,
       });
     },
     onError: (error: Error) => {
