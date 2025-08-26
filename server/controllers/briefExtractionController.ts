@@ -1410,23 +1410,35 @@ Return only JSON.`;
                 console.log(`🎨 Thumbnail generation completed:`, result);
                 
                 if (result.thumbnailImageUrl && result.posterImageUrl) {
-                  // Update project with the thumbnail URLs - use camelCase field names to match schema
-                  await storage.updateProject(projectIdNum, {
+                  console.log(`🔍 [DATABASE UPDATE] Attempting to update project ${projectIdNum} with thumbnail URLs:`);
+                  console.log(`🔍 [DATABASE UPDATE] thumbnailImageUrl: ${result.thumbnailImageUrl}`);
+                  console.log(`🔍 [DATABASE UPDATE] posterImageUrl: ${result.posterImageUrl}`);
+                  
+                  // Update project with ONLY the thumbnail URLs to avoid any schema conflicts
+                  const updateResult = await storage.updateProject(projectIdNum, {
                     thumbnailImageUrl: result.thumbnailImageUrl,
                     posterImageUrl: result.posterImageUrl,
-                    intel: {
-                      ...intel,
-                      assets: {
-                        posterPage: 1,
-                        thumbnails: [{ page: 1, url: result.thumbnailImageUrl }],
-                        palette: []
-                      }
-                    }
                   });
-                  console.log(`✅ Project ${projectIdNum} updated with thumbnails:`, { 
-                    thumbnailImageUrl: result.thumbnailImageUrl, 
-                    posterImageUrl: result.posterImageUrl
-                  });
+                  
+                  // Update intel separately if needed
+                  // Note: intel field update removed temporarily to isolate thumbnail issue
+                  
+                  console.log(`✅ [DATABASE UPDATE] Project ${projectIdNum} update completed:`, updateResult ? {
+                    id: updateResult.id,
+                    thumbnailImageUrl: updateResult.thumbnailImageUrl,
+                    posterImageUrl: updateResult.posterImageUrl,
+                  } : 'UPDATE FAILED - No result returned');
+                  
+                  if (!updateResult) {
+                    console.error(`❌ [DATABASE UPDATE] Project update returned null - database update may have failed`);
+                  } else if (!updateResult.thumbnailImageUrl || !updateResult.posterImageUrl) {
+                    console.error(`❌ [DATABASE UPDATE] Thumbnail URLs missing from updated project:`, {
+                      thumbnailImageUrl: updateResult.thumbnailImageUrl,
+                      posterImageUrl: updateResult.posterImageUrl,
+                    });
+                  } else {
+                    console.log(`✅ [DATABASE UPDATE] Thumbnail URLs successfully saved to database`);
+                  }
                 } else {
                   console.error(`❌ Thumbnail generation returned null URLs for project ${projectIdNum}`);
                 }
