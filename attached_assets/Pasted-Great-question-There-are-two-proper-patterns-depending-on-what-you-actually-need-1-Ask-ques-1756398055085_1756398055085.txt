@@ -1,0 +1,92 @@
+Great question. There are two “proper” patterns depending on what you actually need:
+
+⸻
+
+1) Ask questions about a PDF (text-focused)
+
+Use File Search + Vector Stores. You upload the PDF to OpenAI’s storage, add it to a vector store, and let a model (e.g., GPT-4o) answer questions grounded in the PDF’s text.
+
+Python (official SDK) — minimal flow
+
+from openai import OpenAI
+client = OpenAI()
+
+# 1) Create a vector store
+vs = client.vector_stores.create(name="My PDFs")
+
+# 2) Upload a PDF into that vector store
+with open("document.pdf", "rb") as f:
+    client.vector_stores.files.create(
+        vector_store_id=vs.id,
+        file=f
+    )
+
+# 3) Ask a question with File Search enabled (Responses API)
+resp = client.responses.create(
+    model="gpt-4o-mini",
+    input="Summarize section 2 and list all dates mentioned.",
+    tools=[{"type": "file_search"}],
+    metadata={"vector_store_ids": [vs.id]}
+)
+print(resp.output_text)
+
+	•	Vector stores and file search are the documented way to work with PDFs for retrieval/Q&A.  ￼
+	•	You can also upload via the Files API and later attach the file to a vector store.  ￼
+
+Notes
+• This path is great for text extraction, search, and summarization. It doesn’t give you the raw embedded images from the PDF—just the model’s answers grounded in the text it indexed. (Community threads confirm image extraction isn’t returned from chat; use a local PDF parser if you need raw images.)  ￼
+
+⸻
+
+2) Extract actual text and images (data extraction)
+
+If you literally need the raw text and embedded images, the reliable approach is:
+	•	Extract locally (e.g., PyMuPDF / pdfminer for text; PyMuPDF for images), then send the extracted bits to OpenAI for structuring/cleanup, or
+	•	Render pages to images and send them to a vision model (GPT-4o) for OCR + layout-aware parsing.
+
+Why: The OpenAI API will happily read PDFs for retrieval (Pattern #1), but it does not return the original embedded images as files. For guaranteed extraction of images, use a PDF library, then optionally have the model structure/label the results. (This limitation is discussed widely in the OpenAI forum.)  ￼
+
+Hybrid example (Python): local parse → model for structuring
+
+# 1) Use PyMuPDF locally to extract text and images (not shown here).
+# 2) Send extracted content to OpenAI to normalize/structure:
+
+from openai import OpenAI
+client = OpenAI()
+
+extracted_text = open("text_dump.txt").read()
+resp = client.responses.create(
+    model="gpt-4o-mini",
+    input=f"Extract entities and dates from this text and return valid JSON:\n\n{extracted_text}"
+)
+print(resp.output_text)
+
+Vision OCR example (page images):
+
+from openai import OpenAI
+client = OpenAI()
+
+# Assume you rendered page_1.png from the PDF with a PDF library.
+resp = client.chat.completions.create(
+    model="gpt-4o-mini",
+    messages=[{
+        "role": "user",
+        "content": [
+            {"type": "input_text", "text": "Extract the table as CSV."},
+            {"type": "input_image", "image_url": "data:image/png;base64,<base64_of_page_1.png>"}
+        ]
+    }]
+)
+print(resp.choices[0].message.content[0]["text"])
+
+(Use the Responses API if you prefer; the point is to supply page images to a vision-capable model.)
+
+⸻
+
+Common pitfalls & tips
+	•	Don’t try to “attach a PDF” directly to a chat request and expect raw images back. Use vector stores for Q&A or parse locally for raw assets.  ￼
+	•	Upload endpoints: POST /v1/files to store a file; POST /v1/vector_stores/{id}/files to place it in a vector store for search.  ￼
+	•	Retrieving file bytes: Use GET /v1/files/{id}/content if you need the original file content you uploaded. (This returns the file as stored, not parsed text/images.)  ￼
+	•	Which API to ask questions? Use Responses API with the file_search tool (newer), or the Assistants API (classic). Docs cover both.  ￼
+
+If you tell me whether you want “Q&A over the PDF” or “true extraction of raw text + embedded images,” I can drop in a ready-to-run snippet tailored to your stack (Node/Python) and your exact output format.

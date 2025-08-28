@@ -208,59 +208,120 @@ export async function extractBrief(req: Request, res: Response) {
                 console.log('🔍 PDF DEBUG - Text extraction failed, proceeding with Vision API');
               }
               
-              // Force Vision API for testing - always use Vision API for now
-              console.log('🔍 FORCE TESTING: Always using OpenAI Vision API for PDFs');
-              if (false) { // Temporarily disable text extraction path
+              // Use proper OpenAI PDF processing with File Search + Vector Stores
+              console.log('🔍 Using OpenAI File Search + Vector Stores for PDF processing');
+              
+              // If we got substantial text content, use it
+              if (textBasedExtraction.length > 1000) {
                 console.log('✅ PDF has substantial text content, using text extraction');
                 extractedText = textBasedExtraction;
               } else {
-                console.log('🔍 PDF appears to be image-based or has minimal text, using OpenAI Vision API');
+                console.log('🔍 PDF appears to be image-based or has minimal text, using OpenAI File Search');
                 
-                // Use OpenAI Vision API for image-based PDFs
-                const OpenAI = (await import('openai')).default;
-                const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
-                
-                // Convert PDF buffer to base64
-                const base64Pdf = file.buffer.toString('base64');
-                const pdfDataUrl = `data:application/pdf;base64,${base64Pdf}`;
-                
-                console.log('🔍 VISION DEBUG - Sending PDF to OpenAI Vision API');
-                
-                const visionResponse = await openai.chat.completions.create({
-                  model: "gpt-4o", // Use gpt-4o for vision capabilities
-                  messages: [
-                    {
-                      role: "user", 
-                      content: [
-                        {
-                          type: "text",
-                          text: "This is a creative brief or project document. Please extract ALL visible text content from this PDF, maintaining the structure and formatting as much as possible. Include project titles, client names, budgets, deliverables, timelines, objectives, creative direction, and any other project-related information you can see."
-                        },
-                        {
-                          type: "image_url",
-                          image_url: {
-                            url: pdfDataUrl
-                          }
-                        }
-                      ]
+                try {
+                  const OpenAI = (await import('openai')).default;
+                  const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+                  
+                  console.log('🔍 FILE SEARCH - Creating vector store');
+                  
+                  // Create a temporary vector store
+                  const vectorStore = await openai.beta.vectorStores.create({
+                    name: `Brief Analysis - ${file.originalname}`,
+                    expires_after: {
+                      anchor: "last_active_at",
+                      days: 1  // Auto-cleanup after 1 day
                     }
-                  ],
-                  max_tokens: 4000
-                });
-                
-                const visionExtracted = visionResponse.choices[0].message.content;
-                console.log('✅ VISION API - Extracted text length:', visionExtracted?.length || 0);
-                
-                // Combine both extractions if we have both
-                if (textBasedExtraction.length > 0 && visionExtracted) {
-                  extractedText = `${textBasedExtraction}\n\n--- ADDITIONAL CONTENT FROM VISION API ---\n${visionExtracted}`;
-                  console.log('✅ Combined text extraction + vision API results');
-                } else if (visionExtracted) {
-                  extractedText = visionExtracted;
-                  console.log('✅ Using Vision API results only');
-                } else {
-                  extractedText = textBasedExtraction || `[PDF processing completed but no content extracted from ${file.originalname}]`;
-                  console.log('⚠️ No content extracted from either method');
+                  });
+                  
+                  console.log('🔍 FILE SEARCH - Uploading PDF to vector store');
+                  
+                  // Upload the PDF file to OpenAI and add to vector store
+                  const uploadedFile = await openai.files.create({
+                    file: new Blob([file.buffer], { type: 'application/pdf' }),
+                    purpose: 'assistants'
+                  });
+                  
+                  await openai.beta.vectorStores.files.create(
+                    vectorStore.id,
+                    { file_id: uploadedFile.id }
+                  );
+                  
+                  // Wait for file to be processed
+                  console.log('🔍 FILE SEARCH - Waiting for file processing');
+                  let fileStatus;
+                  let attempts = 0;
+                  do {
+                    await new Promise(resolve => setTimeout(resolve, 2000)); // Wait 2 seconds
+                    fileStatus = await openai.beta.vectorStores.files.retrieve(
+                      vectorStore.id,
+                      uploadedFile.id
+                    );
+                    attempts++;
+                  } while (fileStatus.status === 'in_progress' && attempts < 15); // Max 30 seconds
+                  
+                  if (fileStatus.status === 'completed') {
+                    console.log('🔍 FILE SEARCH - Querying processed PDF');
+                    
+                    // Create a thread and ask for content extraction
+                    const thread = await openai.beta.threads.create();
+                    
+                    await openai.beta.threads.messages.create(thread.id, {
+                      role: "user",
+                      content: "This is a creative brief or project document. Please extract ALL text content from this PDF, maintaining structure and formatting. Include: project titles, client names, budgets, deliverables, timelines, objectives, creative direction, target audience, and any other project-related information. Present the extracted content in a clear, structured format."
+                    });
+                    
+                    // Create an assistant with file search
+                    const assistant = await openai.beta.assistants.create({
+                      model: "gpt-4o",
+                      tools: [{ type: "file_search" }],
+                      tool_resources: {
+                        file_search: {
+                          vector_store_ids: [vectorStore.id]
+                        }
+                      }
+                    });
+                    
+                    const run = await openai.beta.threads.runs.create(thread.id, {
+                      assistant_id: assistant.id
+                    });
+                    
+                    // Wait for completion
+                    let runStatus;
+                    attempts = 0;
+                    do {
+                      await new Promise(resolve => setTimeout(resolve, 2000));
+                      runStatus = await openai.beta.threads.runs.retrieve(thread.id, run.id);
+                      attempts++;
+                    } while (runStatus.status === 'in_progress' && attempts < 30); // Max 60 seconds
+                    
+                    if (runStatus.status === 'completed') {
+                      const messages = await openai.beta.threads.messages.list(thread.id);
+                      const assistantMessage = messages.data.find(msg => msg.role === 'assistant');
+                      
+                      if (assistantMessage && assistantMessage.content[0].type === 'text') {
+                        const fileSearchExtracted = assistantMessage.content[0].text.value;
+                        console.log('✅ FILE SEARCH - Extracted text length:', fileSearchExtracted?.length || 0);
+                        
+                        // Combine with any text extraction we got
+                        if (textBasedExtraction.length > 0) {
+                          extractedText = `${textBasedExtraction}\n\n--- ADDITIONAL CONTENT FROM FILE SEARCH ---\n${fileSearchExtracted}`;
+                          console.log('✅ Combined text extraction + File Search results');
+                        } else {
+                          extractedText = fileSearchExtracted;
+                          console.log('✅ Using File Search results only');
+                        }
+                      }
+                    }
+                    
+                    // Cleanup
+                    await openai.beta.assistants.del(assistant.id);
+                  }
+                  
+                } catch (fileSearchError) {
+                  console.error('File Search processing error:', fileSearchError);
+                  // Fallback to text extraction or placeholder
+                  extractedText = textBasedExtraction || `[PDF File Search processing failed for ${file.originalname}. Please try pasting the content directly in the text field.]`;
+                  console.log('Using fallback after File Search failure');
                 }
               }
             } catch (pdfError) {
