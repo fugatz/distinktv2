@@ -208,8 +208,9 @@ export async function extractBrief(req: Request, res: Response) {
                 console.log('🔍 PDF DEBUG - Text extraction failed, proceeding with Vision API');
               }
               
-              // If we got substantial text content, use it  
-              if (textBasedExtraction.length > 2000) {
+              // Force Vision API for testing - always use Vision API for now
+              console.log('🔍 FORCE TESTING: Always using OpenAI Vision API for PDFs');
+              if (false) { // Temporarily disable text extraction path
                 console.log('✅ PDF has substantial text content, using text extraction');
                 extractedText = textBasedExtraction;
               } else {
