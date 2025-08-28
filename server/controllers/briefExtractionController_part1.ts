@@ -194,27 +194,76 @@ export async function extractBrief(req: Request, res: Response) {
           
           if (file.mimetype === 'application/pdf') {
             try {
-              // Import pdf-parse using dynamic import
-              const pdfParse = (await import('pdf-parse')).default;
+              console.log('🔍 PDF DEBUG - Processing PDF with OpenAI Vision API:', file.originalname);
+              console.log('🔍 PDF DEBUG - PDF buffer size:', file.buffer.length);
               
-              console.log('🔍 PDF DEBUG - About to parse PDF buffer of size:', file.buffer.length);
-              const pdfData = await pdfParse(file.buffer);
-              console.log('🔍 PDF DEBUG - Successfully parsed PDF, text length:', pdfData.text.length);
-              extractedText = pdfData.text;
+              // First, try traditional text extraction for text-based PDFs
+              let textBasedExtraction = '';
+              try {
+                const pdfParse = (await import('pdf-parse')).default;
+                const pdfData = await pdfParse(file.buffer);
+                textBasedExtraction = pdfData.text.trim();
+                console.log('🔍 PDF DEBUG - Text extraction length:', textBasedExtraction.length);
+              } catch (textError) {
+                console.log('🔍 PDF DEBUG - Text extraction failed, proceeding with Vision API');
+              }
               
-              // If minimal text extracted, likely image-based PDF
-              if (extractedText.trim().length < 100) {
-                console.log('PDF appears to be image-based with minimal text content');
-                console.log(`Only extracted ${extractedText.trim().length} characters from PDF`);
+              // If we got substantial text content, use it
+              if (textBasedExtraction.length > 500) {
+                console.log('✅ PDF has substantial text content, using text extraction');
+                extractedText = textBasedExtraction;
+              } else {
+                console.log('🔍 PDF appears to be image-based or has minimal text, using OpenAI Vision API');
                 
-                // For now, continue with the limited text we have
-                // Future enhancement: implement OCR conversion when reliable libraries are available
-                if (extractedText.trim().length === 0) {
-                  extractedText = `[Image-based PDF document: ${file.originalname}. Manual text extraction may be required for complete analysis.]`;
+                // Use OpenAI Vision API for image-based PDFs
+                const OpenAI = (await import('openai')).default;
+                const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+                
+                // Convert PDF buffer to base64
+                const base64Pdf = file.buffer.toString('base64');
+                const pdfDataUrl = `data:application/pdf;base64,${base64Pdf}`;
+                
+                console.log('🔍 VISION DEBUG - Sending PDF to OpenAI Vision API');
+                
+                const visionResponse = await openai.chat.completions.create({
+                  model: "gpt-4o", // Use gpt-4o for vision capabilities
+                  messages: [
+                    {
+                      role: "user", 
+                      content: [
+                        {
+                          type: "text",
+                          text: "This is a creative brief or project document. Please extract ALL visible text content from this PDF, maintaining the structure and formatting as much as possible. Include project titles, client names, budgets, deliverables, timelines, objectives, creative direction, and any other project-related information you can see."
+                        },
+                        {
+                          type: "image_url",
+                          image_url: {
+                            url: pdfDataUrl
+                          }
+                        }
+                      ]
+                    }
+                  ],
+                  max_tokens: 4000
+                });
+                
+                const visionExtracted = visionResponse.choices[0].message.content;
+                console.log('✅ VISION API - Extracted text length:', visionExtracted?.length || 0);
+                
+                // Combine both extractions if we have both
+                if (textBasedExtraction.length > 0 && visionExtracted) {
+                  extractedText = `${textBasedExtraction}\n\n--- ADDITIONAL CONTENT FROM VISION API ---\n${visionExtracted}`;
+                  console.log('✅ Combined text extraction + vision API results');
+                } else if (visionExtracted) {
+                  extractedText = visionExtracted;
+                  console.log('✅ Using Vision API results only');
+                } else {
+                  extractedText = textBasedExtraction || `[PDF processing completed but no content extracted from ${file.originalname}]`;
+                  console.log('⚠️ No content extracted from either method');
                 }
               }
             } catch (pdfError) {
-              console.error('PDF parsing error:', pdfError);
+              console.error('PDF processing error:', pdfError);
               console.error('PDF file details:', {
                 filename: file.originalname,
                 size: file.buffer?.length,
@@ -222,7 +271,7 @@ export async function extractBrief(req: Request, res: Response) {
               });
               
               // Instead of throwing, continue with a fallback message
-              extractedText = `[PDF processing failed for ${file.originalname}. This may be an image-based PDF requiring manual text extraction.]`;
+              extractedText = `[PDF processing failed for ${file.originalname}. Please try pasting the content directly in the text field.]`;
               console.log('Continuing with fallback text for PDF processing failure');
             }
           } else if (file.mimetype === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
