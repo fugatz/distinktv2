@@ -271,8 +271,29 @@ export async function extractBrief(req: Request, res: Response) {
           }
         });
 
-        // Use brief text for AI extraction, or fallback to creative deck if no brief found
-        contentToProcess = briefText || documentsByType.creative_deck.join('\n\n') || documentsByType.reference.join('\n\n');
+        // Combine document content with email text intelligently
+        let documentContent = briefText || documentsByType.creative_deck.join('\n\n') || documentsByType.reference.join('\n\n');
+        
+        // If we have both email text and document content, combine them
+        if (emailContext && emailContext.trim() && documentContent && documentContent.trim()) {
+          contentToProcess = `${emailContext}\n\n--- DOCUMENT CONTENT ---\n${documentContent}`;
+          console.log('✅ COMBINED both email text and document content');
+        } 
+        // If only email text exists, use it
+        else if (emailContext && emailContext.trim()) {
+          contentToProcess = emailContext;
+          console.log('✅ USING email text only (no extractable document content)');
+        }
+        // If only document content exists, use it
+        else if (documentContent && documentContent.trim()) {
+          contentToProcess = documentContent;
+          console.log('✅ USING document content only (no email text)');
+        }
+        // If neither has content, this will be handled by the validation below
+        else {
+          contentToProcess = '';
+          console.log('⚠️ NO CONTENT found in either email text or documents');
+        }
 
       } catch (fileError) {
         console.error('Error processing uploaded files:', fileError);
@@ -304,10 +325,24 @@ Provide confidence scores based on the limited text available from a presentatio
       }
     }
     
+    // Enhanced validation - check for meaningful content
     if (!contentToProcess || !contentToProcess.trim()) {
-      console.log('No content to process:', { contentToProcess });
-      return sendError(res, 400, "Text content or URL is required");
+      console.log('❌ NO CONTENT TO PROCESS');
+      console.log('Debug info:', { 
+        hasEmailText: Boolean(emailContext && emailContext.trim()), 
+        emailTextLength: emailContext?.trim().length || 0,
+        hasFiles: files.length > 0,
+        filesProcessed: Object.keys(documentsByType).map(type => ({ type, count: documentsByType[type].length }))
+      });
+      return sendError(res, 400, "Please provide either text content in the brief details field or upload documents containing project information");
     }
+    
+    console.log('✅ CONTENT READY FOR AI PROCESSING:', {
+      totalLength: contentToProcess.length,
+      hasEmailContent: Boolean(emailContext && emailContext.trim()),
+      hasDocumentContent: contentToProcess.includes('--- DOCUMENT CONTENT ---'),
+      preview: contentToProcess.substring(0, 200) + (contentToProcess.length > 200 ? '...' : '')
+    });
 
     const OpenAI = (await import('openai')).default;
     const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
@@ -377,15 +412,17 @@ Schema:
 
 Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cinematic techniques (e.g., slow-motion, practical effects, VFX), unique hooks, script examples, and spot concepts. Extract any script examples or creative executions into the notes field.`;
 
-    // Create comprehensive user prompt that explains the content sources
+    // Create intelligent user prompt that handles combined content sources
     let userPrompt = `Analyze the following creative brief content and extract project information:\n\n`;
     
-    // Simplified content handling - just analyze whatever content we have
-    if (contentToProcess && contentToProcess.trim()) {
-      userPrompt += `=== CREATIVE BRIEF CONTENT ===\n${contentToProcess}\n\n`;
-      userPrompt += `\nINSTRUCTIONS: Analyze the creative brief content above and extract all available project details including title, budget, deliverables, timeline, target audience, creative direction, and any other relevant information. Extract values even if they are brief or abbreviated (e.g., "BUDGET: $150k" should extract budget min/max of 150000).`;
+    // Add the content with proper context
+    userPrompt += `${contentToProcess}\n\n`;
+    
+    // Provide instructions based on content structure
+    if (contentToProcess.includes('--- DOCUMENT CONTENT ---')) {
+      userPrompt += `\nINSTRUCTIONS: This content contains both initial brief details AND document content. Analyze BOTH sections and combine insights to extract complete project information. Use the document content to enrich and validate details from the brief text. Extract values even if brief or abbreviated (e.g., "BUDGET: $150k" = budget max 150000).`;
     } else {
-      return sendError(res, 400, "No content provided for analysis");
+      userPrompt += `\nINSTRUCTIONS: Analyze the creative brief content above and extract all available project details including title, budget, deliverables, timeline, target audience, creative direction, and any other relevant information. Extract values even if they are brief or abbreviated (e.g., "BUDGET: $150k" should extract budget min/max of 150000).`;
     }
 
     const response = await openai.chat.completions.create({
