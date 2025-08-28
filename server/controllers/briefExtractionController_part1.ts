@@ -380,18 +380,13 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     // Create comprehensive user prompt that explains the content sources
     let userPrompt = `Analyze the following creative brief content and extract project information:\n\n`;
     
-    // Add context about what content we're analyzing
-    if (emailContext && emailContext !== contentToProcess) {
-      userPrompt += `=== EMAIL/TEXT INPUT ===\n${emailContext}\n\n`;
+    // Simplified content handling - just analyze whatever content we have
+    if (contentToProcess && contentToProcess.trim()) {
+      userPrompt += `=== CREATIVE BRIEF CONTENT ===\n${contentToProcess}\n\n`;
+      userPrompt += `\nINSTRUCTIONS: Analyze the creative brief content above and extract all available project details including title, budget, deliverables, timeline, target audience, creative direction, and any other relevant information. Extract values even if they are brief or abbreviated (e.g., "BUDGET: $150k" should extract budget min/max of 150000).`;
+    } else {
+      return sendError(res, 400, "No content provided for analysis");
     }
-    
-    if (contentToProcess && contentToProcess !== emailContext) {
-      userPrompt += `=== DOCUMENT CONTENT ===\n${contentToProcess}\n\n`;
-    } else if (!emailContext) {
-      userPrompt += `=== CONTENT ===\n${contentToProcess}\n\n`;
-    }
-    
-    userPrompt += `\nINSTRUCTIONS: Analyze ALL the provided content above. If there are multiple sections, combine insights from both the email/text input AND the document content. Extract project details, budget information, timelines, deliverables, and creative direction from any section where this information appears. Use the document content to enrich and validate details mentioned in the email/text input.`;
 
     const response = await openai.chat.completions.create({
       model: "gpt-5",
