@@ -208,8 +208,8 @@ export async function extractBrief(req: Request, res: Response) {
                 console.log('🔍 PDF DEBUG - Text extraction failed, proceeding with Vision API');
               }
               
-              // If we got substantial text content, use it
-              if (textBasedExtraction.length > 500) {
+              // If we got substantial text content, use it  
+              if (textBasedExtraction.length > 2000) {
                 console.log('✅ PDF has substantial text content, using text extraction');
                 extractedText = textBasedExtraction;
               } else {
