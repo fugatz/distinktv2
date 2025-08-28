@@ -192,6 +192,8 @@ export async function extractBrief(req: Request, res: Response) {
           
           let extractedText = '';
           
+          console.log('🔍 PROCESSING FILE:', file.originalname, 'Type:', file.mimetype, 'Size:', file.buffer.length);
+          
           if (file.mimetype === 'application/pdf') {
             try {
               console.log('🔍 PDF DEBUG - Processing PDF with OpenAI Vision API:', file.originalname);
@@ -208,8 +210,9 @@ export async function extractBrief(req: Request, res: Response) {
                 console.log('🔍 PDF DEBUG - Text extraction failed, proceeding with Vision API');
               }
               
-              // Use proper OpenAI PDF processing with File Search + Vector Stores
+              // Use proper OpenAI PDF processing with File Search + Vector Stores  
               console.log('🔍 Using OpenAI File Search + Vector Stores for PDF processing');
+              console.log('🔍 Text extraction length:', textBasedExtraction.length);
               
               // If we got substantial text content, use it
               if (textBasedExtraction.length > 1000) {
