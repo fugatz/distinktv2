@@ -243,6 +243,11 @@ export const AIBriefHelper: React.FC<AIBriefHelperProps> = ({ onExtractedData })
 
     const formData = new FormData();
     
+    // Add project ID for document tracking
+    if (projectId) {
+      formData.append('projectId', projectId.toString());
+    }
+    
     // Add text content if provided
     if (briefText.trim()) {
       formData.append('text', briefText.trim());
@@ -251,6 +256,14 @@ export const AIBriefHelper: React.FC<AIBriefHelperProps> = ({ onExtractedData })
     // Add files if provided
     uploadedFiles.forEach((file) => {
       formData.append('file', file);
+    });
+    
+    // Debug log for troubleshooting
+    console.log('🔍 FormData Debug:', {
+      hasProjectId: !!projectId,
+      hasText: !!briefText.trim(),
+      fileCount: uploadedFiles.length,
+      fileNames: uploadedFiles.map(f => f.name)
     });
     
     processDocument.mutate({ type: 'file', content: formData });
