@@ -294,8 +294,13 @@ export async function extractBrief(req: Request, res: Response) {
                   cleanJsonText = jsonText.replace(/```json\n?/g, '').replace(/```\n?/g, '');
                 }
                 
+                console.log('🔍 Clean JSON text for parsing:', cleanJsonText.substring(0, 300));
                 const pdfData = JSON.parse(cleanJsonText);
+                console.log('🔍 Parsed PDF data structure:', Object.keys(pdfData));
+                
                 extractedText = pdfData.textContent || pdfData.markdown || '';
+                console.log('🔍 Final extracted text length:', extractedText.length);
+                console.log('🔍 Extracted text preview:', extractedText.substring(0, 500));
                 
                 // Clean up temp file
                 fs.unlinkSync(tempFilePath);
@@ -384,10 +389,18 @@ export async function extractBrief(req: Request, res: Response) {
         // Combine document content with email text intelligently
         let documentContent = briefText || documentsByType.creative_deck.join('\n\n') || documentsByType.reference.join('\n\n');
         
+        console.log('🔍 CONTENT COMBINATION DEBUG:', {
+          briefTextLength: briefText.length,
+          creativeDecksCount: documentsByType.creative_deck.length,
+          referenceCount: documentsByType.reference.length,
+          finalDocumentContentLength: documentContent.length,
+          emailContextLength: emailContext?.length || 0
+        });
+        
         // If we have both email text and document content, combine them
         if (emailContext && emailContext.trim() && documentContent && documentContent.trim()) {
           contentToProcess = `${emailContext}\n\n--- DOCUMENT CONTENT ---\n${documentContent}`;
-          console.log('✅ COMBINED both email text and document content');
+          console.log('✅ COMBINED both email text and document content, total length:', contentToProcess.length);
         } 
         // If only email text exists, use it
         else if (emailContext && emailContext.trim()) {
@@ -397,7 +410,7 @@ export async function extractBrief(req: Request, res: Response) {
         // If only document content exists, use it
         else if (documentContent && documentContent.trim()) {
           contentToProcess = documentContent;
-          console.log('✅ USING document content only (no email text)');
+          console.log('✅ USING document content only (no email text), length:', contentToProcess.length);
         }
         // If neither has content, this will be handled by the validation below
         else {
