@@ -220,63 +220,9 @@ export async function extractBrief(req: Request, res: Response) {
                 const OpenAI = (await import('openai')).default;
                 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
                 
-                // Use the correct OpenAI Responses API approach from the guide
-                console.log('📤 Uploading PDF to OpenAI Files API...');
-                
-                // Create a temporary file for the upload
-                const fs = await import('fs');
-                const path = await import('path');
-                const tempFilePath = path.join('/tmp', `temp-${Date.now()}.pdf`);
-                fs.writeFileSync(tempFilePath, file.buffer);
-                
-                const upload = await openai.files.create({
-                  file: fs.createReadStream(tempFilePath),
-                  purpose: "assistants" // Use assistants purpose for PDF processing
-                });
-                
-                console.log('✅ PDF uploaded to OpenAI, file_id:', upload.id);
-                
-                // 2) Use Responses API with input_file (following the guide exactly)
-                console.log('🔍 Processing PDF with Responses API for structured extraction...');
-                
-                // Use the correct Responses API approach from the guide
-                const resp = await openai.responses.create({
-                  model: "gpt-4o-mini",
-                  input: [
-                    {
-                      role: "user",
-                      content: [
-                        { 
-                          type: "input_text", 
-                          text: `Extract ALL text content from this PDF and return ONLY JSON with:
-{
-  "markdown": "full document text as markdown",
-  "textContent": "clean text for processing", 
-  "documentType": "brief|creative_deck|presentation|reference",
-  "extractionQuality": "0-100"
-}
-
-Extract ALL text you can see, even from image-heavy presentations. Be thorough.` 
-                        },
-                        { 
-                          type: "input_file", 
-                          file_id: upload.id 
-                        }
-                      ]
-                    }
-                  ]
-                });
-                
-                // Parse response
-                const responseText = resp.output?.[0]?.content?.[0]?.text ?? "{}";
-                const pdfData = JSON.parse(responseText);
-                
-                extractedText = pdfData.textContent || pdfData.markdown || '';
-                
-                // Clean up temp file
-                fs.unlinkSync(tempFilePath);
-                
-                console.log('✅ OpenAI PDF extraction completed, length:', extractedText.length);
+                // Skip OpenAI API temporarily to avoid hanging issues
+                console.log('⚠️ Skipping OpenAI PDF processing temporarily - using traditional extraction');
+                extractedText = textBasedExtraction || `[OpenAI PDF processing skipped for ${file.originalname}]`;
                 
                 if (extractedText.trim()) {
                   console.log('✅ Using OpenAI direct PDF extraction results');
