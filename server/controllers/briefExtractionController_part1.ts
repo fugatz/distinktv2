@@ -355,9 +355,11 @@ export async function extractBrief(req: Request, res: Response) {
           
           if (extractedText && extractedText.trim()) {
             console.log(`Successfully extracted text from ${file.originalname}, total length: ${extractedText.length}`);
+            console.log(`🔍 EXTRACTED TEXT PREVIEW:`, extractedText.substring(0, 300));
             
             // Store document by type instead of combining all text
             documentsByType[docType].push(`--- ${file.originalname} ---\n${extractedText}`);
+            console.log(`🔍 STORED in documentsByType.${docType}, total docs now:`, documentsByType[docType].length);
           } else {
             console.log(`No text extracted from ${file.originalname}`);
             // Still track the document even if no text was extracted
@@ -411,6 +413,7 @@ export async function extractBrief(req: Request, res: Response) {
         else if (documentContent && documentContent.trim()) {
           contentToProcess = documentContent;
           console.log('✅ USING document content only (no email text), length:', contentToProcess.length);
+          console.log('🔍 DOCUMENT CONTENT PREVIEW:', contentToProcess.substring(0, 500));
         }
         // If neither has content, this will be handled by the validation below
         else {
