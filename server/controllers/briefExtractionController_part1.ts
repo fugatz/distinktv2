@@ -239,103 +239,44 @@ export async function extractBrief(req: Request, res: Response) {
                 // 2) Use Responses API with input_file (following the guide exactly)
                 console.log('🔍 Processing PDF with Responses API for structured extraction...');
                 
-                // Create vector store and assistant for file search
-                const vectorStore = await openai.beta.vectorStores.create({
-                  name: `pdf-extraction-${Date.now()}`,
-                });
-                
-                await openai.beta.vectorStores.files.create(vectorStore.id, {
-                  file_id: upload.id
-                });
-                
-                // Create assistant with file search
-                const assistant = await openai.beta.assistants.create({
-                  name: "PDF Document Extractor",
-                  instructions: `You are a document extraction engine for creative briefs and project documents.
-Extract ALL visible text content from the PDF and return:
-1) "markdown": full reading-order text with headings, tables as Markdown
-2) "textContent": clean text suitable for further AI processing
-3) "documentType": classify as "brief", "creative_deck", "presentation", or "reference"
-
-Focus on extracting:
-- Project titles and campaign names
-- Client information and background
-- Budget details and ranges
-- Timeline and deadlines
-- Deliverables and requirements
-- Creative direction and objectives
-- Target audience information
-- Any script excerpts or creative concepts
-
-Return valid JSON with these fields:
+                // Use the correct Responses API approach from the guide
+                const resp = await openai.responses.create({
+                  model: "gpt-4o-mini",
+                  input: [
+                    {
+                      role: "user",
+                      content: [
+                        { 
+                          type: "input_text", 
+                          text: `Extract ALL text content from this PDF and return ONLY JSON with:
 {
   "markdown": "full document text as markdown",
   "textContent": "clean text for processing", 
   "documentType": "brief|creative_deck|presentation|reference",
-  "extractionQuality": 0-100
+  "extractionQuality": "0-100"
 }
 
-Extract ALL text you can see, even from image-heavy presentations. Be thorough.`,
-                  model: "gpt-4o",
-                  tools: [{ type: "file_search" }],
-                  tool_resources: {
-                    file_search: {
-                      vector_store_ids: [vectorStore.id]
-                    }
-                  }
-                });
-                
-                // Create thread and run
-                const thread = await openai.beta.threads.create({
-                  messages: [
-                    {
-                      role: "user",
-                      content: "Please analyze the PDF document and extract all visible text content according to your instructions. Return the result as valid JSON."
+Extract ALL text you can see, even from image-heavy presentations. Be thorough.` 
+                        },
+                        { 
+                          type: "input_file", 
+                          file_id: upload.id 
+                        }
+                      ]
                     }
                   ]
                 });
                 
-                const run = await openai.beta.threads.runs.create(thread.id, {
-                  assistant_id: assistant.id,
-                  response_format: { type: "json_object" }
-                });
+                // Parse response
+                const responseText = resp.output?.[0]?.content?.[0]?.text ?? "{}";
+                const pdfData = JSON.parse(responseText);
                 
-                // Poll for completion
-                let runStatus = await openai.beta.threads.runs.retrieve(thread.id, run.id);
-                while (runStatus.status === 'queued' || runStatus.status === 'in_progress') {
-                  await new Promise(resolve => setTimeout(resolve, 1000));
-                  runStatus = await openai.beta.threads.runs.retrieve(thread.id, run.id);
-                }
-                
-                if (runStatus.status === 'completed') {
-                  const messages = await openai.beta.threads.messages.list(thread.id);
-                  const assistantMessage = messages.data.find(msg => msg.role === 'assistant');
-                  const extractionResult = JSON.parse(assistantMessage?.content[0]?.text?.value || '{}');
-                  
-                  // Clean up resources
-                  await openai.beta.assistants.del(assistant.id);
-                  await openai.beta.vectorStores.del(vectorStore.id);
-                  
-                  console.log('✅ OpenAI file search extraction completed');
-                  console.log('📄 Extracted text length:', extractionResult.textContent?.length || 0);
-                  console.log('📊 Extraction quality:', extractionResult.extractionQuality || 0);
-                  
-                  extractedText = extractionResult.textContent || extractionResult.markdown || '';
-                } else {
-                  console.error('Assistant run failed:', runStatus.status);
-                  extractedText = `[PDF processing failed - run status: ${runStatus.status}]`;
-                }
+                extractedText = pdfData.textContent || pdfData.markdown || '';
                 
                 // Clean up temp file
                 fs.unlinkSync(tempFilePath);
                 
-                const extractionResult = JSON.parse(resp.choices[0].message.content || '{}');
-                console.log('✅ OpenAI extraction completed');
-                console.log('📄 Extracted text length:', extractionResult.textContent?.length || 0);
-                console.log('📊 Extraction quality:', extractionResult.extractionQuality || 0);
-                
-                // Use the extracted text content
-                extractedText = extractionResult.textContent || extractionResult.markdown || '';
+                console.log('✅ OpenAI PDF extraction completed, length:', extractedText.length);
                 
                 if (extractedText.trim()) {
                   console.log('✅ Using OpenAI direct PDF extraction results');
