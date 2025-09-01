@@ -220,11 +220,6 @@ export async function extractBrief(req: Request, res: Response) {
                 const OpenAI = (await import('openai')).default;
                 const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
                 
-                // Debug SDK and client setup
-                console.log('🔍 SDK setup check...');
-                console.log('client.files type:', typeof client.files);
-                console.log('client.responses type:', typeof client.responses);
-                
                 if (!process.env.OPENAI_API_KEY) {
                   throw new Error("Missing OPENAI_API_KEY");
                 }
@@ -237,34 +232,53 @@ export async function extractBrief(req: Request, res: Response) {
                 
                 console.log('📤 Uploading PDF to OpenAI Files API...');
                 
-                // 1) Upload the PDF
+                // 1) Upload the PDF using the SDK
                 const upload = await client.files.create({
                   file: fs.createReadStream(tempFilePath),
-                  // purpose optional in recent SDKs
+                  purpose: 'assistants' // Required for file uploads
                 });
                 
                 if (!upload?.id) throw new Error("Upload failed: missing file id");
                 
                 console.log('✅ PDF uploaded to OpenAI, file_id:', upload.id);
                 
-                // 2) Use raw fetch since SDK doesn't have responses.create
-                console.log('🔍 Processing PDF with Responses API via fetch...');
+                // 2) Use GPT-5 with responses API via fetch (since SDK doesn't support it yet)
+                console.log('🔍 Processing PDF with GPT-5 Responses API...');
                 
                 const responsesPayload = {
-                  model: "gpt-4o",
+                  model: "gpt-5", // Using GPT-5 as per your guidance
                   input: [
                     {
                       role: "user",
                       content: [
                         {
                           type: "input_text",
-                          text: `Return ONLY valid JSON:
-{ "markdown": "full document text as markdown", "textContent": "clean text for processing", "documentType": "brief|creative_deck|presentation|reference", "extractionQuality": "0-100" }`
+                          text: `Extract all text content from this PDF and return ONLY valid JSON:
+{
+  "textContent": "full extracted text content",
+  "documentType": "brief|creative_deck|presentation|reference",
+  "extractionQuality": 85
+}`
                         },
-                        { type: "input_file", file_id: upload.id }
+                        { 
+                          type: "input_file", 
+                          file_id: upload.id 
+                        }
                       ]
                     }
-                  ]
+                  ],
+                  response_format: { 
+                    type: "json_schema",
+                    schema: {
+                      type: "object",
+                      properties: {
+                        textContent: { type: "string" },
+                        documentType: { type: "string" },
+                        extractionQuality: { type: "number" }
+                      },
+                      required: ["textContent", "documentType", "extractionQuality"]
+                    }
+                  }
                 };
                 
                 const responsesResponse = await fetch('https://api.openai.com/v1/responses', {
@@ -277,63 +291,54 @@ export async function extractBrief(req: Request, res: Response) {
                 });
                 
                 if (!responsesResponse.ok) {
-                  throw new Error(`Responses API failed: ${responsesResponse.status} ${responsesResponse.statusText}`);
+                  const errorText = await responsesResponse.text();
+                  throw new Error(`Responses API failed: ${responsesResponse.status} ${responsesResponse.statusText} - ${errorText}`);
                 }
                 
                 const resp = await responsesResponse.json();
+                console.log('🔍 Response structure:', Object.keys(resp));
                 
-                // 3) Safely read JSON text
+                // 3) Extract JSON from response
                 const jsonText = resp.output?.[0]?.content?.[0]?.text;
                 if (!jsonText) throw new Error("No JSON text in response");
                 
                 console.log('🔍 Raw response text:', jsonText.substring(0, 200));
                 
-                // Parse JSON (might be wrapped in ```json blocks)
+                // Parse JSON (handle potential markdown wrapping)
                 let cleanJsonText = jsonText;
                 if (jsonText.includes('```json')) {
                   cleanJsonText = jsonText.replace(/```json\n?/g, '').replace(/```\n?/g, '');
                 }
                 
-                console.log('🔍 Clean JSON text for parsing:', cleanJsonText.substring(0, 300));
                 const pdfData = JSON.parse(cleanJsonText);
-                console.log('🔍 Parsed PDF data structure:', Object.keys(pdfData));
+                extractedText = pdfData.textContent || '';
                 
-                extractedText = pdfData.textContent || pdfData.markdown || '';
-                console.log('🔍 Final extracted text length:', extractedText.length);
+                console.log('✅ GPT-5 PDF extraction completed:', {
+                  textLength: extractedText.length,
+                  documentType: pdfData.documentType,
+                  quality: pdfData.extractionQuality
+                });
+                
                 console.log('🔍 Extracted text preview:', extractedText.substring(0, 500));
                 
                 // Clean up temp file
                 fs.unlinkSync(tempFilePath);
                 
-                console.log('✅ OpenAI PDF extraction completed, length:', extractedText.length);
-                
-                if (extractedText.trim()) {
-                  console.log('✅ Using OpenAI direct PDF extraction results');
-                } else {
-                  console.log('⚠️ No text extracted from PDF, using fallback');
+                if (!extractedText.trim()) {
+                  console.log('⚠️ No text extracted from PDF');
                   extractedText = `[PDF processed but no text content extracted from ${file.originalname}]`;
                 }
                 
               } catch (openaiError) {
-                console.error('❌ OpenAI PDF processing error:', openaiError.message);
-                console.error('OpenAI error details:', {
+                console.error('❌ OpenAI GPT-5 PDF processing error:', openaiError.message);
+                console.error('Error details:', {
                   name: openaiError.name,
-                  status: openaiError.status,
+                  status: openaiError.status || 'no status',
                   message: openaiError.message
                 });
                 
-                // Fallback to pdf-parse if OpenAI fails
-                try {
-                  console.log('🔄 Trying fallback pdf-parse extraction...');
-                  const pdfParse = (await import('pdf-parse')).default;
-                  const pdfData = await pdfParse(file.buffer);
-                  extractedText = pdfData.text.trim() || `[Fallback text extraction failed for ${file.originalname}]`;
-                  console.log('✅ Using fallback pdf-parse extraction, length:', extractedText.length);
-                  console.log('🔍 FALLBACK TEXT PREVIEW:', extractedText.substring(0, 300));
-                } catch (fallbackError) {
-                  console.error('Fallback extraction also failed:', fallbackError);
-                  extractedText = `[PDF processing failed for ${file.originalname}]`;
-                }
+                // Set fallback message for now (no pdf-parse as requested)
+                extractedText = `[GPT-5 PDF processing failed for ${file.originalname}. Error: ${openaiError.message}]`;
               }
               
             } catch (pdfError) {
