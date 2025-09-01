@@ -1,0 +1,79 @@
+Short answer: use OpenAI for understanding/structure and a PDF library for binary image extraction. OpenAI’s API can now take a PDF file directly and pull text/structured data very well, but it won’t hand you the original embedded image binaries. For those, use a robust extractor (Poppler pdfimages or PyMuPDF).
+
+Here’s a battle-tested setup that works great for image-heavy PDFs:
+
+1) Send the PDF to OpenAI for text + structured extraction
+	•	Upload the PDF and call the Responses API with a vision-capable model (e.g., gpt-4o / gpt-4o-mini).
+	•	Ask the model to return clean Markdown + a JSON block of the key fields (or only JSON if you prefer structured output).
+	•	You can pass a file_id (via the Files API) or a base64 data URL.
+
+Why this vs. pdf-parse? The model handles multi-column layouts, captions, tables, and mixed image/text pages much more reliably than plain text extractors. Official docs: file inputs with PDFs and vision models.  ￼
+Cookbook examples on PDF parsing and ELT-style JSON extraction show the exact patterns.  ￼
+
+Example (Node/TypeScript, minimal):
+
+import OpenAI from "openai";
+import fs from "node:fs";
+const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+
+// 1) Upload the PDF once (you can also stream/base64 it directly)
+const upload = await client.files.create({
+  file: fs.createReadStream("./invoices.pdf"),
+  purpose: "vision" // also works if omitted; purpose is optional in newer SDKs
+});
+
+// 2) Ask for structured extraction
+const resp = await client.responses.create({
+  model: "gpt-4o-mini", // good cost/quality; use gpt-4o for tougher docs
+  input: [
+    {
+      role: "user",
+      content: [
+        { type: "input_text", text:
+`You are a document extraction engine. 
+Return:
+1) "markdown": full reading-order text with headings, tables as Markdown;
+2) "blocks": array of {type, page, bbox, text?} describing major elements (headings, paragraphs, tables, figures);
+3) "entities": JSON of key fields you can infer (titles, dates, captions). 
+Only output valid JSON.` },
+        { type: "input_file", file_id: upload.id }
+      ]
+    }
+  ],
+  // Optional: guarantee JSON (if available in your account)
+  // response_format: { type: "json_schema", schema: { ... } }
+});
+
+const data = resp.output[0].content[0].text; // parse as JSON if you used response_format
+// Save to your server/db
+
+Docs confirming PDF file input to Responses/vision models:  ￼
+OpenAI cookbook’s PDF parsing and ELT extraction guides (helpful patterns & prompts):  ￼
+
+2) Extract original image binaries server-side
+
+OpenAI can describe figures and link them to captions, but it won’t return the embedded JPEG/PNG bytes. For that, call a reliable extractor in your stack:
+	•	Poppler pdfimages (CLI, super reliable):
+pdfimages -all input.pdf out/img → dumps images losslessly.
+	•	PyMuPDF (fitz) (Python): iterate pages and page.get_images() to extract.
+	•	pdfium / pdfjs-dist (Node): render/crop if you need page-level bitmaps.
+
+This gives you:
+	•	Clean Markdown/JSON + element map from OpenAI (great for search/indexing).
+	•	Exact image files (great for your CDN/thumb pipeline).
+
+3) Reconcile images with text
+
+Ask the model to include figure references (e.g., “Figure 3 on page 7”) and bounding boxes (bbox). On your side, map those to filenames from pdfimages (or to page renders) so you can display “captioned images” in order.
+
+4) Practical tips
+	•	For very large PDFs, chunk by page ranges: send 20–30 pages per call, then stitch results.
+	•	If you mostly want tables, add a pass asking for CSV per table (or use response_format with a schema).
+	•	For image-heavy decks (Keynote/PowerPoint exported as PDF), gpt-4o-mini usually suffices; switch to gpt-4o if layouts are nasty.
+	•	Keep your prompts deterministic: ask for only JSON and define a schema when possible (Structured Outputs). Cookbook shows patterns.  ￼
+
+5) Is this “the best way”?
+	•	Yes for accuracy and simplicity: letting OpenAI read the PDF avoids the fragility of pure text extractors (e.g., pdf-parse) on image-heavy docs.
+	•	But to return the original images to your server, you still need a PDF library; the API isn’t a binary asset extractor.
+
+If you want, I can drop in a ready-to-run PyMuPDF script that dumps images + a Node step that aligns them with the model’s blocks[] so you get a single JSON describing every element plus actual image files.
