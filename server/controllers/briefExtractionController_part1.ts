@@ -315,13 +315,21 @@ export async function extractBrief(req: Request, res: Response) {
                 }
                 
               } catch (openaiError) {
-                console.error('OpenAI PDF processing error:', openaiError);
+                console.error('❌ OpenAI PDF processing error:', openaiError.message);
+                console.error('OpenAI error details:', {
+                  name: openaiError.name,
+                  status: openaiError.status,
+                  message: openaiError.message
+                });
+                
                 // Fallback to pdf-parse if OpenAI fails
                 try {
+                  console.log('🔄 Trying fallback pdf-parse extraction...');
                   const pdfParse = (await import('pdf-parse')).default;
                   const pdfData = await pdfParse(file.buffer);
                   extractedText = pdfData.text.trim() || `[Fallback text extraction failed for ${file.originalname}]`;
-                  console.log('✅ Using fallback pdf-parse extraction');
+                  console.log('✅ Using fallback pdf-parse extraction, length:', extractedText.length);
+                  console.log('🔍 FALLBACK TEXT PREVIEW:', extractedText.substring(0, 300));
                 } catch (fallbackError) {
                   console.error('Fallback extraction also failed:', fallbackError);
                   extractedText = `[PDF processing failed for ${file.originalname}]`;
