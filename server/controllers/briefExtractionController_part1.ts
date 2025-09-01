@@ -218,11 +218,89 @@ export async function extractBrief(req: Request, res: Response) {
               
               try {
                 const OpenAI = (await import('openai')).default;
-                const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+                const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
                 
-                // Skip OpenAI API temporarily to avoid hanging issues
-                console.log('⚠️ Skipping OpenAI PDF processing temporarily - using traditional extraction');
-                extractedText = textBasedExtraction || `[OpenAI PDF processing skipped for ${file.originalname}]`;
+                // Debug SDK and client setup
+                console.log('🔍 SDK setup check...');
+                console.log('client.files type:', typeof client.files);
+                console.log('client.responses type:', typeof client.responses);
+                
+                if (!process.env.OPENAI_API_KEY) {
+                  throw new Error("Missing OPENAI_API_KEY");
+                }
+                
+                // Create a temporary file for the upload
+                const fs = await import('fs');
+                const path = await import('path');
+                const tempFilePath = path.join('/tmp', `temp-${Date.now()}.pdf`);
+                fs.writeFileSync(tempFilePath, file.buffer);
+                
+                console.log('📤 Uploading PDF to OpenAI Files API...');
+                
+                // 1) Upload the PDF
+                const upload = await client.files.create({
+                  file: fs.createReadStream(tempFilePath),
+                  // purpose optional in recent SDKs
+                });
+                
+                if (!upload?.id) throw new Error("Upload failed: missing file id");
+                
+                console.log('✅ PDF uploaded to OpenAI, file_id:', upload.id);
+                
+                // 2) Use raw fetch since SDK doesn't have responses.create
+                console.log('🔍 Processing PDF with Responses API via fetch...');
+                
+                const responsesPayload = {
+                  model: "gpt-4o",
+                  input: [
+                    {
+                      role: "user",
+                      content: [
+                        {
+                          type: "input_text",
+                          text: `Return ONLY valid JSON:
+{ "markdown": "full document text as markdown", "textContent": "clean text for processing", "documentType": "brief|creative_deck|presentation|reference", "extractionQuality": "0-100" }`
+                        },
+                        { type: "input_file", file_id: upload.id }
+                      ]
+                    }
+                  ]
+                };
+                
+                const responsesResponse = await fetch('https://api.openai.com/v1/responses', {
+                  method: 'POST',
+                  headers: {
+                    'Authorization': `Bearer ${process.env.OPENAI_API_KEY}`,
+                    'Content-Type': 'application/json',
+                  },
+                  body: JSON.stringify(responsesPayload)
+                });
+                
+                if (!responsesResponse.ok) {
+                  throw new Error(`Responses API failed: ${responsesResponse.status} ${responsesResponse.statusText}`);
+                }
+                
+                const resp = await responsesResponse.json();
+                
+                // 3) Safely read JSON text
+                const jsonText = resp.output?.[0]?.content?.[0]?.text;
+                if (!jsonText) throw new Error("No JSON text in response");
+                
+                console.log('🔍 Raw response text:', jsonText.substring(0, 200));
+                
+                // Parse JSON (might be wrapped in ```json blocks)
+                let cleanJsonText = jsonText;
+                if (jsonText.includes('```json')) {
+                  cleanJsonText = jsonText.replace(/```json\n?/g, '').replace(/```\n?/g, '');
+                }
+                
+                const pdfData = JSON.parse(cleanJsonText);
+                extractedText = pdfData.textContent || pdfData.markdown || '';
+                
+                // Clean up temp file
+                fs.unlinkSync(tempFilePath);
+                
+                console.log('✅ OpenAI PDF extraction completed, length:', extractedText.length);
                 
                 if (extractedText.trim()) {
                   console.log('✅ Using OpenAI direct PDF extraction results');
