@@ -592,6 +592,134 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     // Log what the AI returns for document mode debugging
     console.log("📄 AI RAW RESPONSE documentMode:", extractedData.documentMode);
 
+    // === SECOND AI PASS: INTELLIGENT FIELD EXPANSION ===
+    // Use extracted text to make educated guesses for missing or empty fields
+    console.log("🔄 STARTING SECOND AI PASS for intelligent field expansion...");
+    
+    const enhanceWithIntelligentGuesses = async (extractedData: any, contentToProcess: string) => {
+      const fields = extractedData.fields || {};
+      
+      // Count missing or low-confidence fields - be more aggressive about expansion
+      const missingFields = Object.entries(fields).filter(([key, field]) => {
+        return !field.value || field.value === null || field.value === '' || 
+               field.confidence === 'low' || field.confidenceScore < 0.5;
+      });
+      
+      // Always try expansion if we have sparse content (to create "aha moments")
+      const contentLength = contentToProcess.length;
+      const shouldExpand = missingFields.length > 3 || contentLength < 200;
+      
+      console.log(`🎯 Field expansion analysis:`, {
+        missingFieldsCount: missingFields.length,
+        contentLength,
+        shouldExpand,
+        missingFieldNames: missingFields.map(([key]) => key)
+      });
+      
+      if (shouldExpand) {
+        // Get the specific missing fields to target the AI expansion
+        const missingFieldNames = missingFields.map(([key]) => key);
+        
+        const expansionPrompt = `You are helping expand a sparse creative brief. Based on the content, make educated guesses for missing fields.
+
+BRIEF CONTENT:
+${contentToProcess}
+
+Make intelligent guesses for these missing fields and return ONLY this JSON format:
+{
+  "enhancedFields": {
+    "deliverables": { 
+      "value": ["specific deliverable based on content"], 
+      "confidence": "inferred", 
+      "confidenceScore": 0.6,
+      "reasoning": "why this deliverable makes sense"
+    },
+    "targetAudience": { 
+      "value": "specific audience based on content", 
+      "confidence": "inferred", 
+      "confidenceScore": 0.5,
+      "reasoning": "why this audience makes sense"
+    },
+    "campaignObjectives": { 
+      "value": ["specific objective based on content"], 
+      "confidence": "inferred", 
+      "confidenceScore": 0.5,
+      "reasoning": "why this objective makes sense"
+    }
+  }
+}
+
+Rules:
+1. Only include fields you can reasonably guess from the content
+2. Be specific and actionable (not generic)
+3. Confidence scores 0.4-0.7 for guesses
+4. Always include reasoning for each guess`;
+
+        // Helper function to describe what each field should contain
+        function getFieldDescription(fieldName: string): string {
+          const descriptions = {
+            title: "Project title or campaign name",
+            description: "Short description of what this project is",
+            briefSummary: "2-3 sentence summary of the creative idea and key insight",
+            background: "Context, history, or client information",
+            businessChallenge: "The commercial problem this work is trying to solve",
+            campaignObjectives: "Array of 1-3 campaign objectives",
+            deliverables: "Array of content outputs (e.g., ['2 x :30 TVCs', 'Social content'])",
+            budget: "Budget range with min/max numbers",
+            timeline: "Shoot dates, deadlines, or project timeline",
+            location: "Where the shoot should happen",
+            targetAudience: "Who the campaign is meant to reach",
+            projectType: "Type of work (e.g., 'TV commercial', 'digital campaign')",
+            keyInsights: "Cultural/market truths that justify the creative",
+            creativeDirection: "Visual style, emotional tone, camera notes",
+            campaignProposition: "1-2 sentence summary of the campaign's core message",
+            toneAndManner: "Specific tone and emotional personality",
+            notes: "Additional creative content, script examples, or unique elements"
+          };
+          return descriptions[fieldName] || "Relevant project information";
+        }
+
+        try {
+          const expansionResponse = await openai.chat.completions.create({
+            model: "gpt-5", // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
+            messages: [{ role: "user", content: expansionPrompt }],
+            response_format: { type: "json_object" },
+            temperature: 1,
+            max_completion_tokens: 3000
+          });
+
+          const expansionData = JSON.parse(expansionResponse.choices[0].message.content || '{}');
+          console.log("🎯 AI EXPANSION completed, enhanced fields:", Object.keys(expansionData.enhancedFields || {}));
+
+          // Merge enhanced fields back into extracted data
+          const enhancedFields = expansionData.enhancedFields || {};
+          Object.entries(enhancedFields).forEach(([fieldName, enhancedField]) => {
+            if (extractedData.fields[fieldName]) {
+              // Only replace if current field is actually missing or low confidence
+              const currentField = extractedData.fields[fieldName];
+              if (!currentField.value || currentField.value === null || 
+                  currentField.confidence === 'low' || currentField.confidenceScore < 0.3) {
+                console.log(`✨ ENHANCING ${fieldName}: "${enhancedField.value}" (${enhancedField.confidence})`);
+                extractedData.fields[fieldName] = enhancedField;
+              }
+            }
+          });
+          
+          console.log("✅ INTELLIGENT FIELD EXPANSION completed");
+          
+        } catch (expansionError) {
+          console.error("⚠️ Field expansion failed, continuing with original extraction:", expansionError.message);
+        }
+      } else {
+        console.log("🎯 All fields have good confidence scores, skipping expansion");
+      }
+      
+      return extractedData;
+    };
+
+    // Apply intelligent enhancement
+    await enhanceWithIntelligentGuesses(extractedData, contentToProcess);
+
     // Transform budget to enhanced PRD v2.3 format if needed
     if (extractedData.fields?.budget?.value) {
       console.log("🔄 TRANSFORMING BUDGET TO ENHANCED PRD v2.3 FORMAT");

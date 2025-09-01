@@ -15,6 +15,7 @@ interface ExtractedField {
   value: any;
   confidence: string;
   confidenceScore: number;
+  reasoning?: string; // AI reasoning for inferred fields
 }
 
 interface ExtractedBrief {
@@ -538,6 +539,136 @@ This contextual information will be analyzed together with any uploaded document
                   </ul>
                 </div>
               )}
+
+              {/* Extracted Fields with Confidence Indicators */}
+              <div className="border-t pt-4">
+                <h4 className="text-sm font-medium mb-3 flex items-center gap-2">
+                  <Wand2 className="h-4 w-4" />
+                  Extracted Information
+                </h4>
+                <div className="space-y-3">
+                  {Object.entries(extractedData.fields).map(([fieldName, field]) => {
+                    // Handle budget field special case (has different structure)
+                    if (fieldName === 'budget') {
+                      const budgetField = field as any;
+                      if (!budgetField.min && !budgetField.max) return null;
+                      
+                      const confidenceStyle = getConfidenceStyle(budgetField.confidence, budgetField.confidenceScore);
+                      const budgetDisplay = budgetField.max ? 
+                        `$${budgetField.min?.toLocaleString()} - $${budgetField.max?.toLocaleString()}` :
+                        `$${budgetField.min?.toLocaleString()}`;
+                      
+                      return (
+                        <div key={fieldName} className={`p-3 rounded-lg border ${confidenceStyle.borderColor} ${confidenceStyle.bgColor}`}>
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="flex-1">
+                              <div className="flex items-center gap-2 mb-1">
+                                <span className="text-sm font-medium">Budget</span>
+                                <Badge 
+                                  variant="outline" 
+                                  className={`px-2 py-0.5 text-xs flex items-center gap-1 ${confidenceStyle.textColor} ${confidenceStyle.borderColor}`}
+                                >
+                                  {confidenceStyle.icon}
+                                  {confidenceStyle.label}
+                                </Badge>
+                              </div>
+                              <p className="text-sm text-gray-700">{budgetDisplay}</p>
+                              {budgetField.reasoning && (
+                                <p className="text-xs text-gray-600 mt-1 italic">
+                                  AI reasoning: {budgetField.reasoning}
+                                </p>
+                              )}
+                            </div>
+                            <div className="text-right">
+                              <div className="text-xs text-gray-500 mb-1">
+                                {Math.round(budgetField.confidenceScore * 100)}%
+                              </div>
+                              <Progress 
+                                value={budgetField.confidenceScore * 100} 
+                                className="w-16 h-2"
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    }
+                    
+                    // Handle regular fields
+                    const regularField = field as ExtractedField;
+                    if (!regularField.value || regularField.value === null || regularField.value === '') return null;
+                    
+                    // Get confidence colors and icons
+                    const getConfidenceStyle = (confidence: string, score: number) => {
+                      if (confidence === 'high' || score >= 0.8) {
+                        return { 
+                          bgColor: 'bg-green-100', 
+                          textColor: 'text-green-800', 
+                          borderColor: 'border-green-200',
+                          icon: <CheckCircle className="h-3 w-3" />,
+                          label: 'Extracted'
+                        };
+                      } else if (confidence === 'inferred' || (confidence === 'medium' && score >= 0.4 && score < 0.8)) {
+                        return { 
+                          bgColor: 'bg-orange-100', 
+                          textColor: 'text-orange-800', 
+                          borderColor: 'border-orange-200',
+                          icon: <Wand2 className="h-3 w-3" />,
+                          label: 'AI Guess'
+                        };
+                      } else {
+                        return { 
+                          bgColor: 'bg-gray-100', 
+                          textColor: 'text-gray-700', 
+                          borderColor: 'border-gray-200',
+                          icon: <AlertCircle className="h-3 w-3" />,
+                          label: 'Uncertain'
+                        };
+                      }
+                    };
+                    
+                    const confidenceStyle = getConfidenceStyle(regularField.confidence, regularField.confidenceScore);
+                    const displayValue = Array.isArray(regularField.value) ? regularField.value.join(', ') : regularField.value;
+                    
+                    return (
+                      <div key={fieldName} className={`p-3 rounded-lg border ${confidenceStyle.borderColor} ${confidenceStyle.bgColor}`}>
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="flex-1">
+                            <div className="flex items-center gap-2 mb-1">
+                              <span className="text-sm font-medium capitalize">
+                                {fieldName.replace(/([A-Z])/g, ' $1').trim()}
+                              </span>
+                              <Badge 
+                                variant="outline" 
+                                className={`px-2 py-0.5 text-xs flex items-center gap-1 ${confidenceStyle.textColor} ${confidenceStyle.borderColor}`}
+                              >
+                                {confidenceStyle.icon}
+                                {confidenceStyle.label}
+                              </Badge>
+                            </div>
+                            <p className="text-sm text-gray-700">
+                              {typeof displayValue === 'object' ? JSON.stringify(displayValue) : displayValue}
+                            </p>
+                            {regularField.reasoning && (
+                              <p className="text-xs text-gray-600 mt-1 italic">
+                                AI reasoning: {regularField.reasoning}
+                              </p>
+                            )}
+                          </div>
+                          <div className="text-right">
+                            <div className="text-xs text-gray-500 mb-1">
+                              {Math.round(regularField.confidenceScore * 100)}%
+                            </div>
+                            <Progress 
+                              value={regularField.confidenceScore * 100} 
+                              className="w-16 h-2"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
 
               {/* Benchmarking Insights */}
               {extractedData.benchmarking && (
