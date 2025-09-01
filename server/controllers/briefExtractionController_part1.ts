@@ -213,66 +213,99 @@ export async function extractBrief(req: Request, res: Response) {
                 console.log('🔍 PDF DEBUG - Text extraction failed, proceeding with Vision API');
               }
               
-              // Use proper OpenAI PDF processing with File Search + Vector Stores  
-              console.log('🔍 Using OpenAI File Search + Vector Stores for PDF processing');
-              console.log('🔍 Text extraction length:', textBasedExtraction.length);
+              // Use OpenAI direct PDF processing following official guide
+              console.log('🔍 Using OpenAI direct PDF upload approach for enhanced text extraction');
               
-              // If we got substantial text content, use it
-              if (textBasedExtraction.length > 100) {  // Lower threshold - previously was working
-                console.log('✅ PDF has substantial text content, using text extraction');
-                extractedText = textBasedExtraction;
-              } else {
-                console.log('🔍 PDF appears to be image-based or has minimal text, trying enhanced extraction');
+              try {
+                const OpenAI = (await import('openai')).default;
+                const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
                 
-                // Restore File Search approach since pdf-parse never worked
-                console.log('🔍 PDF has minimal text, using OpenAI File Search approach');
+                // 1) Upload the PDF to OpenAI Files API (following the guide)
+                console.log('📤 Uploading PDF to OpenAI Files API...');
+                const upload = await openai.files.create({
+                  file: new Blob([file.buffer], { type: 'application/pdf' }),
+                  purpose: "vision"
+                });
                 
+                console.log('✅ PDF uploaded to OpenAI, file_id:', upload.id);
+                
+                // 2) Use direct file input with vision model (following the guide)
+                console.log('🔍 Processing PDF with vision model for structured extraction...');
+                
+                const resp = await openai.chat.completions.create({
+                  model: "gpt-4o", // Using gpt-4o as recommended in guide for PDFs
+                  messages: [
+                    {
+                      role: "user",
+                      content: [
+                        { 
+                          type: "text", 
+                          text: `You are a document extraction engine for creative briefs and project documents.
+Extract ALL visible text content from this PDF and return:
+1) "markdown": full reading-order text with headings, tables as Markdown
+2) "textContent": clean text suitable for further AI processing
+3) "documentType": classify as "brief", "creative_deck", "presentation", or "reference"
+
+Focus on extracting:
+- Project titles and campaign names
+- Client information and background
+- Budget details and ranges
+- Timeline and deadlines
+- Deliverables and requirements
+- Creative direction and objectives
+- Target audience information
+- Any script excerpts or creative concepts
+
+Return valid JSON with these fields:
+{
+  "markdown": "full document text as markdown",
+  "textContent": "clean text for processing", 
+  "documentType": "brief|creative_deck|presentation|reference",
+  "extractionQuality": 0-100
+}
+
+Extract ALL text you can see, even from image-heavy presentations. Be thorough.`
+                        },
+                        { 
+                          type: "image_url", 
+                          image_url: { url: `openai://file-${upload.id}` }
+                        }
+                      ]
+                    }
+                  ],
+                  response_format: { type: "json_object" },
+                  max_tokens: 4000
+                });
+                
+                const extractionResult = JSON.parse(resp.choices[0].message.content || '{}');
+                console.log('✅ OpenAI extraction completed');
+                console.log('📄 Extracted text length:', extractionResult.textContent?.length || 0);
+                console.log('📊 Extraction quality:', extractionResult.extractionQuality || 0);
+                
+                // Use the extracted text content
+                extractedText = extractionResult.textContent || extractionResult.markdown || '';
+                
+                if (extractedText.trim()) {
+                  console.log('✅ Using OpenAI direct PDF extraction results');
+                } else {
+                  console.log('⚠️ No text extracted from PDF, using fallback');
+                  extractedText = `[PDF processed but no text content extracted from ${file.originalname}]`;
+                }
+                
+              } catch (openaiError) {
+                console.error('OpenAI PDF processing error:', openaiError);
+                // Fallback to pdf-parse if OpenAI fails
                 try {
-                  const OpenAI = (await import('openai')).default;
-                  const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
-                  
-                  // Convert PDF to base64 and use Vision API (simpler than File Search)
-                  const base64Pdf = file.buffer.toString('base64');
-                  
-                  console.log('🔍 VISION API - Processing PDF with GPT-4o');
-                  
-                  const visionResponse = await openai.chat.completions.create({
-                    model: "gpt-4o",
-                    messages: [
-                      {
-                        role: "user", 
-                        content: [
-                          {
-                            type: "text",
-                            text: "This is a creative brief or project document. Please extract ALL visible text content from this PDF, maintaining the structure and formatting as much as possible. Include project titles, client names, budgets, deliverables, timelines, objectives, creative direction, and any other project-related information you can see."
-                          },
-                          {
-                            type: "image_url",
-                            image_url: {
-                              url: `data:application/pdf;base64,${base64Pdf}`
-                            }
-                          }
-                        ]
-                      }
-                    ],
-                    max_tokens: 4000
-                  });
-                  
-                  const visionExtracted = visionResponse.choices[0].message.content;
-                  console.log('✅ VISION API - Extracted text length:', visionExtracted?.length || 0);
-                  
-                  if (visionExtracted) {
-                    extractedText = visionExtracted;
-                    console.log('✅ Using Vision API results');
-                  } else {
-                    extractedText = textBasedExtraction || `[PDF content could not be extracted from ${file.originalname}]`;
-                  }
-                  
-                } catch (visionError) {
-                  console.error('Vision API processing error:', visionError);
-                  extractedText = textBasedExtraction || `[PDF processing failed for ${file.originalname}]`;
+                  const pdfParse = (await import('pdf-parse')).default;
+                  const pdfData = await pdfParse(file.buffer);
+                  extractedText = pdfData.text.trim() || `[Fallback text extraction failed for ${file.originalname}]`;
+                  console.log('✅ Using fallback pdf-parse extraction');
+                } catch (fallbackError) {
+                  console.error('Fallback extraction also failed:', fallbackError);
+                  extractedText = `[PDF processing failed for ${file.originalname}]`;
                 }
               }
+              
             } catch (pdfError) {
               console.error('PDF processing error:', pdfError);
               console.error('PDF file details:', {
