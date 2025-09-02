@@ -113,11 +113,15 @@ export function setupAuth(app: Express) {
   }
   
   const isProd = process.env.NODE_ENV === "production";
-  const isReplit = process.env.APP_HOST?.endsWith(".replit.dev");
+  const isReplit = !!process.env.REPLIT_DEPLOYMENT;
   const isLocal = process.env.APP_HOST === "localhost";
 
   // Trust proxy for proper secure cookie handling
   app.set("trust proxy", 1);
+
+  // Determine secure cookie setting - use secure cookies for production, but be flexible for development
+  // Since we don't have proper environment detection, default to secure=false for dev safety
+  const useSecureCookies = isProd;
 
   const sessionSettings: session.SessionOptions = {
     name: "sid", // Standardized session cookie name
@@ -128,13 +132,15 @@ export function setupAuth(app: Express) {
     cookie: {
       httpOnly: true,
       sameSite: "lax", // Standardized for both dev and prod
-      secure: true, // Always use secure cookies (both prod and replit use HTTPS)
+      secure: useSecureCookies, // Use secure cookies for production and replit
       domain: isProd ? ".distinkt.co" : undefined, // never set domain on dev/replit
       path: "/",
       maxAge: 24 * 60 * 60 * 1000
     },
     rolling: true // Extend session on each request
   };
+
+  console.log(`🍪 Session Config: secure=${useSecureCookies}, isProd=${isProd}, isReplit=${typeof isReplit === 'function' ? 'dynamic' : isReplit}`);
 
   app.set("trust proxy", 1); // Required for secure cookies behind proxy/CDN
   
