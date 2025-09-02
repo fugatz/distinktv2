@@ -41,7 +41,6 @@ localPort = 5000
 externalPort = 80
 
 [agent]
-integrations = ["javascript_openai==1.0.0"]
 
 [objectStorage]
 defaultBucketID = "replit-objstore-a2f60572-dbd1-4e0d-b9d9-2e5502b0dd35"
