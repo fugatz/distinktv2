@@ -328,17 +328,18 @@ const CreateProjectPage: React.FC = () => {
       if (!field) return '';
       // Handle new structured format with confidence scoring
       if (field.value !== undefined) {
-        // Skip fields with null values (per enhanced prompt)
-        return field.value === null ? '' : field.value;
+        // Accept intelligent expansion data even if marked as "inferred"
+        // This ensures AI-generated insights populate the form
+        return field.value === null ? '' : String(field.value || '');
       }
       // Fallback to direct value for backward compatibility
-      return field || '';
+      return String(field || '');
     };
 
     const getArrayValue = (field: any) => {
       if (!field) return [];
       const value = field.value !== undefined ? field.value : field;
-      // Handle null values from enhanced prompt
+      // Accept intelligent expansion arrays (marked as "inferred") 
       if (value === null) return [];
       return Array.isArray(value) ? value : [value];
     };
@@ -432,13 +433,21 @@ const CreateProjectPage: React.FC = () => {
       form.setValue('businessChallenge', getValue(data.fields?.businessChallenge || data.businessChallenge));
     }
     
-    // Campaign strategy
+    // Campaign strategy - enhanced to ensure intelligent expansion populates
     if (data.fields?.campaignObjectives || data.campaignObjectives) {
       const objectives = getArrayValue(data.fields?.campaignObjectives || data.campaignObjectives);
-      form.setValue('campaignObjectives', objectives.join('\n'));
+      if (objectives.length > 0) {
+        const objectivesText = objectives.join('\n');
+        form.setValue('campaignObjectives', objectivesText);
+        console.log("🔍 FORM POPULATION - Campaign objectives set:", objectivesText);
+      }
     }
     if (data.fields?.targetAudience || data.targetAudience) {
-      form.setValue('targetAudience', getValue(data.fields?.targetAudience || data.targetAudience));
+      const audience = getValue(data.fields?.targetAudience || data.targetAudience);
+      if (audience) {
+        form.setValue('targetAudience', audience);
+        console.log("🔍 FORM POPULATION - Target audience set:", audience);
+      }
     }
     
     // Enhanced strategic fields with better extraction
@@ -457,10 +466,14 @@ const CreateProjectPage: React.FC = () => {
       form.setValue('creativeDirection', getValue(data.fields?.creativeDirection || data.creativeDirection));
     }
     
-    // Project specifications
+    // Project specifications - enhanced to ensure intelligent deliverables populate
     if (data.fields?.deliverables || data.deliverables) {
       const deliverables = getArrayValue(data.fields?.deliverables || data.deliverables);
-      form.setValue('deliverablesString', deliverables.join('\n'));
+      if (deliverables.length > 0) {
+        const deliverablesText = deliverables.join('\n');
+        form.setValue('deliverablesString', deliverablesText);
+        console.log("🔍 FORM POPULATION - Deliverables set:", deliverablesText);
+      }
     }
     if (data.fields?.timeline || data.timing) {
       form.setValue('timing', getValue(data.fields?.timeline || data.timing));
