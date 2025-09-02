@@ -148,13 +148,19 @@ export const AIBriefHelper: React.FC<AIBriefHelperProps> = ({ onExtractedData })
       setProcessingStage('Analyzing content with AI...');
       return response.json();
     },
-    onSuccess: (data: ExtractedBrief) => {
+    onSuccess: (response: any) => {
+      // Extract the nested extractedData from API response
+      const data: ExtractedBrief = response.extractedData || response;
+      
+      console.log("🔍 RAW API RESPONSE:", response);
+      console.log("🔍 EXTRACTED DATA:", data);
       console.log("🔍 TAG DEBUG - AI Component received data:", {
         mapped_tags: data.mapped_tags,
         canonicalTags: data.canonicalTags,
         rawTagInsights: data.rawTagInsights,
         raw_tag_insights: data.raw_tag_insights,
-        allKeys: Object.keys(data)
+        allKeys: Object.keys(data),
+        fieldsKeys: data.fields ? Object.keys(data.fields) : 'no fields'
       });
       
       setExtractedData(data);
@@ -187,6 +193,9 @@ export const AIBriefHelper: React.FC<AIBriefHelperProps> = ({ onExtractedData })
       });
       
       console.log("🔍 AI HELPER DEBUG - About to call onExtractedData with:", completeData);
+      console.log("🔍 FORM POPULATION DEBUG - Campaign objectives:", data.fields?.campaignObjectives);
+      console.log("🔍 FORM POPULATION DEBUG - Target audience:", data.fields?.targetAudience);
+      console.log("🔍 FORM POPULATION DEBUG - Deliverables:", data.fields?.deliverables);
       onExtractedData(completeData);
       console.log("🔍 AI HELPER DEBUG - onExtractedData callback completed");
       
