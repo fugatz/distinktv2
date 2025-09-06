@@ -1,0 +1,47 @@
+Distinkt.co - Creative Talent Matching Platform
+
+We connect clients with top creative talent (directors, photographers, editors, creators) for commercial projects through AI-powered matching.
+
+## About Distinkt.co
+Distinkt.co is an innovative platform that streamlines the process of finding the perfect creative talent for commercial projects. Using advanced AI technology, we match project briefs with compatible talent based on creative, technical, practical, and personal criteria.
+
+## Key Features
+- AI-powered talent matching across multiple dimensions
+- Comprehensive profile system for creative professionals
+- Intelligent brief analysis and document processing
+- End-to-end project workflow management
+- Digital agreement and signature integration
+- Multi-channel notification system
+
+## Platform Capabilities
+- Multi-role support: Directors, Photographers, Editors, Creators
+- Geographic matching and global reach
+- Portfolio management and showcase
+- Real-time availability tracking
+- Project lifecycle management (8-phase workflow)
+- Tag-based skill categorization
+- Budget and scope analysis
+
+## Technology Stack
+- Frontend: React 18 with TypeScript, Vite, Tailwind CSS
+- Backend: Node.js/Express with TypeScript
+- Database: PostgreSQL with Drizzle ORM
+- AI: OpenAI GPT-5 for intelligent matching and analysis
+- Authentication: Multi-provider OAuth (Google, Apple)
+- File Processing: PDF/Word document analysis
+- Notifications: OneSignal integration
+- E-Signatures: BoldSign integration
+
+## Target Users
+- Commercial clients seeking creative talent
+- Professional directors, photographers, editors, creators
+- Production companies and agencies
+- Creative professionals looking for projects
+
+## Core Value Proposition
+Distinkt.co provides a significant advantage in the creative industry by eliminating the traditional inefficiencies of talent discovery and project matching, delivering intelligent connections that save time and improve project outcomes.
+
+## Contact
+For more information, visit https://distinkt.co or contact us through our platform.
+
+Last updated: September 2025

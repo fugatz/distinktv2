@@ -52,6 +52,7 @@ import { serveObjectStorageFile } from './controllers/object-storage-proxy.js';
 import { uploadFileToStorage } from './services/object-storage.js';
 import * as tiktokAuthController from './controllers/tiktok-auth.js';
 import * as tiktokController from './controllers/tiktokController.js';
+import * as sitemapController from './controllers/sitemap.js';
 
 let routeCount = 0;
 
@@ -577,9 +578,9 @@ export async function registerRoutes(app: Express): Promise<any> {
 
 
   
-  // SEO routes commented out - sitemap controller needs to be implemented
-  // app.get("/sitemap.xml", sitemapController.generateSitemap);
-  // app.get("/robots.txt", sitemapController.generateRobotsTxt);
+  // SEO routes
+  app.get("/sitemap.xml", sitemapController.generateSitemap);
+  app.get("/robots.txt", sitemapController.generateRobotsTxt);
 
   // Configure multer for project file uploads  
   const upload = multer({

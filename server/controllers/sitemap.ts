@@ -5,14 +5,15 @@ export async function generateSitemap(req: Request, res: Response) {
   try {
     const baseUrl = `${req.protocol}://${req.get('host')}`;
     
-    // Get all active, verified director profiles for public listings
-    const directorsResult = await storage.getDirectors(1, 1000); // Get up to 1000 directors
+    // Get all users with director role for public listings
+    const users = await storage.getAllUsers();
     const launchDate = new Date('2025-06-14T00:00:00Z'); // Launch date - only show directors created after this
     
-    const activeDirectors = directorsResult.directors.filter((director: any) => 
-      director.verified && 
-      director.status === 'active' &&
-      new Date(director.createdAt) >= launchDate // Only include directors created on/after launch
+    const activeDirectors = users.filter((user: any) => 
+      user.role === 'director' && 
+      user.verified && 
+      user.status === 'active' &&
+      new Date(user.createdAt) >= launchDate // Only include directors created on/after launch
     );
     
     // Static pages
@@ -41,7 +42,7 @@ ${allPages.map(page => `  <url>
     <loc>${baseUrl}${page.url}</loc>
     <priority>${page.priority}</priority>
     <changefreq>${page.changefreq}</changefreq>
-    ${page.lastmod ? `<lastmod>${new Date(page.lastmod).toISOString().split('T')[0]}</lastmod>` : ''}
+    ${(page as any).lastmod ? `<lastmod>${new Date((page as any).lastmod).toISOString().split('T')[0]}</lastmod>` : ''}
   </url>`).join('\n')}
 </urlset>`;
     
