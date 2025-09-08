@@ -68,9 +68,10 @@ interface ExtractedBrief {
 
 interface AIBriefHelperProps {
   onExtractedData: (data: any) => void;
+  projectId?: number;
 }
 
-export const AIBriefHelper: React.FC<AIBriefHelperProps> = ({ onExtractedData }) => {
+export const AIBriefHelper: React.FC<AIBriefHelperProps> = ({ onExtractedData, projectId }) => {
   const [briefText, setBriefText] = useState('');
   const [googleDocsUrl, setGoogleDocsUrl] = useState('');
   const [uploadedFiles, setUploadedFiles] = useState<File[]>([]);

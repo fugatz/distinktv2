@@ -93,13 +93,53 @@ export const SpotBriefHelper: React.FC<SpotBriefHelperProps> = ({ onExtractedDat
         return response.json();
       }
     },
-    onSuccess: (data) => {
-      console.log('🔍 AI HELPER DEBUG - Mutation success, calling onExtractedData');
-      onExtractedData(data);
+    onSuccess: (response: any) => {
+      // Extract the nested extractedData from API response
+      const data = response.extractedData || response;
+      
+      console.log("🔍 RAW API RESPONSE:", response);
+      console.log("🔍 EXTRACTED DATA:", data);
+      console.log("🔍 TAG DEBUG - SpotBriefHelper received data:", {
+        mapped_tags: data.mapped_tags,
+        canonicalTags: data.canonicalTags,
+        rawTagInsights: data.rawTagInsights,
+        raw_tag_insights: data.raw_tag_insights,
+        allKeys: Object.keys(data),
+        fieldsKeys: data.fields ? Object.keys(data.fields) : 'no fields'
+      });
+      
+      // Pass the complete data object to parent, including all fields, budget, and tag data
+      const completeData = {
+        fields: data.fields,     // Preserve the fields structure
+        budget: data.fields?.budget,  // Include budget at top level for compatibility
+        budgetMin: data.fields?.budget?.min,  // Include flat budget values
+        budgetMax: data.fields?.budget?.max,
+        ...data.fields,          // Form fields like title, description, etc.
+        mapped_tags: data.mapped_tags,
+        canonicalTags: data.canonicalTags,
+        rawTagInsights: data.rawTagInsights,
+        raw_tag_insights: data.raw_tag_insights
+      };
+      
+      console.log("🔍 SPOT BRIEF HELPER DEBUG - About to call onExtractedData with:", completeData);
+      console.log("🔍 FORM POPULATION DEBUG - Campaign objectives:", data.fields?.campaignObjectives);
+      console.log("🔍 FORM POPULATION DEBUG - Target audience:", data.fields?.targetAudience);
+      console.log("🔍 FORM POPULATION DEBUG - Deliverables:", data.fields?.deliverables);
+      console.log("🔍 FORM POPULATION DEBUG - Budget:", data.fields?.budget);
+      
+      onExtractedData(completeData);
+      console.log("🔍 SPOT BRIEF HELPER DEBUG - onExtractedData callback completed");
+      
+      // Also store in window for persistence across component re-renders
+      if (typeof window !== 'undefined') {
+        (window as any).lastExtractedData = completeData;
+        console.log("🔍 SPOT BRIEF HELPER DEBUG - Data stored in window.lastExtractedData");
+      }
+      
       setProcessingStage('');
       toast({
         title: "Brief processed successfully",
-        description: "Project information has been extracted and populated in the form.",
+        description: `Extracted ${Object.keys(data.fields || {}).length} fields with ${data.metadata?.extractionQuality || 0}% confidence`,
       });
       
       // If we uploaded a PDF file and have a projectId, refresh project data after thumbnails should be generated
