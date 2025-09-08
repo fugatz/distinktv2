@@ -1,0 +1,315 @@
+You’re right to fix that—/v1/responses is the correct endpoint. The modern, vision-capable flow is:
+	1.	turn your PDF pages into images (for image-heavy decks),
+	2.	send those page images to the Responses API with a Structured Output JSON Schema,
+	3.	(optional) create a project embedding for later talent matching.
+
+Below is a drop-in TypeScript example that does all three. It assumes you have poppler (pdftoppm) available in your worker container for fast, accurate rasterization.
+
+⸻
+
+🚀 Image-heavy PDF → Brief JSON (Structured) with GPT-5
+
+Install
+
+npm i openai
+# worker needs poppler-utils; e.g. Debian/Ubuntu:
+sudo apt-get update && sudo apt-get install -y poppler-utils
+
+extractBriefFromPdf.ts
+
+import fs from "node:fs";
+import path from "node:path";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
+import OpenAI from "openai";
+
+const pexec = promisify(execFile);
+const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY! });
+
+/**
+ * 1) Rasterize PDF pages to PNGs using pdftoppm (Poppler).
+ *    - detail: 'high' vision works best with ~1600px longest edge at 150–200 DPI.
+ */
+async function pdfToPngs(pdfPath: string, outDir: string, maxPages = 10) {
+  fs.mkdirSync(outDir, { recursive: true });
+  // -png for PNG, -rx/-ry DPI; -f/-l page range
+  const args = ["-png", "-rx", "200", "-ry", "200", "-f", "1", "-l", String(maxPages), pdfPath, path.join(outDir, "page")];
+  await pexec("pdftoppm", args);
+  const files = fs.readdirSync(outDir)
+    .filter(f => f.startsWith("page-") && f.endsWith(".png"))
+    .sort((a, b) => {
+      // sort by page index if present
+      const na = Number(a.match(/page-(\d+)\.png$/)?.[1] || 0);
+      const nb = Number(b.match(/page-(\d+)\.png$/)?.[1] || 0);
+      return na - nb;
+    })
+    .map(f => path.join(outDir, f));
+  return files;
+}
+
+/**
+ * 2) Build Structured Output JSON Schema for the brief (subset of your §8.4).
+ *    You can expand this to the full schema from your PRD.
+ */
+const briefSchema = {
+  name: "BriefV1",
+  schema: {
+    type: "object",
+    additionalProperties: false,
+    properties: {
+      project: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          title: { type: "string" },
+          brand: { type: "string" },
+          product: { type: "string" },
+          campaign: { type: "string" }
+        }
+      },
+      contact: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          agency: { type: "string" },
+          contact_name: { type: "string" },
+          email: { type: "string" },
+          phone: { type: "string" }
+        }
+      },
+      objectives: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          summary: { type: "string" },
+          kpis: { type: "array", items: { type: "string" } }
+        }
+      },
+      deliverables: {
+        type: "array",
+        items: {
+          type: "object",
+          additionalProperties: false,
+          properties: {
+            duration_seconds: { type: "integer" },
+            aspect_ratio: { type: "string" },   // e.g., "9:16", "1:1", "16:9"
+            count: { type: "integer" },
+            platform: { type: "string" },       // e.g., "Instagram", "YouTube", "CTV"
+            notes: { type: "string" }
+          },
+          required: ["duration_seconds"]
+        }
+      },
+      budget: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          total: { type: "number" },
+          currency: { type: "string" },        // "USD","EUR",...
+          notes: { type: "string" }
+        }
+      },
+      timeline: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          prebid: { type: "string" },          // ISO 8601 date if possible
+          treatment_due: { type: "string" },
+          shoot: { type: "string" },
+          delivery: { type: "string" }
+        }
+      },
+      usage_rights: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          media: { type: "array", items: { type: "string" } }, // TV, CTV, YT, IG, TT
+          term: { type: "string" },                             // e.g., "12 months"
+          geography: { type: "string" },
+          talent_usage: { type: "string" },
+          exclusivity: { type: "string" }
+        }
+      },
+      creative: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          tone_keywords: { type: "array", items: { type: "string" } }, // "gritty", "glossy"...
+          references: { type: "array", items: { type: "string" } }     // links or titles
+        }
+      },
+      risks_constraints: {
+        type: "array",
+        items: { type: "string" }
+      },
+      // Confidence score map 0..1 for top-level fields (expand per field if you like)
+      confidence: {
+        type: "object",
+        additionalProperties: { type: "number", minimum: 0, maximum: 1 }
+      },
+      // Helpful snippets the model used (for the Explain layer UI)
+      source_snippets: {
+        type: "array",
+        items: { type: "string" }
+      }
+    },
+    required: ["project", "deliverables"]
+  },
+  strict: true
+} as const;
+
+/**
+ * Convert a PNG file to a base64 data URI for the vision input.
+ */
+function pngToDataUrl(pngPath: string) {
+  const buf = fs.readFileSync(pngPath);
+  const b64 = buf.toString("base64");
+  return `data:image/png;base64,${b64}`;
+}
+
+/**
+ * 3) Call GPT-5 via Responses API with multi-image input and Structured Output.
+ */
+async function extractBriefFromPdf(pdfPath: string) {
+  // Temp output folder
+  const outDir = path.join(path.dirname(pdfPath), `.raster_${path.basename(pdfPath, ".pdf")}_${Date.now()}`);
+  const pages = await pdfToPngs(pdfPath, outDir, /*maxPages*/ 12);
+
+  if (pages.length === 0) {
+    throw new Error("No pages rasterized from PDF");
+  }
+
+  // Build the multimodal input: instruction + page images
+  const content: any[] = [
+    {
+      type: "input_text",
+      text:
+        [
+          "You are Distinkt's Brief Extractor.",
+          "The following images are pages from an image-heavy creative brief deck.",
+          "Extract structured fields per the JSON Schema (budget, deliverables with duration/AR/count/platform, timeline dates, usage rights, tone keywords, etc.).",
+          "If dates are relative (e.g., 'next Tuesday'), resolve to ISO dates assuming today is the document's context date.",
+          "Normalize durations to seconds, currencies as their 3-letter codes.",
+          "Return strict JSON only (no prose); include a confidence map 0..1 for each top-level key and a few source_snippets you used."
+        ].join(" ")
+    },
+    // Add page images (limit to first N for latency)
+    ...pages.map(p => ({
+      type: "input_image",
+      image_url: pngToDataUrl(p),
+      // detail high gives better OCR/vision on charts/slides
+      detail: "high"
+    }))
+  ];
+
+  const response = await client.responses.create({
+    model: "gpt-5",                  // or "gpt-5-mini" for cost/speed
+    input: [{ role: "user", content }],
+    response_format: {
+      type: "json_schema",
+      json_schema: briefSchema
+    },
+    max_output_tokens: 2000
+    // For GPT-5 reasoning controls (optional; only if your account has them):
+    // reasoning: { effort: "minimal" },   // or "low" | "medium" | "high"
+    // verbosity: "low",
+  });
+
+  // The SDK returns a top-level output. Use .output_text or parse the output JSON blob.
+  const jsonText = response.output_text ?? JSON.stringify(response.output, null, 2);
+  // Validate/parse:
+  const brief = JSON.parse(jsonText);
+
+  // Clean up temp rasters (optional)
+  try { fs.rmSync(outDir, { recursive: true, force: true }); } catch {}
+
+  return brief;
+}
+
+/**
+ * 4) Optional: create an embedding for later talent matching (project_embeddings table).
+ *    Concatenate the structured JSON + a flattened summary string.
+ */
+async function createProjectEmbedding(briefJson: any) {
+  const textForEmbedding = [
+    `PROJECT: ${briefJson?.project?.title ?? ""} | Brand: ${briefJson?.project?.brand ?? ""} | Product: ${briefJson?.project?.product ?? ""}`,
+    `OBJECTIVES: ${briefJson?.objectives?.summary ?? ""}`,
+    `DELIVERABLES: ${(briefJson?.deliverables ?? []).map((d: any) =>
+      `${d.duration_seconds || ""}s ${d.aspect_ratio || ""} ${d.platform || ""} x${d.count || 1}`).join("; ")}`,
+    `BUDGET: ${briefJson?.budget?.total ?? ""} ${briefJson?.budget?.currency ?? ""}`,
+    `TIMELINE: prebid ${briefJson?.timeline?.prebid ?? ""} | shoot ${briefJson?.timeline?.shoot ?? ""} | delivery ${briefJson?.timeline?.delivery ?? ""}`,
+    `USAGE: ${(briefJson?.usage_rights?.media ?? []).join(", ")} | term ${briefJson?.usage_rights?.term ?? ""} | geo ${briefJson?.usage_rights?.geography ?? ""}`,
+    `TONE: ${(briefJson?.creative?.tone_keywords ?? []).join(", ")}`
+  ].join("\n");
+
+  const emb = await client.embeddings.create({
+    model: "text-embedding-3-large",
+    input: textForEmbedding
+  });
+
+  return emb.data[0].embedding;
+}
+
+// Example CLI usage
+(async () => {
+  const pdfPath = process.argv[2];
+  if (!pdfPath) {
+    console.error("Usage: ts-node extractBriefFromPdf.ts /path/to/brief.pdf");
+    process.exit(1);
+  }
+  const brief = await extractBriefFromPdf(pdfPath);
+  console.log(JSON.stringify(brief, null, 2));
+
+  const embedding = await createProjectEmbedding(brief);
+  console.log(`Embedding length: ${embedding.length}`);
+})();
+
+
+⸻
+
+Why this is the correct approach (and what was wrong)
+	•	Use /v1/responses (Responses API) with the official SDK: client.responses.create(...). This is the modern, unified API that supports vision inputs and Structured Outputs (schema-guaranteed JSON).  ￼
+	•	Structured Outputs ensure the model’s reply exactly matches your JSON Schema (no brittle regex post-parsing).  ￼ ￼
+	•	For image-heavy PDFs, the API does best when you rasterize pages to images and pass them as input_image items. (Direct PDF ingestion exists in some contexts, but per official guidance and community practice, converting pages to images yields robust vision performance.)  ￼ ￼ ￼
+	•	After extraction, create a project embedding to power later semantic talent matching using the Embeddings API.  ￼
+
+Note: If you already have account access to file inputs for PDFs in the API, you can also upload the PDF via the Files API and reference it in a Responses call; otherwise, the rasterize-to-images approach above is production-proven.  ￼
+
+⸻
+
+Optional REST cURL (sanity check)
+
+curl https://api.openai.com/v1/responses \
+  -H "Authorization: Bearer $OPENAI_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d @- <<'JSON'
+{
+  "model": "gpt-5",
+  "input": [{
+    "role": "user",
+    "content": [
+      { "type": "input_text", "text": "Extract per the schema and return strict JSON only." },
+      { "type": "input_image", "image_url": "data:image/png;base64,REPLACE_WITH_BASE64_PAGE1", "detail": "high" },
+      { "type": "input_image", "image_url": "data:image/png;base64,REPLACE_WITH_BASE64_PAGE2", "detail": "high" }
+    ]
+  }],
+  "response_format": {
+    "type": "json_schema",
+    "json_schema": REPLACE_WITH_SCHEMA_OBJECT
+  },
+  "max_output_tokens": 2000
+}
+JSON
+
+
+⸻
+
+Pragmatic tips
+	•	Page limits: Start with the first 8–12 pages (title, overview, deliverables, budget, timeline usually appear early). If the deck is long, do a two-pass: “Locate key pages → re-query with those pages only.”
+	•	Latency control: Reduce image dimensions to ~1600px longest edge; use detail: "high" only when needed.
+	•	Explain Layer: Save source_snippets so your PMs can click an info icon next to low-confidence fields and see “why.”
+	•	Normalization: Your prompt already enforces seconds/ISO dates/currency codes, which keeps DB writes consistent.
+
+⸻
+
+If you want, I can tailor the JSON Schema here to exactly match your §8.4 fields (including nested usage terms, union/non-union shoot flags, etc.) and drop it right into your worker.
