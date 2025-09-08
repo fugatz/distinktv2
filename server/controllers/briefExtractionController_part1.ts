@@ -264,13 +264,162 @@ export async function extractBrief(req: Request, res: Response) {
                 const b64 = buf.toString('base64');
                 return `data:image/png;base64,${b64}`;
               };
-              
-              // Build multimodal content for GPT-5 Responses API
-              const content: any[] = [
-                {
-                  type: "input_text",
-                  text: `You are Distinkt's Brief Extractor for creative agency decks.
-                  
+
+              // Determine strategy based on deck length
+              const isLongDeck = pngFiles.length > 12;
+              console.log(`📄 Deck analysis: ${pngFiles.length} pages, using ${isLongDeck ? 'TWO-PASS' : 'SINGLE-PASS'} strategy`);
+
+              let extractedText = '';
+
+              if (isLongDeck) {
+                // TWO-PASS STRATEGY FOR LONG DECKS (20+ pages)
+                console.log('🔍 PASS 1 (LOCATOR): Finding key pages...');
+                
+                // Pass 1: Send overview pages to locate key content
+                const overviewPages = [
+                  pngFiles[0], // First page
+                  pngFiles[Math.floor(pngFiles.length * 0.25)], // Quarter point
+                  pngFiles[Math.floor(pngFiles.length * 0.5)], // Middle
+                  pngFiles[Math.floor(pngFiles.length * 0.75)], // Three-quarter point
+                  pngFiles[pngFiles.length - 1], // Last page
+                  ...(pngFiles.length > 20 ? [pngFiles[Math.floor(pngFiles.length * 0.1)]] : []) // Extra sample for very long decks
+                ];
+
+                const locatorContent: any[] = [
+                  {
+                    type: "input_text", 
+                    text: `You are analyzing a ${pngFiles.length}-page creative deck to locate key information pages.
+
+TASK: Identify which page numbers likely contain:
+- Budget information (costs, rates, estimates)
+- Deliverables lists (video specs, formats, quantities)
+- Timeline/schedule (dates, milestones, deadlines)
+- Usage rights and licensing terms
+- Contact information and next steps
+
+Review these overview pages and return ONLY a JSON array of page numbers to examine in detail:
+Format: {"key_pages": [1, 5, 12, 18]}
+
+Focus on pages that show structured information, tables, bullet points, or formal layouts rather than purely creative visuals.`
+                  },
+                  ...overviewPages.map(pngPath => ({
+                    type: "input_image",
+                    image_url: pngToDataUrl(pngPath),
+                    detail: "low" // Low detail for overview scanning
+                  }))
+                ];
+
+                const locatorPayload = {
+                  model: "gpt-5", // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
+                  input: [{ role: "user", content: locatorContent }],
+                  max_output_tokens: 500
+                };
+
+                console.log(`📤 PASS 1: Sending ${overviewPages.length} overview pages to locate key content...`);
+
+                const locatorResponse = await fetch('https://api.openai.com/v1/responses', {
+                  method: 'POST',
+                  headers: {
+                    'Authorization': `Bearer ${process.env.OPENAI_API_KEY}`,
+                    'Content-Type': 'application/json',
+                  },
+                  body: JSON.stringify(locatorPayload)
+                });
+
+                if (!locatorResponse.ok) {
+                  throw new Error(`Pass 1 locator failed: ${locatorResponse.status}`);
+                }
+
+                const locatorData = await locatorResponse.json();
+                const locatorText = locatorData.output_text || locatorData.output?.[0]?.content || locatorData.output || '';
+                
+                // Parse key page numbers from locator response
+                let keyPageNumbers: number[] = [];
+                try {
+                  const jsonMatch = locatorText.match(/\{[\s\S]*\}/);
+                  if (jsonMatch) {
+                    const parsed = JSON.parse(jsonMatch[0]);
+                    keyPageNumbers = parsed.key_pages || [];
+                  }
+                } catch {
+                  // Fallback: extract numbers from text
+                  const numbers = locatorText.match(/\d+/g);
+                  keyPageNumbers = numbers ? numbers.map(n => parseInt(n)).filter(n => n >= 1 && n <= pngFiles.length) : [];
+                }
+
+                // Ensure we have valid pages and add fallbacks
+                if (keyPageNumbers.length === 0) {
+                  keyPageNumbers = [1, Math.floor(pngFiles.length * 0.3), Math.floor(pngFiles.length * 0.7), pngFiles.length];
+                }
+
+                console.log(`🎯 PASS 1 RESULT: Located key pages [${keyPageNumbers.join(', ')}]`);
+
+                // Pass 2: Focused extraction from key pages
+                console.log('🔍 PASS 2 (FOCUSED): Extracting detailed information...');
+                
+                const keyPages = keyPageNumbers.slice(0, 8).map(pageNum => pngFiles[pageNum - 1]).filter(Boolean);
+                
+                const focusedContent: any[] = [
+                  {
+                    type: "input_text",
+                    text: `You are Distinkt's Brief Extractor analyzing key pages from a ${pngFiles.length}-page creative deck.
+
+EXTRACT DETAILED INFORMATION from these selected pages:
+
+REQUIRED FIELDS:
+- Project title, brand, product, campaign name
+- Budget amounts and currency (exact figures)
+- Timeline dates (bid due, shoot dates, delivery dates)
+- Deliverables (video duration, aspect ratios, platform, count)
+- Creative direction, tone, style keywords
+- Target audience and objectives
+- Contact information (agency, name, email)
+- Usage rights and exclusivity terms
+
+Return extracted content in clear, structured format. Be precise with numbers, dates, and technical specifications.`
+                  },
+                  ...keyPages.map(pngPath => ({
+                    type: "input_image",
+                    image_url: pngToDataUrl(pngPath),
+                    detail: "high" // High detail for final extraction
+                  }))
+                ];
+
+                const focusedPayload = {
+                  model: "gpt-5", // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
+                  input: [{ role: "user", content: focusedContent }],
+                  max_output_tokens: 3000
+                };
+
+                console.log(`📤 PASS 2: Processing ${keyPages.length} key pages for detailed extraction...`);
+
+                const focusedResponse = await fetch('https://api.openai.com/v1/responses', {
+                  method: 'POST',
+                  headers: {
+                    'Authorization': `Bearer ${process.env.OPENAI_API_KEY}`,
+                    'Content-Type': 'application/json',
+                  },
+                  body: JSON.stringify(focusedPayload)
+                });
+
+                if (!focusedResponse.ok) {
+                  throw new Error(`Pass 2 focused extraction failed: ${focusedResponse.status}`);
+                }
+
+                const focusedData = await focusedResponse.json();
+                extractedText = focusedData.output_text || focusedData.output?.[0]?.content || focusedData.output || '';
+
+                console.log(`✅ TWO-PASS EXTRACTION COMPLETED: ${extractedText.length} chars from ${keyPageNumbers.length} key pages`);
+
+              } else {
+                // SINGLE-PASS STRATEGY FOR SHORT DECKS (≤12 pages)
+                console.log('🤖 SINGLE-PASS: Processing all pages...');
+                
+                const content: any[] = [
+                  {
+                    type: "input_text",
+                    text: `You are Distinkt's Brief Extractor for creative agency decks.
+                    
 Extract structured project information from these PDF pages. Focus on:
 - Project title, brand, product, campaign name
 - Budget amounts and currency
@@ -282,45 +431,45 @@ Extract structured project information from these PDF pages. Focus on:
 - Usage rights and exclusivity terms
 
 Return extracted text content in a clear, structured format. If pages contain mostly images/visuals with minimal text, extract any visible text elements and note the visual nature of the content.`
-                },
-                // Add first 8 pages as images (limit for performance)
-                ...pngFiles.slice(0, 8).map(pngPath => ({
-                  type: "input_image",
-                  image_url: pngToDataUrl(pngPath),
-                  detail: "high" // High detail for better OCR on creative decks
-                }))
-              ];
-              
-              console.log('🤖 Processing images with GPT-5 Responses API via direct REST call...');
-              
-              // Use direct REST API call since SDK doesn't fully support Responses API yet
-              const responsesPayload = {
-                model: "gpt-5", // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
-                input: [{ role: "user", content }],
-                max_output_tokens: 3000
-              };
-              
-              console.log(`📤 Sending ${pngFiles.slice(0, 8).length} page images to GPT-5...`);
-              
-              const responsesResponse = await fetch('https://api.openai.com/v1/responses', {
-                method: 'POST',
-                headers: {
-                  'Authorization': `Bearer ${process.env.OPENAI_API_KEY}`,
-                  'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(responsesPayload)
-              });
-              
-              if (!responsesResponse.ok) {
-                const errorText = await responsesResponse.text();
-                throw new Error(`Responses API failed: ${responsesResponse.status} ${responsesResponse.statusText} - ${errorText}`);
+                  },
+                  // Process all pages for short decks
+                  ...pngFiles.map(pngPath => ({
+                    type: "input_image",
+                    image_url: pngToDataUrl(pngPath),
+                    detail: "high" // High detail for better OCR on creative decks
+                  }))
+                ];
+
+                const responsesPayload = {
+                  model: "gpt-5", // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
+                  input: [{ role: "user", content }],
+                  max_output_tokens: 3000
+                };
+
+                console.log(`📤 SINGLE-PASS: Sending ${pngFiles.length} pages to GPT-5...`);
+
+                const responsesResponse = await fetch('https://api.openai.com/v1/responses', {
+                  method: 'POST',
+                  headers: {
+                    'Authorization': `Bearer ${process.env.OPENAI_API_KEY}`,
+                    'Content-Type': 'application/json',
+                  },
+                  body: JSON.stringify(responsesPayload)
+                });
+
+                if (!responsesResponse.ok) {
+                  const errorText = await responsesResponse.text();
+                  throw new Error(`Responses API failed: ${responsesResponse.status} ${responsesResponse.statusText} - ${errorText}`);
+                }
+
+                const responsesData = await responsesResponse.json();
+                console.log('🔍 Responses API structure:', Object.keys(responsesData));
+
+                // Extract content from response
+                extractedText = responsesData.output_text || responsesData.output?.[0]?.content || responsesData.output || '';
+
+                console.log(`✅ SINGLE-PASS EXTRACTION COMPLETED: ${extractedText.length} chars from ${pngFiles.length} pages`);
               }
-              
-              const responsesData = await responsesResponse.json();
-              console.log('🔍 Responses API structure:', Object.keys(responsesData));
-              
-              // Extract content from response
-              extractedText = responsesData.output_text || responsesData.output?.[0]?.content || responsesData.output || '';
               
               console.log('✅ GPT-5 image-based extraction completed:', {
                 textLength: extractedText.length,
