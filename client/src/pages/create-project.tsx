@@ -332,6 +332,7 @@ const CreateProjectPage: React.FC = () => {
     console.log("🔍 FORM MAPPING DEBUG - handleExtractedData called with:", data);
     console.log("🔍 PROJECT ID DEBUG - Current project ID when handling data:", currentProjectId);
     console.log("🔍 FORM DEBUG - Form object:", typeof form, "setValue function:", typeof form.setValue);
+    console.log("🔍 CALLBACK ENTRY - handleExtractedData started processing");
     
     // Enhanced helper function that respects confidence scores and null values
     const getValue = (field: any) => {
