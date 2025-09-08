@@ -198,11 +198,9 @@ export async function extractBrief(req: Request, res: Response) {
           console.log('🔍 PROCESSING FILE:', file.originalname, 'Type:', file.mimetype, 'Size:', file.buffer.length);
           
           if (file.mimetype === 'application/pdf') {
-            console.log('🎯 ENTERING PDF PROCESSING BLOCK!');
             try {
               console.log('🖼️ PDF PROCESSING - Using image-based extraction for creative deck:', file.originalname);
               console.log('🔍 PDF buffer size:', file.buffer.length);
-              console.log('🟢 TRY BLOCK ENTERED - Starting PDF processing...');
               
               // Import required modules
               const OpenAI = (await import('openai')).default;
@@ -226,7 +224,6 @@ export async function extractBrief(req: Request, res: Response) {
               fs.writeFileSync(tempPdfPath, file.buffer);
               
               console.log('🔄 Converting PDF pages to PNG images...');
-              console.log('🟢 ABOUT TO CALL PDFTOPPM...');
               
               // Convert PDF to PNG images using pdftoppm
               const maxPages = 12; // Limit to first 12 pages for performance
@@ -505,18 +502,16 @@ Return extracted text content in a clear, structured format. If pages contain mo
                 message: pdfError.message
               });
               
-              // Fallback message with debug info
-              extractedText = `[DEBUG: CAUGHT EXCEPTION - ${pdfError.message} | Stack: ${pdfError.stack?.substring(0, 200)}]`;
+              // Fallback message
+              extractedText = `[Image-based PDF processing failed for ${file.originalname}. Error: ${pdfError.message}]`;
             }
           } else if (file.mimetype === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
-            console.log('🎯 PROCESSING DOCX FILE');
             const mammoth = await import('mammoth');
             console.log('🔍 DOCX DEBUG - About to parse DOCX buffer of size:', file.buffer.length);
             const result = await mammoth.extractRawText({ buffer: file.buffer });
             console.log('🔍 DOCX DEBUG - Successfully parsed DOCX, text length:', result.value.length);
             extractedText = result.value;
           } else if (file.mimetype === 'text/plain') {
-            console.log('🎯 PROCESSING TEXT FILE');
             extractedText = file.buffer.toString('utf-8');
           }
           
@@ -537,11 +532,10 @@ Return extracted text content in a clear, structured format. If pages contain mo
           }
         }
         
-        // DEBUG: Check what was actually stored in documentsByType
-        console.log('🚨 DOCUMENTS CAPTURED DEBUG:', {
+        // Document processing summary
+        console.log('📄 Documents processed:', {
           briefCount: documentsByType.brief.length,
           creativeDecksCount: documentsByType.creative_deck.length,
-          creativeDecksContent: documentsByType.creative_deck.map(doc => doc.substring(0, 100)),
           referenceCount: documentsByType.reference.length
         });
         
