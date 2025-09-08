@@ -199,129 +199,140 @@ export async function extractBrief(req: Request, res: Response) {
           
           if (file.mimetype === 'application/pdf') {
             try {
-              console.log('🔍 PDF DEBUG - Processing PDF with OpenAI Vision API:', file.originalname);
-              console.log('🔍 PDF DEBUG - PDF buffer size:', file.buffer.length);
+              console.log('🖼️ PDF PROCESSING - Using image-based extraction for creative deck:', file.originalname);
+              console.log('🔍 PDF buffer size:', file.buffer.length);
               
-              // First, try traditional text extraction for text-based PDFs
-              let textBasedExtraction = '';
-              try {
-                const pdfParse = (await import('pdf-parse')).default;
-                const pdfData = await pdfParse(file.buffer);
-                textBasedExtraction = pdfData.text.trim();
-                console.log('🔍 PDF DEBUG - Text extraction length:', textBasedExtraction.length);
-              } catch (textError) {
-                console.log('🔍 PDF DEBUG - Text extraction failed, proceeding with Vision API');
+              // Import required modules
+              const OpenAI = (await import('openai')).default;
+              const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+              const fs = await import('fs');
+              const path = await import('path');
+              const { execFile } = await import('child_process');
+              const { promisify } = await import('util');
+              const pexec = promisify(execFile);
+              
+              if (!process.env.OPENAI_API_KEY) {
+                throw new Error("Missing OPENAI_API_KEY");
               }
               
-              // Use OpenAI direct PDF processing following official guide
-              console.log('🔍 Using OpenAI direct PDF upload approach for enhanced text extraction');
+              // Create temporary directory for PDF and PNG files
+              const tempDir = path.join('/tmp', `pdf_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`);
+              fs.mkdirSync(tempDir, { recursive: true });
               
+              // Save PDF to temp file
+              const tempPdfPath = path.join(tempDir, 'input.pdf');
+              fs.writeFileSync(tempPdfPath, file.buffer);
+              
+              console.log('🔄 Converting PDF pages to PNG images...');
+              
+              // Convert PDF to PNG images using pdftoppm
+              const maxPages = 12; // Limit to first 12 pages for performance
               try {
-                const OpenAI = (await import('openai')).default;
-                const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+                await pexec('pdftoppm', [
+                  '-png',           // Output PNG format
+                  '-rx', '200',     // X resolution 200 DPI
+                  '-ry', '200',     // Y resolution 200 DPI  
+                  '-f', '1',        // First page
+                  '-l', maxPages.toString(), // Last page
+                  tempPdfPath,      // Input PDF
+                  path.join(tempDir, 'page') // Output prefix
+                ]);
+              } catch (popplerError) {
+                console.error('❌ PDF to PNG conversion failed:', popplerError.message);
+                throw new Error(`PDF conversion failed: ${popplerError.message}`);
+              }
+              
+              // Find generated PNG files
+              const pngFiles = fs.readdirSync(tempDir)
+                .filter(f => f.startsWith('page-') && f.endsWith('.png'))
+                .sort((a, b) => {
+                  const na = Number(a.match(/page-(\d+)\.png$/)?.[1] || 0);
+                  const nb = Number(b.match(/page-(\d+)\.png$/)?.[1] || 0);
+                  return na - nb;
+                })
+                .map(f => path.join(tempDir, f));
                 
-                if (!process.env.OPENAI_API_KEY) {
-                  throw new Error("Missing OPENAI_API_KEY");
-                }
-                
-                // Create a temporary file for the upload
-                const fs = await import('fs');
-                const path = await import('path');
-                const tempFilePath = path.join('/tmp', `temp-${Date.now()}.pdf`);
-                fs.writeFileSync(tempFilePath, file.buffer);
-                
-                console.log('📤 Uploading PDF to OpenAI Files API...');
-                
-                // 1) Upload the PDF using the SDK
-                const upload = await client.files.create({
-                  file: fs.createReadStream(tempFilePath),
-                  purpose: 'assistants' // Required for file uploads
-                });
-                
-                if (!upload?.id) throw new Error("Upload failed: missing file id");
-                
-                console.log('✅ PDF uploaded to OpenAI, file_id:', upload.id);
-                
-                // 2) Use GPT-5 with correct File API integration
-                console.log('🔍 Processing PDF with GPT-5 Chat Completions API...');
-                
-                const pdfResponse = await client.chat.completions.create({
-                  model: "gpt-5", // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
-                  messages: [
-                    {
-                      role: "user",
-                      content: [
-                        {
-                          type: "text",
-                          text: `Extract all readable text content from this PDF document. Focus on:
-- All visible text including headers, body text, bullet points
-- Tables and structured data
-- Any project details, budgets, timelines, objectives
-- Creative briefs or campaign information
+              console.log(`✅ Converted PDF to ${pngFiles.length} PNG pages`);
+              
+              if (pngFiles.length === 0) {
+                throw new Error('No pages could be converted from PDF');
+              }
+              
+              // Convert PNG files to base64 data URLs
+              const pngToDataUrl = (pngPath: string) => {
+                const buf = fs.readFileSync(pngPath);
+                const b64 = buf.toString('base64');
+                return `data:image/png;base64,${b64}`;
+              };
+              
+              // Build multimodal content for GPT-5 Responses API
+              const content: any[] = [
+                {
+                  type: "input_text",
+                  text: `You are Distinkt's Brief Extractor for creative agency decks.
+                  
+Extract structured project information from these PDF pages. Focus on:
+- Project title, brand, product, campaign name
+- Budget amounts and currency
+- Timeline dates (bid due, shoot dates, delivery)
+- Deliverables (video duration, aspect ratios, platform, count)
+- Creative direction, tone, style keywords
+- Target audience and objectives
+- Contact information (agency, name, email)
+- Usage rights and exclusivity terms
 
-Return the extracted text content in a clear, structured format. If no meaningful text can be extracted, clearly state that the PDF appears to be image-based or corrupted.`
-                        },
-                        {
-                          type: "file",
-                          file_id: upload.id
-                        }
-                      ]
-                    }
-                  ],
-                  max_completion_tokens: 5000
-                });
-
-                const extractedContent = pdfResponse.choices[0].message.content;
-                console.log('✅ GPT-5 PDF extraction completed, content length:', extractedContent?.length || 0);
-                
-                // Validate extraction success
-                if (!extractedContent || extractedContent.length < 50) {
-                  throw new Error(`PDF extraction failed or returned minimal content: ${extractedContent?.substring(0, 100) || 'null'}`);
-                }
-                
-                console.log('🔍 PDF content preview:', extractedContent.substring(0, 200));
-                
-                // Use the extracted content directly as text
-                extractedText = extractedContent.trim();
-                
-                console.log('✅ GPT-5 PDF extraction completed:', {
-                  textLength: extractedText.length,
-                  filename: file.originalname
-                });
-                
-                console.log('🔍 Extracted text preview:', extractedText.substring(0, 500));
-                
-                // Clean up temp file
-                fs.unlinkSync(tempFilePath);
-                
-                if (!extractedText || !extractedText.trim()) {
-                  console.log('⚠️ No meaningful text extracted from PDF');
-                  throw new Error(`PDF appears to be image-based or corrupted: ${file.originalname}`);
-                }
-                
-              } catch (openaiError) {
-                console.error('❌ OpenAI GPT-5 PDF processing error:', openaiError.message);
-                console.error('Error details:', {
-                  name: openaiError.name,
-                  status: openaiError.status || 'no status',
-                  message: openaiError.message
-                });
-                
-                // Set fallback message for now (no pdf-parse as requested)
-                extractedText = `[GPT-5 PDF processing failed for ${file.originalname}. Error: ${openaiError.message}]`;
+Return extracted text content in a clear, structured format. If pages contain mostly images/visuals with minimal text, extract any visible text elements and note the visual nature of the content.`
+                },
+                // Add first 8 pages as images (limit for performance)
+                ...pngFiles.slice(0, 8).map(pngPath => ({
+                  type: "input_image",
+                  image_url: pngToDataUrl(pngPath),
+                  detail: "high" // High detail for better OCR on creative decks
+                }))
+              ];
+              
+              console.log('🤖 Processing images with GPT-5 Responses API...');
+              
+              // Use Responses API with image input
+              const response = await client.responses.create({
+                model: "gpt-5", // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
+                input: [{ role: "user", content }],
+                max_output_tokens: 3000
+              });
+              
+              // Extract content from response
+              extractedText = response.output_text || response.output?.[0]?.content || '';
+              
+              console.log('✅ GPT-5 image-based extraction completed:', {
+                textLength: extractedText.length,
+                pagesProcessed: pngFiles.length,
+                filename: file.originalname
+              });
+              
+              console.log('🔍 Extracted content preview:', extractedText.substring(0, 500));
+              
+              // Clean up temp directory
+              try {
+                fs.rmSync(tempDir, { recursive: true, force: true });
+              } catch (cleanupError) {
+                console.warn('⚠️ Temp cleanup failed:', cleanupError.message);
+              }
+              
+              if (!extractedText || extractedText.length < 50) {
+                console.log('⚠️ Minimal content extracted from PDF images');
+                throw new Error(`Image-based extraction returned minimal content for: ${file.originalname}`);
               }
               
             } catch (pdfError) {
-              console.error('PDF processing error:', pdfError);
-              console.error('PDF file details:', {
-                filename: file.originalname,
-                size: file.buffer?.length,
-                mimetype: file.mimetype
+              console.error('❌ Image-based PDF processing error:', pdfError.message);
+              console.error('Error details:', {
+                name: pdfError.name,
+                status: pdfError.status || 'no status',
+                message: pdfError.message
               });
               
-              // Instead of throwing, continue with a fallback message
-              extractedText = `[PDF processing failed for ${file.originalname}. Please try pasting the content directly in the text field.]`;
-              console.log('Continuing with fallback text for PDF processing failure');
+              // Fallback message
+              extractedText = `[Image-based PDF processing failed for ${file.originalname}. Error: ${pdfError.message}]`;
             }
           } else if (file.mimetype === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
             const mammoth = await import('mammoth');
