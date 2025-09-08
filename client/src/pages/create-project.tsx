@@ -317,10 +317,9 @@ const CreateProjectPage: React.FC = () => {
   const [creativeDecks, setCreativeDecks] = useState<{id: string, name: string, size: number, type: string, thumbnail?: string}[]>([]);
   const [productionDocs, setProductionDocs] = useState<{id: string, name: string, size: number, type: string, thumbnail?: string}[]>([]);
   
-  // Handle AI extracted data - Use useRef to ensure callback persists across re-renders
-  const handleExtractedDataRef = useRef<((data: any) => void) | null>(null);
+  // Handle AI extracted data - Use useCallback to ensure stable reference
   
-  const handleExtractedData = (data: any) => {
+  const handleExtractedData = useCallback((data: any) => {
     console.log("🔍 FORM MAPPING DEBUG - handleExtractedData called with:", data);
     console.log("🔍 PROJECT ID DEBUG - Current project ID when handling data:", currentProjectId);
     console.log("🔍 FORM DEBUG - Form object:", typeof form, "setValue function:", typeof form.setValue);
@@ -617,7 +616,7 @@ const CreateProjectPage: React.FC = () => {
     }
     
     setShowAIProcessor(false);
-  };
+  }, [form]); // Add form dependency to useCallback
   
   // Get all available tags
   const { tags: allTags = [], isLoadingTags, tagsError } = useTags();
@@ -1368,7 +1367,7 @@ const CreateProjectPage: React.FC = () => {
               {!isEditMode && (
                 <div className="space-y-6">
                   <SpotBriefHelper 
-                    onExtractedData={handleExtractedDataRef.current || handleExtractedData} 
+                    onExtractedData={handleExtractedData} 
                     projectId={currentProjectId}
                   />
                 </div>
