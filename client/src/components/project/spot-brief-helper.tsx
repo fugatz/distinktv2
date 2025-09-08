@@ -138,12 +138,16 @@ export const SpotBriefHelper: React.FC<SpotBriefHelperProps> = ({ onExtractedDat
       console.log("🔍 FORM POPULATION DEBUG - Deliverables:", data.fields?.deliverables);
       console.log("🔍 FORM POPULATION DEBUG - Budget:", data.fields?.budget);
       console.log("🔍 CALLBACK DEBUG - onExtractedData function type:", typeof onExtractedData);
+      console.log("🔍 CALLBACK DEBUG - onExtractedData function:", onExtractedData);
+      console.log("🔍 CALLBACK DEBUG - About to call onExtractedData with data keys:", Object.keys(completeData));
       
       try {
+        console.log("🔍 CALLBACK DEBUG - Calling onExtractedData now...");
         onExtractedData(completeData);
         console.log("🔍 SPOT BRIEF HELPER DEBUG - onExtractedData callback completed successfully");
       } catch (error) {
         console.error("🔍 SPOT BRIEF HELPER ERROR - onExtractedData callback failed:", error);
+        console.error("🔍 SPOT BRIEF HELPER ERROR - Error stack:", error.stack);
       }
       
       // Also store in window for persistence across component re-renders
