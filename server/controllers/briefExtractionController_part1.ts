@@ -1494,6 +1494,13 @@ Rules:
     }
 
     // Return the extraction results
+    console.log('🚀 SENDING RESPONSE TO FRONTEND:', {
+      success: true,
+      extractedDataKeys: Object.keys(extractedData),
+      uploadedFilesCount: uploadedFilesInfo.length,
+      projectId: projectIdNum
+    });
+    
     return res.status(200).json({
       success: true,
       extractedData,
