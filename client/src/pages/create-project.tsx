@@ -322,6 +322,7 @@ const CreateProjectPage: React.FC = () => {
   
   const handleExtractedData = (data: any) => {
     console.log("🔍 FORM MAPPING DEBUG - handleExtractedData called with:", data);
+    console.log("🔍 PROJECT ID DEBUG - Current project ID when handling data:", currentProjectId);
     
     // Enhanced helper function that respects confidence scores and null values
     const getValue = (field: any) => {
@@ -804,9 +805,13 @@ const CreateProjectPage: React.FC = () => {
       return response;
     },
     onSuccess: (data) => {
+      console.log(`📝 Created draft project with ID: ${data.id} for document uploads`);
       setCurrentProjectId(data.id);
       setSavedProject(data);
-      console.log(`📝 Created draft project with ID: ${data.id} for document uploads`);
+      console.log('🔍 DRAFT PROJECT DEBUG - State updated:', {
+        newProjectId: data.id,
+        currentProjectId: data.id
+      });
     },
     onError: (error) => {
       console.error('Failed to create draft project:', error);
@@ -815,6 +820,13 @@ const CreateProjectPage: React.FC = () => {
 
   // Create draft project on form load for new projects
   useEffect(() => {
+    console.log('🔍 DRAFT PROJECT DEBUG:', {
+      isEditMode,
+      currentProjectId, 
+      isPending: createDraftProject.isPending,
+      shouldCreate: !isEditMode && currentProjectId === 0 && !createDraftProject.isPending
+    });
+    
     if (!isEditMode && currentProjectId === 0 && !createDraftProject.isPending) {
       console.log('🚀 Creating draft project for new form...');
       createDraftProject.mutate();
