@@ -323,6 +323,7 @@ const CreateProjectPage: React.FC = () => {
   const handleExtractedData = (data: any) => {
     console.log("🔍 FORM MAPPING DEBUG - handleExtractedData called with:", data);
     console.log("🔍 PROJECT ID DEBUG - Current project ID when handling data:", currentProjectId);
+    console.log("🔍 FORM DEBUG - Form object:", typeof form, "setValue function:", typeof form.setValue);
     
     // Enhanced helper function that respects confidence scores and null values
     const getValue = (field: any) => {
@@ -415,10 +416,14 @@ const CreateProjectPage: React.FC = () => {
     
     // Core project information
     if (data.fields?.title || data.title) {
-      form.setValue('title', getValue(data.fields?.title || data.title));
+      const titleValue = getValue(data.fields?.title || data.title);
+      console.log("🔍 SETTING TITLE:", titleValue);
+      form.setValue('title', titleValue);
     }
     if (data.fields?.description || data.description) {
-      form.setValue('description', getValue(data.fields?.description || data.description));
+      const descValue = getValue(data.fields?.description || data.description);
+      console.log("🔍 SETTING DESCRIPTION:", descValue);
+      form.setValue('description', descValue);
     }
     
     // Brief Summary - enhanced with better creative specifics detection
