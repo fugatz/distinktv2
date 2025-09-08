@@ -242,81 +242,51 @@ export async function extractBrief(req: Request, res: Response) {
                 
                 console.log('✅ PDF uploaded to OpenAI, file_id:', upload.id);
                 
-                // 2) Use GPT-5 with responses API via fetch (since SDK doesn't support it yet)
-                console.log('🔍 Processing PDF with GPT-5 Responses API...');
+                // 2) Use GPT-5 with correct File API integration
+                console.log('🔍 Processing PDF with GPT-5 Chat Completions API...');
                 
-                const responsesPayload = {
-                  model: "gpt-5", // Using GPT-5 as per your guidance
-                  input: [
+                const pdfResponse = await client.chat.completions.create({
+                  model: "gpt-5", // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
+                  messages: [
                     {
                       role: "user",
                       content: [
                         {
-                          type: "input_text",
-                          text: `Extract all text content from this PDF and return ONLY valid JSON:
-{
-  "textContent": "full extracted text content",
-  "documentType": "brief|creative_deck|presentation|reference",
-  "extractionQuality": 85
-}`
+                          type: "text",
+                          text: `Extract all readable text content from this PDF document. Focus on:
+- All visible text including headers, body text, bullet points
+- Tables and structured data
+- Any project details, budgets, timelines, objectives
+- Creative briefs or campaign information
+
+Return the extracted text content in a clear, structured format. If no meaningful text can be extracted, clearly state that the PDF appears to be image-based or corrupted.`
                         },
-                        { 
-                          type: "input_file", 
-                          file_id: upload.id 
+                        {
+                          type: "file",
+                          file_id: upload.id
                         }
                       ]
                     }
                   ],
-                  response_format: { 
-                    type: "json_schema",
-                    schema: {
-                      type: "object",
-                      properties: {
-                        textContent: { type: "string" },
-                        documentType: { type: "string" },
-                        extractionQuality: { type: "number" }
-                      },
-                      required: ["textContent", "documentType", "extractionQuality"]
-                    }
-                  }
-                };
-                
-                const responsesResponse = await fetch('https://api.openai.com/v1/responses', {
-                  method: 'POST',
-                  headers: {
-                    'Authorization': `Bearer ${process.env.OPENAI_API_KEY}`,
-                    'Content-Type': 'application/json',
-                  },
-                  body: JSON.stringify(responsesPayload)
+                  max_completion_tokens: 5000
                 });
+
+                const extractedContent = pdfResponse.choices[0].message.content;
+                console.log('✅ GPT-5 PDF extraction completed, content length:', extractedContent?.length || 0);
                 
-                if (!responsesResponse.ok) {
-                  const errorText = await responsesResponse.text();
-                  throw new Error(`Responses API failed: ${responsesResponse.status} ${responsesResponse.statusText} - ${errorText}`);
+                // Validate extraction success
+                if (!extractedContent || extractedContent.length < 50) {
+                  throw new Error(`PDF extraction failed or returned minimal content: ${extractedContent?.substring(0, 100) || 'null'}`);
                 }
                 
-                const resp = await responsesResponse.json();
-                console.log('🔍 Response structure:', Object.keys(resp));
+                console.log('🔍 PDF content preview:', extractedContent.substring(0, 200));
                 
-                // 3) Extract JSON from response
-                const jsonText = resp.output?.[0]?.content?.[0]?.text;
-                if (!jsonText) throw new Error("No JSON text in response");
-                
-                console.log('🔍 Raw response text:', jsonText.substring(0, 200));
-                
-                // Parse JSON (handle potential markdown wrapping)
-                let cleanJsonText = jsonText;
-                if (jsonText.includes('```json')) {
-                  cleanJsonText = jsonText.replace(/```json\n?/g, '').replace(/```\n?/g, '');
-                }
-                
-                const pdfData = JSON.parse(cleanJsonText);
-                extractedText = pdfData.textContent || '';
+                // Use the extracted content directly as text
+                extractedText = extractedContent.trim();
                 
                 console.log('✅ GPT-5 PDF extraction completed:', {
                   textLength: extractedText.length,
-                  documentType: pdfData.documentType,
-                  quality: pdfData.extractionQuality
+                  filename: file.originalname
                 });
                 
                 console.log('🔍 Extracted text preview:', extractedText.substring(0, 500));
@@ -324,9 +294,9 @@ export async function extractBrief(req: Request, res: Response) {
                 // Clean up temp file
                 fs.unlinkSync(tempFilePath);
                 
-                if (!extractedText.trim()) {
-                  console.log('⚠️ No text extracted from PDF');
-                  extractedText = `[PDF processed but no text content extracted from ${file.originalname}]`;
+                if (!extractedText || !extractedText.trim()) {
+                  console.log('⚠️ No meaningful text extracted from PDF');
+                  throw new Error(`PDF appears to be image-based or corrupted: ${file.originalname}`);
                 }
                 
               } catch (openaiError) {
