@@ -329,14 +329,10 @@ const CreateProjectPage: React.FC = () => {
   // Handle AI extracted data - Use useCallback to ensure stable reference
   
   const handleExtractedData = useCallback((data: any) => {
-    try {
-      console.log("🔍 FORM MAPPING DEBUG - handleExtractedData called with:", data);
-      console.log("🔍 PROJECT ID DEBUG - Current project ID when handling data:", currentProjectId);
-      console.log("🔍 FORM DEBUG - Form object:", typeof form, "setValue function:", typeof form.setValue);
-      console.log("🔍 CALLBACK ENTRY - handleExtractedData started processing");
-    } catch (error) {
-      console.error("🚨 ERROR in handleExtractedData start:", error);
-    }
+    console.log("🔍 FORM MAPPING DEBUG - handleExtractedData called with:", data);
+    console.log("🔍 PROJECT ID DEBUG - Current project ID when handling data:", currentProjectId);
+    console.log("🔍 FORM DEBUG - Form object:", typeof form, "setValue function:", typeof form.setValue);
+    console.log("🔍 CALLBACK ENTRY - handleExtractedData started processing");
     
     // Enhanced helper function that respects confidence scores and null values
     const getValue = (field: any) => {
@@ -630,10 +626,6 @@ const CreateProjectPage: React.FC = () => {
     }
     
     setShowAIProcessor(false);
-    } catch (error) {
-      console.error("🚨 CRITICAL ERROR in handleExtractedData:", error);
-      console.error("🚨 ERROR STACK:", error.stack);
-    }
   }, [form]); // Add form dependency to useCallback
   
   // Get all available tags
