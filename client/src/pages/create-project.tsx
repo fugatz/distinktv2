@@ -606,6 +606,7 @@ const CreateProjectPage: React.FC = () => {
 
     
     // Preserve all tag fields from the API response
+    console.log("🔍 EXECUTION DEBUG - Just before TAG DEBUG, we made it this far!");
     console.log("🔍 TAG DEBUG - Raw data from API:", data);
     console.log("🔍 TAG DEBUG - Full data object keys:", Object.keys(data));
     console.log("🔍 TAG DEBUG - Tag fields in data:", {
