@@ -310,7 +310,16 @@ const CreateProjectPage: React.FC = () => {
   
   // AI document processing state
   const [showAIProcessor, setShowAIProcessor] = useState(false);
-  const [extractedData, setExtractedData] = useState<any>(null);
+  const [extractedDataRaw, setExtractedDataRaw] = useState<any>(null);
+  
+  // Wrapped setter with debugging to trace all calls
+  const setExtractedData = useCallback((data: any) => {
+    console.log("🔍 TRACE - setExtractedData called with:", data);
+    console.trace("🔍 TRACE - Call stack:");
+    setExtractedDataRaw(data);
+  }, []);
+  
+  const extractedData = extractedDataRaw;
   const [uploadedFilesFromExtraction, setUploadedFilesFromExtraction] = useState<any[]>([]);
   
   // Reference document state
