@@ -198,9 +198,11 @@ export async function extractBrief(req: Request, res: Response) {
           console.log('🔍 PROCESSING FILE:', file.originalname, 'Type:', file.mimetype, 'Size:', file.buffer.length);
           
           if (file.mimetype === 'application/pdf') {
+            console.log('🎯 ENTERING PDF PROCESSING BLOCK!');
             try {
               console.log('🖼️ PDF PROCESSING - Using image-based extraction for creative deck:', file.originalname);
               console.log('🔍 PDF buffer size:', file.buffer.length);
+              console.log('🟢 TRY BLOCK ENTERED - Starting PDF processing...');
               
               // Import required modules
               const OpenAI = (await import('openai')).default;
@@ -224,6 +226,7 @@ export async function extractBrief(req: Request, res: Response) {
               fs.writeFileSync(tempPdfPath, file.buffer);
               
               console.log('🔄 Converting PDF pages to PNG images...');
+              console.log('🟢 ABOUT TO CALL PDFTOPPM...');
               
               // Convert PDF to PNG images using pdftoppm
               const maxPages = 12; // Limit to first 12 pages for performance
@@ -253,6 +256,7 @@ export async function extractBrief(req: Request, res: Response) {
                 .map(f => path.join(tempDir, f));
                 
               console.log(`✅ Converted PDF to ${pngFiles.length} PNG pages`);
+              console.log('🚨 ENTERING NEW BATCHING CODE PATH!');
               
               if (pngFiles.length === 0) {
                 throw new Error('No pages could be converted from PDF');
@@ -267,9 +271,9 @@ export async function extractBrief(req: Request, res: Response) {
 
               // Determine strategy based on deck length
               const isLongDeck = pngFiles.length > 12;
-              console.log(`📄 Deck analysis: ${pngFiles.length} pages, using ${isLongDeck ? 'TWO-PASS' : 'SINGLE-PASS'} strategy`);
+              console.log(`🔥 BATCHING STRATEGY ACTIVE! Deck analysis: ${pngFiles.length} pages, using ${isLongDeck ? 'TWO-PASS' : 'SINGLE-PASS'} strategy`);
 
-              let extractedText = '';
+              let extractedText = `[DEBUG: New batching strategy reached! ${pngFiles.length} pages, ${isLongDeck ? 'TWO-PASS' : 'SINGLE-PASS'} mode]`;
 
               if (isLongDeck) {
                 // TWO-PASS STRATEGY FOR LONG DECKS (20+ pages)
@@ -409,6 +413,7 @@ Return extracted content in clear, structured format. Be precise with numbers, d
                 const focusedData = await focusedResponse.json();
                 extractedText = focusedData.output_text || focusedData.output?.[0]?.content || focusedData.output || '';
 
+                extractedText += `\n[DEBUG: Two-pass extraction completed from ${keyPageNumbers.length} key pages]`;
                 console.log(`✅ TWO-PASS EXTRACTION COMPLETED: ${extractedText.length} chars from ${keyPageNumbers.length} key pages`);
 
               } else {
@@ -468,6 +473,7 @@ Return extracted text content in a clear, structured format. If pages contain mo
                 // Extract content from response
                 extractedText = responsesData.output_text || responsesData.output?.[0]?.content || responsesData.output || '';
 
+                extractedText += `\n[DEBUG: Single-pass extraction completed from ${pngFiles.length} pages]`;
                 console.log(`✅ SINGLE-PASS EXTRACTION COMPLETED: ${extractedText.length} chars from ${pngFiles.length} pages`);
               }
               
@@ -499,16 +505,18 @@ Return extracted text content in a clear, structured format. If pages contain mo
                 message: pdfError.message
               });
               
-              // Fallback message
-              extractedText = `[Image-based PDF processing failed for ${file.originalname}. Error: ${pdfError.message}]`;
+              // Fallback message with debug info
+              extractedText = `[DEBUG: CAUGHT EXCEPTION - ${pdfError.message} | Stack: ${pdfError.stack?.substring(0, 200)}]`;
             }
           } else if (file.mimetype === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
+            console.log('🎯 PROCESSING DOCX FILE');
             const mammoth = await import('mammoth');
             console.log('🔍 DOCX DEBUG - About to parse DOCX buffer of size:', file.buffer.length);
             const result = await mammoth.extractRawText({ buffer: file.buffer });
             console.log('🔍 DOCX DEBUG - Successfully parsed DOCX, text length:', result.value.length);
             extractedText = result.value;
           } else if (file.mimetype === 'text/plain') {
+            console.log('🎯 PROCESSING TEXT FILE');
             extractedText = file.buffer.toString('utf-8');
           }
           
@@ -528,6 +536,15 @@ Return extracted text content in a clear, structured format. If pages contain mo
             documentsByType[docType].push(`--- ${file.originalname} ---\n[Document processed but no text extracted - may be image-based]`);
           }
         }
+        
+        // DEBUG: Check what was actually stored in documentsByType
+        console.log('🚨 DOCUMENTS CAPTURED DEBUG:', {
+          briefCount: documentsByType.brief.length,
+          creativeDecksCount: documentsByType.creative_deck.length,
+          creativeDecksContent: documentsByType.creative_deck.map(doc => doc.substring(0, 100)),
+          referenceCount: documentsByType.reference.length
+        });
+        
         // Process documents differently based on their type
         let briefText = '';
         let referenceDocuments = [];
@@ -743,9 +760,9 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       const fields = extractedData.fields || {};
       
       // Count missing or low-confidence fields - be more aggressive about expansion
-      const missingFields = Object.entries(fields).filter(([key, field]) => {
-        return !field.value || field.value === null || field.value === '' || 
-               field.confidence === 'low' || field.confidenceScore < 0.5;
+      const missingFields = Object.entries(fields).filter(([key, field]: [string, any]) => {
+        return !field?.value || field.value === null || field.value === '' || 
+               field?.confidence === 'low' || field?.confidenceScore < 0.5;
       });
       
       // Always try expansion if we have sparse content (to create "aha moments")
@@ -836,13 +853,13 @@ Rules:
 
           // Merge enhanced fields back into extracted data
           const enhancedFields = expansionData.enhancedFields || {};
-          Object.entries(enhancedFields).forEach(([fieldName, enhancedField]) => {
+          Object.entries(enhancedFields).forEach(([fieldName, enhancedField]: [string, any]) => {
             if (extractedData.fields[fieldName]) {
               // Only replace if current field is actually missing or low confidence
               const currentField = extractedData.fields[fieldName];
-              if (!currentField.value || currentField.value === null || 
-                  currentField.confidence === 'low' || currentField.confidenceScore < 0.3) {
-                console.log(`✨ ENHANCING ${fieldName}: "${enhancedField.value}" (${enhancedField.confidence})`);
+              if (!currentField?.value || currentField.value === null || 
+                  currentField?.confidence === 'low' || currentField?.confidenceScore < 0.3) {
+                console.log(`✨ ENHANCING ${fieldName}: "${enhancedField?.value}" (${enhancedField?.confidence})`);
                 extractedData.fields[fieldName] = enhancedField;
               }
             }
