@@ -572,10 +572,18 @@ Return extracted text content in a clear, structured format. If pages contain mo
           emailContextLength: emailContext?.length || 0
         });
         
-        // If we have both email text and document content, combine them
+        // If we have both email text and document content, combine them with budget-first ordering
         if (emailContext && emailContext.trim() && documentContent && documentContent.trim()) {
-          contentToProcess = `${emailContext}\n\n--- DOCUMENT CONTENT ---\n${documentContent}`;
+          // Put email context FIRST to prioritize structured data like budget, timeline, deliverables
+          contentToProcess = `EMAIL BRIEF DETAILS (PRIORITY):\n${emailContext}\n\n--- VISUAL DOCUMENT CONTENT ---\n${documentContent}`;
           console.log('✅ COMBINED both email text and document content, total length:', contentToProcess.length);
+          console.log('🔍 EMAIL CONTENT (first 300 chars):', emailContext.substring(0, 300));
+          console.log('🔍 COMBINED CONTENT STRUCTURE:', {
+            emailLength: emailContext.length,
+            documentLength: documentContent.length,
+            totalLength: contentToProcess.length,
+            emailFirst: contentToProcess.substring(0, 200)
+          });
         } 
         // If only email text exists, use it
         else if (emailContext && emailContext.trim()) {
@@ -663,7 +671,7 @@ Schema:
     "businessChallenge": { "value": string|null, "confidence": "high"|"medium"|"low", "confidenceScore": number },
     "campaignObjectives": { "value": string[]|null, "confidence": "high"|"medium"|"low", "confidenceScore": number },
     "deliverables": { "value": string[]|null, "confidence": "high"|"medium"|"low", "confidenceScore": number },
-    "budget": { "value": { "min": number|null, "max": number|null }|null, "confidence": "high"|"medium"|"low", "confidenceScore": number },
+    "budget": { "value": number|{ "min": number|null, "max": number|null }|null, "confidence": "high"|"medium"|"low", "confidenceScore": number },
     "timeline": { "value": object|null, "confidence": "high"|"medium"|"low", "confidenceScore": number },
     "location": { "value": string|null, "confidence": "high"|"medium"|"low", "confidenceScore": number },
     "targetAudience": { "value": string|null, "confidence": "high"|"medium"|"low", "confidenceScore": number },
@@ -698,7 +706,7 @@ Schema:
 - businessChallenge: The commercial problem this work is trying to solve
 - campaignObjectives: Array of 1–3 objectives
 - deliverables: Array of content outputs (e.g., ["2 x :15s TVCs"])
-- budget: Object with min/max numbers
+- budget: Single number for fixed budgets OR object with min/max for budget ranges
 - timeline: Shoot date(s), bid due date, award date, etc.
 - location: Where the shoot is expected or ideal to happen
 - targetAudience: Who the campaign is meant to reach
@@ -717,13 +725,31 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     // Add the content with proper context
     userPrompt += `${contentToProcess}\n\n`;
     
-    // Provide instructions based on content structure
-    if (contentToProcess.includes('--- DOCUMENT CONTENT ---')) {
-      userPrompt += `\nINSTRUCTIONS: This content contains both initial brief details AND document content. Analyze BOTH sections and combine insights to extract complete project information. Use the document content to enrich and validate details from the brief text. Extract values even if brief or abbreviated (e.g., "BUDGET: $150k" = budget max 150000).`;
+    // Provide instructions based content structure with explicit budget guidance
+    if (contentToProcess.includes('--- VISUAL DOCUMENT CONTENT ---')) {
+      userPrompt += `\nINSTRUCTIONS: This content contains EMAIL BRIEF DETAILS (priority data) AND visual document content. 
+      
+      CRITICAL: Pay special attention to BUDGET information in the EMAIL BRIEF DETAILS section - this contains confirmed project budgets that must be extracted.
+      
+      Examples of budget extraction:
+      - "Budget: $400K" = 400000 (single number for fixed budget)
+      - "Budget: $400K for live action" = 400000 (single number)
+      - "$200K-$300K budget" = {"min": 200000, "max": 300000} (range object only for ranges)
+      
+      Extract ALL project details from both sections, but prioritize structured data (budget, timeline, deliverables) from the EMAIL section over visual content.`;
     } else {
-      userPrompt += `\nINSTRUCTIONS: Analyze the creative brief content above and extract all available project details including title, budget, deliverables, timeline, target audience, creative direction, and any other relevant information. Extract values even if they are brief or abbreviated (e.g., "BUDGET: $150k" should extract budget min/max of 150000).`;
+      userPrompt += `\nINSTRUCTIONS: Analyze the creative brief content above and extract all available project details. 
+      
+      BUDGET EXTRACTION CRITICAL: Extract budget as single number or range object. Examples:
+      - "Budget: $400K" = 400000 (single number for fixed budget)
+      - "Budget: $150k" = 150000 (single number)
+      - "$200-300K range" = {"min": 200000, "max": 300000} (range object for ranges)`;
     }
 
+    // Increase token budget for complex combined content
+    const tokenBudget = contentToProcess.length > 5000 ? 8000 : 5000;
+    console.log(`🔧 Setting token budget to ${tokenBudget} for content length: ${contentToProcess.length}`);
+    
     const response = await openai.chat.completions.create({
       model: "gpt-5",
       messages: [
@@ -738,13 +764,14 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
       ],
       response_format: { type: "json_object" },
       temperature: 1, // GPT-5 only supports default temperature
-      max_completion_tokens: 5000
+      max_completion_tokens: tokenBudget
     });
 
     const extractedData = JSON.parse(response.choices[0].message.content || '{}');
 
     // Log what the AI returns for document mode debugging
     console.log("📄 AI RAW RESPONSE documentMode:", extractedData.documentMode);
+    console.log("🔍 AI RAW BUDGET RESPONSE:", extractedData.fields?.budget);
 
     // === SECOND AI PASS: INTELLIGENT FIELD EXPANSION ===
     // Use extracted text to make educated guesses for missing or empty fields
@@ -834,12 +861,16 @@ Rules:
         }
 
         try {
+          // Increase expansion token budget for complex content
+          const expansionTokens = contentLength > 5000 ? 5000 : 3000;
+          console.log(`🔧 Setting expansion token budget to ${expansionTokens} for content length: ${contentLength}`);
+          
           const expansionResponse = await openai.chat.completions.create({
             model: "gpt-5", // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
             messages: [{ role: "user", content: expansionPrompt }],
             response_format: { type: "json_object" },
             temperature: 1,
-            max_completion_tokens: 3000
+            max_completion_tokens: expansionTokens
           });
 
           const expansionData = JSON.parse(expansionResponse.choices[0].message.content || '{}');
@@ -878,8 +909,21 @@ Rules:
     if (extractedData.fields?.budget?.value) {
       console.log("🔄 TRANSFORMING BUDGET TO ENHANCED PRD v2.3 FORMAT");
       const oldBudget = extractedData.fields.budget;
-      const min = oldBudget.value.min || 0;
-      const max = oldBudget.value.max || min;
+      
+      let min, max;
+      if (typeof oldBudget.value === 'number') {
+        // Single budget value - use for both min and max
+        min = max = oldBudget.value;
+        console.log("📍 Single budget value detected:", oldBudget.value);
+      } else if (oldBudget.value && typeof oldBudget.value === 'object') {
+        // Budget range object
+        min = oldBudget.value.min || 0;
+        max = oldBudget.value.max || min;
+        console.log("📍 Budget range detected:", { min, max });
+      } else {
+        min = max = 0;
+        console.log("⚠️ Unexpected budget format:", oldBudget.value);
+      }
       
       // Determine confirmation status from content
       const confirmationKeywords = ['confirmed', 'approved', 'finalized', 'locked', 'secured'];
