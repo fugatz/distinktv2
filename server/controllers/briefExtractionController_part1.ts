@@ -1493,6 +1493,12 @@ Rules:
       }
     }
 
+    // FINAL DEBUG - Check if we reach the response section
+    console.log('🎯 REACHED FINAL RESPONSE SECTION - About to send response');
+    console.log('🎯 Final extractedData keys:', Object.keys(extractedData));
+    console.log('🎯 Final uploadedFilesInfo length:', uploadedFilesInfo.length);
+    console.log('🎯 Final projectIdNum:', projectIdNum);
+
     // Return the extraction results
     console.log('🚀 SENDING RESPONSE TO FRONTEND:', {
       success: true,
@@ -1501,13 +1507,17 @@ Rules:
       projectId: projectIdNum
     });
     
-    return res.status(200).json({
+    const responsePayload = {
       success: true,
       extractedData,
       intel,
       uploadedFiles: uploadedFilesInfo,
       projectId: projectIdNum
-    });
+    };
+    
+    console.log('🎯 About to call res.status(200).json() with payload size:', JSON.stringify(responsePayload).length);
+    
+    return res.status(200).json(responsePayload);
   } catch (error) {
     console.error('❌ [BRIEF-EXTRACTION] Error:', error);
     return res.status(500).json({
