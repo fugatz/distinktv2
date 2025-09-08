@@ -4,7 +4,7 @@ hidden = [".config", ".git", "generated-icon.png", "node_modules", "dist"]
 
 [nix]
 channel = "stable-24_05"
-packages = ["jq", "imagemagick", "chromium", "ghostscript", "cairo", "pango", "libjpeg", "giflib", "librsvg", "util-linux"]
+packages = ["jq", "imagemagick", "chromium", "ghostscript", "cairo", "pango", "libjpeg", "giflib", "librsvg", "util-linux", "poppler_utils"]
 
 [deployment]
 deploymentTarget = "autoscale"
