@@ -72,28 +72,39 @@ export const SpotBriefHelper: React.FC<SpotBriefHelperProps> = ({ onExtractedDat
       setProcessingStage('Processing brief...');
       
       if (data.type === 'text') {
+        console.log("🔍 MUTATION - Processing text");
         const response = await fetch('/api/ai/extract-brief', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ text: data.content })
         });
-        return response.json();
+        const result = await response.json();
+        console.log("🔍 MUTATION - Text response:", result);
+        return result;
       } else if (data.type === 'file') {
+        console.log("🔍 MUTATION - Processing file");
         const response = await fetch('/api/ai/extract-brief', {
           method: 'POST',
           body: data.content as FormData
         });
-        return response.json();
+        console.log("🔍 MUTATION - File response status:", response.status);
+        const result = await response.json();
+        console.log("🔍 MUTATION - File response:", result);
+        return result;
       } else if (data.type === 'url') {
+        console.log("🔍 MUTATION - Processing URL");
         const response = await fetch('/api/ai/extract-brief', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ url: data.content, uploadMethod: 'url' })
         });
-        return response.json();
+        const result = await response.json();
+        console.log("🔍 MUTATION - URL response:", result);
+        return result;
       }
     },
     onSuccess: (response: any) => {
+      console.log("🔍 SPOT BRIEF HELPER - onSuccess triggered with response:", response);
       // Extract the nested extractedData from API response
       const data = response.extractedData || response;
       
@@ -157,7 +168,8 @@ export const SpotBriefHelper: React.FC<SpotBriefHelperProps> = ({ onExtractedDat
       }
     },
     onError: (error) => {
-      console.error('Brief processing error:', error);
+      console.error('🔍 MUTATION ERROR - Brief processing error:', error);
+      console.error('🔍 MUTATION ERROR - Full error object:', JSON.stringify(error, null, 2));
       setProcessingStage('');
       toast({
         title: "Processing failed",
