@@ -818,7 +818,7 @@ const CreateProjectPage: React.FC = () => {
     }
   });
 
-  // Create draft project on form load for new projects
+  // Create draft project on form load for new projects - but only once
   useEffect(() => {
     console.log('🔍 DRAFT PROJECT DEBUG:', {
       isEditMode,
@@ -831,7 +831,7 @@ const CreateProjectPage: React.FC = () => {
       console.log('🚀 Creating draft project for new form...');
       createDraftProject.mutate();
     }
-  }, [isEditMode, currentProjectId, createDraftProject]);
+  }, [isEditMode]); // Remove createDraftProject from dependencies to prevent multiple calls
 
   // Query to fetch project documents when we have a valid project ID
   const { data: projectDocuments } = useQuery({
