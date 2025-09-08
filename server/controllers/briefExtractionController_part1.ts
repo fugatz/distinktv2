@@ -291,17 +291,36 @@ Return extracted text content in a clear, structured format. If pages contain mo
                 }))
               ];
               
-              console.log('🤖 Processing images with GPT-5 Responses API...');
+              console.log('🤖 Processing images with GPT-5 Responses API via direct REST call...');
               
-              // Use Responses API with image input
-              const response = await client.responses.create({
+              // Use direct REST API call since SDK doesn't fully support Responses API yet
+              const responsesPayload = {
                 model: "gpt-5", // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
                 input: [{ role: "user", content }],
                 max_output_tokens: 3000
+              };
+              
+              console.log(`📤 Sending ${pngFiles.slice(0, 8).length} page images to GPT-5...`);
+              
+              const responsesResponse = await fetch('https://api.openai.com/v1/responses', {
+                method: 'POST',
+                headers: {
+                  'Authorization': `Bearer ${process.env.OPENAI_API_KEY}`,
+                  'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(responsesPayload)
               });
               
+              if (!responsesResponse.ok) {
+                const errorText = await responsesResponse.text();
+                throw new Error(`Responses API failed: ${responsesResponse.status} ${responsesResponse.statusText} - ${errorText}`);
+              }
+              
+              const responsesData = await responsesResponse.json();
+              console.log('🔍 Responses API structure:', Object.keys(responsesData));
+              
               // Extract content from response
-              extractedText = response.output_text || response.output?.[0]?.content || '';
+              extractedText = responsesData.output_text || responsesData.output?.[0]?.content || responsesData.output || '';
               
               console.log('✅ GPT-5 image-based extraction completed:', {
                 textLength: extractedText.length,
