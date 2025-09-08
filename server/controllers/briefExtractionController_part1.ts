@@ -1419,19 +1419,23 @@ Rules:
             return 'reference';
           };
           
-          // Save document to database
-          await storage.createProjectDocument({
-            projectId: projectIdNum,
-            fileName: file.originalname,
-            filePath: documentUrl,
-            fileSize: file.size,
-            fileType: detectedMimeType,
-            documentType: classifyDocument(file.originalname),
-            description: `Uploaded via AI Brief Analysis - ${classifyDocument(file.originalname)}`,
-            uploadedBy: req.user?.id || 160,
-            textContent: null,
-          });
-          console.log(`💾 Saved document to database: ${file.originalname} -> ${documentUrl}`);
+          // Save document to database only if we have a valid projectId (edit mode)
+          if (projectIdNum && projectIdNum > 0) {
+            await storage.createProjectDocument({
+              projectId: projectIdNum,
+              fileName: file.originalname,
+              filePath: documentUrl,
+              fileSize: file.size,
+              fileType: detectedMimeType,
+              documentType: classifyDocument(file.originalname),
+              description: `Uploaded via AI Brief Analysis - ${classifyDocument(file.originalname)}`,
+              uploadedBy: req.user?.id || 160,
+              textContent: null,
+            });
+            console.log(`💾 Saved document to database: ${file.originalname} -> ${documentUrl}`);
+          } else {
+            console.log(`📋 Skipping database save - no valid projectId (create mode): ${file.originalname}`);
+          }
           
           // Generate thumbnails for PDF files
           const isPDF = detectedMimeType === 'application/pdf' || 
