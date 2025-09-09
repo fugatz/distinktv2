@@ -328,12 +328,18 @@ const CreateProjectPage: React.FC = () => {
   
   // Utility functions for data extraction
   const getValue = (field: any): string => {
+    // Early returns for simple types
     if (typeof field === 'string') return field;
     if (field === null || field === undefined) return '';
+    if (typeof field === 'number') return String(field);
+    if (typeof field === 'boolean') return String(field);
     
     // Handle ExtractedField format with value property
-    if (field && typeof field === 'object' && field.value !== undefined) {
-      return getValue(field.value); // Recursively process the value
+    if (field && typeof field === 'object' && 'value' in field) {
+      console.log("🔍 getValue - ExtractedField detected:", field);
+      const extractedValue = getValue(field.value); // Recursively process the value
+      console.log("🔍 getValue - ExtractedField processed to:", extractedValue);
+      return extractedValue;
     }
     
     // Handle objects by converting to readable text
@@ -345,7 +351,16 @@ const CreateProjectPage: React.FC = () => {
       
       // If it's a plain object, convert to key-value pairs
       try {
-        return Object.entries(field)
+        // Filter out internal properties like confidence, confidenceScore
+        const filteredEntries = Object.entries(field).filter(([key]) => 
+          !['confidence', 'confidenceScore'].includes(key)
+        );
+        
+        if (filteredEntries.length === 0) {
+          return ''; // Return empty string if only metadata fields
+        }
+        
+        return filteredEntries
           .map(([key, value]) => `${key}: ${getValue(value)}`)
           .join(', ');
       } catch (error) {
@@ -644,7 +659,14 @@ const CreateProjectPage: React.FC = () => {
       form.setValue('background', getValue(data.fields?.background || data.background));
     }
     if (data.fields?.businessChallenge || data.businessChallenge) {
-      form.setValue('businessChallenge', getValue(data.fields?.businessChallenge || data.businessChallenge));
+      const rawValue = data.fields?.businessChallenge || data.businessChallenge;
+      const processedValue = getValue(rawValue);
+      console.log("🔍 BUSINESS CHALLENGE DEBUG:", {
+        raw: rawValue,
+        processed: processedValue,
+        type: typeof rawValue
+      });
+      form.setValue('businessChallenge', processedValue);
     }
     
     // Campaign strategy - enhanced to ensure intelligent expansion populates
@@ -666,10 +688,24 @@ const CreateProjectPage: React.FC = () => {
     
     // Enhanced strategic fields with better extraction
     if (data.fields?.keyInsights || data.keyInsights) {
-      form.setValue('keyInsights', getValue(data.fields?.keyInsights || data.keyInsights));
+      const rawValue = data.fields?.keyInsights || data.keyInsights;
+      const processedValue = getValue(rawValue);
+      console.log("🔍 KEY INSIGHTS DEBUG:", {
+        raw: rawValue,
+        processed: processedValue,
+        type: typeof rawValue
+      });
+      form.setValue('keyInsights', processedValue);
     }
     if (data.fields?.campaignProposition || data.campaignProposition) {
-      form.setValue('campaignProposition', getValue(data.fields?.campaignProposition || data.campaignProposition));
+      const rawValue = data.fields?.campaignProposition || data.campaignProposition;
+      const processedValue = getValue(rawValue);
+      console.log("🔍 CAMPAIGN PROPOSITION DEBUG:", {
+        raw: rawValue,
+        processed: processedValue,
+        type: typeof rawValue
+      });
+      form.setValue('campaignProposition', processedValue);
     }
     
     // Creative direction with enhanced tone detection
