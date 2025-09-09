@@ -326,36 +326,7 @@ const CreateProjectPage: React.FC = () => {
   const [creativeDecks, setCreativeDecks] = useState<{id: string, name: string, size: number, type: string, thumbnail?: string}[]>([]);
   const [productionDocs, setProductionDocs] = useState<{id: string, name: string, size: number, type: string, thumbnail?: string}[]>([]);
   
-  // Note: handleExtractedData is defined after form declaration to avoid temporal dead zone
-
-    // Parse timeline text to extract specific dates
-    const parseTimelineDates = (timelineText: string) => {
-      const dates: { deadline?: string; awardDate?: string } = {};
-      
-      // Define date patterns with context keywords
-      const patterns = [
-        // Award date patterns
-        { type: 'awardDate', regex: /award(?:\s+(?:on|date))?\s*:?\s*([A-Za-z]+\s+\d{1,2}(?:st|nd|rd|th)?)/i },
-        { type: 'awardDate', regex: /(?:awarded|awarding)\s+(?:on\s+)?([A-Za-z]+\s+\d{1,2}(?:st|nd|rd|th)?)/i },
-        
-        // Deadline patterns (bids due, treatments due, deadline)
-        { type: 'deadline', regex: /(?:bids?|treatments?|submissions?)\s+due\s+([A-Za-z]+\s+\d{1,2}(?:st|nd|rd|th)?)/i },
-        { type: 'deadline', regex: /deadline\s*:?\s*([A-Za-z]+\s+\d{1,2}(?:st|nd|rd|th)?)/i },
-        { type: 'deadline', regex: /due\s+(?:by\s+)?([A-Za-z]+\s+\d{1,2}(?:st|nd|rd|th)?)/i },
-      ];
-      
-      patterns.forEach(pattern => {
-        const match = timelineText.match(pattern.regex);
-        if (match && match[1]) {
-          const dateStr = match[1].trim();
-          const parsedDate = parseDateString(dateStr);
-          if (parsedDate) {
-            dates[pattern.type as keyof typeof dates] = parsedDate;
-          }
-        }
-      });
-      
-      return dates;
+  // PLACEHOLDER - handleExtractedData will be added after form declaration
     };
 
     // Convert natural language date to YYYY-MM-DD format
@@ -600,7 +571,7 @@ const CreateProjectPage: React.FC = () => {
     }
     
     setShowAIProcessor(false);
-  }, [form, currentProjectId]); // FIXED: Added currentProjectId to dependencies - was causing stale closure bug!
+  }, [form]); // Add form dependency to useCallback
   
   // Get all available tags
   const { tags: allTags = [], isLoadingTags, tagsError } = useTags();
@@ -765,34 +736,6 @@ const CreateProjectPage: React.FC = () => {
     resolver: zodResolver(projectFormSchema),
     defaultValues,
   });
-
-  // Handle AI extracted data - NOW PROPERLY AFTER FORM DECLARATION
-  const handleExtractedData = useCallback((data: any) => {
-    console.log("🔍 FORM MAPPING DEBUG - handleExtractedData called with:", data);
-    console.log("🔍 PROJECT ID DEBUG - Current project ID when handling data:", currentProjectId);
-    
-    // Simple form population - basic fields only for now
-    if (data.fields?.title || data.title) {
-      const title = data.fields?.title?.value || data.title;
-      if (title) {
-        form.setValue('title', String(title));
-        console.log("🔍 FORM DEBUG - Setting title:", title);
-      }
-    }
-    
-    if (data.fields?.description || data.description) {
-      const description = data.fields?.description?.value || data.description;
-      if (description) {
-        form.setValue('description', String(description));
-        console.log("🔍 FORM DEBUG - Setting description:", description);
-      }
-    }
-    
-    // Store the data for tag processing
-    setExtractedData(data);
-    console.log("🔍 TAG DEBUG - Raw data from API:", data);
-    
-  }, [form, currentProjectId]);
 
   // Query to fetch existing project data when in edit mode
   const { data: existingProject, isLoading: isLoadingProject } = useQuery({
@@ -1383,6 +1326,25 @@ const CreateProjectPage: React.FC = () => {
                     projectId={currentProjectId}
                   />
                   
+                  {/* DEBUG: Manual test button to populate form from window data */}
+                  <div className="mt-4 p-4 border border-orange-200 bg-orange-50 rounded">
+                    <Button 
+                      type="button"
+                      variant="outline"
+                      onClick={() => {
+                        const windowData = (window as any).lastExtractedData;
+                        console.log("🔧 MANUAL TEST - Window data:", windowData);
+                        if (windowData) {
+                          console.log("🔧 MANUAL TEST - Calling handleExtractedData directly");
+                          handleExtractedData(windowData);
+                        } else {
+                          console.log("🔧 MANUAL TEST - No window data found");
+                        }
+                      }}
+                    >
+                      🔧 TEST: Populate Form from Window Data
+                    </Button>
+                  </div>
                 </div>
               )}
               
