@@ -326,7 +326,63 @@ const CreateProjectPage: React.FC = () => {
   const [creativeDecks, setCreativeDecks] = useState<{id: string, name: string, size: number, type: string, thumbnail?: string}[]>([]);
   const [productionDocs, setProductionDocs] = useState<{id: string, name: string, size: number, type: string, thumbnail?: string}[]>([]);
   
-  // PLACEHOLDER - handleExtractedData will be added after form declaration
+  // Handle AI extracted data - Use useCallback to ensure stable reference
+  
+  const handleExtractedData = useCallback((data: any) => {
+    console.log("🔍 FORM MAPPING DEBUG - handleExtractedData called with:", data);
+    console.log("🔍 PROJECT ID DEBUG - Current project ID when handling data:", currentProjectId);
+    console.log("🔍 FORM DEBUG - Form object:", typeof form, "setValue function:", typeof form.setValue);
+    console.log("🔍 CALLBACK ENTRY - handleExtractedData started processing");
+    
+    // Enhanced helper function that respects confidence scores and null values
+    const getValue = (field: any) => {
+      if (!field) return '';
+      // Handle new structured format with confidence scoring
+      if (field.value !== undefined) {
+        // Accept intelligent expansion data even if marked as "inferred"
+        // This ensures AI-generated insights populate the form
+        return field.value === null ? '' : String(field.value || '');
+      }
+      // Fallback to direct value for backward compatibility
+      return String(field || '');
+    };
+
+    const getArrayValue = (field: any) => {
+      if (!field) return [];
+      const value = field.value !== undefined ? field.value : field;
+      // Accept intelligent expansion arrays (marked as "inferred") 
+      if (value === null) return [];
+      return Array.isArray(value) ? value : [value];
+    };
+
+    // Parse timeline text to extract specific dates
+    const parseTimelineDates = (timelineText: string) => {
+      const dates: { deadline?: string; awardDate?: string } = {};
+      
+      // Define date patterns with context keywords
+      const patterns = [
+        // Award date patterns
+        { type: 'awardDate', regex: /award(?:\s+(?:on|date))?\s*:?\s*([A-Za-z]+\s+\d{1,2}(?:st|nd|rd|th)?)/i },
+        { type: 'awardDate', regex: /(?:awarded|awarding)\s+(?:on\s+)?([A-Za-z]+\s+\d{1,2}(?:st|nd|rd|th)?)/i },
+        
+        // Deadline patterns (bids due, treatments due, deadline)
+        { type: 'deadline', regex: /(?:bids?|treatments?|submissions?)\s+due\s+([A-Za-z]+\s+\d{1,2}(?:st|nd|rd|th)?)/i },
+        { type: 'deadline', regex: /deadline\s*:?\s*([A-Za-z]+\s+\d{1,2}(?:st|nd|rd|th)?)/i },
+        { type: 'deadline', regex: /due\s+(?:by\s+)?([A-Za-z]+\s+\d{1,2}(?:st|nd|rd|th)?)/i },
+      ];
+      
+      patterns.forEach(pattern => {
+        const match = timelineText.match(pattern.regex);
+        if (match && match[1]) {
+          const dateStr = match[1].trim();
+          const parsedDate = parseDateString(dateStr);
+          if (parsedDate) {
+            dates[pattern.type as keyof typeof dates] = parsedDate;
+          }
+        }
+      });
+      
+      return dates;
     };
 
     // Convert natural language date to YYYY-MM-DD format
