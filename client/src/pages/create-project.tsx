@@ -329,20 +329,42 @@ const CreateProjectPage: React.FC = () => {
   // Utility functions for data extraction
   const getValue = (field: any): string => {
     if (typeof field === 'string') return field;
-    if (field && typeof field === 'object' && field.value) {
-      return typeof field.value === 'string' ? field.value : String(field.value);
+    if (field === null || field === undefined) return '';
+    
+    // Handle ExtractedField format with value property
+    if (field && typeof field === 'object' && field.value !== undefined) {
+      return getValue(field.value); // Recursively process the value
     }
+    
+    // Handle objects by converting to readable text
+    if (typeof field === 'object') {
+      // If it's an array, join the elements
+      if (Array.isArray(field)) {
+        return field.map(item => getValue(item)).join(', ');
+      }
+      
+      // If it's a plain object, convert to key-value pairs
+      try {
+        return Object.entries(field)
+          .map(([key, value]) => `${key}: ${getValue(value)}`)
+          .join(', ');
+      } catch (error) {
+        console.warn('Failed to convert object to string:', field, error);
+        return JSON.stringify(field);
+      }
+    }
+    
     return String(field || '');
   };
 
   const getArrayValue = (field: any): string[] => {
-    if (Array.isArray(field)) return field;
+    if (Array.isArray(field)) return field.map(item => getValue(item));
     if (typeof field === 'string') return [field];
-    if (field && typeof field === 'object' && field.value) {
-      if (Array.isArray(field.value)) return field.value;
-      return [String(field.value)];
+    if (field && typeof field === 'object' && field.value !== undefined) {
+      return getArrayValue(field.value); // Recursively process the value
     }
-    return [];
+    if (field === null || field === undefined) return [];
+    return [getValue(field)];
   };
 
   // Convert natural language date to YYYY-MM-DD format
@@ -1204,9 +1226,30 @@ const CreateProjectPage: React.FC = () => {
   const onSubmit = (values: ProjectFormValues) => {
     console.log('Form submitted with values:', values);
     try {
+      // Sanitize all form values to ensure no objects are passed as strings
+      const sanitizedValues = Object.keys(values).reduce((acc, key) => {
+        const value = (values as any)[key];
+        
+        // Handle specific field types that should remain as-is
+        if (key === 'projectTags' || key === 'rolesNeeded' || key === 'deliverables' || key === 'creativeLinks') {
+          acc[key] = value; // Keep arrays as arrays
+        } else if (key === 'budgetMin' || key === 'budgetMax' || key === 'prelightDays') {
+          acc[key] = value; // Keep numbers as numbers
+        } else if (key === 'buildRequired' || key === 'fullProductionBid' || key === 'roleSelectionCompleted') {
+          acc[key] = value; // Keep booleans as booleans
+        } else {
+          // Convert all other fields to strings using our getValue utility
+          acc[key] = getValue(value);
+        }
+        
+        return acc;
+      }, {} as any);
+      
+      console.log('Sanitized form values:', sanitizedValues);
+      
       // Include reference documents in submission
       const projectData = {
-        ...values,
+        ...sanitizedValues,
         creativeDecks,
         productionDocs
       };
