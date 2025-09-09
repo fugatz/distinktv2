@@ -627,7 +627,7 @@ const CreateProjectPage: React.FC = () => {
     }
     
     setShowAIProcessor(false);
-  }, [form]); // Add form dependency to useCallback
+  }, [form, currentProjectId]); // FIXED: Added currentProjectId to dependencies - was causing stale closure bug!
   
   // Get all available tags
   const { tags: allTags = [], isLoadingTags, tagsError } = useTags();
