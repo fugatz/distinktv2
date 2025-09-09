@@ -345,6 +345,42 @@ const CreateProjectPage: React.FC = () => {
     return [];
   };
 
+  // Convert natural language date to YYYY-MM-DD format
+  const parseDateString = (dateStr: string): string | null => {
+    try {
+      // Handle formats like "June 26", "July 21st", "July 2"
+      const currentYear = new Date().getFullYear();
+      
+      // Clean up ordinal indicators (st, nd, rd, th)
+      const cleanDateStr = dateStr.replace(/(\d+)(?:st|nd|rd|th)/i, '$1');
+      
+      // Try parsing with current year
+      const withYear = `${cleanDateStr}, ${currentYear}`;
+      const parsed = new Date(withYear);
+      
+      // Check if the date is valid and not in the past (assuming project dates are future)
+      if (!isNaN(parsed.getTime())) {
+        // If the parsed date is more than 30 days in the past, assume it's next year
+        const now = new Date();
+        const daysDiff = (parsed.getTime() - now.getTime()) / (1000 * 60 * 60 * 24);
+        
+        if (daysDiff < -30) {
+          const nextYear = `${cleanDateStr}, ${currentYear + 1}`;
+          const parsedNextYear = new Date(nextYear);
+          if (!isNaN(parsedNextYear.getTime())) {
+            return parsedNextYear.toISOString().split('T')[0];
+          }
+        }
+        
+        return parsed.toISOString().split('T')[0];
+      }
+    } catch (error) {
+      console.warn('Failed to parse date:', dateStr, error);
+    }
+    
+    return null;
+  };
+
   const parseTimelineDates = (timelineText: string): { deadline?: string; awardDate?: string } => {
     const result: { deadline?: string; awardDate?: string } = {};
     
@@ -386,42 +422,6 @@ const CreateProjectPage: React.FC = () => {
     
     return result;
   };
-
-    // Convert natural language date to YYYY-MM-DD format
-    const parseDateString = (dateStr: string): string | null => {
-      try {
-        // Handle formats like "June 26", "July 21st", "July 2"
-        const currentYear = new Date().getFullYear();
-        
-        // Clean up ordinal indicators (st, nd, rd, th)
-        const cleanDateStr = dateStr.replace(/(\d+)(?:st|nd|rd|th)/i, '$1');
-        
-        // Try parsing with current year
-        const withYear = `${cleanDateStr}, ${currentYear}`;
-        const parsed = new Date(withYear);
-        
-        // Check if the date is valid and not in the past (assuming project dates are future)
-        if (!isNaN(parsed.getTime())) {
-          // If the parsed date is more than 30 days in the past, assume it's next year
-          const now = new Date();
-          const daysDiff = (parsed.getTime() - now.getTime()) / (1000 * 60 * 60 * 24);
-          
-          if (daysDiff < -30) {
-            const nextYear = `${cleanDateStr}, ${currentYear + 1}`;
-            const parsedNextYear = new Date(nextYear);
-            if (!isNaN(parsedNextYear.getTime())) {
-              return parsedNextYear.toISOString().split('T')[0];
-            }
-          }
-          
-          return parsed.toISOString().split('T')[0];
-        }
-      } catch (error) {
-        console.warn('Failed to parse date:', dateStr, error);
-      }
-      
-      return null;
-    };
 
   // Handle extracted data from AI processing
   const handleExtractedData = useCallback((data: any) => {
