@@ -638,7 +638,7 @@ const CreateProjectPage: React.FC = () => {
     }
     
     setShowAIProcessor(false);
-  }, []); // Remove form dependency to be added after form declaration
+  }, [form, setExtractedData, setUploadedFilesFromExtraction, setShowAIProcessor]); // Add proper dependencies
   
   // Get all available tags
   const { tags: allTags = [], isLoadingTags, tagsError } = useTags();
