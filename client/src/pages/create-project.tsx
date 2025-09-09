@@ -423,222 +423,7 @@ const CreateProjectPage: React.FC = () => {
     return result;
   };
 
-  // Handle extracted data from AI processing
-  const handleExtractedData = useCallback((data: any) => {
-    console.log("🔍 HANDLE EXTRACTED DATA - Called with:", data);
-    
-    if (!data || !form) {
-      console.log("🔍 HANDLE EXTRACTED DATA - No data or form available");
-      return;
-    }
-
-    // Enhanced mapping with all new fields from improved prompt
-    
-    // Core project information
-    if (data.fields?.title || data.title) {
-      const titleValue = getValue(data.fields?.title || data.title);
-      console.log("🔍 SETTING TITLE:", titleValue);
-      form.setValue('title', titleValue);
-    }
-    if (data.fields?.description || data.description) {
-      const descValue = getValue(data.fields?.description || data.description);
-      console.log("🔍 SETTING DESCRIPTION:", descValue);
-      form.setValue('description', descValue);
-    }
-    
-    // Brief Summary - enhanced with better creative specifics detection
-    if (data.fields?.briefSummary || data.briefSummary) {
-      form.setValue('brief', getValue(data.fields?.briefSummary || data.briefSummary));
-    }
-    
-    // Context and background
-    if (data.fields?.background || data.background) {
-      form.setValue('background', getValue(data.fields?.background || data.background));
-    }
-    if (data.fields?.businessChallenge || data.businessChallenge) {
-      form.setValue('businessChallenge', getValue(data.fields?.businessChallenge || data.businessChallenge));
-    }
-    
-    // Campaign strategy - enhanced to ensure intelligent expansion populates
-    if (data.fields?.campaignObjectives || data.campaignObjectives) {
-      const objectives = getArrayValue(data.fields?.campaignObjectives || data.campaignObjectives);
-      if (objectives.length > 0) {
-        const objectivesText = objectives.join('\n');
-        form.setValue('campaignObjectives', objectivesText);
-        console.log("🔍 FORM POPULATION - Campaign objectives set:", objectivesText);
-      }
-    }
-    if (data.fields?.targetAudience || data.targetAudience) {
-      const audience = getValue(data.fields?.targetAudience || data.targetAudience);
-      if (audience) {
-        form.setValue('targetAudience', audience);
-        console.log("🔍 FORM POPULATION - Target audience set:", audience);
-      }
-    }
-    
-    // Enhanced strategic fields with better extraction
-    if (data.fields?.keyInsights || data.keyInsights) {
-      form.setValue('keyInsights', getValue(data.fields?.keyInsights || data.keyInsights));
-    }
-    if (data.fields?.campaignProposition || data.campaignProposition) {
-      form.setValue('campaignProposition', getValue(data.fields?.campaignProposition || data.campaignProposition));
-    }
-    
-    // Creative direction with enhanced tone detection
-    if (data.fields?.toneAndManner || data.toneAndManner) {
-      form.setValue('toneAndManner', getValue(data.fields?.toneAndManner || data.toneAndManner));
-    }
-    if (data.fields?.creativeDirection || data.creativeDirection) {
-      form.setValue('creativeDirection', getValue(data.fields?.creativeDirection || data.creativeDirection));
-    }
-    
-    // Project specifications - enhanced to ensure intelligent deliverables populate
-    if (data.fields?.deliverables || data.deliverables) {
-      const deliverables = getArrayValue(data.fields?.deliverables || data.deliverables);
-      if (deliverables.length > 0) {
-        const deliverablesText = deliverables.join('\n');
-        form.setValue('deliverablesString', deliverablesText);
-        console.log("🔍 FORM POPULATION - Deliverables set:", deliverablesText);
-      }
-    }
-    if (data.fields?.timeline || data.timing) {
-      form.setValue('timing', getValue(data.fields?.timeline || data.timing));
-    }
-    
-    // Project type mapping - new field from enhanced prompt
-    if (data.fields?.projectType || data.projectType) {
-      const projectType = getValue(data.fields?.projectType || data.projectType);
-      // Map common project types to form fields
-      if (projectType.toLowerCase().includes('commercial')) {
-        form.setValue('description', form.getValues('description') + (form.getValues('description') ? ' ' : '') + '[TV Commercial]');
-      }
-    }
-    // Enhanced budget handling - fix for single value extraction
-    console.log("🔍 BUDGET DEBUG - Full data object:", data);
-    console.log("🔍 BUDGET DEBUG - Budget field specifically:", data.fields?.budget);
-    console.log("🔍 BUDGET DEBUG - Budget at top level:", { budget: data.budget, budgetMin: data.budgetMin, budgetMax: data.budgetMax });
-    
-    if (data.fields?.budget || data.budget || data.budgetMin || data.budgetMax) {
-      const budget = data.fields?.budget || data.budget || {};
-      // Handle both old format (budget.value.min) and new enhanced format (budget.min)
-      let budgetMin = budget.min || budget.value?.min || data.budgetMin;
-      let budgetMax = budget.max || budget.value?.max || data.budgetMax;
-      
-      // Fix: If only max is provided, set min to 0 to ensure budget displays
-      if (!budgetMin && budgetMax) {
-        budgetMin = 0;
-        console.log("🔍 BUDGET DEBUG - Only max provided, setting min to 0 for display");
-      }
-      
-      // Fix: If only min is provided, set max equal to min
-      if (budgetMin && !budgetMax) {
-        budgetMax = budgetMin;
-        console.log("🔍 BUDGET DEBUG - Only min provided, setting max equal to min");
-      }
-      
-      console.log("🔍 BUDGET DEBUG - Final values:", { budgetMin, budgetMax });
-      
-      if (budgetMin !== undefined && budgetMin >= 0) {
-        form.setValue('budgetMin', Number(budgetMin));
-        console.log("🔍 BUDGET DEBUG - Setting budgetMin:", budgetMin);
-      }
-      if (budgetMax && budgetMax > 0) {
-        form.setValue('budgetMax', Number(budgetMax));
-        console.log("🔍 BUDGET DEBUG - Setting budgetMax:", budgetMax);
-      }
-    } else {
-      console.log("🔍 BUDGET DEBUG - No budget data found in response");
-    }
-    if (data.fields?.location || data.location) {
-      const location = getArrayValue(data.fields?.location || data.location);
-      form.setValue('location', location.join(', '));
-    }
-    
-    // Enhanced timeline parsing to extract specific dates
-    if (data.fields?.timeline || data.timeline || data.timing) {
-      const rawTimeline = data.fields?.timeline || data.timeline || data.timing;
-      console.log("🔍 TIMELINE DEBUG - Raw timeline data:", rawTimeline);
-      
-      let timelineText;
-      
-      // Handle both string and object timeline formats
-      if (typeof rawTimeline === 'object' && rawTimeline !== null) {
-        // Check if it's an ExtractedField with a value property
-        if (rawTimeline.value && typeof rawTimeline.value === 'object') {
-          // Convert nested object to readable text
-          const timelineEntries = Object.entries(rawTimeline.value)
-            .map(([key, value]) => `${key}: ${value}`)
-            .join(', ');
-          timelineText = timelineEntries;
-        } else if (rawTimeline.value && typeof rawTimeline.value === 'string') {
-          // Use the string value directly
-          timelineText = rawTimeline.value;
-        } else {
-          // Convert object to readable text
-          const timelineEntries = Object.entries(rawTimeline)
-            .map(([key, value]) => `${key}: ${value}`)
-            .join(', ');
-          timelineText = timelineEntries;
-        }
-      } else {
-        timelineText = getValue(rawTimeline);
-      }
-      
-      console.log("🔍 TIMELINE DEBUG - Processed timeline text:", timelineText);
-      
-      if (timelineText) {
-        // Parse dates from timeline text
-        const parsedDates = parseTimelineDates(timelineText);
-        console.log("🔍 TIMELINE DEBUG - Parsed dates:", parsedDates);
-        
-        if (parsedDates.deadline) {
-          form.setValue('deadline', parsedDates.deadline);
-          console.log("🔍 TIMELINE DEBUG - Setting deadline:", parsedDates.deadline);
-        }
-        if (parsedDates.awardDate) {
-          (form.setValue as any)('awardDate', parsedDates.awardDate);
-          console.log("🔍 TIMELINE DEBUG - Setting award date:", parsedDates.awardDate);
-        }
-        
-        // Set the full timeline text in timing field as well
-        form.setValue('timing', timelineText);
-      }
-    }
-    
-    if (data.additionalConsiderations) {
-      form.setValue('additionalConsiderations', getValue(data.additionalConsiderations));
-    }
-    
-    // Notes field - catch-all for script examples and creative content
-    if (data.fields?.notes || data.notes) {
-      form.setValue('notes', getValue(data.fields?.notes || data.notes));
-    }
-    
-
-    
-    // Preserve all tag fields from the API response
-    console.log("🔍 EXECUTION DEBUG - Just before TAG DEBUG, we made it this far!");
-    console.log("🔍 TAG DEBUG - Raw data from API:", data);
-    console.log("🔍 TAG DEBUG - Full data object keys:", Object.keys(data));
-    console.log("🔍 TAG DEBUG - Tag fields in data:", {
-      mapped_tags: data.mapped_tags,
-      canonicalTags: data.canonicalTags,
-      rawTagInsights: data.rawTagInsights,
-      raw_tag_insights: data.raw_tag_insights
-    });
-    
-    // The tag data comes from the AI Brief Helper component
-    // We need to use the original data object that contains the tags
-    setExtractedData(data);
-    
-    // Store uploaded files from brief extraction to process after project creation
-    if (data.uploadedFiles && Array.isArray(data.uploadedFiles)) {
-      console.log("🔍 UPLOAD DEBUG - Storing uploaded files from extraction:", data.uploadedFiles);
-      setUploadedFilesFromExtraction(data.uploadedFiles);
-    }
-    
-    setShowAIProcessor(false);
-  }, [form, setExtractedData, setUploadedFilesFromExtraction, setShowAIProcessor]); // Add proper dependencies
+  // handleExtractedData will be declared after form is initialized
   
   // Get all available tags
   const { tags: allTags = [], isLoadingTags, tagsError } = useTags();
@@ -804,10 +589,222 @@ const CreateProjectPage: React.FC = () => {
     defaultValues,
   });
 
-  // Update handleExtractedData dependency now that form is declared
-  React.useEffect(() => {
-    // This effect ensures handleExtractedData has access to the latest form
-  }, [form]);
+  // Handle extracted data from AI processing - now after form is declared
+  const handleExtractedData = useCallback((data: any) => {
+    console.log("🔍 HANDLE EXTRACTED DATA - Called with:", data);
+    
+    if (!data || !form) {
+      console.log("🔍 HANDLE EXTRACTED DATA - No data or form available");
+      return;
+    }
+
+    // Enhanced mapping with all new fields from improved prompt
+    
+    // Core project information
+    if (data.fields?.title || data.title) {
+      const titleValue = getValue(data.fields?.title || data.title);
+      console.log("🔍 SETTING TITLE:", titleValue);
+      form.setValue('title', titleValue);
+    }
+    if (data.fields?.description || data.description) {
+      const descValue = getValue(data.fields?.description || data.description);
+      console.log("🔍 SETTING DESCRIPTION:", descValue);
+      form.setValue('description', descValue);
+    }
+    
+    // Brief Summary - enhanced with better creative specifics detection
+    if (data.fields?.briefSummary || data.briefSummary) {
+      form.setValue('brief', getValue(data.fields?.briefSummary || data.briefSummary));
+    }
+    
+    // Context and background
+    if (data.fields?.background || data.background) {
+      form.setValue('background', getValue(data.fields?.background || data.background));
+    }
+    if (data.fields?.businessChallenge || data.businessChallenge) {
+      form.setValue('businessChallenge', getValue(data.fields?.businessChallenge || data.businessChallenge));
+    }
+    
+    // Campaign strategy - enhanced to ensure intelligent expansion populates
+    if (data.fields?.campaignObjectives || data.campaignObjectives) {
+      const objectives = getArrayValue(data.fields?.campaignObjectives || data.campaignObjectives);
+      if (objectives.length > 0) {
+        const objectivesText = objectives.join('\n');
+        form.setValue('campaignObjectives', objectivesText);
+        console.log("🔍 FORM POPULATION - Campaign objectives set:", objectivesText);
+      }
+    }
+    if (data.fields?.targetAudience || data.targetAudience) {
+      const audience = getValue(data.fields?.targetAudience || data.targetAudience);
+      if (audience) {
+        form.setValue('targetAudience', audience);
+        console.log("🔍 FORM POPULATION - Target audience set:", audience);
+      }
+    }
+    
+    // Enhanced strategic fields with better extraction
+    if (data.fields?.keyInsights || data.keyInsights) {
+      form.setValue('keyInsights', getValue(data.fields?.keyInsights || data.keyInsights));
+    }
+    if (data.fields?.campaignProposition || data.campaignProposition) {
+      form.setValue('campaignProposition', getValue(data.fields?.campaignProposition || data.campaignProposition));
+    }
+    
+    // Creative direction with enhanced tone detection
+    if (data.fields?.toneAndManner || data.toneAndManner) {
+      form.setValue('toneAndManner', getValue(data.fields?.toneAndManner || data.toneAndManner));
+    }
+    if (data.fields?.creativeDirection || data.creativeDirection) {
+      form.setValue('creativeDirection', getValue(data.fields?.creativeDirection || data.creativeDirection));
+    }
+    
+    // Project specifications - enhanced to ensure intelligent deliverables populate
+    if (data.fields?.deliverables || data.deliverables) {
+      const deliverables = getArrayValue(data.fields?.deliverables || data.deliverables);
+      if (deliverables.length > 0) {
+        const deliverablesText = deliverables.join('\n');
+        form.setValue('deliverablesString', deliverablesText);
+        console.log("🔍 FORM POPULATION - Deliverables set:", deliverablesText);
+      }
+    }
+    if (data.fields?.timeline || data.timing) {
+      form.setValue('timing', getValue(data.fields?.timeline || data.timing));
+    }
+    
+    // Project type mapping - new field from enhanced prompt
+    if (data.fields?.projectType || data.projectType) {
+      const projectType = getValue(data.fields?.projectType || data.projectType);
+      // Map common project types to form fields
+      if (projectType.toLowerCase().includes('commercial')) {
+        form.setValue('description', form.getValues('description') + (form.getValues('description') ? ' ' : '') + '[TV Commercial]');
+      }
+    }
+    
+    // Enhanced budget handling - fix for single value extraction
+    console.log("🔍 BUDGET DEBUG - Full data object:", data);
+    console.log("🔍 BUDGET DEBUG - Budget field specifically:", data.fields?.budget);
+    console.log("🔍 BUDGET DEBUG - Budget at top level:", { budget: data.budget, budgetMin: data.budgetMin, budgetMax: data.budgetMax });
+    
+    if (data.fields?.budget || data.budget || data.budgetMin || data.budgetMax) {
+      const budget = data.fields?.budget || data.budget || {};
+      // Handle both old format (budget.value.min) and new enhanced format (budget.min)
+      let budgetMin = budget.min || budget.value?.min || data.budgetMin;
+      let budgetMax = budget.max || budget.value?.max || data.budgetMax;
+      
+      // Fix: If only max is provided, set min to 0 to ensure budget displays
+      if (!budgetMin && budgetMax) {
+        budgetMin = 0;
+        console.log("🔍 BUDGET DEBUG - Only max provided, setting min to 0 for display");
+      }
+      
+      // Fix: If only min is provided, set max equal to min
+      if (budgetMin && !budgetMax) {
+        budgetMax = budgetMin;
+        console.log("🔍 BUDGET DEBUG - Only min provided, setting max equal to min");
+      }
+      
+      console.log("🔍 BUDGET DEBUG - Final values:", { budgetMin, budgetMax });
+      
+      if (budgetMin !== undefined && budgetMin >= 0) {
+        form.setValue('budgetMin', Number(budgetMin));
+        console.log("🔍 BUDGET DEBUG - Setting budgetMin:", budgetMin);
+      }
+      if (budgetMax && budgetMax > 0) {
+        form.setValue('budgetMax', Number(budgetMax));
+        console.log("🔍 BUDGET DEBUG - Setting budgetMax:", budgetMax);
+      }
+    } else {
+      console.log("🔍 BUDGET DEBUG - No budget data found in response");
+    }
+    
+    if (data.fields?.location || data.location) {
+      const location = getArrayValue(data.fields?.location || data.location);
+      form.setValue('location', location.join(', '));
+    }
+    
+    // Enhanced timeline parsing to extract specific dates
+    if (data.fields?.timeline || data.timeline || data.timing) {
+      const rawTimeline = data.fields?.timeline || data.timeline || data.timing;
+      console.log("🔍 TIMELINE DEBUG - Raw timeline data:", rawTimeline);
+      
+      let timelineText;
+      
+      // Handle both string and object timeline formats
+      if (typeof rawTimeline === 'object' && rawTimeline !== null) {
+        // Check if it's an ExtractedField with a value property
+        if (rawTimeline.value && typeof rawTimeline.value === 'object') {
+          // Convert nested object to readable text
+          const timelineEntries = Object.entries(rawTimeline.value)
+            .map(([key, value]) => `${key}: ${value}`)
+            .join(', ');
+          timelineText = timelineEntries;
+        } else if (rawTimeline.value && typeof rawTimeline.value === 'string') {
+          // Use the string value directly
+          timelineText = rawTimeline.value;
+        } else {
+          // Convert object to readable text
+          const timelineEntries = Object.entries(rawTimeline)
+            .map(([key, value]) => `${key}: ${value}`)
+            .join(', ');
+          timelineText = timelineEntries;
+        }
+      } else {
+        timelineText = getValue(rawTimeline);
+      }
+      
+      console.log("🔍 TIMELINE DEBUG - Processed timeline text:", timelineText);
+      
+      if (timelineText) {
+        // Parse dates from timeline text
+        const parsedDates = parseTimelineDates(timelineText);
+        console.log("🔍 TIMELINE DEBUG - Parsed dates:", parsedDates);
+        
+        if (parsedDates.deadline) {
+          form.setValue('deadline', parsedDates.deadline);
+          console.log("🔍 TIMELINE DEBUG - Setting deadline:", parsedDates.deadline);
+        }
+        if (parsedDates.awardDate) {
+          (form.setValue as any)('awardDate', parsedDates.awardDate);
+          console.log("🔍 TIMELINE DEBUG - Setting award date:", parsedDates.awardDate);
+        }
+        
+        // Set the full timeline text in timing field as well
+        form.setValue('timing', timelineText);
+      }
+    }
+    
+    if (data.additionalConsiderations) {
+      form.setValue('additionalConsiderations', getValue(data.additionalConsiderations));
+    }
+    
+    // Notes field - catch-all for script examples and creative content
+    if (data.fields?.notes || data.notes) {
+      form.setValue('notes', getValue(data.fields?.notes || data.notes));
+    }
+    
+    // Preserve all tag fields from the API response
+    console.log("🔍 EXECUTION DEBUG - Just before TAG DEBUG, we made it this far!");
+    console.log("🔍 TAG DEBUG - Raw data from API:", data);
+    console.log("🔍 TAG DEBUG - Full data object keys:", Object.keys(data));
+    console.log("🔍 TAG DEBUG - Tag fields in data:", {
+      mapped_tags: data.mapped_tags,
+      canonicalTags: data.canonicalTags,
+      rawTagInsights: data.rawTagInsights,
+      raw_tag_insights: data.raw_tag_insights
+    });
+    
+    // The tag data comes from the AI Brief Helper component
+    // We need to use the original data object that contains the tags
+    setExtractedData(data);
+    
+    // Store uploaded files from brief extraction to process after project creation
+    if (data.uploadedFiles && Array.isArray(data.uploadedFiles)) {
+      console.log("🔍 UPLOAD DEBUG - Storing uploaded files from extraction:", data.uploadedFiles);
+      setUploadedFilesFromExtraction(data.uploadedFiles);
+    }
+    
+    setShowAIProcessor(false);
+  }, [form, setExtractedData, setUploadedFilesFromExtraction, setShowAIProcessor]);
 
   // Query to fetch existing project data when in edit mode
   const { data: existingProject, isLoading: isLoadingProject } = useQuery({
