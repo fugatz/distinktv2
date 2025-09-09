@@ -1388,7 +1388,7 @@ const CreateProjectPage: React.FC = () => {
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
               {/* Document upload section - only in create mode */}
-              {!isEditMode && (
+              {!isEditMode && form && (
                 <div className="space-y-6">
                   <SpotBriefHelper 
                     onExtractedData={handleExtractedData} 
