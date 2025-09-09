@@ -72,12 +72,25 @@ export function DocumentProcessor({ projectId, onExtractionComplete }: DocumentP
     },
   });
 
-  // AI processing mutation with extended timeout for AI processing
+  // AI processing mutation with extended timeout and retry logic
   const processMutation = useMutation({
+    retry: (failureCount, error) => {
+      // Only retry network-related errors, up to 2 times
+      if (failureCount < 2 && (
+        error?.message?.includes('Failed to fetch') ||
+        error?.message?.includes('NetworkError') ||
+        error?.message?.includes('network')
+      )) {
+        console.log(`🔄 Retrying document processing (attempt ${failureCount + 1}/3)...`);
+        return true;
+      }
+      return false;
+    },
+    retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000), // Exponential backoff, max 30s
     mutationFn: async (documentId: number) => {
       // Create a custom fetch with longer timeout for AI processing
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 120000); // 2 minutes timeout
+      const timeoutId = setTimeout(() => controller.abort(), 300000); // 5 minutes timeout
       
       try {
         const response = await fetch(`/api/documents/${documentId}/process`, {
@@ -92,17 +105,31 @@ export function DocumentProcessor({ projectId, onExtractionComplete }: DocumentP
         clearTimeout(timeoutId);
         
         if (!response.ok) {
-          const errorData = await response.json();
-          throw new Error(errorData.error || 'Processing failed');
+          let errorMessage = 'Processing failed';
+          try {
+            const errorData = await response.json();
+            errorMessage = errorData.error || errorData.message || `Server error: ${response.status}`;
+          } catch (parseError) {
+            console.warn('Could not parse error response:', parseError);
+            errorMessage = `Server returned ${response.status}: ${response.statusText}`;
+          }
+          throw new Error(errorMessage);
         }
         
         return response.json();
       } catch (error) {
         clearTimeout(timeoutId);
+        console.error("🔍 FETCH ERROR - Raw error:", error);
+        
         if (error.name === 'AbortError') {
-          throw new Error('Document processing timed out. Please try again.');
+          throw new Error('Document processing timed out after 5 minutes. Please try again.');
+        } else if (error.name === 'TypeError' && error.message.includes('Failed to fetch')) {
+          throw new Error('Network connection lost. Please check your internet and try again.');
+        } else if (error instanceof Error) {
+          throw error; // Re-throw with original message
+        } else {
+          throw new Error('Unknown error occurred during processing. Please try again.');
         }
-        throw error;
       }
     },
     onSuccess: (result) => {
@@ -121,8 +148,18 @@ export function DocumentProcessor({ projectId, onExtractionComplete }: DocumentP
     },
     onError: (error) => {
       console.error("🔍 MUTATION ERROR - Brief processing error:", error);
-      console.error("🔍 MUTATION ERROR - Full error object:", JSON.stringify(error));
-      setProcessingStatus("failed");
+      console.error("🔍 MUTATION ERROR - Full error object:", JSON.stringify(error, null, 2));
+      console.error("🔍 MUTATION ERROR - Error type:", typeof error);
+      console.error("🔍 MUTATION ERROR - Error constructor:", error?.constructor?.name);
+      
+      // Set a more user-friendly status message based on error type
+      if (error?.message?.includes('timeout')) {
+        setProcessingStatus("timeout");
+      } else if (error?.message?.includes('network')) {
+        setProcessingStatus("network_error");
+      } else {
+        setProcessingStatus("failed");
+      }
     },
   });
 
