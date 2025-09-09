@@ -72,11 +72,38 @@ export function DocumentProcessor({ projectId, onExtractionComplete }: DocumentP
     },
   });
 
-  // AI processing mutation
+  // AI processing mutation with extended timeout for AI processing
   const processMutation = useMutation({
     mutationFn: async (documentId: number) => {
-      const response = await apiRequest("POST", `/api/documents/${documentId}/process`);
-      return response.json();
+      // Create a custom fetch with longer timeout for AI processing
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 120000); // 2 minutes timeout
+      
+      try {
+        const response = await fetch(`/api/documents/${documentId}/process`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          credentials: 'include',
+          signal: controller.signal,
+        });
+        
+        clearTimeout(timeoutId);
+        
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.error || 'Processing failed');
+        }
+        
+        return response.json();
+      } catch (error) {
+        clearTimeout(timeoutId);
+        if (error.name === 'AbortError') {
+          throw new Error('Document processing timed out. Please try again.');
+        }
+        throw error;
+      }
     },
     onSuccess: (result) => {
       setExtractionResults(result.extractedData);
@@ -92,7 +119,9 @@ export function DocumentProcessor({ projectId, onExtractionComplete }: DocumentP
         queryClient.invalidateQueries({ queryKey: [`/api/projects/${projectId}`] });
       }, 4000);
     },
-    onError: () => {
+    onError: (error) => {
+      console.error("🔍 MUTATION ERROR - Brief processing error:", error);
+      console.error("🔍 MUTATION ERROR - Full error object:", JSON.stringify(error));
       setProcessingStatus("failed");
     },
   });
