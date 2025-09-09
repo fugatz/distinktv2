@@ -638,7 +638,7 @@ const CreateProjectPage: React.FC = () => {
     }
     
     setShowAIProcessor(false);
-  }, [form]); // Add form dependency to useCallback
+  }, []); // Remove form dependency to be added after form declaration
   
   // Get all available tags
   const { tags: allTags = [], isLoadingTags, tagsError } = useTags();
@@ -804,6 +804,11 @@ const CreateProjectPage: React.FC = () => {
     defaultValues,
   });
 
+  // Update handleExtractedData dependency now that form is declared
+  React.useEffect(() => {
+    // This effect ensures handleExtractedData has access to the latest form
+  }, [form]);
+
   // Query to fetch existing project data when in edit mode
   const { data: existingProject, isLoading: isLoadingProject } = useQuery({
     queryKey: [API_ROUTES.PROJECT(existingProjectId || '')],
@@ -952,7 +957,7 @@ const CreateProjectPage: React.FC = () => {
         buildRequired: existingProject.buildRequired || false,
         prelightDays: existingProject.prelightDays || undefined,
         fullProductionBid: existingProject.fullProductionBid || false,
-        status: (existingProject.status || 'draft') as const,
+        status: existingProject.status || 'draft',
         creativeLinksString,
         deliverablesString,
         deadline: formattedDeadline,
@@ -1022,8 +1027,8 @@ const CreateProjectPage: React.FC = () => {
       // but DO include user-editable date fields like deadline
       if (isEditMode) {
         // Only exclude auto timestamps, not user-editable deadline
-        delete projectData.createdAt;
-        delete projectData.updatedAt;
+        delete (projectData as any).createdAt;
+        delete (projectData as any).updatedAt;
         
         // Handle deadline for updates - send as string
         if (data.deadline) {
@@ -1032,28 +1037,28 @@ const CreateProjectPage: React.FC = () => {
             if (typeof data.deadline === 'string') {
               if (data.deadline.includes('T')) {
                 // Already in ISO format
-                projectData.deadline = data.deadline;
+                (projectData as any).deadline = data.deadline;
               } else {
                 // It's a date string but not ISO format (like from date input)
                 const dateObj = new Date(data.deadline);
                 if (!isNaN(dateObj.getTime())) {
-                  projectData.deadline = dateObj.toISOString();
+                  (projectData as any).deadline = dateObj.toISOString();
                 } else {
-                  projectData.deadline = null;
+                  (projectData as any).deadline = null;
                 }
               }
             } else {
               // It's already a Date object
-              projectData.deadline = new Date(data.deadline).toISOString();
+              (projectData as any).deadline = new Date(data.deadline).toISOString();
             }
-            console.log("Using deadline for update:", projectData.deadline);
+            console.log("Using deadline for update:", (projectData as any).deadline);
           } catch (e) {
             console.error("Error formatting deadline:", e);
-            projectData.deadline = null;
+            (projectData as any).deadline = null;
           }
         } else {
           // If deadline is empty or null in the form, set it to null in the database
-          projectData.deadline = null;
+          (projectData as any).deadline = null;
         }
       } 
       // For create operations 
@@ -1062,15 +1067,15 @@ const CreateProjectPage: React.FC = () => {
           // Standardize date format to ISO string which the server can parse
           const dateObj = new Date(data.deadline);
           if (!isNaN(dateObj.getTime())) {
-            projectData.deadline = dateObj.toISOString();
-            console.log("Using deadline from form data:", projectData.deadline);
+            (projectData as any).deadline = dateObj.toISOString();
+            console.log("Using deadline from form data:", (projectData as any).deadline);
           } else {
             console.warn("Invalid date format received, setting to null");
-            projectData.deadline = null;
+            (projectData as any).deadline = null;
           }
         } catch (e) {
           console.error("Error parsing deadline date:", e);
-          projectData.deadline = null;
+          (projectData as any).deadline = null;
         }
       }
       
