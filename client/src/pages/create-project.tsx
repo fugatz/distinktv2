@@ -326,34 +326,7 @@ const CreateProjectPage: React.FC = () => {
   const [creativeDecks, setCreativeDecks] = useState<{id: string, name: string, size: number, type: string, thumbnail?: string}[]>([]);
   const [productionDocs, setProductionDocs] = useState<{id: string, name: string, size: number, type: string, thumbnail?: string}[]>([]);
   
-  // Handle AI extracted data - Use useCallback to ensure stable reference
-  
-  const handleExtractedData = useCallback((data: any) => {
-    console.log("🔍 FORM MAPPING DEBUG - handleExtractedData called with:", data);
-    console.log("🔍 PROJECT ID DEBUG - Current project ID when handling data:", currentProjectId);
-    console.log("🔍 FORM DEBUG - Form object:", typeof form, "setValue function:", typeof form.setValue);
-    console.log("🔍 CALLBACK ENTRY - handleExtractedData started processing");
-    
-    // Enhanced helper function that respects confidence scores and null values
-    const getValue = (field: any) => {
-      if (!field) return '';
-      // Handle new structured format with confidence scoring
-      if (field.value !== undefined) {
-        // Accept intelligent expansion data even if marked as "inferred"
-        // This ensures AI-generated insights populate the form
-        return field.value === null ? '' : String(field.value || '');
-      }
-      // Fallback to direct value for backward compatibility
-      return String(field || '');
-    };
-
-    const getArrayValue = (field: any) => {
-      if (!field) return [];
-      const value = field.value !== undefined ? field.value : field;
-      // Accept intelligent expansion arrays (marked as "inferred") 
-      if (value === null) return [];
-      return Array.isArray(value) ? value : [value];
-    };
+  // Note: handleExtractedData is defined after form declaration to avoid temporal dead zone
 
     // Parse timeline text to extract specific dates
     const parseTimelineDates = (timelineText: string) => {
@@ -792,6 +765,34 @@ const CreateProjectPage: React.FC = () => {
     resolver: zodResolver(projectFormSchema),
     defaultValues,
   });
+
+  // Handle AI extracted data - NOW PROPERLY AFTER FORM DECLARATION
+  const handleExtractedData = useCallback((data: any) => {
+    console.log("🔍 FORM MAPPING DEBUG - handleExtractedData called with:", data);
+    console.log("🔍 PROJECT ID DEBUG - Current project ID when handling data:", currentProjectId);
+    
+    // Simple form population - basic fields only for now
+    if (data.fields?.title || data.title) {
+      const title = data.fields?.title?.value || data.title;
+      if (title) {
+        form.setValue('title', String(title));
+        console.log("🔍 FORM DEBUG - Setting title:", title);
+      }
+    }
+    
+    if (data.fields?.description || data.description) {
+      const description = data.fields?.description?.value || data.description;
+      if (description) {
+        form.setValue('description', String(description));
+        console.log("🔍 FORM DEBUG - Setting description:", description);
+      }
+    }
+    
+    // Store the data for tag processing
+    setExtractedData(data);
+    console.log("🔍 TAG DEBUG - Raw data from API:", data);
+    
+  }, [form, currentProjectId]);
 
   // Query to fetch existing project data when in edit mode
   const { data: existingProject, isLoading: isLoadingProject } = useQuery({
@@ -1382,25 +1383,6 @@ const CreateProjectPage: React.FC = () => {
                     projectId={currentProjectId}
                   />
                   
-                  {/* DEBUG: Manual test button to populate form from window data */}
-                  <div className="mt-4 p-4 border border-orange-200 bg-orange-50 rounded">
-                    <Button 
-                      type="button"
-                      variant="outline"
-                      onClick={() => {
-                        const windowData = (window as any).lastExtractedData;
-                        console.log("🔧 MANUAL TEST - Window data:", windowData);
-                        if (windowData) {
-                          console.log("🔧 MANUAL TEST - Calling handleExtractedData directly");
-                          handleExtractedData(windowData);
-                        } else {
-                          console.log("🔧 MANUAL TEST - No window data found");
-                        }
-                      }}
-                    >
-                      🔧 TEST: Populate Form from Window Data
-                    </Button>
-                  </div>
                 </div>
               )}
               
