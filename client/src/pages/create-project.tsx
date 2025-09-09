@@ -326,8 +326,66 @@ const CreateProjectPage: React.FC = () => {
   const [creativeDecks, setCreativeDecks] = useState<{id: string, name: string, size: number, type: string, thumbnail?: string}[]>([]);
   const [productionDocs, setProductionDocs] = useState<{id: string, name: string, size: number, type: string, thumbnail?: string}[]>([]);
   
-  // PLACEHOLDER - handleExtractedData will be added after form declaration
-    };
+  // Utility functions for data extraction
+  const getValue = (field: any): string => {
+    if (typeof field === 'string') return field;
+    if (field && typeof field === 'object' && field.value) {
+      return typeof field.value === 'string' ? field.value : String(field.value);
+    }
+    return String(field || '');
+  };
+
+  const getArrayValue = (field: any): string[] => {
+    if (Array.isArray(field)) return field;
+    if (typeof field === 'string') return [field];
+    if (field && typeof field === 'object' && field.value) {
+      if (Array.isArray(field.value)) return field.value;
+      return [String(field.value)];
+    }
+    return [];
+  };
+
+  const parseTimelineDates = (timelineText: string): { deadline?: string; awardDate?: string } => {
+    const result: { deadline?: string; awardDate?: string } = {};
+    
+    // Look for deadline patterns
+    const deadlinePatterns = [
+      /deadline[:\s]+([^,;\n]+)/i,
+      /due[:\s]+([^,;\n]+)/i,
+      /delivery[:\s]+([^,;\n]+)/i
+    ];
+    
+    // Look for award date patterns
+    const awardPatterns = [
+      /award[:\s]+([^,;\n]+)/i,
+      /decision[:\s]+([^,;\n]+)/i,
+      /selection[:\s]+([^,;\n]+)/i
+    ];
+    
+    for (const pattern of deadlinePatterns) {
+      const match = timelineText.match(pattern);
+      if (match) {
+        const parsed = parseDateString(match[1].trim());
+        if (parsed) {
+          result.deadline = parsed;
+          break;
+        }
+      }
+    }
+    
+    for (const pattern of awardPatterns) {
+      const match = timelineText.match(pattern);
+      if (match) {
+        const parsed = parseDateString(match[1].trim());
+        if (parsed) {
+          result.awardDate = parsed;
+          break;
+        }
+      }
+    }
+    
+    return result;
+  };
 
     // Convert natural language date to YYYY-MM-DD format
     const parseDateString = (dateStr: string): string | null => {
@@ -364,6 +422,15 @@ const CreateProjectPage: React.FC = () => {
       
       return null;
     };
+
+  // Handle extracted data from AI processing
+  const handleExtractedData = useCallback((data: any) => {
+    console.log("🔍 HANDLE EXTRACTED DATA - Called with:", data);
+    
+    if (!data || !form) {
+      console.log("🔍 HANDLE EXTRACTED DATA - No data or form available");
+      return;
+    }
 
     // Enhanced mapping with all new fields from improved prompt
     
