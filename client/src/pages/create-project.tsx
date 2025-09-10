@@ -1473,26 +1473,6 @@ const CreateProjectPage: React.FC = () => {
                     onExtractedData={handleExtractedData} 
                     projectId={currentProjectId}
                   />
-                  
-                  {/* DEBUG: Manual test button to populate form from window data */}
-                  <div className="mt-4 p-4 border border-orange-200 bg-orange-50 rounded">
-                    <Button 
-                      type="button"
-                      variant="outline"
-                      onClick={() => {
-                        const windowData = (window as any).lastExtractedData;
-                        console.log("🔧 MANUAL TEST - Window data:", windowData);
-                        if (windowData) {
-                          console.log("🔧 MANUAL TEST - Calling handleExtractedData directly");
-                          handleExtractedData(windowData);
-                        } else {
-                          console.log("🔧 MANUAL TEST - No window data found");
-                        }
-                      }}
-                    >
-                      🔧 TEST: Populate Form from Window Data
-                    </Button>
-                  </div>
                 </div>
               )}
               
