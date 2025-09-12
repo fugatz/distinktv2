@@ -44,6 +44,10 @@ externalPort = 80
 localPort = 38423
 externalPort = 3000
 
+[[ports]]
+localPort = 42311
+externalPort = 3002
+
 [agent]
 integrations = ["javascript_openai==1.0.0"]
 

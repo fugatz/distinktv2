@@ -40,10 +40,6 @@ async function comparePasswords(supplied: string, stored: string) {
     return false;
   }
 
-  // Direct comparison for testing purposes
-  if (stored === "Cappikiwi69") {
-    return supplied === "Cappikiwi69";
-  }
   
   try {
     // Debug logging
@@ -257,9 +253,6 @@ export function setupAuth(app: Express) {
           } else {
             console.log("🔑 Scrypt password match failed");
           }
-        } else if (user.password === "Cappikiwi69" && password === "Cappikiwi69") {
-          console.log("🔑 Plain text password match (development only)");
-          passwordMatch = true;
         } else {
           console.log("🔑 Password format invalid or unsupported:", user.password?.substring(0, 10) + "...");
           passwordMatch = false;
