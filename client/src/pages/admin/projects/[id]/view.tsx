@@ -88,19 +88,11 @@ export default function ProjectViewPage() {
     enabled: !!projectId, // Only fetch when projectId is available
   });
 
-  // Fetch client profiles for more details
-  const { data: clientProfilesData } = useQuery({
-    queryKey: ["/api/admin/client-profiles"],
-    staleTime: 1000 * 60 * 5, // 5 minutes
-    enabled: !!project, // Only fetch when project data is available
+  // Fetch specific client profile for this project
+  const { data: clientProfile, isLoading: clientLoading } = useQuery({
+    queryKey: [`/api/admin/clients/${project?.clientId}`],
+    enabled: !!project?.clientId, // Only fetch when project and clientId are available
   });
-  
-
-
-  // Ensure clientProfiles is always an array
-  const clientProfiles = React.useMemo(() => {
-    return Array.isArray(clientProfilesData) ? clientProfilesData : [];
-  }, [clientProfilesData]);
 
   // Navigate back to projects list
   const navigateBack = () => {
@@ -147,8 +139,7 @@ export default function ProjectViewPage() {
     );
   }
 
-  // Find client information if available
-  const clientProfile = clientProfiles.find((c: any) => c.userId === project.clientId);
+  // Client profile is fetched directly via the query above
 
   return (
     <Layout>
@@ -296,7 +287,13 @@ export default function ProjectViewPage() {
                 <CardTitle>Client Information</CardTitle>
               </CardHeader>
               <CardContent>
-                {clientProfile ? (
+                {clientLoading ? (
+                  <div className="space-y-3">
+                    <Skeleton className="h-4 w-3/4" />
+                    <Skeleton className="h-4 w-1/2" />
+                    <Skeleton className="h-4 w-2/3" />
+                  </div>
+                ) : clientProfile ? (
                   <div className="space-y-3">
                     <div>
                       <h4 className="text-sm font-medium text-muted-foreground">Company</h4>
@@ -304,7 +301,11 @@ export default function ProjectViewPage() {
                     </div>
                     <div>
                       <h4 className="text-sm font-medium text-muted-foreground">Contact</h4>
-                      <p>{clientProfile.name || "Not provided"}</p>
+                      <p>{clientProfile.name || clientProfile.fullName || "Not provided"}</p>
+                    </div>
+                    <div>
+                      <h4 className="text-sm font-medium text-muted-foreground">Email</h4>
+                      <p>{clientProfile.email || "Not provided"}</p>
                     </div>
                     {clientProfile.industry && (
                       <div>
@@ -327,7 +328,13 @@ export default function ProjectViewPage() {
                     )}
                   </div>
                 ) : (
-                  <p className="text-muted-foreground">Client ID: {project.clientId}</p>
+                  <div className="space-y-2">
+                    <p className="text-muted-foreground">Unknown Client (ID: {project.clientId})</p>
+                    <p className="text-sm text-red-500">
+                      This client information is not available in the current system. 
+                      The client may have been removed or the ID doesn't match any current records.
+                    </p>
+                  </div>
                 )}
               </CardContent>
             </Card>
