@@ -95,7 +95,7 @@ export default function ProjectForm({ initialData, onSuccess, onCancel }: Projec
   
   // Get client profiles for more detailed information
   const { data: clientProfilesData } = useQuery({
-    queryKey: ["/api/admin/client-profiles"],
+    queryKey: ["/api/admin/users"],
     staleTime: 1000 * 60 * 5, // 5 minutes
     enabled: true, // Always fetch client profiles
   });
