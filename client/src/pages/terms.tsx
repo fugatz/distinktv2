@@ -150,7 +150,7 @@ export default function TermsPage() {
           </ul>
           
           <p className="mb-4">
-            <strong>Important:</strong> Clients must sign a separate Client Agreement to post projects and engage Talent through the Platform.
+            <strong>Important:</strong> Clients must complete a separate acknowledgement to post projects and engage Talent through the Platform.
           </p>
           
           <h3 className="text-xl font-semibold mt-6 mb-3">2.3 General Platform Features</h3>
@@ -162,17 +162,17 @@ export default function TermsPage() {
             <li>Contact support for assistance</li>
           </ul>
           
-          <h3 className="text-xl font-semibold mt-6 mb-3">2.4 Separate Agreements Required</h3>
+          <h3 className="text-xl font-semibold mt-6 mb-3">2.4 Additional Requirements for Commercial Activities</h3>
           <p className="mb-4">
-            These Terms govern general Platform access. To engage in commercial activities (hiring Talent or being hired as Talent), users must execute applicable agreements:
+            These Terms govern general Platform access. To engage in commercial activities (hiring Talent or being hired as Talent), users must complete additional requirements:
           </p>
           <ul className="list-disc pl-6 mb-4">
             <li><strong>Talent Agency Agreement:</strong> Required for Talent to receive project opportunities</li>
-            <li><strong>Client Agreement:</strong> Required for Clients to post projects and hire Talent</li>
+            <li><strong>Client Acknowledgement:</strong> Required for Clients to post projects and hire Talent</li>
           </ul>
           
           <p className="mb-4">
-            These separate agreements contain specific terms regarding payments, commissions, intellectual property, and project-specific obligations.
+            The Talent Agency Agreement contains specific terms regarding payments, commissions, intellectual property, and project-specific obligations. The Client Acknowledgement confirms understanding of the platform's terms for project posting and talent hiring.
           </p>
           
           <h3 className="text-xl font-semibold mt-6 mb-3">2.5 Platform Role</h3>
