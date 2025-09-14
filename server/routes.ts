@@ -39,6 +39,7 @@ import { portfolioImageUpload } from './services/uploads.js';
 // import { photoUpload } from './services/uploads.js'; // DEPRECATED - moved to profileImageUpload
 // import { uploadDirectorPhoto } from './controllers/uploads.js'; // DEPRECATED - moved to uploadProfileImage
 import { profileImageUpload, uploadProfileImage, removeProfileImage } from './controllers/profileImageController.js';
+import { handleContactForm } from './controllers/contact.js';
 // New OneSignal availability check routes
 import availabilityAdminRoutes from './routes/availability-admin.js';
 import oneSignalWebhookRoutes from './routes/onesignal-webhook.js';
@@ -525,6 +526,9 @@ export async function registerRoutes(app: Express): Promise<any> {
       });
     }
   });
+
+  // Contact Form endpoint
+  app.post('/api/contact', handleContactForm);
 
   // Test push notification endpoint
   app.post('/api/notifications/test-push', async (req, res) => {
