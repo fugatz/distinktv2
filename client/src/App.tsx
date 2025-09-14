@@ -192,9 +192,9 @@ function Router() {
       {/* Public routes with header and footer */}
       <Route path={ROUTES.HOME}>
         <PublicLayout
-          title="Distinkt.co - Global Director Matchmaking Platform"
-          description="Connect with top commercial directors worldwide. Distinkt.co matches clients with the perfect director for their creative projects through our AI-powered platform."
-          keywords={['commercial directors', 'director matchmaking', 'creative projects', 'film directors', 'video production', 'AI matching', 'commercial production platform', 'director-brand matching service', 'production talent marketplace']}
+          title="Distinkt.co - Global Creative Talent Matching Platform"
+          description="Connect with top creative talent worldwide. Distinkt.co matches clients with the perfect directors, photographers, editors, and creators for their commercial projects through our AI-powered platform."
+          keywords={['creative talent matching', 'commercial directors', 'photographers', 'video editors', 'content creators', 'creative projects', 'video production', 'AI matching', 'commercial production platform', 'talent-brand matching service', 'creative talent marketplace']}
         >
           <Home />
         </PublicLayout>
@@ -262,7 +262,7 @@ function Router() {
       <Route path={ROUTES.HOW_IT_WORKS}>
         <PublicLayout
           title="How It Works | Distinkt.co"
-          description="Learn how our AI-powered platform connects clients with the perfect commercial directors for their projects. Discover our streamlined process for director matching."
+          description="Learn how our AI-powered platform connects clients with the perfect creative talent for their projects. Discover our streamlined process for matching directors, photographers, editors, and creators."
           keywords={['how it works', 'director matching process', 'creative matchmaking', 'find commercial directors', 'AI platform']}
         >
           <HowItWorks />
@@ -276,17 +276,17 @@ function Router() {
       <Route path={ROUTES.CONTACT}>
         <PublicLayout
           title="Contact Us | Distinkt.co"
-          description="Get in touch with the Distinkt.co team. Whether you have questions about our director matchmaking platform, need support, or want to join our network."
-          keywords={['contact distinkt', 'director platform support', 'commercial director assistance', 'creative matchmaking help']}
+          description="Get in touch with the Distinkt.co team. Whether you have questions about our creative talent matching platform, need support, or want to join our network."
+          keywords={['contact distinkt', 'talent platform support', 'creative talent assistance', 'creative matchmaking help']}
         >
           <Contact />
         </PublicLayout>
       </Route>
       <Route path={ROUTES.ABOUT}>
         <PublicLayout
-          title="About Distinkt.co | Global Director Matchmaking"
-          description="Learn about Distinkt.co, the AI-powered platform connecting clients with commercial directors worldwide. Discover our mission, values, and the team behind our innovative matchmaking service."
-          keywords={['about distinkt', 'director matchmaking company', 'creative industry platform', 'commercial directors network']}
+          title="About Distinkt.co | Global Creative Talent Matching"
+          description="Learn about Distinkt.co, the AI-powered platform connecting clients with creative talent worldwide. Discover our mission, values, and the team behind our innovative talent matching service."
+          keywords={['about distinkt', 'creative talent matching company', 'creative industry platform', 'creative talent network']}
         >
           <AboutPage />
         </PublicLayout>

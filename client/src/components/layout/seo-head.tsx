@@ -11,9 +11,9 @@ interface SEOProps {
 }
 
 export const SEO: React.FC<SEOProps> = ({
-  title = 'Distinkt.co - Global Director Matchmaking Platform',
-  description = 'Connect with top commercial directors worldwide. Distinkt.co matches clients with the perfect director for their creative projects through our AI-powered platform.',
-  keywords = ['commercial directors', 'director matchmaking', 'creative projects', 'film directors', 'video production', 'commercial production platform', 'director-brand matching service', 'production talent marketplace'],
+  title = 'Distinkt.co - Global Creative Talent Matching Platform',
+  description = 'Connect with top creative talent worldwide. Distinkt.co matches clients with the perfect directors, photographers, editors, and creators for their commercial projects through our AI-powered platform.',
+  keywords = ['creative talent matching', 'commercial directors', 'photographers', 'video editors', 'content creators', 'creative projects', 'video production', 'commercial production platform', 'talent-brand matching service', 'creative talent marketplace'],
   image = '/og-image.jpg', // Default image path - you'll need to create this
   url = 'https://distinkt.co', // Replace with your actual domain
   type = 'website',
