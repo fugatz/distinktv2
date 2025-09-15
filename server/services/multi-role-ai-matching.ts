@@ -570,21 +570,57 @@ export async function generateEnhancedMultiRoleMatches(
 
   const defaultRequirement: RoleRequirement = { count: 5, priority: "primary" };
   
-  // Execute all matching operations in parallel for efficiency
-  const [directorsResult, photographersResult, editorsResult, creatorsResult] = await Promise.allSettled([
-    creativePools.directors && requirements.directors ? 
-      generateEnhancedDirectorMatches(projectBrief, creativePools.directors, requirements.directors.count) : 
-      Promise.resolve([]),
-    creativePools.photographers && requirements.photographers ? 
-      generateEnhancedPhotographerMatches(projectBrief, creativePools.photographers, requirements.photographers.count) : 
-      Promise.resolve([]),
-    creativePools.editors && requirements.editors ? 
-      generateEnhancedEditorMatches(projectBrief, creativePools.editors, requirements.editors.count) : 
-      Promise.resolve([]),
-    creativePools.creators && requirements.creators ? 
-      generateEnhancedCreatorMatches(projectBrief, creativePools.creators, requirements.creators.count) : 
-      Promise.resolve([])
-  ]);
+  // Execute matching operations sequentially to avoid rate limits
+  const results: {
+    directorsResult?: PromiseSettledResult<any[]>;
+    photographersResult?: PromiseSettledResult<any[]>;
+    editorsResult?: PromiseSettledResult<any[]>;
+    creatorsResult?: PromiseSettledResult<any[]>;
+  } = {};
+
+  // Add delay between requests to respect rate limits
+  const rateLimitDelay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+
+  // Process directors
+  if (creativePools.directors && requirements.directors) {
+    console.log('🎭 Processing director matches...');
+    const directorsPromise = generateEnhancedDirectorMatches(projectBrief, creativePools.directors, requirements.directors.count);
+    results.directorsResult = await Promise.allSettled([directorsPromise]).then(r => r[0]);
+    await rateLimitDelay(2000); // 2 second delay
+  } else {
+    results.directorsResult = { status: 'fulfilled' as const, value: [] };
+  }
+
+  // Process photographers  
+  if (creativePools.photographers && requirements.photographers) {
+    console.log('📷 Processing photographer matches...');
+    const photographersPromise = generateEnhancedPhotographerMatches(projectBrief, creativePools.photographers, requirements.photographers.count);
+    results.photographersResult = await Promise.allSettled([photographersPromise]).then(r => r[0]);
+    await rateLimitDelay(2000); // 2 second delay
+  } else {
+    results.photographersResult = { status: 'fulfilled' as const, value: [] };
+  }
+
+  // Process editors
+  if (creativePools.editors && requirements.editors) {
+    console.log('✂️ Processing editor matches...');
+    const editorsPromise = generateEnhancedEditorMatches(projectBrief, creativePools.editors, requirements.editors.count);
+    results.editorsResult = await Promise.allSettled([editorsPromise]).then(r => r[0]);
+    await rateLimitDelay(2000); // 2 second delay
+  } else {
+    results.editorsResult = { status: 'fulfilled' as const, value: [] };
+  }
+
+  // Process creators
+  if (creativePools.creators && requirements.creators) {
+    console.log('🎨 Processing creator matches...');
+    const creatorsPromise = generateEnhancedCreatorMatches(projectBrief, creativePools.creators, requirements.creators.count);
+    results.creatorsResult = await Promise.allSettled([creatorsPromise]).then(r => r[0]);
+  } else {
+    results.creatorsResult = { status: 'fulfilled' as const, value: [] };
+  }
+
+  const { directorsResult, photographersResult, editorsResult, creatorsResult } = results;
 
   return {
     directors: directorsResult.status === 'fulfilled' ? directorsResult.value : [],
@@ -696,14 +732,14 @@ async function generateEnhancedCreativeMatches<T>(
         try {
           const completion = await withTimeout(
             openai.chat.completions.create({
-              model: "gpt-4", // Changed from gpt-5 to gpt-4 for reliability
+              model: "gpt-4", // GPT-4 for reliability
               messages: [
                 { role: "system", content: systemPrompt },
                 { role: "user", content: userPrompt }
               ],
               temperature: 0.7,
-              max_tokens: 2500,
-              response_format: { type: "json_object" }
+              max_tokens: 2500
+              // Removed response_format as GPT-4 doesn't support json_object format
             }),
             60000 // 60 second timeout
           );
@@ -715,8 +751,21 @@ async function generateEnhancedCreativeMatches<T>(
             throw error;
           }
           
-          // Wait before retrying (exponential backoff)
-          await new Promise(resolve => setTimeout(resolve, 1000 * Math.pow(2, attempt - 1)));
+          // Handle rate limit errors with proper retry-after delay
+          if (error.status === 429 && error.headers?.get('retry-after-ms')) {
+            const retryAfterMs = parseInt(error.headers.get('retry-after-ms'));
+            console.log(`⏳ Rate limited, waiting ${retryAfterMs}ms before retry...`);
+            await new Promise(resolve => setTimeout(resolve, retryAfterMs + 1000)); // Add 1s buffer
+          } else if (error.status === 429 && error.headers?.get('retry-after')) {
+            const retryAfterSeconds = parseInt(error.headers.get('retry-after'));
+            console.log(`⏳ Rate limited, waiting ${retryAfterSeconds}s before retry...`);
+            await new Promise(resolve => setTimeout(resolve, (retryAfterSeconds + 1) * 1000)); // Add 1s buffer
+          } else {
+            // Wait before retrying (exponential backoff for other errors)
+            const delay = 1000 * Math.pow(2, attempt - 1);
+            console.log(`⏳ Waiting ${delay}ms before retry...`);
+            await new Promise(resolve => setTimeout(resolve, delay));
+          }
         }
       }
     };
@@ -737,13 +786,21 @@ async function generateEnhancedCreativeMatches<T>(
 
     console.log(`🔍 Raw OpenAI response for ${role}:`, response.substring(0, 500) + '...');
 
+    // Extract JSON from response (handle code fences and free-form text)
     let parsedResponse;
     try {
-      parsedResponse = JSON.parse(response);
+      // Try to extract JSON block from response
+      const jsonMatch = response.match(/```(?:json)?\n?([\s\S]*?)```/) || response.match(/\{[\s\S]*\}/);
+      const jsonString = jsonMatch ? (jsonMatch[1] || jsonMatch[0]) : response;
+      
+      parsedResponse = JSON.parse(jsonString.trim());
     } catch (parseError) {
       console.error(`❌ JSON parse error for ${role}:`, parseError);
-      console.error(`❌ Raw response:`, response);
-      throw new Error(`Invalid JSON response from OpenAI for ${role}: ${parseError}`);
+      console.error(`❌ Raw response:`, response.substring(0, 1000));
+      
+      // Return empty matches instead of throwing to gracefully handle parse errors
+      console.log(`⚠️ Returning empty matches due to parse error for ${role}`);
+      return [];
     }
 
     // Try different response formats
