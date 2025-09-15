@@ -12,26 +12,38 @@ export class DatabaseWrapper {
       throw new Error("DATABASE_URL must be set. Did you forget to provision a database?");
     }
 
+    this.initializePool();
+  }
+
+  private initializePool() {
     this.pool = new Pool({
       connectionString: process.env.DATABASE_URL,
-      ssl: process.env.DATABASE_URL.includes('sslmode=require') ? { rejectUnauthorized: false } : false,
-      max: 10,                        // Increased max connections
-      min: 2,                         // Increased min connections
-      idleTimeoutMillis: 30000,       // Increased idle timeout to 30s
-      connectionTimeoutMillis: 60000, // Increased connection timeout to 60s
-      query_timeout: 60000,           // Increased query timeout to 60s
-      statement_timeout: 60000,       // Increased statement timeout to 60s
+      ssl: process.env.DATABASE_URL!.includes('sslmode=require') ? { rejectUnauthorized: false } : false,
+      max: 8,                         // Reduced max connections to prevent overwhelming the database
+      min: 1,                         // Reduced min connections for resource efficiency
+      idleTimeoutMillis: 20000,       // Reduced idle timeout to 20s
+      connectionTimeoutMillis: 30000, // Reduced connection timeout to 30s
+      query_timeout: 30000,           // Reduced query timeout to 30s
+      statement_timeout: 30000,       // Reduced statement timeout to 30s
       keepAlive: true,                // Enable keep-alive for stability
       keepAliveInitialDelayMillis: 10000,
       allowExitOnIdle: false,         // Prevent pool from closing when idle
     });
 
+    this.attachEventHandlers();
+  }
+
+  private attachEventHandlers() {
     this.pool.on('error', (err) => {
-      console.error('PostgreSQL pool error:', err.message);
+      console.error('PostgreSQL pool error:', err.message, 'Code:', (err as any).code);
       this.isConnected = false;
       
-      // Don't attempt reconnection for termination errors - they're usually temporary
-      if ((err as any).code !== '57P01') {
+      // Handle specific connection termination errors
+      if ((err as any).code === '57P01' || (err as any).code === '57P02' || (err as any).code === '57P03') {
+        console.log('🔄 Connection terminated by administrator, reinitializing pool...');
+        this.reinitializePool();
+      } else {
+        // For other errors, attempt reconnection after delay
         setTimeout(async () => {
           try {
             console.log('🔄 Attempting to reconnect to database...');
@@ -90,13 +102,69 @@ export class DatabaseWrapper {
     return false;
   }
 
+  async reinitializePool() {
+    try {
+      console.log('🔄 Reinitializing database pool...');
+      
+      // Close the existing pool
+      if (this.pool) {
+        await this.pool.end();
+      }
+      
+      // Reset Drizzle instance
+      this._db = null;
+      
+      // Create a new pool
+      this.initializePool();
+      
+      // Test the new connection
+      await this.testConnection();
+      console.log('✅ Database pool reinitialized successfully');
+    } catch (error) {
+      console.error('❌ Failed to reinitialize database pool:', error);
+      this.isConnected = false;
+    }
+  }
+
   async close() {
-    await this.pool.end();
+    if (this.pool) {
+      await this.pool.end();
+    }
     this.isConnected = false;
   }
 
   getConnectionStatus() {
     return this.isConnected;
+  }
+
+  // Add method to execute operations with retry logic specifically for 57P01 errors
+  async executeWithRetry<T>(operation: () => Promise<T>, maxRetries = 3): Promise<T> {
+    for (let attempt = 1; attempt <= maxRetries; attempt++) {
+      try {
+        return await operation();
+      } catch (error: any) {
+        console.error(`❌ Database operation failed (attempt ${attempt}/${maxRetries}):`, error.message, 'Code:', error.code);
+        
+        // For connection termination errors, reinitialize pool and retry
+        if (error.code === '57P01' || error.code === '57P02' || error.code === '57P03') {
+          console.log('🔄 Connection terminated, reinitializing pool for retry...');
+          await this.reinitializePool();
+        }
+        
+        // Don't retry for certain types of errors
+        if (error.code === '23505' || error.code === '23503') { // Unique constraint or foreign key violations
+          throw error;
+        }
+        
+        if (attempt === maxRetries) {
+          throw new Error(`Database operation failed after ${maxRetries} attempts: ${error.message}`);
+        }
+        
+        // Exponential backoff
+        await new Promise(resolve => setTimeout(resolve, 1000 * Math.pow(2, attempt - 1)));
+      }
+    }
+    throw new Error('Unexpected error in executeWithRetry');
   }
 }
 

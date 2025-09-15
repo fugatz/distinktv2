@@ -680,16 +680,48 @@ async function generateEnhancedCreativeMatches<T>(
 
     console.log(`📝 Sending enhanced ${role} matching request to OpenAI...`);
     
-    const completion = await openai.chat.completions.create({
-      model: "gpt-5",
-      messages: [
-        { role: "system", content: systemPrompt },
-        { role: "user", content: userPrompt }
-      ],
-      temperature: 1, // GPT-5 only supports default temperature
-      max_completion_tokens: 2500,
-      response_format: { type: "json_object" }
-    });
+    // Add timeout wrapper for OpenAI calls
+    const withTimeout = <T>(promise: Promise<T>, timeoutMs: number): Promise<T> => {
+      return Promise.race([
+        promise,
+        new Promise<T>((_, reject) => 
+          setTimeout(() => reject(new Error(`OpenAI request timeout after ${timeoutMs}ms`)), timeoutMs)
+        )
+      ]);
+    };
+    
+    // Add retry logic for OpenAI calls
+    const makeOpenAIRequest = async (retries = 3): Promise<any> => {
+      for (let attempt = 1; attempt <= retries; attempt++) {
+        try {
+          const completion = await withTimeout(
+            openai.chat.completions.create({
+              model: "gpt-4", // Changed from gpt-5 to gpt-4 for reliability
+              messages: [
+                { role: "system", content: systemPrompt },
+                { role: "user", content: userPrompt }
+              ],
+              temperature: 0.7,
+              max_tokens: 2500,
+              response_format: { type: "json_object" }
+            }),
+            60000 // 60 second timeout
+          );
+          return completion;
+        } catch (error: any) {
+          console.error(`❌ OpenAI request failed (attempt ${attempt}/${retries}):`, error.message);
+          
+          if (attempt === retries) {
+            throw error;
+          }
+          
+          // Wait before retrying (exponential backoff)
+          await new Promise(resolve => setTimeout(resolve, 1000 * Math.pow(2, attempt - 1)));
+        }
+      }
+    };
+    
+    const completion = await makeOpenAIRequest();
 
     const response = completion.choices[0]?.message?.content;
     

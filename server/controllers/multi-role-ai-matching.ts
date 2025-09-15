@@ -533,8 +533,32 @@ export async function generateEnhancedMultiRoleMatches(req: Request, res: Respon
     console.log(`✅ Enhanced matching completed successfully`);
     console.log(`📊 Results: Directors(${matches.directors.length}), Photographers(${matches.photographers.length}), Editors(${matches.editors.length}), Creators(${matches.creators.length})`);
 
-    // Save matches to database for workflow tracking
+    // Save matches to database for workflow tracking with error handling
     console.log(`💾 Saving ${matches.directors.length} director matches to database...`);
+    
+    // Helper function for database operations with retry logic
+    const withRetry = async (operation: () => Promise<any>, maxRetries = 3, delay = 1000) => {
+      for (let attempt = 1; attempt <= maxRetries; attempt++) {
+        try {
+          return await operation();
+        } catch (error: any) {
+          console.error(`❌ Database operation failed (attempt ${attempt}/${maxRetries}):`, error.message);
+          
+          // Don't retry for certain types of errors
+          if (error.code === '23505' || error.code === '23503') { // Unique constraint or foreign key violations
+            throw error;
+          }
+          
+          if (attempt === maxRetries) {
+            throw new Error(`Database operation failed after ${maxRetries} attempts: ${error.message}`);
+          }
+          
+          // Exponential backoff
+          await new Promise(resolve => setTimeout(resolve, delay * Math.pow(2, attempt - 1)));
+        }
+      }
+    };
+    
     for (const match of matches.directors) {
       console.log(`🔍 Director match debug:`, JSON.stringify(match, null, 2));
       const reason = match.matchReasons && Array.isArray(match.matchReasons) ? match.matchReasons.join('; ') : 'AI Generated Match';
@@ -545,7 +569,7 @@ export async function generateEnhancedMultiRoleMatches(req: Request, res: Respon
         continue;
       }
       
-      await storage.saveDirectorMatch(parseInt(projectId), directorId, match.matchScore, reason);
+      await withRetry(() => storage.saveDirectorMatch(parseInt(projectId), directorId, match.matchScore, reason));
     }
     
     if (matches.photographers.length > 0) {
@@ -553,7 +577,7 @@ export async function generateEnhancedMultiRoleMatches(req: Request, res: Respon
       for (const match of matches.photographers) {
         const reason = match.matchReasons && Array.isArray(match.matchReasons) ? match.matchReasons.join('; ') : 'AI Generated Match';
         if (match.creativeId) {
-          await storage.savePhotographerMatch(parseInt(projectId), match.creativeId, match.matchScore, reason);
+          await withRetry(() => storage.savePhotographerMatch(parseInt(projectId), match.creativeId, match.matchScore, reason));
         }
       }
     }
@@ -563,7 +587,7 @@ export async function generateEnhancedMultiRoleMatches(req: Request, res: Respon
       for (const match of matches.editors) {
         const reason = match.matchReasons && Array.isArray(match.matchReasons) ? match.matchReasons.join('; ') : 'AI Generated Match';
         if (match.creativeId) {
-          await storage.saveEditorMatch(parseInt(projectId), match.creativeId, match.matchScore, reason);
+          await withRetry(() => storage.saveEditorMatch(parseInt(projectId), match.creativeId, match.matchScore, reason));
         }
       }
     }
@@ -573,7 +597,7 @@ export async function generateEnhancedMultiRoleMatches(req: Request, res: Respon
       for (const match of matches.creators) {
         const reason = match.matchReasons && Array.isArray(match.matchReasons) ? match.matchReasons.join('; ') : 'AI Generated Match';
         if (match.creativeId) {
-          await storage.saveCreatorMatch(parseInt(projectId), match.creativeId, match.matchScore, reason);
+          await withRetry(() => storage.saveCreatorMatch(parseInt(projectId), match.creativeId, match.matchScore, reason));
         }
       }
     }
