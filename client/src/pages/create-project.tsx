@@ -294,7 +294,7 @@ const CreateProjectPage: React.FC = () => {
   const [location, setLocation] = useLocation();
   const params = useParams<{ id: string }>();
   const existingProjectId = params?.id ? parseInt(params.id) : 0;
-  const isEditMode = Boolean(existingProjectId);
+  const [isEditMode, setIsEditMode] = useState(Boolean(existingProjectId));
   const { toast } = useToast();
   
   // For new projects, create a projectId immediately on form load
@@ -894,6 +894,7 @@ const CreateProjectPage: React.FC = () => {
       console.log(`📝 Created draft project with ID: ${data.id} for document uploads`);
       setCurrentProjectId(data.id);
       setSavedProject(data);
+      setIsEditMode(true); // Switch to edit mode after draft creation
       console.log('🔍 DRAFT PROJECT DEBUG - State updated:', {
         newProjectId: data.id,
         currentProjectId: data.id
