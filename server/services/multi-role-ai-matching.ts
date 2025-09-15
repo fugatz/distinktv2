@@ -738,7 +738,7 @@ async function generateEnhancedCreativeMatches<T>(
                 { role: "user", content: userPrompt }
               ],
               temperature: 0.7,
-              max_tokens: 2500
+              max_tokens: 1500  // Reduced to prevent token limit issues
               // Removed response_format as GPT-4 doesn't support json_object format
             }),
             60000 // 60 second timeout
@@ -828,18 +828,36 @@ async function generateEnhancedCreativeMatches<T>(
     console.log(`✅ Generated ${matches.length} enhanced ${role} matches`);
     
     // Map AI response to our CreativeMatchResult schema
-    const mappedMatches = matches.slice(0, topN).map((match: any) => ({
-      creativeId: match.id || match.creativeId || null,
-      role: role,
-      matchScore: match.score || match.matchScore || 0,
-      matchReasons: match.reasoning ? [match.reasoning] : (match.matchReasons || ['AI Generated Match']),
-      matchAreas: {
-        creative: match.creative || match.matchAreas?.creative || 0,
-        technical: match.technical || match.matchAreas?.technical || 0,
-        practical: match.practical || match.matchAreas?.practical || 0,
-        personal: match.personal || match.matchAreas?.personal || 0
+    const mappedMatches = matches.slice(0, topN).map((match: any) => {
+      // Extract role-specific ID (e.g., directorId, photographerId, etc.)
+      const idField = `${role}Id`;
+      let creativeId = match[idField] || match.id || match.creativeId || null;
+      
+      // Handle string IDs by converting to number
+      if (typeof creativeId === 'string') {
+        creativeId = parseInt(creativeId, 10);
       }
-    }));
+      
+      if (!creativeId || isNaN(creativeId)) {
+        console.error(`❌ Missing or invalid ${role} ID in match:`, match);
+        return null;
+      }
+      
+      console.log(`✅ Valid ${role} match found - ID: ${creativeId}, Score: ${match.matchScore || match.score || 0}`);
+      
+      return {
+        creativeId: creativeId,
+        role: role,
+        matchScore: match.score || match.matchScore || 0,
+        matchReasons: match.reasoning ? [match.reasoning] : (match.matchReasons || ['AI Generated Match']),
+        matchAreas: {
+          creative: match.creative || match.matchAreas?.creative || 0,
+          technical: match.technical || match.matchAreas?.technical || 0,
+          practical: match.practical || match.matchAreas?.practical || 0,
+          personal: match.personal || match.matchAreas?.personal || 0
+        }
+      };
+    }).filter(Boolean);  // Filter out null entries
     
     return mappedMatches;
     
