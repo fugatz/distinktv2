@@ -833,6 +833,7 @@ export default function ProjectMatchingPage() {
                   // Store timeouts for cleanup
                   timeoutRefs.current = progressTimeouts;
                   
+                  // Trigger the actual API mutation
                   generateMatchesMutation.mutate();
                 } else if (action === 'review-matches') {
                   // Switch to Talent tab to review AI matches
