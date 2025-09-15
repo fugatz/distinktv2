@@ -738,7 +738,7 @@ async function generateEnhancedCreativeMatches<T>(
                 { role: "user", content: userPrompt }
               ],
               temperature: 0.7,
-              max_tokens: 1500  // Reduced to prevent token limit issues
+              max_tokens: 800  // Further reduced to prevent token limit issues
               // Removed response_format as GPT-4 doesn't support json_object format
             }),
             60000 // 60 second timeout
@@ -897,68 +897,48 @@ function createEnhancedProjectBriefDescription(projectBrief: ProjectBriefMatchin
   `;
 }
 
-// Enhanced profile description function
+// Simplified profile description function to reduce token usage
 function createEnhancedProfileDescription(profile: any, role: string): string {
+  // Truncate long text to prevent token overflow
+  const truncate = (text: string, max: number) => 
+    text && text.length > max ? text.substring(0, max) + '...' : (text || 'Not provided');
+  
   const baseInfo = `
     ID: ${profile.id}
     Name: ${profile.name || `${role} ${profile.id}`}
-    Bio: ${profile.bio || 'Not provided'}
+    Bio: ${truncate(profile.bio, 150)}
     Location: ${profile.location || 'Not specified'}
-    Experience Level: ${profile.experienceLevel || 'Not specified'}
-    
-    LOCATION STRATEGY:
-    Strategy: ${profile.locationPreferences?.locationStrategy || 'anywhere'}
-    Preferred Countries: ${profile.locationPreferences?.preferredCountries?.join(', ') || 'None specified'}
-    Excluded Countries: ${profile.locationPreferences?.excludedCountries?.join(', ') || 'None specified'}
-    Home Base: ${profile.locationPreferences?.homeBaseCity || profile.location || 'Not specified'}
-    Max Travel Distance: ${profile.locationPreferences?.maxTravelDistance || 'Unlimited'}
-    Remote Work Available: ${profile.locationPreferences?.remoteWorkAvailable || false}
-    Travel Willingness: ${profile.geographicProfile?.travelWillingness || 'Not specified'}
-    
-    QUESTIONNAIRE DATA:
-    ${profile.questionnaire ? JSON.stringify(profile.questionnaire, null, 2) : 'Not available'}
-    
-    OPEN-ENDED RESPONSES:
-    Unique Qualities: ${profile.uniqueQualities || 'Not provided'}
-    Problem Solving Example: ${profile.problemSolvingExample || 'Not provided'}
-    
-    TAGS: ${profile.tags?.join(', ') || 'None'}
+    Experience: ${profile.experienceLevel || 'Not specified'}
+    Travel: ${profile.locationPreferences?.locationStrategy || 'anywhere'}
+    Tags: ${profile.tags?.slice(0, 5)?.join(', ') || 'None'}
   `;
 
-  // Add role-specific information
+  // Add minimal role-specific information to save tokens
   switch (role) {
     case 'director':
       return baseInfo + `
-        Reel URL: ${profile.reelUrl || 'Not provided'}
-        Visual Styles: ${profile.visualStyles?.join(', ') || 'Not specified'}
-        Influences: ${profile.influences?.join(', ') || 'Not specified'}
-        Creative Approach: ${profile.creativeApproach || 'Not provided'}
-        Day Rate: $${profile.dayRate || 'Not specified'}
+        Reel: ${profile.reelUrl ? 'Available' : 'None'}
+        Styles: ${profile.visualStyles?.slice(0, 3)?.join(', ') || 'Not specified'}
+        Rate: $${profile.dayRate || 'Not specified'}
       `;
       
     case 'photographer':
       return baseInfo + `
         Specialty: ${profile.specialty || 'Not specified'}
-        Creative Profile: ${JSON.stringify(profile.creativeProfile || {}, null, 2)}
-        Technical Expertise: ${JSON.stringify(profile.technicalExpertise || {}, null, 2)}
-        Professional Background: ${JSON.stringify(profile.professionalBackground || {}, null, 2)}
+        Equipment: ${truncate(profile.technicalExpertise?.equipment?.join(', '), 100)}
       `;
       
     case 'editor':
       return baseInfo + `
-        Creative Profile: ${JSON.stringify(profile.creativeProfile || {}, null, 2)}
-        Technical Expertise: ${JSON.stringify(profile.technicalExpertise || {}, null, 2)}
-        Professional Background: ${JSON.stringify(profile.professionalBackground || {}, null, 2)}
+        Software: ${truncate(profile.technicalExpertise?.software?.join(', '), 100)}
+        Genres: ${truncate(profile.creativeProfile?.preferredGenres?.join(', '), 100)}
       `;
       
     case 'creator':
       return baseInfo + `
-        Platforms: ${profile.platforms?.join(', ') || 'Not specified'}
-        Content Types: ${profile.contentTypes?.join(', ') || 'Not specified'}
-        Total Followers: ${profile.totalFollowers || 0}
-        Avg Engagement Rate: ${profile.avgEngagementRate || 0}%
-        Creative Profile: ${JSON.stringify(profile.creativeProfile || {}, null, 2)}
-        Platform Metrics: ${JSON.stringify(profile.platformMetrics || {}, null, 2)}
+        Platforms: ${profile.platforms?.slice(0, 3)?.join(', ') || 'Not specified'}
+        Followers: ${profile.totalFollowers || 0}
+        Engagement: ${profile.avgEngagementRate || 0}%
       `;
       
     default:
