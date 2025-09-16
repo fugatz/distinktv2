@@ -63,9 +63,12 @@ export class OneSignalAvailabilityService {
       }
 
       // Generate response token
+      if (!process.env.JWT_SECRET) {
+        throw new Error('JWT_SECRET environment variable is not configured');
+      }
       const responseToken = jwt.sign(
         { availabilityCheckId: check.id },
-        process.env.JWT_SECRET || 'default-secret',
+        process.env.JWT_SECRET,
         { expiresIn: '7d' }
       );
 
@@ -187,9 +190,12 @@ export class OneSignalAvailabilityService {
       }
 
       // Generate response token
+      if (!process.env.JWT_SECRET) {
+        throw new Error('JWT_SECRET environment variable is not configured');
+      }
       const responseToken = jwt.sign(
         { availabilityCheckId: check.id },
-        process.env.JWT_SECRET || 'default-secret',
+        process.env.JWT_SECRET,
         { expiresIn: '7d' }
       );
 

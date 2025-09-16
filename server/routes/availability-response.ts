@@ -14,7 +14,10 @@ router.get('/:token', async (req, res) => {
     // Verify and decode JWT token
     let decoded: any;
     try {
-      decoded = jwt.verify(token, process.env.JWT_SECRET || 'default-secret');
+      if (!process.env.JWT_SECRET) {
+        throw new Error('JWT_SECRET environment variable is not configured');
+      }
+      decoded = jwt.verify(token, process.env.JWT_SECRET);
     } catch (error) {
       return res.status(401).json({ 
         error: 'Invalid or expired response link',
@@ -87,11 +90,10 @@ router.get('/:token', async (req, res) => {
         title: project.title,
         description: project.description,
         location: check.workLocation || project.location,
-        country: check.workCountry || project.country,
-        city: check.workCity || project.city,
-        shootDates: project.shootDate ? 
-          new Date(project.shootDate).toLocaleDateString() : 'Dates TBD',
-        clientName: project.clientName || 'Client'
+        country: check.workCountry || 'TBD',
+        city: check.workCity || 'TBD',
+        shootDates: 'Dates TBD',
+        clientName: 'Client'
       },
       rates: {
         gross: check.grossRate || 0,
@@ -137,7 +139,10 @@ router.post('/:token', async (req, res) => {
     // Verify and decode JWT token
     let decoded: any;
     try {
-      decoded = jwt.verify(token, process.env.JWT_SECRET || 'default-secret');
+      if (!process.env.JWT_SECRET) {
+        throw new Error('JWT_SECRET environment variable is not configured');
+      }
+      decoded = jwt.verify(token, process.env.JWT_SECRET);
     } catch (error) {
       return res.status(401).json({ 
         error: 'Invalid or expired response link' 
