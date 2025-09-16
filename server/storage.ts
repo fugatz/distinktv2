@@ -506,9 +506,24 @@ export class DBStorage {
   }
 
   async markPasswordResetTokenAsUsed(token: string): Promise<boolean> {
-    // Note: 'used' field may not exist in current schema - this is a placeholder implementation
-    console.log('Marking password reset token as used:', token);
-    return true;
+    try {
+      const result = await db
+        .update(passwordResetTokens)
+        .set({ used: true })
+        .where(eq(passwordResetTokens.token, token))
+        .returning();
+      
+      if (result.length === 0) {
+        console.log('❌ Token not found when marking as used:', token);
+        return false;
+      }
+      
+      console.log('✅ Password reset token marked as used:', token);
+      return true;
+    } catch (error) {
+      console.error('❌ Failed to mark token as used:', error);
+      return false;
+    }
   }
 
   // Password reset tokens

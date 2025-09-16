@@ -123,8 +123,8 @@ export async function verifyEmailAndTriggerJourney(token: string) {
     // Mark email as verified
     await storage.updateUser(user.id, { verified: true });
     
-    // Mark token as used (we'll implement this method or work around it)
-    // await storage.updatePasswordResetToken(token, { used: true });
+    // Mark token as used to prevent reuse
+    await storage.markPasswordResetTokenAsUsed(token);
     console.log(`✅ Verification token used for user ${user.id}`);
 
     console.log(`✅ Email verified for user ${user.id} (${user.email})`);
