@@ -1,4 +1,5 @@
 import { pgTable, text, serial, integer, boolean, jsonb, timestamp, real, date, numeric, varchar, index } from "drizzle-orm/pg-core";
+import { relations } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -5311,6 +5312,39 @@ export const insertEditorQuestionnaireSchema = createInsertSchema(editorQuestion
 export type InsertEditorQuestionnaire = z.infer<typeof insertEditorQuestionnaireSchema>;
 export type EditorQuestionnaire = typeof editorQuestionnaires.$inferSelect;
 
+// Relations - Critical for database queries to work
 
+export const availabilityChecksRelations = relations(availabilityChecks, ({ one, many }) => ({
+  project: one(projects, {
+    fields: [availabilityChecks.projectId],
+    references: [projects.id],
+  }),
+  directorProfile: one(directorProfiles, {
+    fields: [availabilityChecks.directorId],
+    references: [directorProfiles.id],
+  }),
+  notificationLogs: many(availabilityNotificationLogs),
+  emails: many(availabilityCheckEmails),
+}));
 
+export const availabilityNotificationLogsRelations = relations(availabilityNotificationLogs, ({ one }) => ({
+  availabilityCheck: one(availabilityChecks, {
+    fields: [availabilityNotificationLogs.availabilityCheckId],
+    references: [availabilityChecks.id],
+  }),
+  sequenceStep: one(availabilityCheckSequenceSteps, {
+    fields: [availabilityNotificationLogs.sequenceStepId],
+    references: [availabilityCheckSequenceSteps.id],
+  }),
+}));
 
+export const availabilityCheckEmailsRelations = relations(availabilityCheckEmails, ({ one }) => ({
+  availabilityCheck: one(availabilityChecks, {
+    fields: [availabilityCheckEmails.availabilityCheckId],
+    references: [availabilityChecks.id],
+  }),
+  template: one(availabilityEmailTemplates, {
+    fields: [availabilityCheckEmails.templateId],
+    references: [availabilityEmailTemplates.id],
+  }),
+}));

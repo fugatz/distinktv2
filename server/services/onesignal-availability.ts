@@ -1,6 +1,6 @@
 import * as OneSignal from '@onesignal/node-onesignal';
 import jwt from 'jsonwebtoken';
-import { db } from '../db';
+import { dbWrapper } from '../db-wrapper.js';
 import { 
   availabilityChecks, 
   availabilityCheckSequences, 
@@ -9,8 +9,8 @@ import {
   projects,
   users,
   directorProfiles
-} from '../../shared/schema';
-import { eq, and, lt, isNull } from 'drizzle-orm';
+} from '../../shared/schema.js';
+import { eq, and, lt, isNull, desc } from 'drizzle-orm';
 
 interface TemplateData {
   projectTitle: string;
@@ -88,7 +88,7 @@ export class OneSignalAvailabilityService {
       const result = await this.client.createNotification(notification);
 
       // Update availability check with OneSignal ID
-      await db.update(availabilityChecks)
+      await dbWrapper.db.update(availabilityChecks)
         .set({
           onesignalNotificationId: result.id,
           emailSent: true,
@@ -130,7 +130,7 @@ export class OneSignalAvailabilityService {
   async processFollowUps(): Promise<void> {
     try {
       // Find checks that need follow-up reminders
-      const checksNeedingFollowUp = await db.select()
+      const checksNeedingFollowUp = await dbWrapper.db.select()
         .from(availabilityChecks)
         .where(and(
           eq(availabilityChecks.notificationSequenceStatus, 'active'),
@@ -152,31 +152,37 @@ export class OneSignalAvailabilityService {
       if (!check) return;
 
       // Determine which step we're on
-      const lastLog = await db.query.availabilityNotificationLogs.findFirst({
-        where: eq(availabilityNotificationLogs.availabilityCheckId, availabilityCheckId),
-        orderBy: (logs, { desc }) => [desc(logs.createdAt)]
-      });
+      const lastLogData = await dbWrapper.db.select()
+        .from(availabilityNotificationLogs)
+        .where(eq(availabilityNotificationLogs.availabilityCheckId, availabilityCheckId))
+        .orderBy(desc(availabilityNotificationLogs.createdAt))
+        .limit(1);
+      
+      const lastLog = lastLogData.length > 0 ? lastLogData[0] : null;
 
       const nextStepOrder = (lastLog?.sequenceStepId || 0) + 1;
       
       // Get the sequence step
-      const step = await db.query.availabilityCheckSequenceSteps.findFirst({
-        where: and(
+      const stepData = await dbWrapper.db.select()
+        .from(availabilityCheckSequenceSteps)
+        .where(and(
           eq(availabilityCheckSequenceSteps.sequenceId, 1),
           eq(availabilityCheckSequenceSteps.stepOrder, nextStepOrder)
-        )
-      });
+        ))
+        .limit(1);
+        
+      const step = stepData.length > 0 ? stepData[0] : null;
 
       if (!step || nextStepOrder > 3) {
         // End of sequence
-        await db.update(availabilityChecks)
+        await dbWrapper.db.update(availabilityChecks)
           .set({ notificationSequenceStatus: 'completed' })
           .where(eq(availabilityChecks.id, availabilityCheckId));
         return;
       }
 
       // Check step condition
-      if (!this.checkStepCondition(step[0], check, lastLog[0])) {
+      if (!this.checkStepCondition(step, check, lastLog)) {
         return;
       }
 
@@ -194,8 +200,8 @@ export class OneSignalAvailabilityService {
       notification.app_id = this.appId;
       notification.target_channel = 'email';
       
-      notification.email_subject = step[0]?.subject?.replace(/\{\{(\w+)\}\}/g, (match, key) => templateData[key as keyof TemplateData] || '') || 'Follow-up: Project Opportunity';
-      notification.email_body = this.getFollowUpEmailHtml(check, templateData, templateData.responseUrl, step[0]);
+      notification.email_subject = step?.subject?.replace(/\{\{(\w+)\}\}/g, (match, key) => templateData[key as keyof TemplateData] || '') || 'Follow-up: Project Opportunity';
+      notification.email_body = this.getFollowUpEmailHtml(check, templateData, templateData.responseUrl, step);
       notification.email_from_name = 'Distinkt.co';
       notification.email_from_address = 'opportunities@distinkt.co';
       
@@ -204,14 +210,14 @@ export class OneSignalAvailabilityService {
       const result = await this.client.createNotification(notification);
 
       // Update check
-      await db.update(availabilityChecks)
+      await dbWrapper.db.update(availabilityChecks)
         .set({ lastNotificationSentAt: new Date() })
         .where(eq(availabilityChecks.id, availabilityCheckId));
 
       // Log notification
       await this.logNotification(
         availabilityCheckId,
-        step[0]?.id || 0,
+        step?.id || 0,
         result.id!,
         'email',
         'sent'
@@ -223,7 +229,7 @@ export class OneSignalAvailabilityService {
   }
 
   private async getAvailabilityCheckData(availabilityCheckId: number) {
-    const checkData = await db.select()
+    const checkData = await dbWrapper.db.select()
       .from(availabilityChecks)
       .where(eq(availabilityChecks.id, availabilityCheckId))
       .limit(1);
@@ -233,20 +239,32 @@ export class OneSignalAvailabilityService {
     const check = checkData[0];
     
     // Get related project and user data
-    const projectData = await db.select()
+    const projectData = await dbWrapper.db.select()
       .from(projects)
       .where(eq(projects.id, check.projectId))
       .limit(1);
       
-    const userData = await db.select()
-      .from(users)
-      .where(eq(users.id, check.directorId)) // Note: this should be updated to use talentId for multi-talent support
+    // Get director profile data
+    const directorData = await dbWrapper.db.select()
+      .from(directorProfiles)
+      .where(eq(directorProfiles.id, check.directorId))
       .limit(1);
+      
+    // Get user data via director profile
+    let userData = null;
+    if (directorData.length > 0) {
+      const userDataResult = await dbWrapper.db.select()
+        .from(users)
+        .where(eq(users.id, directorData[0].userId))
+        .limit(1);
+      userData = userDataResult[0] || null;
+    }
     
     return {
       ...check,
       project: projectData[0] || null,
-      user: userData[0] || null
+      director: directorData[0] || null,
+      user: userData
     };
   }
 
@@ -291,7 +309,7 @@ export class OneSignalAvailabilityService {
     type: string,
     status: string
   ) {
-    await db.insert(availabilityNotificationLogs).values({
+    await dbWrapper.db.insert(availabilityNotificationLogs).values({
       availabilityCheckId,
       sequenceStepId: stepId,
       onesignalId,
@@ -313,7 +331,7 @@ export class OneSignalAvailabilityService {
       const notificationId = eventData.notification_id;
       
       // Find the availability check associated with this notification
-      const checkData = await db.select()
+      const checkData = await dbWrapper.db.select()
         .from(availabilityChecks)
         .where(eq(availabilityChecks.onesignalNotificationId, notificationId))
         .limit(1);
@@ -359,19 +377,19 @@ export class OneSignalAvailabilityService {
 
       // Update the availability check if we have updates
       if (Object.keys(updates).length > 0) {
-        await db.update(availabilityChecks)
+        await dbWrapper.db.update(availabilityChecks)
           .set(updates)
           .where(eq(availabilityChecks.id, check.id));
       }
 
       // Log the webhook event
-      await db.insert(availabilityNotificationLogs).values({
+      await dbWrapper.db.insert(availabilityNotificationLogs).values({
         availabilityCheckId: check.id,
         onesignalId: notificationId,
         notificationType: eventType.includes('email') ? 'email' : 'push',
         status: 'received',
-        webhookData: eventData,
-        receivedAt: new Date()
+        metadata: eventData,
+        sentAt: new Date()
       });
 
       console.log(`Processed ${eventType} for availability check ${check.id}`);
