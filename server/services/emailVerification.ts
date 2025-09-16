@@ -75,6 +75,16 @@ export async function sendEmailVerification(userId: number) {
               <strong>Important:</strong> This verification link expires in 24 hours for security reasons.
             </p>
           </div>
+          
+          <div style="text-align: center; margin: 30px 0; padding: 20px; border-top: 1px solid #eee;">
+            <p style="color: #666; font-size: 14px; margin-bottom: 10px;">
+              Having trouble accessing your account?
+            </p>
+            <a href="${process.env.FRONTEND_URL || 'https://distinkt.co'}/forgot-password" 
+               style="color: #007bff; text-decoration: none; font-size: 14px; font-weight: 500;">
+              Need help logging in? →
+            </a>
+          </div>
         </div>
         
         <div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px; text-align: center; margin-top: 30px;">

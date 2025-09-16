@@ -1,8 +1,10 @@
 import { Request, Response } from "express";
-import { z } from "zod";
+import { z, ZodError } from "zod";
+import { fromZodError } from "zod-validation-error";
 import { storage } from "../storage.js";
 import { emailService } from "../services/email-services.js";
 import crypto from "crypto";
+import bcrypt from "bcrypt";
 
 // Validation schema for forgot password request
 const forgotPasswordSchema = z.object({
