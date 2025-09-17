@@ -5,6 +5,7 @@ import {
   getGlobalOneSignalPromise, 
   setGlobalOneSignalPromise 
 } from './oneSignalGlobal';
+import { isCookieAllowed } from '@/components/CookieConsent';
 
 interface OneSignalConfig {
   appId: string;
@@ -54,6 +55,12 @@ class OneSignalService {
   private isInitializing = false;
 
   async init(config: OneSignalConfig): Promise<void> {
+    // Check cookie consent first
+    if (!isCookieAllowed('marketing') && !isCookieAllowed('analytics')) {
+      console.log('🍪 Cookie consent not given for marketing/analytics, skipping OneSignal initialization');
+      return;
+    }
+
     // Check global state first
     if (isGlobalOneSignalInitialized()) {
       console.log('🔄 OneSignal already initialized globally, skipping...');

@@ -6,6 +6,7 @@ import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { CookieConsentBanner } from "@/components/CookieConsent";
 import { ROUTES } from "@/lib/constants";
 import { PerformanceMonitor } from "./lib/performance";
 import AuthPage from "@/pages/auth-page";
@@ -83,6 +84,7 @@ import Services from "./pages/services";
 import Contact from "./pages/contact";
 import Terms from "./pages/terms";
 import PrivacyPolicy from "./pages/privacy-policy";
+import CookiePolicy from "./pages/cookie-policy";
 import AboutPage from "./pages/about";
 import DirectorAgreement from "./pages/director-agreement";
 
@@ -300,6 +302,11 @@ function Router() {
       <Route path={ROUTES.TERMS}>
         <PublicLayout>
           <Terms />
+        </PublicLayout>
+      </Route>
+      <Route path="/cookie-policy">
+        <PublicLayout>
+          <CookiePolicy />
         </PublicLayout>
       </Route>
       <Route path={ROUTES.PRIVACY_POLICY}>
@@ -644,6 +651,7 @@ function App() {
           <div className="flex flex-col min-h-screen">
             <Router />
             <FloatingAssistant />
+            <CookieConsentBanner />
           </div>
         </TooltipProvider>
       </AuthProvider>
