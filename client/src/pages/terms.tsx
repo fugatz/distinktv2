@@ -292,6 +292,8 @@ export default function TermsPage() {
             <li>Payment confirmations and invoices</li>
             <li>Critical Platform updates affecting your account</li>
             <li>Responses to your support requests</li>
+            <li>Job opportunities and project notifications</li>
+            <li>Client communications and project-related messages</li>
           </ul>
           
           <p className="mb-4">These emails are essential for Platform operation and cannot be opted out of while maintaining an account.</p>
