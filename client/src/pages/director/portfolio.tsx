@@ -54,10 +54,18 @@ interface PortfolioItem {
   description?: string;
   videoUrl: string;
   thumbnailUrl?: string;
+  imageUrl?: string;
   category: string;
   displayOrder: number;
+  sortOrder?: number;
   isPublic: boolean;
   featured: boolean;
+  clientName?: string;
+  year?: number;
+  creativeIntent?: string;
+  technicalApproach?: string;
+  creativeCategories?: string[];
+  visualStyles?: string[];
 }
 
 interface DirectorProfile {
@@ -303,7 +311,7 @@ export default function DirectorPortfolio() {
             {/* Portfolio grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {filteredPortfolioItems
-                .sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || a.sortOrder - b.sortOrder)
+                .sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || a.displayOrder - b.displayOrder)
                 .map((item) => (
                   <Dialog key={item.id}>
                     <DialogTrigger asChild>
