@@ -137,21 +137,36 @@ export class DatabaseWrapper {
     return this.isConnected;
   }
 
-  // Add method to execute operations with retry logic specifically for 57P01 errors
+  // Add method to execute operations with retry logic specifically for 57P01 errors and timeouts
   async executeWithRetry<T>(operation: () => Promise<T>, maxRetries = 3): Promise<T> {
     for (let attempt = 1; attempt <= maxRetries; attempt++) {
       try {
+        // Ensure pool is connected before attempting operation
+        if (!this.isConnected) {
+          console.log('🔄 Pool not connected, waiting for connection...');
+          await this.testConnection();
+        }
+        
         return await operation();
       } catch (error: any) {
         console.error(`❌ Database operation failed (attempt ${attempt}/${maxRetries}):`, error.message, 'Code:', error.code);
         
-        // For connection termination errors, reinitialize pool and retry
-        if (error.code === '57P01' || error.code === '57P02' || error.code === '57P03') {
-          console.log('🔄 Connection terminated, reinitializing pool for retry...');
+        // Handle timeouts and connection termination errors
+        const shouldRetry = 
+          error.code === '57P01' || // Connection terminated
+          error.code === '57P02' || // Connection terminated abnormally 
+          error.code === '57P03' || // Connection terminated by admin
+          error.code === undefined || // Query timeout/connection timeout
+          error.message?.includes('timeout') ||
+          error.message?.includes('connection') ||
+          error.message?.includes('ECONNRESET');
+          
+        if (shouldRetry) {
+          console.log('🔄 Connection/timeout error, reinitializing pool for retry...');
           await this.reinitializePool();
         }
         
-        // Don't retry for certain types of errors
+        // Don't retry for data integrity errors
         if (error.code === '23505' || error.code === '23503') { // Unique constraint or foreign key violations
           throw error;
         }
@@ -160,8 +175,9 @@ export class DatabaseWrapper {
           throw new Error(`Database operation failed after ${maxRetries} attempts: ${error.message}`);
         }
         
-        // Exponential backoff
-        await new Promise(resolve => setTimeout(resolve, 1000 * Math.pow(2, attempt - 1)));
+        // Exponential backoff with longer delays for connection issues
+        const delay = shouldRetry ? 2000 * attempt : 1000 * Math.pow(2, attempt - 1);
+        await new Promise(resolve => setTimeout(resolve, delay));
       }
     }
     throw new Error('Unexpected error in executeWithRetry');
