@@ -162,7 +162,7 @@ export async function listFilesInStorage(): Promise<Array<{ key: string; size: n
     console.log(`📊 [OBJECT STORAGE] Found ${files.length} files`);
     
     return files.map(file => ({
-      key: file.key || file.name || '',
+      key: (file as any).key || (file as any).name || '',
       size: (file as any).size || 0,
       lastModified: (file as any).lastModified ? new Date((file as any).lastModified) : new Date()
     }));
