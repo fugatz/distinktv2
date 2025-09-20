@@ -1,5 +1,5 @@
 import { eq, desc, or, like, sql, and, isNotNull, isNull, ne, gte, inArray, asc } from 'drizzle-orm';
-import { db } from './db';
+import { db, dbWrapper } from './db';
 import {
   users,
   passwordResetTokens,
@@ -282,30 +282,39 @@ export class DBStorage {
   directorProfiles = directorProfiles;
   clientProfiles = clientProfiles;
 
+  // Wrapper for database operations with automatic retry on connection failures
+  private async executeWithRetry<T>(operation: () => Promise<T>): Promise<T> {
+    return dbWrapper.executeWithRetry(operation);
+  }
+
   // Users - Core methods needed by routes
   async createUser(user: Omit<User, 'id' | 'createdAt'>): Promise<User> {
-    // Generate URL slug if not provided
-    let finalUser = { ...user };
-    if (!finalUser.urlSlug && finalUser.name) {
-      // Import the slug utilities here to avoid circular dependencies
-      const { generateUniqueSlug } = await import('./utils/slug');
+    return this.executeWithRetry(async () => {
+      // Generate URL slug if not provided
+      let finalUser = { ...user };
+      if (!finalUser.urlSlug && finalUser.name) {
+        // Import the slug utilities here to avoid circular dependencies
+        const { generateUniqueSlug } = await import('./utils/slug');
+        
+        // Get existing slugs to ensure uniqueness
+        const existingUsers = await db.select({ urlSlug: users.urlSlug }).from(users);
+        const existingSlugs = existingUsers
+          .map(u => u.urlSlug)
+          .filter(Boolean) as string[];
+        
+        finalUser.urlSlug = generateUniqueSlug(finalUser.name, existingSlugs);
+      }
       
-      // Get existing slugs to ensure uniqueness
-      const existingUsers = await db.select({ urlSlug: users.urlSlug }).from(users);
-      const existingSlugs = existingUsers
-        .map(u => u.urlSlug)
-        .filter(Boolean) as string[];
-      
-      finalUser.urlSlug = generateUniqueSlug(finalUser.name, existingSlugs);
-    }
-    
-    const [newUser] = await db.insert(users).values(finalUser).returning();
-    return newUser;
+      const [newUser] = await db.insert(users).values(finalUser).returning();
+      return newUser;
+    });
   }
 
   async getUserById(id: number): Promise<User | undefined> {
-    const [user] = await db.select().from(users).where(eq(users.id, id));
-    return user;
+    return this.executeWithRetry(async () => {
+      const [user] = await db.select().from(users).where(eq(users.id, id));
+      return user;
+    });
   }
 
   // Alias for auth compatibility
@@ -314,41 +323,24 @@ export class DBStorage {
   }
 
   async getUserByEmail(email: string): Promise<User | undefined> {
-    try {
+    return this.executeWithRetry(async () => {
       const [user] = await db.select().from(users).where(eq(users.email, email));
       return user;
-    } catch (error: any) {
-      // Handle connection termination gracefully
-      if (error.code === '57P01') {
-        console.log('🔄 Database connection terminated, retrying getUserByEmail...');
-        // Wait a moment and retry once
-        await new Promise(resolve => setTimeout(resolve, 1000));
-        const [user] = await db.select().from(users).where(eq(users.email, email));
-        return user;
-      }
-      throw error;
-    }
+    });
   }
 
   async getUserByUrlSlug(urlSlug: string): Promise<User | undefined> {
-    try {
+    return this.executeWithRetry(async () => {
       const [user] = await db.select().from(users).where(eq(users.urlSlug, urlSlug));
       return user;
-    } catch (error: any) {
-      // Handle connection termination gracefully  
-      if (error.code === '57P01') {
-        console.log('🔄 Database connection terminated, retrying getUserByUrlSlug...');
-        await new Promise(resolve => setTimeout(resolve, 1000));
-        const [user] = await db.select().from(users).where(eq(users.urlSlug, urlSlug));
-        return user;
-      }
-      throw error;
-    }
+    });
   }
 
   async updateUser(id: number, user: Partial<User>): Promise<User | undefined> {
-    const [updatedUser] = await db.update(users).set(user).where(eq(users.id, id)).returning();
-    return updatedUser;
+    return this.executeWithRetry(async () => {
+      const [updatedUser] = await db.update(users).set(user).where(eq(users.id, id)).returning();
+      return updatedUser;
+    });
   }
 
   async getUserWithProfile(id: number): Promise<any | undefined> {
@@ -404,9 +396,11 @@ export class DBStorage {
   // Missing storage methods for routes.ts compatibility
 
   async getClientProfileByUserId(userId: number): Promise<ClientProfile | undefined> {
-    const [profile] = await db.select().from(clientProfiles)
-      .where(eq(clientProfiles.userId, userId));
-    return profile;
+    return this.executeWithRetry(async () => {
+      const [profile] = await db.select().from(clientProfiles)
+        .where(eq(clientProfiles.userId, userId));
+      return profile;
+    });
   }
 
   async getAllClientProfilesByUserId(userId: number): Promise<ClientProfile[]> {
@@ -528,34 +522,44 @@ export class DBStorage {
 
   // Password reset tokens
   async createPasswordResetToken(token: Omit<PasswordResetToken, 'id' | 'createdAt'>): Promise<PasswordResetToken> {
-    const [newToken] = await db.insert(passwordResetTokens).values(token).returning();
-    return newToken;
+    return this.executeWithRetry(async () => {
+      const [newToken] = await db.insert(passwordResetTokens).values(token).returning();
+      return newToken;
+    });
   }
 
   async getPasswordResetToken(token: string): Promise<PasswordResetToken | undefined> {
-    const [resetToken] = await db.select().from(passwordResetTokens)
-      .where(eq(passwordResetTokens.token, token));
-    return resetToken;
+    return this.executeWithRetry(async () => {
+      const [resetToken] = await db.select().from(passwordResetTokens)
+        .where(eq(passwordResetTokens.token, token));
+      return resetToken;
+    });
   }
 
 
 
   // Director profiles
   async createDirectorProfile(profile: Omit<DirectorProfile, 'id' | 'createdAt' | 'updatedAt'>): Promise<DirectorProfile> {
-    const [newProfile] = await db.insert(directorProfiles).values(profile).returning();
-    return newProfile;
+    return this.executeWithRetry(async () => {
+      const [newProfile] = await db.insert(directorProfiles).values(profile).returning();
+      return newProfile;
+    });
   }
 
   async getDirectorProfileByUserId(userId: number): Promise<DirectorProfile | undefined> {
-    const [profile] = await db.select().from(directorProfiles)
-      .where(eq(directorProfiles.userId, userId));
-    return profile;
+    return this.executeWithRetry(async () => {
+      const [profile] = await db.select().from(directorProfiles)
+        .where(eq(directorProfiles.userId, userId));
+      return profile;
+    });
   }
 
   // Editor profiles
   async createEditorProfile(profile: Omit<EditorProfile, 'id' | 'createdAt' | 'updatedAt'>): Promise<EditorProfile> {
-    const [newProfile] = await db.insert(editorProfiles).values(profile).returning();
-    return newProfile;
+    return this.executeWithRetry(async () => {
+      const [newProfile] = await db.insert(editorProfiles).values(profile).returning();
+      return newProfile;
+    });
   }
 
   async getDirectorProfiles(): Promise<any[]> {
@@ -1080,8 +1084,10 @@ export class DBStorage {
 
   // Client profiles
   async createClientProfile(profile: Omit<ClientProfile, 'id' | 'createdAt' | 'updatedAt'>): Promise<ClientProfile> {
-    const [newProfile] = await db.insert(clientProfiles).values(profile).returning();
-    return newProfile;
+    return this.executeWithRetry(async () => {
+      const [newProfile] = await db.insert(clientProfiles).values(profile).returning();
+      return newProfile;
+    });
   }
 
 
@@ -1389,8 +1395,10 @@ export class DBStorage {
 
   // Creator profiles
   async createCreatorProfile(profile: Omit<CreatorProfile, 'id' | 'createdAt' | 'updatedAt'>): Promise<CreatorProfile> {
-    const [newProfile] = await db.insert(creatorProfiles).values(profile).returning();
-    return newProfile;
+    return this.executeWithRetry(async () => {
+      const [newProfile] = await db.insert(creatorProfiles).values(profile).returning();
+      return newProfile;
+    });
   }
 
   async getCreatorProfile(id: number): Promise<CreatorProfile | undefined> {
