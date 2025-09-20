@@ -136,6 +136,9 @@ export async function register(req: Request, res: Response) {
             return res.status(500).json({ message: "Authentication failed" });
           }
           
+          // Also set session userId for backward compatibility
+          req.session.userId = updatedUser.id;
+          
           // Force session save for PostgreSQL persistence
           req.session.save(async (saveErr) => {
             if (saveErr) {
@@ -244,6 +247,9 @@ export async function register(req: Request, res: Response) {
         console.error("❌ Login error for new user:", loginErr);
         return res.status(500).json({ message: "Authentication failed" });
       }
+      
+      // Also set session userId for backward compatibility (like login function does)
+      req.session.userId = user.id;
       
       // Force session save for PostgreSQL persistence
       req.session.save(async (saveErr) => {
