@@ -23,7 +23,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { formatNumber, formatEngagement } from '@/lib/utils';
+import { formatNumber } from '@/lib/utils';
 import { PortfolioItemModal } from './PortfolioItemModal';
 import { AddPortfolioItemModal } from './AddPortfolioItemModal';
 
@@ -97,7 +97,11 @@ export function PortfolioGrid({ items, isOwner, onUpdate, showAnalytics = true }
     }
   };
 
-  const formatNumber = (num: number): string => {
+  const formatEngagement = (rate: string): string => {
+    return `${parseFloat(rate || '0').toFixed(1)}%`;
+  };
+
+  const formatItemNumber = (num: number): string => {
     if (num >= 1000000) return `${(num / 1000000).toFixed(1)}M`;
     if (num >= 1000) return `${(num / 1000).toFixed(1)}K`;
     return num.toString();

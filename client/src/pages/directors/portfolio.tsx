@@ -55,7 +55,8 @@ const formatCategoryName = (category: string) => {
 };
 
 export default function DirectorsPortfolio() {
-  const { id } = useParams();
+  const params = useParams<{ id: string }>();
+  const id = params.id;
   const [, navigate] = useLocation();
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedItem, setSelectedItem] = useState<PortfolioItem | null>(null);
