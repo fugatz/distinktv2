@@ -50,7 +50,7 @@ export async function serveObjectStorageFile(req: Request, res: Response) {
         if (!downloadResult.ok) {
           return res.status(404).json({ error: 'File not found' });
         }
-        buffer = Buffer.from(downloadResult.value);
+        buffer = Buffer.from(downloadResult.value as Uint8Array);
       }
     } else {
       // Try legacy method for old files (might only be 1 byte due to bug)
@@ -62,7 +62,7 @@ export async function serveObjectStorageFile(req: Request, res: Response) {
       }
       
       // Convert the Uint8Array to a Buffer
-      buffer = Buffer.from(downloadResult.value);
+      buffer = Buffer.from(downloadResult.value as Uint8Array);
       
       // Warn if file is suspiciously small (likely corrupted)
       if (buffer.length === 1) {
