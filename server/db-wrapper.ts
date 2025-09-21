@@ -28,10 +28,10 @@ export class DatabaseWrapper {
         connectionString: process.env.DATABASE_URL,
         ssl: process.env.DATABASE_URL!.includes('sslmode=require') ? { rejectUnauthorized: false } : false,
         application_name: `distinkt-dev:${process.pid}`, // Track by process ID
-        max: 3,                         // Reduced for dev to detect leaks faster  
-        min: 1,                         // Reduced min connections for resource efficiency
-        idleTimeoutMillis: 15000,       // Faster idle cleanup in dev
-        connectionTimeoutMillis: 5000,  // Fail fast on connection issues
+        max: 2,                         // Ultra-conservative for stability  
+        min: 0,                         // No minimum connections to reduce load
+        idleTimeoutMillis: 5000,        // Aggressive idle cleanup
+        connectionTimeoutMillis: 3000,  // Very fast timeout to detect issues
         query_timeout: 30000,           // Reduced query timeout to 30s
         statement_timeout: 30000,       // Reduced statement timeout to 30s
         keepAlive: true,                // Enable keep-alive for stability
@@ -202,6 +202,36 @@ export class DatabaseWrapper {
       
       throw err;
     }
+  }
+
+  // Emergency circuit breaker - avoid rapid retries when DB is completely down
+  private dbFailureCount = 0;
+  private lastFailureTime = 0;
+  private readonly CIRCUIT_BREAKER_THRESHOLD = 5;
+  private readonly CIRCUIT_BREAKER_TIMEOUT = 30000; // 30 seconds
+
+  isCircuitBreakerOpen(): boolean {
+    const now = Date.now();
+    
+    // Reset circuit breaker after timeout
+    if (now - this.lastFailureTime > this.CIRCUIT_BREAKER_TIMEOUT) {
+      this.dbFailureCount = 0;
+      return false;
+    }
+    
+    return this.dbFailureCount >= this.CIRCUIT_BREAKER_THRESHOLD;
+  }
+
+  recordFailure(): void {
+    this.dbFailureCount++;
+    this.lastFailureTime = Date.now();
+    console.warn(`🚨 [circuit-breaker] DB failure count: ${this.dbFailureCount}/${this.CIRCUIT_BREAKER_THRESHOLD}`);
+  }
+
+  resetCircuitBreaker(): void {
+    this.dbFailureCount = 0;
+    this.lastFailureTime = 0;
+    console.log('✅ [circuit-breaker] Reset - database appears healthy');
   }
 
   async close() {
