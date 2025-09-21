@@ -603,7 +603,11 @@ Output only JSON.`
         } : undefined
       },
       metadata: {
-        extractionQuality: Math.round(((Object.values(confidence).reduce((a: number, b: any) => (a + (Number(b) || 0)), 0) / Math.max(Object.keys(confidence).length, 1)) * 100)) || 50,
+        extractionQuality: (() => {
+          const values = Object.values(confidence);
+          const sum = values.reduce((a: number, b: any) => a + (Number(b) || 0), 0);
+          return Math.round(((sum / Math.max(values.length, 1)) * 100)) || 50;
+        })(),
         ambiguities: signals.fluidityScore > 0.6 ? ["Project appears to be in early stages with flexible requirements"] : [],
         suggestions: [
           ...signals.styleKeywords?.map((style: string) => `Consider ${style} visual style`) || [],

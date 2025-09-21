@@ -112,20 +112,26 @@ export class DatabaseWrapper {
       // Reset Drizzle instance before closing pool
       this._db = null;
       
-      // Close the existing pool
-      if (this.pool) {
-        try {
-          await this.pool.end();
-        } catch (closeError) {
-          console.warn('⚠️ Error closing pool:', closeError);
-        }
-      }
+      // Store reference to old pool
+      const oldPool = this.pool;
       
-      // Create a new pool
+      // Create a new pool first
       this.initializePool();
       
       // Test the new connection
       await this.testConnection();
+      
+      // Close the old pool after new one is established
+      if (oldPool) {
+        try {
+          // Give a short delay to let any ongoing operations complete
+          setTimeout(async () => {
+            await oldPool.end();
+          }, 1000);
+        } catch (closeError) {
+          console.warn('⚠️ Error closing old pool:', closeError);
+        }
+      }
       
       // Force recreation of Drizzle instance with new pool
       this._db = null;
