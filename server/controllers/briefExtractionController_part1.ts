@@ -1434,6 +1434,63 @@ Rules:
 
     // --- BEGIN ENHANCED INFERENCE LOGIC ---
 
+    // 0. Apply intelligent timeline interpretation
+    try {
+      console.log("🔍 [TIMELINE-INTERPRETER] Starting intelligent date interpretation...");
+      
+      // Import and use the DateInterpreter
+      const { DateInterpreter } = await import('../services/brief/dateInterpreter.js');
+      const dateInterpreter = new DateInterpreter();
+      
+      // Extract reference date from email content if available
+      let referenceDate;
+      if (emailText) {
+        const emailDateMatch = emailText.match(/(?:on|date:)\s*([a-z]{3}\s+\d{1,2},?\s+\d{4})/i);
+        if (emailDateMatch) {
+          referenceDate = emailDateMatch[1];
+          console.log(`🔍 [TIMELINE-INTERPRETER] Found email reference date: ${referenceDate}`);
+        }
+      }
+      
+      // Run timeline interpretation on combined content
+      const timelineResult = await dateInterpreter.interpretTimeline(
+        contentToProcess, 
+        referenceDate
+      );
+      
+      if (timelineResult.suggestions.length > 0) {
+        console.log(`🔍 [TIMELINE-INTERPRETER] Generated ${timelineResult.suggestions.length} timeline suggestions`);
+        
+        // Enhance the timeline field with intelligent suggestions
+        extractedData.fields.timeline = {
+          value: {
+            // Include original timeline data if exists
+            ...((extractedData.fields.timeline as any)?.value || {}),
+            
+            // Add AI-interpreted suggestions
+            suggestions: timelineResult.suggestions,
+            
+            // Add top-level start/end dates
+            overallStart: timelineResult.top.start,
+            overallEnd: timelineResult.top.end,
+            
+            // Keep raw mentions for reference
+            rawMentions: timelineResult.rawMentions
+          },
+          confidence: "high",
+          confidenceScore: 0.85,
+          reasoning: `AI interpreted ${timelineResult.suggestions.length} timeline elements from natural language expressions`
+        };
+        
+        console.log("🔍 [TIMELINE-INTERPRETER] Timeline field enhanced with intelligent date interpretation");
+      } else {
+        console.log("🔍 [TIMELINE-INTERPRETER] No timeline suggestions generated");
+      }
+      
+    } catch (error) {
+      console.error("🔍 [TIMELINE-INTERPRETER] Timeline interpretation failed:", error);
+    }
+
     // 1. Infer date ranges from phrases like "last two weeks of August"
     try {
       const shootDateMatch = contentToProcess.match(/last\s+two\s+weeks\s+of\s+(\w+)/i);
