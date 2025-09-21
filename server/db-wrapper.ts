@@ -2,6 +2,11 @@ import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
 import * as schema from "../shared/schema";
 
+// Global singleton pool to prevent hot-reload leaks
+declare global {
+  var __globalPgPool__: Pool | undefined;
+}
+
 export class DatabaseWrapper {
   private pool: Pool;
   private isConnected = false;
@@ -15,26 +20,37 @@ export class DatabaseWrapper {
   }
 
   private initializePool() {
-    this.pool = new Pool({
-      connectionString: process.env.DATABASE_URL,
-      ssl: process.env.DATABASE_URL!.includes('sslmode=require') ? { rejectUnauthorized: false } : false,
-      max: 8,                         // Reduced max connections to prevent overwhelming the database
-      min: 1,                         // Reduced min connections for resource efficiency
-      idleTimeoutMillis: 20000,       // Reduced idle timeout to 20s
-      connectionTimeoutMillis: 30000, // Reduced connection timeout to 30s
-      query_timeout: 30000,           // Reduced query timeout to 30s
-      statement_timeout: 30000,       // Reduced statement timeout to 30s
-      keepAlive: true,                // Enable keep-alive for stability
-      keepAliveInitialDelayMillis: 10000,
-      allowExitOnIdle: false,         // Prevent pool from closing when idle
-    });
+    // Use singleton pattern to prevent hot-reload from creating multiple pools
+    if (!globalThis.__globalPgPool__) {
+      console.log(`🔗 [db-init] Creating new singleton pool for process ${process.pid}`);
+      
+      this.pool = new Pool({
+        connectionString: process.env.DATABASE_URL,
+        ssl: process.env.DATABASE_URL!.includes('sslmode=require') ? { rejectUnauthorized: false } : false,
+        application_name: `distinkt-dev:${process.pid}`, // Track by process ID
+        max: 3,                         // Reduced for dev to detect leaks faster  
+        min: 1,                         // Reduced min connections for resource efficiency
+        idleTimeoutMillis: 15000,       // Faster idle cleanup in dev
+        connectionTimeoutMillis: 5000,  // Fail fast on connection issues
+        query_timeout: 30000,           // Reduced query timeout to 30s
+        statement_timeout: 30000,       // Reduced statement timeout to 30s
+        keepAlive: true,                // Enable keep-alive for stability
+        keepAliveInitialDelayMillis: 10000,
+        allowExitOnIdle: false,         // Prevent pool from closing when idle
+      });
 
-    this.attachEventHandlers();
+      globalThis.__globalPgPool__ = this.pool;
+      this.attachEventHandlers();
+    } else {
+      console.log(`🔗 [db-init] Reusing existing singleton pool for process ${process.pid}`);
+      this.pool = globalThis.__globalPgPool__;
+      // Event handlers should already be attached to the singleton
+    }
   }
 
   private attachEventHandlers() {
     this.pool.on('error', (err) => {
-      console.error('PostgreSQL pool error:', err.message, 'Code:', (err as any).code);
+      console.error(`🚨 [pg-pool] pool error pid:${process.pid} code:${(err as any).code} message:${err.message}`);
       this.isConnected = false;
       
       // Handle specific connection termination errors
@@ -57,15 +73,27 @@ export class DatabaseWrapper {
 
     this.pool.on('connect', (client) => {
       this.isConnected = true;
-      console.log('✅ New PostgreSQL client connected');
+      const backendPid = (client as any).processID;
+      console.log(`🔗 [pg-pool] connect backend_pid:${backendPid} process_pid:${process.pid}`);
       
-      // Set session timeouts on each connection
+      // Set enhanced session timeouts and safety settings on each connection
       client.query(`
         SET statement_timeout = '30s';
-        SET idle_in_transaction_session_timeout = '30s';
+        SET idle_in_transaction_session_timeout = '15s';
+        SET lock_timeout = '5s';
       `).catch(err => {
         console.warn('⚠️ Failed to set session timeouts:', err.message);
       });
+    });
+
+    this.pool.on('acquire', (client) => {
+      const backendPid = (client as any).processID;
+      console.info(`📤 [pg-pool] acquire backend_pid:${backendPid}`);
+    });
+
+    this.pool.on('remove', (client) => {
+      const backendPid = (client as any).processID;
+      console.warn(`🗑️ [pg-pool] remove backend_pid:${backendPid}`);
     });
   }
 
@@ -112,10 +140,11 @@ export class DatabaseWrapper {
       // Mark as disconnected immediately
       this.isConnected = false;
       
-      // No need to reset drizzle instance since we use fresh instances
-      
       // Store reference to old pool
       const oldPool = this.pool;
+      
+      // Clear the global singleton so initializePool creates a new one
+      globalThis.__globalPgPool__ = undefined;
       
       // Create a new pool first
       this.initializePool();
@@ -146,6 +175,32 @@ export class DatabaseWrapper {
       console.error('❌ Failed to reinitialize database pool:', error);
       this.isConnected = false;
       throw error; // Re-throw to allow retry logic to handle
+    }
+  }
+
+  // Safe query wrapper that drains pool on fatal connection errors (dev-only)
+  async safeExecute<T>(operation: () => Promise<T>): Promise<T> {
+    try {
+      return await operation();
+    } catch (err: any) {
+      const fatalCodes = ["57P01", "57P02", "57P03", "08006", "08003"];
+      
+      if (fatalCodes.includes(err?.code)) {
+        console.warn(`🚨 [db-safe] Fatal connection error code:${err.code}, draining singleton pool`);
+        
+        // Drain the singleton pool to force recreation
+        try {
+          if (globalThis.__globalPgPool__) {
+            await globalThis.__globalPgPool__.end();
+            globalThis.__globalPgPool__ = undefined;
+            console.log('🗑️ Singleton pool drained and reset successfully');
+          }
+        } catch (drainError) {
+          console.warn('⚠️ Error draining pool (non-critical):', drainError);
+        }
+      }
+      
+      throw err;
     }
   }
 
