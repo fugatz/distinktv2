@@ -603,7 +603,7 @@ Output only JSON.`
         } : undefined
       },
       metadata: {
-        extractionQuality: Math.round(((Object.values(confidence).reduce((a: number, b: any) => a + (Number(b) || 0), 0) / Math.max(Object.keys(confidence).length, 1)) * 100)) || 50,
+        extractionQuality: Math.round(((Object.values(confidence).reduce((a: number, b: any) => (a + (Number(b) || 0)), 0) / Math.max(Object.keys(confidence).length, 1)) * 100)) || 50,
         ambiguities: signals.fluidityScore > 0.6 ? ["Project appears to be in early stages with flexible requirements"] : [],
         suggestions: [
           ...signals.styleKeywords?.map((style: string) => `Consider ${style} visual style`) || [],
@@ -983,7 +983,7 @@ Output only JSON.`
         // Validate budget makes sense
         const budgetNumbers = extracted.budgetRaw.match(/\d+/g);
         if (budgetNumbers) {
-          const amounts = budgetNumbers.map(n => parseInt(n));
+          const amounts = budgetNumbers.map(n => parseInt(n, 10));
           if (amounts.some(a => a < 10 || a > 10000000)) {
             issues.push('Budget amount seems unrealistic');
             qualityScore -= 5;
