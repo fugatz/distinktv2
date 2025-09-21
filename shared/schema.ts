@@ -158,6 +158,51 @@ export const contactFormSchema = z.object({
 
 export type ContactFormData = z.infer<typeof contactFormSchema>;
 
+// Timeline suggestion types for AI-powered date interpretation
+export const timelineCategories = [
+  "overallStart", 
+  "overallEnd", 
+  "deadline", 
+  "prebid", 
+  "directorCalls", 
+  "treatmentsAndBidsDue",
+  "award", 
+  "shootWindow", 
+  "milestone"
+] as const;
+
+export type TimelineCategory = typeof timelineCategories[number];
+
+export const timelineReferenceTypes = ["email", "document", "now"] as const;
+export type TimelineReferenceType = typeof timelineReferenceTypes[number];
+
+export const timelineSources = ["rule", "ai"] as const;
+export type TimelineSource = typeof timelineSources[number];
+
+export type TimelineSuggestion = {
+  label: string;
+  category: TimelineCategory;
+  start: string;
+  end?: string;
+  reference: {
+    type: TimelineReferenceType;
+    date: string;
+  };
+  confidence: number;
+  source: TimelineSource;
+  reasoning?: string;
+  rawText: string;
+};
+
+export type TimelineExtractionResult = {
+  suggestions: TimelineSuggestion[];
+  top: {
+    start?: string;
+    end?: string;
+  };
+  rawMentions: string[];
+};
+
 // User types and roles - expanded for multi-role platform
 export const userRoles = ["director", "photographer", "editor", "creator", "client", "admin", "team_member"] as const;
 export type UserRole = typeof userRoles[number];
