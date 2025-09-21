@@ -604,7 +604,7 @@ Output only JSON.`
       },
       metadata: {
         extractionQuality: (() => {
-          const values = Object.values(confidence);
+          const values = Object.values(confidence) as any[];
           const sum = values.reduce((a: number, b: any) => a + (Number(b) || 0), 0);
           return Math.round(((sum / Math.max(values.length, 1)) * 100)) || 50;
         })(),
