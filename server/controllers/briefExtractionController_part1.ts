@@ -1439,13 +1439,14 @@ Rules:
       console.log("🔍 [TIMELINE-INTERPRETER] Starting intelligent date interpretation...");
       
       // Import and use the DateInterpreter
-      const { DateInterpreter } = await import('../services/brief/dateInterpreter.js');
+      const { DateInterpreter } = await import('../services/brief/dateInterpreter');
       const dateInterpreter = new DateInterpreter();
       
       // Extract reference date from email content if available
       let referenceDate;
-      if (emailText) {
-        const emailDateMatch = emailText.match(/(?:on|date:)\s*([a-z]{3}\s+\d{1,2},?\s+\d{4})/i);
+      const emailContent = emailContext || '';
+      if (emailContent) {
+        const emailDateMatch = emailContent.match(/(?:on|date:)\s*([a-z]{3}\s+\d{1,2},?\s+\d{4})/i);
         if (emailDateMatch) {
           referenceDate = emailDateMatch[1];
           console.log(`🔍 [TIMELINE-INTERPRETER] Found email reference date: ${referenceDate}`);

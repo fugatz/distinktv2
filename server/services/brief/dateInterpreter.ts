@@ -1,11 +1,11 @@
 import * as chrono from 'chrono-node';
-import { openai } from '../../utils/openaiClient.js';
+import { openai } from '../../utils/openaiClient';
 import { 
   TimelineSuggestion, 
   TimelineExtractionResult,
   TimelineCategory,
   TimelineReferenceType 
-} from '../../../shared/schema.js';
+} from '../../../shared/schema';
 
 interface DateMention {
   text: string;
@@ -27,25 +27,40 @@ export class DateInterpreter {
     console.log('🔍 [DATE-INTERPRETER] Starting timeline interpretation');
     
     // Step 1: Extract date mentions from content
-    const mentions = this.extractDateMentions(content);
-    console.log(`🔍 [DATE-INTERPRETER] Found ${mentions.length} date mentions`);
+    const allMentions = this.extractDateMentions(content);
+    console.log(`🔍 [DATE-INTERPRETER] Found ${allMentions.length} date mentions`);
 
     // Step 2: Determine reference date
     const refDate = this.determineReferenceDate(content, referenceDate);
     console.log(`🔍 [DATE-INTERPRETER] Using reference date: ${refDate}`);
 
-    // Step 3: Process each mention with deterministic rules first
+    // Step 3: Process each mention with deterministic rules first, then AI for ambiguous cases
     const suggestions: TimelineSuggestion[] = [];
+    const ambiguousMentions: DateMention[] = [];
     
-    for (const mention of mentions) {
-      // Try deterministic parsing first
+    // First pass: Apply deterministic rules to ALL mentions
+    for (const mention of allMentions) {
       const ruleSuggestion = this.applyDeterministicRules(mention, refDate);
       if (ruleSuggestion) {
         suggestions.push(ruleSuggestion);
-        continue;
+      } else {
+        // Collect ambiguous mentions for AI processing
+        ambiguousMentions.push(mention);
       }
-
-      // Fall back to AI classification for ambiguous cases
+    }
+    
+    console.log(`🔍 [DATE-INTERPRETER] Resolved ${suggestions.length} mentions with rules, ${ambiguousMentions.length} ambiguous`);
+    
+    // PERFORMANCE GUARDRAIL: Limit AI calls to prevent excessive API usage
+    const maxAIClassifications = 5;
+    const mentionsToClassify = ambiguousMentions.slice(0, maxAIClassifications);
+    
+    if (ambiguousMentions.length > maxAIClassifications) {
+      console.log(`🔍 [DATE-INTERPRETER] Processing ${maxAIClassifications} most relevant ambiguous mentions (${ambiguousMentions.length - maxAIClassifications} skipped for performance)`);
+    }
+    
+    // Second pass: AI classification for top ambiguous mentions only
+    for (const mention of mentionsToClassify) {
       const aiSuggestion = await this.classifyWithAI(mention, refDate, content);
       if (aiSuggestion) {
         suggestions.push(aiSuggestion);
@@ -60,7 +75,7 @@ export class DateInterpreter {
     return {
       suggestions: resolved.suggestions,
       top: resolved.top,
-      rawMentions: mentions.map(m => m.text)
+      rawMentions: allMentions.map(m => m.text)
     };
   }
 
@@ -267,7 +282,14 @@ Return ONLY the JSON object, no other text.`;
       });
 
       if (response.choices[0]?.message?.content) {
-        const aiResult = JSON.parse(response.choices[0].message.content);
+        let content = response.choices[0].message.content.trim();
+        
+        // Strip code fences if present
+        if (content.startsWith('```')) {
+          content = content.replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();
+        }
+        
+        const aiResult = JSON.parse(content);
         
         return {
           label: mention.text,
