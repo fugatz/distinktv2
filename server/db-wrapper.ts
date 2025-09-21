@@ -4,7 +4,6 @@ import * as schema from "../shared/schema";
 
 export class DatabaseWrapper {
   private pool: Pool;
-  private _db: ReturnType<typeof drizzle> | null = null;
   private isConnected = false;
 
   constructor() {
@@ -70,11 +69,15 @@ export class DatabaseWrapper {
     });
   }
 
+  // Remove cached db getter - use getDb() function instead to get fresh instances
   get db() {
-    if (!this._db) {
-      this._db = drizzle(this.pool, { schema });
-    }
-    return this._db;
+    // Always return a fresh drizzle instance to avoid using cached instances with ended pools
+    return drizzle(this.pool, { schema });
+  }
+
+  // Expose current pool for fresh drizzle instances
+  getCurrentPool() {
+    return this.pool;
   }
 
   async testConnection(): Promise<boolean> {
@@ -109,8 +112,7 @@ export class DatabaseWrapper {
       // Mark as disconnected immediately
       this.isConnected = false;
       
-      // Reset Drizzle instance before closing pool
-      this._db = null;
+      // No need to reset drizzle instance since we use fresh instances
       
       // Store reference to old pool
       const oldPool = this.pool;
@@ -118,29 +120,32 @@ export class DatabaseWrapper {
       // Create a new pool first
       this.initializePool();
       
-      // Test the new connection
-      await this.testConnection();
-      
-      // Close the old pool after new one is established
-      if (oldPool) {
-        try {
-          // Give a short delay to let any ongoing operations complete
-          setTimeout(async () => {
-            await oldPool.end();
-          }, 1000);
-        } catch (closeError) {
-          console.warn('⚠️ Error closing old pool:', closeError);
-        }
+      // Test the new connection before proceeding
+      const connected = await this.testConnection();
+      if (!connected) {
+        throw new Error('Failed to establish connection with new pool');
       }
       
-      // Force recreation of Drizzle instance with new pool
-      this._db = null;
+      // Only close old pool after new pool is verified working
+      if (oldPool && oldPool !== this.pool) {
+        try {
+          // Wait for any ongoing operations to complete, then close synchronously
+          await new Promise(resolve => setTimeout(resolve, 500));
+          
+          // Close old pool synchronously to avoid race conditions
+          await oldPool.end();
+          console.log('🗑️ Old database pool closed successfully');
+        } catch (closeError) {
+          // Log but don't fail reinitialization if old pool close fails
+          console.warn('⚠️ Error closing old pool (non-critical):', closeError);
+        }
+      }
       
       console.log('✅ Database pool reinitialized successfully');
     } catch (error) {
       console.error('❌ Failed to reinitialize database pool:', error);
       this.isConnected = false;
-      this._db = null;
+      throw error; // Re-throw to allow retry logic to handle
     }
   }
 
@@ -169,8 +174,16 @@ export class DatabaseWrapper {
       } catch (error: any) {
         console.error(`❌ Database operation failed (attempt ${attempt}/${maxRetries}):`, error.message, 'Code:', error.code);
         
-        // Only retry for specific connection/timeout errors - NOT undefined codes
-        const shouldRetry = 
+        // Check for pool-ended conditions and other retriable errors
+        const poolEndedConditions = 
+          error.message?.includes('Cannot use a pool after calling end') ||
+          error.message?.includes('terminating connection due to administrator command') ||
+          error.message?.includes('Pool has ended') ||
+          error.message?.includes('pool is ending') ||
+          error.message?.includes('pool.connect is not a function') ||
+          (error.cause && String(error.cause).includes('Cannot use a pool after calling end'));
+
+        const connectionErrors = 
           error.code === '57P01' || // Connection terminated
           error.code === '57P02' || // Connection terminated abnormally 
           error.code === '57P03' || // Connection terminated by admin
@@ -180,11 +193,14 @@ export class DatabaseWrapper {
           error.code === '08001' || // SQL client unable to establish connection
           error.code === '08003' || // Connection does not exist
           error.code === '08006' || // Connection failure
-          error.code === '57P01' || // Admin shutdown
-          (error.message?.includes('timeout') && !error.message.includes('query')) ||
           error.message?.includes('connection terminated') ||
           error.message?.includes('Connection terminated') ||
           error.message?.includes('ECONNRESET');
+
+        const timeoutErrors = 
+          (error.message?.includes('timeout') && !error.message.includes('query'));
+
+        const shouldRetry = poolEndedConditions || connectionErrors || timeoutErrors;
           
         // Don't retry for data integrity errors or query errors
         if (error.code === '23505' || error.code === '23503' || error.code === '42P01' || error.code === '42703') {
