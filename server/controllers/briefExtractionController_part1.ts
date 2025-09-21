@@ -689,7 +689,13 @@ Return extracted text content in a clear, structured format. If pages contain mo
                 filename: file.originalname
               });
               
-              console.log('🔍 Extracted content preview:', extractedText.substring(0, 500));
+              // Safely log extracted content with proper serialization
+              const contentPreview = typeof extractedText === 'string' 
+                ? extractedText.substring(0, 500)
+                : typeof extractedText === 'object' 
+                  ? JSON.stringify(extractedText).substring(0, 500)
+                  : String(extractedText).substring(0, 500);
+              console.log('🔍 Extracted content preview:', contentPreview);
               
               // Clean up temp directory
               try {
