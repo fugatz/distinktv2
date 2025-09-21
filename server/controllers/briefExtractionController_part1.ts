@@ -33,6 +33,85 @@ function shouldUseMultiPassValidation(extractedData: any): boolean {
   return highBudget || complexDeliverables || lowConfidence;
 }
 
+// Portfolio-aware analysis for enhanced director matching
+async function enhanceWithPortfolioAnalysis(extractedData: any): Promise<any> {
+  console.log('🎯 Starting portfolio-aware analysis...');
+  
+  try {
+    // Extract key project requirements for portfolio analysis
+    const fields = extractedData.fields || {};
+    const briefStyle = extractedData.mapped_tags || [];
+    const deliverables = fields.deliverables?.value || [];
+    const budget = fields.budget?.value || fields.budget;
+    
+    // Create a focused brief summary for portfolio analysis
+    const briefSummary = {
+      style: briefStyle,
+      deliverables: deliverables,
+      budget: budget,
+      title: fields.title?.value || 'Untitled Project',
+      summary: fields.briefSummary?.value || 'No summary available'
+    };
+    
+    // Generate portfolio analysis recommendations
+    const portfolioAnalysisPrompt = `
+You are a creative director recruitment specialist. Analyze this project brief and provide specific portfolio analysis criteria for director selection.
+
+PROJECT BRIEF:
+${JSON.stringify(briefSummary, null, 2)}
+
+Generate specific portfolio analysis criteria that would help identify the best directors for this project. Focus on:
+
+1. VISUAL STYLE CRITERIA: What specific visual elements should we look for in director portfolios?
+2. EXPERIENCE MARKERS: What types of projects in their portfolio would indicate relevant experience?
+3. TECHNICAL INDICATORS: What technical capabilities should their work demonstrate?
+4. PORTFOLIO RED FLAGS: What elements would indicate a poor fit?
+5. IDEAL PORTFOLIO EXAMPLES: Describe 2-3 specific types of work that would be perfect matches
+
+Respond only with JSON:
+{
+  "portfolioAnalysis": {
+    "visualStyleCriteria": ["criterion1", "criterion2"],
+    "experienceMarkers": ["marker1", "marker2"],
+    "technicalIndicators": ["indicator1", "indicator2"],
+    "redFlags": ["flag1", "flag2"],
+    "idealExamples": ["example1", "example2", "example3"]
+  },
+  "matchingKeywords": ["keyword1", "keyword2"],
+  "priorityFactors": ["factor1", "factor2"],
+  "recommendedDirectorTypes": ["type1", "type2"]
+}`;
+
+    const portfolioResponse = await openai.chat.completions.create({
+      model: "gpt-5",
+      messages: [{ role: "user", content: portfolioAnalysisPrompt }],
+      response_format: { type: "json_object" },
+      temperature: 0.3,
+      max_completion_tokens: 5000
+    });
+
+    const portfolioAnalysis = JSON.parse(portfolioResponse.choices[0].message.content || '{}');
+    
+    // Add portfolio analysis to extracted data
+    extractedData.metadata.portfolioAnalysis = portfolioAnalysis.portfolioAnalysis;
+    extractedData.metadata.matchingKeywords = portfolioAnalysis.matchingKeywords;
+    extractedData.metadata.priorityFactors = portfolioAnalysis.priorityFactors;
+    extractedData.metadata.recommendedDirectorTypes = portfolioAnalysis.recommendedDirectorTypes;
+    
+    console.log('✅ Portfolio-aware analysis completed successfully');
+    return extractedData;
+    
+  } catch (error) {
+    console.error('❌ Portfolio analysis failed:', error);
+    // Return original data if analysis fails
+    extractedData.metadata.portfolioAnalysis = {
+      error: error instanceof Error ? error.message : 'Unknown error',
+      status: 'failed'
+    };
+    return extractedData;
+  }
+}
+
 // Multi-pass validation function for high-quality extraction
 async function performMultiPassValidation(extractedData: any, originalContent: string): Promise<any> {
   console.log('🔍 Starting multi-pass validation for high-value brief...');
@@ -1000,6 +1079,10 @@ Rules:
           if (isHighValueBrief) {
             console.log('💎 High-value brief detected - enabling multi-pass validation');
             extractedData = await performMultiPassValidation(extractedData, contentToProcess);
+            
+            // For high-value briefs, also generate enhanced portfolio analysis
+            console.log('🎯 Generating portfolio-aware analysis for high-value brief...');
+            extractedData = await enhanceWithPortfolioAnalysis(extractedData);
           }
           
           const expansionResponse = await openai.chat.completions.create({
