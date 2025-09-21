@@ -22,6 +22,9 @@ export const SpotBriefHelper: React.FC<SpotBriefHelperProps> = ({ onExtractedDat
   const [googleDocsUrl, setGoogleDocsUrl] = useState('');
   const [uploadedFiles, setUploadedFiles] = useState<File[]>([]);
   const [processingStage, setProcessingStage] = useState<string>('');
+  const [progressPercent, setProgressPercent] = useState<number>(0);
+  const [retryCount, setRetryCount] = useState<number>(0);
+  const [lastError, setLastError] = useState<string | null>(null);
   const { toast } = useToast();
   
 
@@ -66,166 +69,265 @@ export const SpotBriefHelper: React.FC<SpotBriefHelperProps> = ({ onExtractedDat
     multiple: false // Only allow one brief document
   });
 
-  // Process brief mutation
+  // Enhanced processing stages for better user feedback
+  const updateProgress = (stage: string, percent: number) => {
+    setProcessingStage(stage);
+    setProgressPercent(percent);
+  };
+
+  // Validate API response structure
+  const validateResponse = (response: any) => {
+    // Check for explicit error responses
+    if (response.error || response.success === false) {
+      throw new Error(response.error || 'Extraction failed');
+    }
+    
+    // Check for missing or invalid extracted data
+    const data = response.extractedData || response;
+    if (!data || typeof data !== 'object') {
+      throw new Error('Invalid response format from extraction service');
+    }
+    
+    // Check if we have any meaningful extracted content
+    if (!data.fields && !data.metadata && !data.mapped_tags) {
+      throw new Error('No extractable content found in the provided document');
+    }
+    
+    return data;
+  };
+
+  // Enhanced mutation function with better error handling
   const processBrief = useMutation({
-    mutationFn: async (data: { type: 'text' | 'file' | 'url'; content: string | FormData }) => {
-      setProcessingStage('Processing brief...');
+    mutationFn: async (data: { type: 'text' | 'file' | 'url'; content: string | FormData; retryAttempt?: number }) => {
+      const isRetry = (data.retryAttempt || 0) > 0;
+      updateProgress(isRetry ? 'Retrying extraction...' : 'Initializing extraction...', 10);
       
-      if (data.type === 'text') {
-        console.log("🔍 MUTATION - Processing text");
-        const response = await fetch('/api/ai/extract-brief', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ text: data.content })
-        });
+      let response: Response;
+      
+      try {
+        if (data.type === 'text') {
+          updateProgress('Processing text content...', 30);
+          console.log("🔍 MUTATION - Processing text");
+          response = await fetch('/api/ai/extract-brief', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text: data.content })
+          });
+        } else if (data.type === 'file') {
+          updateProgress('Uploading and processing files...', 20);
+          console.log("🔍 MUTATION - Processing file");
+          response = await fetch('/api/ai/extract-brief', {
+            method: 'POST',
+            body: data.content as FormData
+          });
+          updateProgress('Analyzing document content...', 50);
+        } else if (data.type === 'url') {
+          updateProgress('Fetching content from URL...', 25);
+          console.log("🔍 MUTATION - Processing URL");
+          response = await fetch('/api/ai/extract-brief', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ url: data.content, uploadMethod: 'url' })
+          });
+          updateProgress('Processing document content...', 60);
+        } else {
+          throw new Error('Invalid processing type specified');
+        }
+
+        // Check for HTTP errors
+        if (!response.ok) {
+          let errorMessage = `Server error (${response.status})`;
+          try {
+            const errorData = await response.json();
+            errorMessage = errorData.error || errorData.message || errorMessage;
+          } catch {
+            // If we can't parse the error response, use status text
+            errorMessage = response.statusText || errorMessage;
+          }
+          throw new Error(errorMessage);
+        }
+
+        updateProgress('Parsing extraction results...', 80);
         const result = await response.json();
-        console.log("🔍 MUTATION - Text response:", result);
+        console.log("🔍 MUTATION - Response:", result);
+        
+        // Validate the response structure
+        const validatedData = validateResponse(result);
+        updateProgress('Extraction completed successfully!', 100);
+        
         return result;
-      } else if (data.type === 'file') {
-        console.log("🔍 MUTATION - Processing file");
-        const response = await fetch('/api/ai/extract-brief', {
-          method: 'POST',
-          body: data.content as FormData
-        });
-        console.log("🔍 MUTATION - File response status:", response.status);
-        const result = await response.json();
-        console.log("🔍 MUTATION - File response:", result);
-        return result;
-      } else if (data.type === 'url') {
-        console.log("🔍 MUTATION - Processing URL");
-        const response = await fetch('/api/ai/extract-brief', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ url: data.content, uploadMethod: 'url' })
-        });
-        const result = await response.json();
-        console.log("🔍 MUTATION - URL response:", result);
-        return result;
+      } catch (error) {
+        console.error('🔍 MUTATION ERROR - Extraction failed:', error);
+        throw error;
       }
     },
     onSuccess: (response: any) => {
       console.log("🔍 SPOT BRIEF HELPER - onSuccess triggered with response:", response);
-      // Extract the nested extractedData from API response
-      const data = response.extractedData || response;
-      
-      console.log("🔍 RAW API RESPONSE:", response);
-      console.log("🔍 EXTRACTED DATA:", data);
-      console.log("🔍 TAG DEBUG - SpotBriefHelper received data:", {
-        mapped_tags: data.mapped_tags,
-        canonicalTags: data.canonicalTags,
-        rawTagInsights: data.rawTagInsights,
-        raw_tag_insights: data.raw_tag_insights,
-        allKeys: Object.keys(data),
-        fieldsKeys: data.fields ? Object.keys(data.fields) : 'no fields'
-      });
-      
-      // Pass the complete data object to parent, including all fields, budget, and tag data
-      const completeData = {
-        fields: data.fields,     // Preserve the fields structure
-        budget: data.fields?.budget,  // Include budget at top level for compatibility
-        budgetMin: data.fields?.budget?.min,  // Include flat budget values
-        budgetMax: data.fields?.budget?.max,
-        ...data.fields,          // Form fields like title, description, etc.
-        mapped_tags: data.mapped_tags,
-        canonicalTags: data.canonicalTags,
-        rawTagInsights: data.rawTagInsights,
-        raw_tag_insights: data.raw_tag_insights
-      };
-      
-      console.log("🔍 SPOT BRIEF HELPER DEBUG - About to call onExtractedData with:", completeData);
-      console.log("🔍 FORM POPULATION DEBUG - Campaign objectives:", data.fields?.campaignObjectives);
-      console.log("🔍 FORM POPULATION DEBUG - Target audience:", data.fields?.targetAudience);
-      console.log("🔍 FORM POPULATION DEBUG - Deliverables:", data.fields?.deliverables);
-      console.log("🔍 FORM POPULATION DEBUG - Budget:", data.fields?.budget);
-      console.log("🔍 CALLBACK DEBUG - onExtractedData function type:", typeof onExtractedData);
-      console.log("🔍 CALLBACK DEBUG - onExtractedData function:", onExtractedData);
-      console.log("🔍 CALLBACK DEBUG - About to call onExtractedData with data keys:", Object.keys(completeData));
       
       try {
-        console.log("🔍 CALLBACK DEBUG - Calling onExtractedData now...");
+        // Extract the nested extractedData from API response
+        const data = response.extractedData || response;
+        
+        console.log("🔍 RAW API RESPONSE:", response);
+        console.log("🔍 EXTRACTED DATA:", data);
+        
+        // Reset error states on successful processing
+        setLastError(null);
+        setRetryCount(0);
+        
+        // Pass the complete data object to parent, including all fields, budget, and tag data
+        const completeData = {
+          fields: data.fields,     // Preserve the fields structure
+          budget: data.fields?.budget,  // Include budget at top level for compatibility
+          budgetMin: data.fields?.budget?.min,  // Include flat budget values
+          budgetMax: data.fields?.budget?.max,
+          ...data.fields,          // Form fields like title, description, etc.
+          mapped_tags: data.mapped_tags,
+          canonicalTags: data.canonicalTags,
+          rawTagInsights: data.rawTagInsights,
+          raw_tag_insights: data.raw_tag_insights
+        };
+        
+        console.log("🔍 SPOT BRIEF HELPER DEBUG - About to call onExtractedData with:", completeData);
+        
+        // Call the parent callback
         onExtractedData(completeData);
-        console.log("🔍 SPOT BRIEF HELPER DEBUG - onExtractedData callback completed successfully");
+        
+        // Also store in window for persistence across component re-renders
+        if (typeof window !== 'undefined') {
+          (window as any).lastExtractedData = completeData;
+        }
+        
+        // Show success feedback
+        const extractedFieldsCount = Object.keys(data.fields || {}).length;
+        const confidenceScore = data.metadata?.extractionQuality || 0;
+        
+        let successMessage = `Successfully extracted ${extractedFieldsCount} fields`;
+        if (confidenceScore > 0) {
+          successMessage += ` with ${confidenceScore}% confidence`;
+        }
+        
+        toast({
+          title: "Brief processed successfully",
+          description: successMessage,
+        });
+        
+        // If we uploaded a PDF file and have a projectId, refresh project data after thumbnails should be generated
+        const hasPdfFile = uploadedFiles.some(file => file.type === 'application/pdf');
+        if (hasPdfFile && projectId && projectId > 0) {
+          setTimeout(() => {
+            queryClient.invalidateQueries({ queryKey: ['api', 'projects', projectId.toString()] });
+            queryClient.invalidateQueries({ queryKey: [`/api/projects/${projectId}`] });
+          }, 3000); // Wait 3 seconds for thumbnail generation to complete
+        }
+        
       } catch (error) {
         console.error("🔍 SPOT BRIEF HELPER ERROR - onExtractedData callback failed:", error);
-        console.error("🔍 SPOT BRIEF HELPER ERROR - Error stack:", error.stack);
-      }
-      
-      // Also store in window for persistence across component re-renders
-      if (typeof window !== 'undefined') {
-        (window as any).lastExtractedData = completeData;
-        console.log("🔍 SPOT BRIEF HELPER DEBUG - Data stored in window.lastExtractedData");
-      }
-      
-      setProcessingStage('');
-      toast({
-        title: "Brief processed successfully",
-        description: `Extracted ${Object.keys(data.fields || {}).length} fields with ${data.metadata?.extractionQuality || 0}% confidence`,
-      });
-      
-      // If we uploaded a PDF file and have a projectId, refresh project data after thumbnails should be generated
-      const hasPdfFile = uploadedFiles.some(file => file.type === 'application/pdf');
-      if (hasPdfFile && projectId && projectId > 0) {
-        setTimeout(() => {
-          queryClient.invalidateQueries(['api', 'projects', projectId.toString()]);
-          queryClient.invalidateQueries([`/api/projects/${projectId}`]);
-        }, 3000); // Wait 3 seconds for thumbnail generation to complete
+        
+        // Treat callback errors as processing errors
+        setLastError(`Failed to process extracted data: ${error instanceof Error ? error.message : 'Unknown error'}`);
+        toast({
+          title: "Processing completed with issues",
+          description: "Data was extracted but there was an issue processing it. Please try again.",
+          variant: "destructive",
+        });
+      } finally {
+        setProcessingStage('');
+        setProgressPercent(0);
       }
     },
-    onError: (error) => {
+    onError: (error: Error) => {
       console.error('🔍 MUTATION ERROR - Brief processing error:', error);
-      console.error('🔍 MUTATION ERROR - Full error object:', JSON.stringify(error, null, 2));
+      
+      const errorMessage = error.message || 'Unknown error occurred';
+      setLastError(errorMessage);
       setProcessingStage('');
+      setProgressPercent(0);
+      
+      // Provide specific error feedback based on error type
+      let title = "Processing failed";
+      let description = errorMessage;
+      
+      if (errorMessage.includes('Server error (5')) {
+        title = "Server error";
+        description = "Our extraction service is temporarily unavailable. Please try again in a few moments.";
+      } else if (errorMessage.includes('Server error (4')) {
+        title = "Invalid request";
+        description = "There was an issue with your request. Please check your file format and try again.";
+      } else if (errorMessage.includes('Invalid response format')) {
+        title = "Service unavailable";
+        description = "The extraction service returned an unexpected response. Please try again.";
+      } else if (errorMessage.includes('No extractable content')) {
+        title = "No content found";
+        description = "We couldn't find any extractable content in your document. Please try a different file or add more detailed text.";
+      } else if (errorMessage.includes('timeout') || errorMessage.includes('fetch')) {
+        title = "Connection error";
+        description = "Unable to connect to the extraction service. Please check your connection and try again.";
+      }
+      
       toast({
-        title: "Processing failed",
-        description: "There was an issue processing your brief. Please try again.",
+        title,
+        description,
         variant: "destructive",
       });
     }
   });
 
   const handleProcessText = () => {
-    if (!briefText.trim()) {
+    try {
+      validateInputs('text');
+      processBrief.mutate({ 
+        type: 'text', 
+        content: briefText, 
+        retryAttempt: retryCount 
+      });
+    } catch (error) {
       toast({
-        title: "No text provided",
-        description: "Please enter some brief text to process.",
+        title: "Invalid input",
+        description: error instanceof Error ? error.message : "Please check your input and try again.",
         variant: "destructive",
       });
-      return;
     }
-    processBrief.mutate({ type: 'text', content: briefText });
   };
 
   const handleCombinedProcess = () => {
-    if (uploadedFiles.length === 0 && !briefText.trim()) {
+    try {
+      if (uploadedFiles.length === 0 && !briefText.trim()) {
+        throw new Error("Please upload a document or paste text to process.");
+      }
+
+      const formData = new FormData();
+      
+      // Add text content if provided
+      if (briefText.trim()) {
+        formData.append('text', briefText.trim());
+      }
+      
+      // Add files if provided with upload context
+      uploadedFiles.forEach(file => {
+        formData.append('file', file);
+      });
+      
+      // Add upload field context - this indicates it came from the "Upload Brief" section
+      formData.append('uploadField', 'brief');
+
+      // Add project ID if available
+      if (projectId && projectId > 0) {
+        formData.append('projectId', projectId.toString());
+      }
+
+      processBrief.mutate({ 
+        type: 'file', 
+        content: formData, 
+        retryAttempt: retryCount 
+      });
+    } catch (error) {
       toast({
         title: "No content to process",
-        description: "Please upload a document or paste text to process.",
+        description: error instanceof Error ? error.message : "Please check your input and try again.",
         variant: "destructive",
       });
-      return;
     }
-
-    const formData = new FormData();
-    
-    // Add text content if provided
-    if (briefText.trim()) {
-      formData.append('text', briefText.trim());
-    }
-    
-    // Add files if provided with upload context
-    uploadedFiles.forEach(file => {
-      formData.append('file', file);
-    });
-    
-    // Add upload field context - this indicates it came from the "Upload Brief" section
-    formData.append('uploadField', 'brief');
-
-    // Add project ID if available
-    if (projectId && projectId > 0) {
-      formData.append('projectId', projectId.toString());
-    }
-
-    processBrief.mutate({ type: 'file', content: formData });
   };
 
   const handleProcessFiles = () => {
@@ -233,19 +335,67 @@ export const SpotBriefHelper: React.FC<SpotBriefHelperProps> = ({ onExtractedDat
   };
 
   const handleProcessUrl = () => {
-    if (!googleDocsUrl.trim()) {
+    try {
+      validateInputs('url');
+      processBrief.mutate({ 
+        type: 'url', 
+        content: googleDocsUrl, 
+        retryAttempt: retryCount 
+      });
+    } catch (error) {
       toast({
-        title: "No URL provided",
-        description: "Please enter a Google Docs URL to process.",
+        title: "Invalid URL",
+        description: error instanceof Error ? error.message : "Please check your URL and try again.",
         variant: "destructive",
       });
-      return;
     }
-    processBrief.mutate({ type: 'url', content: googleDocsUrl });
   };
 
   const removeFile = (index: number) => {
     setUploadedFiles(prev => prev.filter((_, i) => i !== index));
+  };
+
+  // Retry mechanism for failed extractions
+  const handleRetry = () => {
+    setRetryCount(prev => prev + 1);
+    setLastError(null);
+    
+    // Determine what to retry based on the last attempt
+    if (uploadedFiles.length > 0) {
+      handleProcessFiles();
+    } else if (briefText.trim()) {
+      handleProcessText();
+    } else if (googleDocsUrl.trim()) {
+      handleProcessUrl();
+    }
+  };
+
+  // Enhanced validation for inputs
+  const validateInputs = (type: 'text' | 'file' | 'url') => {
+    if (type === 'text' && !briefText.trim()) {
+      throw new Error('Please enter some brief text to process.');
+    }
+    
+    if (type === 'file' && uploadedFiles.length === 0) {
+      throw new Error('Please upload a document to process.');
+    }
+    
+    if (type === 'url') {
+      const url = googleDocsUrl.trim();
+      if (!url) {
+        throw new Error('Please enter a Google Docs URL to process.');
+      }
+      
+      // Basic URL validation
+      try {
+        new URL(url);
+        if (!url.includes('docs.google.com')) {
+          throw new Error('Please provide a valid Google Docs URL.');
+        }
+      } catch {
+        throw new Error('Please provide a valid URL format.');
+      }
+    }
   };
 
   return (
@@ -261,12 +411,35 @@ export const SpotBriefHelper: React.FC<SpotBriefHelperProps> = ({ onExtractedDat
       </CardHeader>
       <CardContent className="space-y-6">
         {processBrief.isPending && (
-          <div className="space-y-2">
+          <div className="space-y-3 p-4 bg-blue-50 border border-blue-200 rounded-lg">
             <div className="flex items-center gap-2">
-              <Loader2 className="h-4 w-4 animate-spin" />
-              <span className="text-sm">{processingStage}</span>
+              <Loader2 className="h-4 w-4 animate-spin text-blue-600" />
+              <span className="text-sm font-medium text-blue-900">{processingStage}</span>
             </div>
-            <Progress value={60} />
+            <Progress value={progressPercent} className="w-full" />
+            <p className="text-xs text-blue-700">
+              This may take a few moments depending on the document size and complexity.
+            </p>
+          </div>
+        )}
+
+        {lastError && !processBrief.isPending && (
+          <div className="space-y-3 p-4 bg-red-50 border border-red-200 rounded-lg">
+            <div className="flex items-center gap-2">
+              <div className="h-4 w-4 bg-red-500 rounded-full flex-shrink-0" />
+              <span className="text-sm font-medium text-red-900">Extraction Failed</span>
+            </div>
+            <p className="text-sm text-red-700">{lastError}</p>
+            {retryCount < 2 && (
+              <Button 
+                onClick={() => handleRetry()} 
+                variant="outline" 
+                size="sm"
+                className="text-red-700 border-red-300 hover:bg-red-100"
+              >
+                Try Again {retryCount > 0 && `(${retryCount + 1}/3)`}
+              </Button>
+            )}
           </div>
         )}
 

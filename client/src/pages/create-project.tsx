@@ -630,10 +630,45 @@ const CreateProjectPage: React.FC = () => {
   const handleExtractedData = useCallback((data: any) => {
     console.log("🔍 HANDLE EXTRACTED DATA - Called with:", data);
     
+    // Enhanced validation and edge case handling
     if (!data || !form) {
       console.log("🔍 HANDLE EXTRACTED DATA - No data or form available");
+      toast({
+        title: "Extraction error",
+        description: "No data received from extraction process. Please try again.",
+        variant: "destructive",
+      });
       return;
     }
+
+    // Check if we received error data instead of extraction results
+    if (data.error || data.success === false) {
+      console.log("🔍 HANDLE EXTRACTED DATA - Received error data:", data);
+      toast({
+        title: "Extraction failed",
+        description: data.error || "Extraction process failed. Please try again.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Validate data structure and provide user feedback
+    const hasFields = data.fields && typeof data.fields === 'object';
+    const hasAnyContent = hasFields || data.title || data.description || data.campaignObjectives;
+    
+    if (!hasAnyContent) {
+      console.log("🔍 HANDLE EXTRACTED DATA - No extractable content found");
+      toast({
+        title: "No content extracted",
+        description: "We couldn't find any extractable content in your document. Please try a different approach or add more detailed information.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    let fieldsUpdated = 0;
+    
+    try {
 
     // Enhanced mapping with all new fields from improved prompt
     
@@ -642,16 +677,19 @@ const CreateProjectPage: React.FC = () => {
       const titleValue = getValue(data.fields?.title || data.title);
       console.log("🔍 SETTING TITLE:", titleValue);
       form.setValue('title', titleValue);
+      fieldsUpdated++;
     }
     if (data.fields?.description || data.description) {
       const descValue = getValue(data.fields?.description || data.description);
       console.log("🔍 SETTING DESCRIPTION:", descValue);
       form.setValue('description', descValue);
+      fieldsUpdated++;
     }
     
     // Brief Summary - enhanced with better creative specifics detection
     if (data.fields?.briefSummary || data.briefSummary) {
       form.setValue('brief', getValue(data.fields?.briefSummary || data.briefSummary));
+      fieldsUpdated++;
     }
     
     // Context and background
@@ -676,6 +714,7 @@ const CreateProjectPage: React.FC = () => {
         const objectivesText = objectives.join('\n');
         form.setValue('campaignObjectives', objectivesText);
         console.log("🔍 FORM POPULATION - Campaign objectives set:", objectivesText);
+        fieldsUpdated++;
       }
     }
     if (data.fields?.targetAudience || data.targetAudience) {
@@ -683,6 +722,7 @@ const CreateProjectPage: React.FC = () => {
       if (audience) {
         form.setValue('targetAudience', audience);
         console.log("🔍 FORM POPULATION - Target audience set:", audience);
+        fieldsUpdated++;
       }
     }
     
@@ -862,7 +902,26 @@ const CreateProjectPage: React.FC = () => {
     }
     
     setShowAIProcessor(false);
-  }, [form, setExtractedData, setUploadedFilesFromExtraction, setShowAIProcessor]);
+    
+    // Provide user feedback about extraction results
+    const successMessage = fieldsUpdated > 0 
+      ? `Successfully populated ${fieldsUpdated} fields from your brief`
+      : "Brief processed, but no specific fields were extracted. You can manually fill in the form.";
+    
+    toast({
+      title: "Extraction completed",
+      description: successMessage,
+    });
+    
+    } catch (error) {
+      console.error("🔍 HANDLE EXTRACTED DATA - Error processing extracted data:", error);
+      toast({
+        title: "Processing error",
+        description: "There was an issue processing the extracted data. Some fields may not have been populated correctly.",
+        variant: "destructive",
+      });
+    }
+  }, [form, setExtractedData, setUploadedFilesFromExtraction, setShowAIProcessor, toast]);
 
   // Query to fetch existing project data when in edit mode
   const { data: existingProject, isLoading: isLoadingProject } = useQuery({
