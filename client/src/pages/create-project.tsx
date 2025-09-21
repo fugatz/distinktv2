@@ -346,7 +346,8 @@ const CreateProjectPage: React.FC = () => {
     if (typeof field === 'object') {
       // If it's an array, join the elements
       if (Array.isArray(field)) {
-        return field.map(item => getValue(item)).join(', ');
+        const processedItems = field.map(item => getValue(item)).filter(Boolean);
+        return processedItems.join(', ');
       }
       
       // For plain objects, create intelligent text representation
@@ -357,8 +358,8 @@ const CreateProjectPage: React.FC = () => {
           return field.summary;
         }
         
-        // Special handling for timeline objects with date-like structure
-        if (field.emailDate || field.preBidDate || field.awardDate || field.shoot) {
+        // Enhanced handling for timeline objects with date-like structure
+        if (field.emailDate || field.preBidDate || field.awardDate || field.shoot || field.shootWindow) {
           const timelineParts = [];
           if (field.emailDate) timelineParts.push(`Email: ${field.emailDate}`);
           if (field.preBidDate) timelineParts.push(`Pre-bid: ${field.preBidDate}`);
@@ -375,22 +376,48 @@ const CreateProjectPage: React.FC = () => {
             const shoot = getValue(field.shoot);
             if (shoot) timelineParts.push(`Shoot: ${shoot}`);
           }
+          if (field.shootWindow) timelineParts.push(`Shoot window: ${field.shootWindow}`);
           const result = timelineParts.join(', ');
           console.log("🔍 getValue - Timeline object converted:", result);
           return result;
         }
         
-        // Special handling for business challenge, objectives, etc.
-        if (field.challenge || field.objective || field.description || field.content) {
-          const content = field.challenge || field.objective || field.description || field.content;
+        // Enhanced handling for business challenge, objectives, insights, proposition
+        if (field.challenge || field.objective || field.description || field.content || field.insight || field.proposition) {
+          const content = field.challenge || field.objective || field.description || field.content || field.insight || field.proposition;
           const result = getValue(content);
           console.log("🔍 getValue - Business object converted:", result);
           return result;
         }
         
+        // Special handling for budget objects
+        if (field.min !== undefined || field.max !== undefined || field.value !== undefined) {
+          if (field.value !== undefined && field.value !== null) {
+            if (typeof field.value === 'number') {
+              return `$${field.value.toLocaleString()}`;
+            } else if (typeof field.value === 'object' && field.value.min !== undefined && field.value.max !== undefined) {
+              return `$${field.value.min.toLocaleString()} - $${field.value.max.toLocaleString()}`;
+            }
+          }
+          if (field.min !== undefined && field.max !== undefined) {
+            return `$${field.min.toLocaleString()} - $${field.max.toLocaleString()}`;
+          }
+          if (field.min !== undefined) return `From $${field.min.toLocaleString()}`;
+          if (field.max !== undefined) return `Up to $${field.max.toLocaleString()}`;
+        }
+        
+        // Enhanced fallback: look for any meaningful string properties
+        const meaningfulKeys = ['text', 'name', 'title', 'label', 'message', 'note', 'details'];
+        for (const key of meaningfulKeys) {
+          if (field[key] && typeof field[key] === 'string') {
+            console.log(`🔍 getValue - Using ${key} property:`, field[key]);
+            return field[key];
+          }
+        }
+        
         // Filter out internal properties like confidence, confidenceScore for legacy support
         const filteredEntries = Object.entries(field).filter(([key]) => 
-          !['confidence', 'confidenceScore', 'summary'].includes(key)
+          !['confidence', 'confidenceScore', 'summary', 'metadata', '__typename'].includes(key)
         );
         
         // If only metadata or empty, return empty
@@ -404,7 +431,13 @@ const CreateProjectPage: React.FC = () => {
           .map(([key, value]) => {
             const processedValue = getValue(value);
             if (!processedValue) return null;
-            return key.length > 15 ? processedValue : `${key}: ${processedValue}`;
+            
+            // For very short keys, include them in the output
+            if (key.length <= 15 && !meaningfulKeys.includes(key)) {
+              return `${key}: ${processedValue}`;
+            } else {
+              return processedValue;
+            }
           })
           .filter(Boolean)
           .join(', ');
@@ -413,11 +446,27 @@ const CreateProjectPage: React.FC = () => {
         return readableText || '';
         
       } catch (error) {
-        console.warn('Failed to convert object to string:', field, error);
-        // Ultimate fallback - try to extract any string values
+        console.warn('🚨 getValue - Failed to convert object to string:', field, error);
+        // Enhanced fallback - try multiple approaches
         if (typeof field === 'object') {
-          const stringValues = Object.values(field).filter(v => typeof v === 'string').join(', ');
-          return stringValues || '';
+          // Try to get any string values
+          const stringValues = Object.values(field).filter(v => typeof v === 'string' && v.length > 0);
+          if (stringValues.length > 0) {
+            return stringValues.join(', ');
+          }
+          
+          // Try to get any number values
+          const numberValues = Object.values(field).filter(v => typeof v === 'number');
+          if (numberValues.length > 0) {
+            return numberValues.map(v => String(v)).join(', ');
+          }
+          
+          // Absolute fallback - just get the keys to show structure
+          const keys = Object.keys(field);
+          if (keys.length > 0) {
+            console.warn(`🚨 getValue - Fallback: showing object structure with keys: ${keys.join(', ')}`);
+            return `[Object with keys: ${keys.join(', ')}]`;
+          }
         }
         return '';
       }
