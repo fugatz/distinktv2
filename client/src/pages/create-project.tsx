@@ -346,15 +346,20 @@ const CreateProjectPage: React.FC = () => {
       parts.push(`from ${obj.start}`);
     } else if (obj.end) {
       parts.push(`until ${obj.end}`);
+    } else if (obj.due) {
+      // Handle 'due' field from treatmentsAndBidsDue objects
+      parts.push(`due ${obj.due}`);
     }
     
-    // Add additional info like days or note
+    // Add additional info like days or note/notes
     if (obj.days) {
       parts.push(`(${obj.days} days)`);
     }
     
-    if (obj.note) {
-      parts.push(`- ${obj.note}`);
+    // Handle both 'note' (singular) and 'notes' (plural)
+    const noteText = obj.note || obj.notes;
+    if (noteText) {
+      parts.push(`- ${noteText}`);
     }
     
     return parts.join(' ');
@@ -393,21 +398,60 @@ const CreateProjectPage: React.FC = () => {
         }
         
         // Enhanced handling for timeline objects with date-like structure
-        if (field.emailDate || field.preBid || field.award || field.shoot || field.shootWindow || field.directorCalls || field.treatmentsAndBidsDue) {
+        if (field.emailDate || field.preBid || field.award || field.shoot || field.shootWindow || field.shootDates || field.directorCalls || field.treatmentsAndBidsDue || field.suggestions || field.overallStart || field.overallEnd || field.rawMentions) {
           const timelineParts = [];
+          
+          // Handle simple date fields
           if (field.emailDate) timelineParts.push(`emailDate: ${field.emailDate}`);
           if (field.preBid) timelineParts.push(`preBid: ${field.preBid}`);
+          if (field.award) timelineParts.push(`award: ${field.award}`);
+          if (field.overallStart) timelineParts.push(`overallStart: ${field.overallStart}`);
+          if (field.overallEnd) timelineParts.push(`overallEnd: ${field.overallEnd}`);
+          
+          // Handle complex date range objects
           if (field.directorCalls) {
             const calls = formatDateRange(field.directorCalls);
             if (calls) timelineParts.push(`directorCalls: ${calls}`);
           }
-          if (field.treatmentsAndBidsDue) timelineParts.push(`treatmentsAndBidsDue: ${field.treatmentsAndBidsDue}`);
-          if (field.award) timelineParts.push(`award: ${field.award}`);
+          if (field.treatmentsAndBidsDue) {
+            const treatments = formatDateRange(field.treatmentsAndBidsDue);
+            if (treatments) timelineParts.push(`treatmentsAndBidsDue: ${treatments}`);
+          }
           if (field.shoot) {
             const shoot = formatDateRange(field.shoot);
             if (shoot) timelineParts.push(`shoot: ${shoot}`);
           }
+          if (field.shootDates) {
+            const shootDates = formatDateRange(field.shootDates);
+            if (shootDates) timelineParts.push(`shootDates: ${shootDates}`);
+          }
           if (field.shootWindow) timelineParts.push(`shootWindow: ${field.shootWindow}`);
+          
+          // Handle suggestions array
+          if (field.suggestions && Array.isArray(field.suggestions)) {
+            const suggestionTexts = field.suggestions
+              .map((suggestion: any) => {
+                if (suggestion.label) return suggestion.label;
+                if (suggestion.rawText) return suggestion.rawText;
+                return getValue(suggestion);
+              })
+              .filter(Boolean)
+              .slice(0, 3); // Limit to first 3 suggestions to avoid overwhelming output
+            if (suggestionTexts.length > 0) {
+              timelineParts.push(`suggestions: ${suggestionTexts.join('; ')}`);
+            }
+          }
+          
+          // Handle raw mentions
+          if (field.rawMentions) {
+            if (Array.isArray(field.rawMentions)) {
+              const mentions = field.rawMentions.slice(0, 5).join(', '); // Limit to first 5 mentions
+              timelineParts.push(`rawMentions: ${mentions}`);
+            } else if (typeof field.rawMentions === 'string') {
+              timelineParts.push(`rawMentions: ${field.rawMentions}`);
+            }
+          }
+          
           const result = timelineParts.join(', ');
           console.log("🔍 getValue - Timeline object converted:", result);
           return result;
