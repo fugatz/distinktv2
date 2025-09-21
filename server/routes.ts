@@ -119,19 +119,19 @@ export async function registerRoutes(app: Express): Promise<any> {
     }
   });
 
-  // Enhanced database health endpoint with backend PID tracking for forensics
+  // Enhanced database health endpoint with backend PID tracking for forensics (expert recommendation #4)
   app.get('/api/db/health', async (req, res) => {
     const correlationId = req.query.cid as string || 'none';
     
     try {
-      // Import storage dynamically to avoid circular dependency
-      const { storage } = await import('./storage.js');
-      const dbWrapper = storage.db; // Access the db property directly
+      // Import dbWrapper directly to avoid circular dependency issues
+      const { dbWrapper } = await import('./db-wrapper.js');
       
       if (!dbWrapper || !dbWrapper.withClient) {
+        console.error('[db-health] dbWrapper not available or missing withClient method');
         return res.status(500).json({
           ok: false,
-          error: 'Database not properly initialized',
+          error: 'Database wrapper not properly initialized',
           correlationId,
           processId: process.pid,
           timestamp: new Date().toISOString()

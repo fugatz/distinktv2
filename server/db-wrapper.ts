@@ -327,6 +327,36 @@ export class DatabaseWrapper {
     }
   }
 
+  // Kill the race on "reconnect" - drain pool on fatal errors (expert recommendation #5)
+  async drainPoolOnFatal(code?: string): Promise<void> {
+    if (!code) return;
+    
+    const fatalCodes = ["57P01", "57P02", "57P03", "08006", "08003"];
+    if (fatalCodes.includes(code)) {
+      console.warn("[db-recover] Draining pool due to fatal error", { code });
+      
+      if (this.pool) {
+        await this.pool.end();
+      }
+      
+      // Clear singleton to force recreation
+      globalThis.__PG_POOL__ = undefined;
+      globalThis.__PG_POOL_STAMP__ = undefined;
+      
+      console.log("[db-recover] Pool drained, singleton cleared for recreation");
+    }
+  }
+
+  // Enhanced query wrapper with fatal error recovery
+  async queryWithRecovery<T>(operation: () => Promise<T>): Promise<T> {
+    try {
+      return await this.dbGuard(operation);
+    } catch (error: any) {
+      await this.drainPoolOnFatal(error?.code);
+      throw error;
+    }
+  }
+
   async close() {
     if (this.pool) {
       await this.pool.end();
