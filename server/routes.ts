@@ -888,13 +888,14 @@ export async function registerRoutes(app: Express): Promise<any> {
           current_database()             AS db_name
       `);
 
-      console.log(`[db-health] cid:${correlationId} backend_pid:${result[0].backend_pid} status:ok`);
+      const healthData = result?.[0] || {};
+      console.log(`[db-health] cid:${correlationId} backend_pid:${healthData.backend_pid || 'unknown'} status:ok`);
       
       res.json({ 
         ok: true, 
         correlationId,
         processId: process.pid,
-        ...result[0] 
+        ...healthData 
       });
     } catch (err: any) {
       const correlationId = req.headers['x-correlation-id'] || 'none';
