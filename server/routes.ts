@@ -126,7 +126,7 @@ export async function registerRoutes(app: Express): Promise<any> {
     try {
       // Import storage dynamically to avoid circular dependency
       const { storage } = await import('./storage.js');
-      const dbWrapper = (storage as any).db || storage;
+      const dbWrapper = storage.db; // Access the db property directly
       
       if (!dbWrapper || !dbWrapper.withClient) {
         return res.status(500).json({
