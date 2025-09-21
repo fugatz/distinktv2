@@ -12,6 +12,136 @@ const sendError = (res: any, statusCode: number, message: string, details?: any)
   return res.status(statusCode).json(errorResponse);
 };
 
+// Enhanced multi-pass validation for high-value briefs
+function shouldUseMultiPassValidation(extractedData: any): boolean {
+  const fields = extractedData.fields || {};
+  const budget = fields.budget?.value || fields.budget;
+  
+  // Determine budget value
+  let budgetValue = 0;
+  if (budget && typeof budget === 'object') {
+    budgetValue = budget.max || budget.min || 0;
+  } else if (budget && typeof budget === 'number') {
+    budgetValue = budget;
+  }
+  
+  // High-value criteria
+  const highBudget = budgetValue >= 50000; // $50K+ budgets
+  const complexDeliverables = Array.isArray(fields.deliverables?.value) && fields.deliverables.value.length >= 4;
+  const lowConfidence = extractedData.metadata?.extractionQuality < 70;
+  
+  return highBudget || complexDeliverables || lowConfidence;
+}
+
+// Multi-pass validation function for high-quality extraction
+async function performMultiPassValidation(extractedData: any, originalContent: string): Promise<any> {
+  console.log('🔍 Starting multi-pass validation for high-value brief...');
+  
+  try {
+    // Pass 1: Budget validation with focused analysis
+    const budgetValidationPrompt = `
+You are a budget validation specialist. Your task is to analyze the following extracted budget data and original content to ensure maximum accuracy.
+
+EXTRACTED BUDGET: ${JSON.stringify(extractedData.fields?.budget)}
+
+ORIGINAL CONTENT:
+${originalContent.slice(0, 8000)}
+
+Validate and improve the budget extraction. Look for:
+1. Multiple budget mentions to cross-reference
+2. Context clues (confirmed, approved, maximum, etc.)
+3. Currency formatting consistency
+4. Range vs single amount indicators
+
+Respond only with improved budget data in JSON format:
+{
+  "budget": {
+    "min": number,
+    "max": number,
+    "confirmed": boolean,
+    "confidence": "high|medium|low",
+    "confidenceScore": number,
+    "notes": "validation notes"
+  },
+  "validationNotes": ["note1", "note2"]
+}`;
+
+    const budgetResponse = await openai.chat.completions.create({
+      model: "gpt-5",
+      messages: [{ role: "user", content: budgetValidationPrompt }],
+      response_format: { type: "json_object" },
+      temperature: 0.1, // Very low temperature for consistency
+      max_completion_tokens: 3000
+    });
+
+    const budgetValidation = JSON.parse(budgetResponse.choices[0].message.content || '{}');
+    
+    // Pass 2: Deliverables cross-validation
+    const deliverablesValidationPrompt = `
+You are a deliverables validation specialist. Analyze the extracted deliverables against the original brief for accuracy and completeness.
+
+EXTRACTED DELIVERABLES: ${JSON.stringify(extractedData.fields?.deliverables)}
+
+ORIGINAL CONTENT:
+${originalContent.slice(0, 8000)}
+
+Validate and enhance the deliverables list. Focus on:
+1. Technical specifications (resolution, duration, format)
+2. Quantity and count accuracy  
+3. Missing deliverable types
+4. Context-specific requirements
+
+Respond only with improved deliverables in JSON format:
+{
+  "deliverables": {
+    "value": [detailed deliverable objects],
+    "confidence": "high|medium|low",
+    "confidenceScore": number
+  },
+  "validationNotes": ["improvement1", "improvement2"]
+}`;
+
+    const deliverablesResponse = await openai.chat.completions.create({
+      model: "gpt-5",
+      messages: [{ role: "user", content: deliverablesValidationPrompt }],
+      response_format: { type: "json_object" },
+      temperature: 0.1,
+      max_completion_tokens: 4000
+    });
+
+    const deliverablesValidation = JSON.parse(deliverablesResponse.choices[0].message.content || '{}');
+    
+    // Merge validated data back into extracted data
+    if (budgetValidation.budget) {
+      extractedData.fields.budget = budgetValidation.budget;
+    }
+    
+    if (deliverablesValidation.deliverables) {
+      extractedData.fields.deliverables = deliverablesValidation.deliverables;
+    }
+    
+    // Add validation metadata
+    extractedData.metadata.multiPassValidation = {
+      performed: true,
+      budgetValidationNotes: budgetValidation.validationNotes || [],
+      deliverablesValidationNotes: deliverablesValidation.validationNotes || [],
+      qualityImprovement: "Multi-pass validation completed for high-value brief"
+    };
+    
+    console.log('✅ Multi-pass validation completed successfully');
+    return extractedData;
+    
+  } catch (error) {
+    console.error('❌ Multi-pass validation failed:', error);
+    // Return original data if validation fails
+    extractedData.metadata.multiPassValidation = {
+      performed: false,
+      error: error instanceof Error ? error.message : 'Unknown error'
+    };
+    return extractedData;
+  }
+}
+
 // Extract generateBenchmarkData function from routes
 async function generateBenchmarkData(extractedData: any) {
   try {
@@ -864,6 +994,13 @@ Rules:
           // Increase expansion token budget for complex content
           const expansionTokens = contentLength > 5000 ? 15000 : 10000;
           console.log(`🔧 Setting expansion token budget to ${expansionTokens} for content length: ${contentLength}`);
+          
+          // Check if this is a high-value brief that deserves multi-pass validation
+          const isHighValueBrief = shouldUseMultiPassValidation(extractedData);
+          if (isHighValueBrief) {
+            console.log('💎 High-value brief detected - enabling multi-pass validation');
+            extractedData = await performMultiPassValidation(extractedData, contentToProcess);
+          }
           
           const expansionResponse = await openai.chat.completions.create({
             model: "gpt-5", // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
