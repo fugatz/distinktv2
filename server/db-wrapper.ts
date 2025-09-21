@@ -1,11 +1,21 @@
 import { drizzle } from 'drizzle-orm/node-postgres';
-import { Pool } from 'pg';
+import { Pool, PoolClient } from 'pg';
 import * as schema from "../shared/schema";
 
-// Global singleton pool to prevent hot-reload leaks
+type PoolStamp = { 
+  createdAt: string; 
+  nodePid: number; 
+  seq: number; 
+  appName: string;
+};
+
+// Enhanced global singleton pool with stamping to prevent hot-reload leaks
 declare global {
-  var __globalPgPool__: Pool | undefined;
+  var __PG_POOL__: Pool | undefined;
+  var __PG_POOL_STAMP__: PoolStamp | undefined;
 }
+
+let poolSequence = 0;
 
 export class DatabaseWrapper {
   private pool: Pool;
@@ -20,37 +30,86 @@ export class DatabaseWrapper {
   }
 
   private initializePool() {
-    // Use singleton pattern to prevent hot-reload from creating multiple pools
-    if (!globalThis.__globalPgPool__) {
-      console.log(`🔗 [db-init] Creating new singleton pool for process ${process.pid}`);
+    // Use enhanced singleton pattern with stamping to prevent hot-reload from creating multiple pools
+    if (!globalThis.__PG_POOL__) {
+      const stamp: PoolStamp = { 
+        createdAt: new Date().toISOString(), 
+        nodePid: process.pid, 
+        seq: ++poolSequence,
+        appName: `distinkt-dev:${process.pid}:${poolSequence}`
+      };
+      
+      console.log(`🔗 [db-init] Creating singleton pool`, stamp);
       
       this.pool = new Pool({
         connectionString: process.env.DATABASE_URL,
         ssl: process.env.DATABASE_URL!.includes('sslmode=require') ? { rejectUnauthorized: false } : false,
-        application_name: `distinkt-dev:${process.pid}`, // Track by process ID
-        max: 2,                         // Ultra-conservative for stability  
+        application_name: stamp.appName,
+        max: 4,                         // Small pool to expose leaks quickly in dev
         min: 0,                         // No minimum connections to reduce load
-        idleTimeoutMillis: 5000,        // Aggressive idle cleanup
-        connectionTimeoutMillis: 3000,  // Very fast timeout to detect issues
-        query_timeout: 30000,           // Reduced query timeout to 30s
-        statement_timeout: 30000,       // Reduced statement timeout to 30s
+        idleTimeoutMillis: 15000,       // Reap idle connections fast
+        connectionTimeoutMillis: 5000,  // Fast connection timeout
+        query_timeout: 30000,           // Query timeout
+        statement_timeout: 30000,       // Statement timeout
         keepAlive: true,                // Enable keep-alive for stability
         keepAliveInitialDelayMillis: 10000,
         allowExitOnIdle: false,         // Prevent pool from closing when idle
       });
 
-      globalThis.__globalPgPool__ = this.pool;
+      globalThis.__PG_POOL__ = this.pool;
+      globalThis.__PG_POOL_STAMP__ = stamp;
       this.attachEventHandlers();
     } else {
-      console.log(`🔗 [db-init] Reusing existing singleton pool for process ${process.pid}`);
-      this.pool = globalThis.__globalPgPool__;
+      console.log(`🔗 [db-init] Reusing existing singleton pool`, globalThis.__PG_POOL_STAMP__);
+      this.pool = globalThis.__PG_POOL__;
       // Event handlers should already be attached to the singleton
     }
   }
 
+  getPoolStamp(): PoolStamp | undefined {
+    return globalThis.__PG_POOL_STAMP__;
+  }
+
+  // Never let long AI work "hold" a DB client - core pattern for stability
+  async withClient<T>(fn: (client: PoolClient) => Promise<T>): Promise<T> {
+    const pool = this.pool;
+    const client = await pool.connect();
+    const startTime = Date.now();
+    
+    try {
+      // Ensure nothing runs forever at the session level
+      await client.query("SET LOCAL statement_timeout = '30s'");
+      const result = await fn(client);
+      
+      const holdTime = Date.now() - startTime;
+      if (holdTime > 2000) {
+        console.warn(`🐌 [db-hold] Client held for ${holdTime}ms - consider splitting operation`);
+      }
+      
+      return result;
+    } finally {
+      client.release();
+    }
+  }
+
+  // Safe transaction wrapper - keeps transactions short and fast
+  async inTransaction<T>(fn: (client: PoolClient) => Promise<T>): Promise<T> {
+    return this.withClient(async (client) => {
+      await client.query("BEGIN");
+      try {
+        const result = await fn(client);
+        await client.query("COMMIT");
+        return result;
+      } catch (error) {
+        await client.query("ROLLBACK");
+        throw error;
+      }
+    });
+  }
+
   private attachEventHandlers() {
     this.pool.on('error', (err) => {
-      console.error(`🚨 [pg-pool] pool error pid:${process.pid} code:${(err as any).code} message:${err.message}`);
+      console.error(`🚨 [pg-pool] error code:${(err as any).code} message:${err.message}`);
       this.isConnected = false;
       
       // Handle specific connection termination errors
@@ -74,9 +133,9 @@ export class DatabaseWrapper {
     this.pool.on('connect', (client) => {
       this.isConnected = true;
       const backendPid = (client as any).processID;
-      console.log(`🔗 [pg-pool] connect backend_pid:${backendPid} process_pid:${process.pid}`);
+      console.info(`🔗 [pg-pool] connect backend_pid:${backendPid} app:${process.pid}`);
       
-      // Set enhanced session timeouts and safety settings on each connection
+      // Defensive per-session timeouts
       client.query(`
         SET statement_timeout = '30s';
         SET idle_in_transaction_session_timeout = '15s';
@@ -204,34 +263,68 @@ export class DatabaseWrapper {
     }
   }
 
-  // Emergency circuit breaker - avoid rapid retries when DB is completely down
+  // Enhanced circuit breaker - prevent cascade new pools during DB flaps
   private dbFailureCount = 0;
   private lastFailureTime = 0;
-  private readonly CIRCUIT_BREAKER_THRESHOLD = 5;
-  private readonly CIRCUIT_BREAKER_TIMEOUT = 30000; // 30 seconds
+  private circuitOpen = false;
+  private readonly CIRCUIT_BREAKER_THRESHOLD = 3; // Trip after 3 consecutive fails
+  private readonly CIRCUIT_BREAKER_TIMEOUT = 3000; // 3 second cooldown
 
   isCircuitBreakerOpen(): boolean {
     const now = Date.now();
     
-    // Reset circuit breaker after timeout
-    if (now - this.lastFailureTime > this.CIRCUIT_BREAKER_TIMEOUT) {
+    // Test if we should transition from open to half-open
+    if (this.circuitOpen && (now - this.lastFailureTime > this.CIRCUIT_BREAKER_TIMEOUT)) {
+      this.circuitOpen = false;
       this.dbFailureCount = 0;
+      console.log('🔄 [circuit-breaker] Half-open - testing database...');
       return false;
     }
     
-    return this.dbFailureCount >= this.CIRCUIT_BREAKER_THRESHOLD;
+    return this.circuitOpen;
   }
 
-  recordFailure(): void {
+  // Wrap critical DB operations with circuit breaker
+  async dbGuard<T>(operation: () => Promise<T>): Promise<T> {
+    if (this.isCircuitBreakerOpen()) {
+      throw new Error('DB_CIRCUIT_OPEN - Database temporarily unavailable');
+    }
+
+    try {
+      const result = await operation();
+      this.resetCircuitBreaker();
+      return result;
+    } catch (error: any) {
+      const fatalCodes = ["57P01", "57P02", "57P03", "08006", "08003"];
+      const isFatal = fatalCodes.includes(error?.code) || 
+                     error?.message?.includes('terminat') ||
+                     error?.message?.includes('connection');
+
+      if (isFatal) {
+        this.recordFailure();
+        
+        if (this.dbFailureCount >= this.CIRCUIT_BREAKER_THRESHOLD) {
+          this.circuitOpen = true;
+          console.warn(`🚨 [circuit-breaker] OPEN - ${this.dbFailureCount} failures, cooling down for ${this.CIRCUIT_BREAKER_TIMEOUT}ms`);
+        }
+      }
+
+      throw error;
+    }
+  }
+
+  private recordFailure(): void {
     this.dbFailureCount++;
     this.lastFailureTime = Date.now();
-    console.warn(`🚨 [circuit-breaker] DB failure count: ${this.dbFailureCount}/${this.CIRCUIT_BREAKER_THRESHOLD}`);
+    console.warn(`🚨 [circuit-breaker] Failure count: ${this.dbFailureCount}/${this.CIRCUIT_BREAKER_THRESHOLD}`);
   }
 
-  resetCircuitBreaker(): void {
-    this.dbFailureCount = 0;
-    this.lastFailureTime = 0;
-    console.log('✅ [circuit-breaker] Reset - database appears healthy');
+  private resetCircuitBreaker(): void {
+    if (this.dbFailureCount > 0) {
+      console.log('✅ [circuit-breaker] Reset - database healthy');
+      this.dbFailureCount = 0;
+      this.circuitOpen = false;
+    }
   }
 
   async close() {
