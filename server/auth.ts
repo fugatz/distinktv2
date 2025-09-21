@@ -203,19 +203,46 @@ export function setupAuth(app: Express) {
   });
 
   passport.deserializeUser(async (id: number, done) => {
-    try {
-      console.log("🔍 Deserializing user with ID:", id);
-      const user = await storage.getUserById(id);
-      console.log("🔍 Deserialize result:", user ? `Found user: ${user.email}` : "No user found");
-      if (user) {
-        done(null, user as Express.User);
-      } else {
-        console.log("❌ deserializeUser: No user found for ID:", id);
-        done(null, false);
+    let attempts = 0;
+    const maxAttempts = 2;
+    
+    while (attempts < maxAttempts) {
+      attempts++;
+      try {
+        console.log("🔍 Deserializing user with ID:", id, attempts > 1 ? `(attempt ${attempts})` : "");
+        const user = await storage.getUserById(id);
+        console.log("🔍 Deserialize result:", user ? `Found user: ${user.email}` : "No user found");
+        
+        if (user) {
+          return done(null, user as Express.User);
+        } else {
+          console.log("❌ deserializeUser: No user found for ID:", id);
+          return done(null, false);
+        }
+      } catch (error: any) {
+        console.error(`❌ Error deserializing user (attempt ${attempts}/${maxAttempts}):`, error.message);
+        
+        // Check if this is a database connection issue that might be transient
+        const isTransientError = 
+          error.message?.includes('Database operation failed after') ||
+          error.message?.includes('connection terminated') ||
+          error.message?.includes('timeout') ||
+          error.code === '57P01' ||
+          error.code === '57P02' ||
+          error.code === '57P03';
+        
+        if (isTransientError && attempts < maxAttempts) {
+          console.log("🔄 Transient database error detected, retrying user deserialization...");
+          // Short delay before retry
+          await new Promise(resolve => setTimeout(resolve, 500));
+          continue;
+        }
+        
+        // For non-transient errors or max attempts reached, don't pass error to passport
+        // This prevents the entire authentication middleware from breaking
+        console.error("❌ User deserialization failed definitively, treating as unauthenticated");
+        return done(null, false);
       }
-    } catch (error) {
-      console.error("❌ Error deserializing user:", error);
-      done(error, false);
     }
   });
 

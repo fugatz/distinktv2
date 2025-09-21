@@ -71,7 +71,7 @@ export class DatabaseWrapper {
   }
 
   get db() {
-    if (!this._db || !this.isConnected) {
+    if (!this._db) {
       this._db = drizzle(this.pool, { schema });
     }
     return this._db;
@@ -163,36 +163,47 @@ export class DatabaseWrapper {
       } catch (error: any) {
         console.error(`❌ Database operation failed (attempt ${attempt}/${maxRetries}):`, error.message, 'Code:', error.code);
         
-        // Handle timeouts and connection termination errors
+        // Only retry for specific connection/timeout errors - NOT undefined codes
         const shouldRetry = 
           error.code === '57P01' || // Connection terminated
           error.code === '57P02' || // Connection terminated abnormally 
           error.code === '57P03' || // Connection terminated by admin
-          error.code === undefined || // Query timeout/connection timeout
           error.code === 'ECONNRESET' ||
           error.code === 'ENOTFOUND' ||
           error.code === 'ETIMEDOUT' ||
-          error.message?.includes('timeout') ||
-          error.message?.includes('connection') ||
+          error.code === '08001' || // SQL client unable to establish connection
+          error.code === '08003' || // Connection does not exist
+          error.code === '08006' || // Connection failure
+          error.code === '57P01' || // Admin shutdown
+          (error.message?.includes('timeout') && !error.message.includes('query')) ||
+          error.message?.includes('connection terminated') ||
+          error.message?.includes('Connection terminated') ||
           error.message?.includes('ECONNRESET');
           
-        if (shouldRetry) {
-          console.log('🔄 Connection/timeout error, reinitializing pool for retry...');
-          await this.reinitializePool();
-        }
-        
-        // Don't retry for data integrity errors
-        if (error.code === '23505' || error.code === '23503') { // Unique constraint or foreign key violations
+        // Don't retry for data integrity errors or query errors
+        if (error.code === '23505' || error.code === '23503' || error.code === '42P01' || error.code === '42703') {
           throw error;
         }
         
-        if (attempt === maxRetries) {
-          throw new Error(`Database operation failed after ${maxRetries} attempts: ${error.message}`);
+        // If error code is undefined and it's not clearly a connection issue, don't retry
+        if (error.code === undefined && !error.message?.includes('connection terminated')) {
+          console.error('❌ Undefined error code without clear connection issue - not retrying:', error.message);
+          throw error;
         }
-        
-        // Exponential backoff with longer delays for connection issues
-        const delay = shouldRetry ? 2000 * attempt : 1000 * Math.pow(2, attempt - 1);
-        await new Promise(resolve => setTimeout(resolve, delay));
+          
+        if (shouldRetry && attempt < maxRetries) {
+          console.log('🔄 Connection/timeout error, reinitializing pool for retry...');
+          await this.reinitializePool();
+          
+          // Wait a bit more after reinitialization
+          const delay = 1000 * attempt;
+          await new Promise(resolve => setTimeout(resolve, delay));
+        } else if (attempt === maxRetries) {
+          throw new Error(`Database operation failed after ${maxRetries} attempts: ${error.message}`);
+        } else {
+          // Non-retryable error
+          throw error;
+        }
       }
     }
     throw new Error('Unexpected error in executeWithRetry');
