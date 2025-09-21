@@ -358,7 +358,7 @@ Focus on pages that show structured information, tables, bullet points, or forma
                 // Pass 2: Focused extraction from key pages
                 console.log('🔍 PASS 2 (FOCUSED): Extracting detailed information...');
                 
-                const keyPages = keyPageNumbers.slice(0, 8).map(pageNum => pngFiles[pageNum - 1]).filter(Boolean);
+                const keyPages = keyPageNumbers.slice(0, 20).map(pageNum => pngFiles[pageNum - 1]).filter(Boolean);
                 
                 const focusedContent: any[] = [
                   {
@@ -389,7 +389,7 @@ Return extracted content in clear, structured format. Be precise with numbers, d
                 const focusedPayload = {
                   model: "gpt-5", // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
                   input: [{ role: "user", content: focusedContent }],
-                  max_output_tokens: 3000
+                  max_output_tokens: 12000
                 };
 
                 console.log(`📤 PASS 2: Processing ${keyPages.length} key pages for detailed extraction...`);
@@ -445,7 +445,7 @@ Return extracted text content in a clear, structured format. If pages contain mo
                 const responsesPayload = {
                   model: "gpt-5", // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
                   input: [{ role: "user", content }],
-                  max_output_tokens: 3000
+                  max_output_tokens: 12000
                 };
 
                 console.log(`📤 SINGLE-PASS: Sending ${pngFiles.length} pages to GPT-5...`);
@@ -747,7 +747,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     }
 
     // Increase token budget for complex combined content
-    const tokenBudget = contentToProcess.length > 5000 ? 8000 : 5000;
+    const tokenBudget = contentToProcess.length > 5000 ? 25000 : 15000;
     console.log(`🔧 Setting token budget to ${tokenBudget} for content length: ${contentToProcess.length}`);
     
     const response = await openai.chat.completions.create({
@@ -862,7 +862,7 @@ Rules:
 
         try {
           // Increase expansion token budget for complex content
-          const expansionTokens = contentLength > 5000 ? 5000 : 3000;
+          const expansionTokens = contentLength > 5000 ? 15000 : 10000;
           console.log(`🔧 Setting expansion token budget to ${expansionTokens} for content length: ${contentLength}`);
           
           const expansionResponse = await openai.chat.completions.create({

@@ -253,7 +253,7 @@ Only output valid JSON. No explanations.`
       ],
       response_format: { type: "json_object" },
       temperature: 0.3, // Lower temperature for more consistent extraction
-      max_completion_tokens: 4000
+      max_completion_tokens: 12000
     });
 
     const rawResponse = response.choices[0].message.content;
@@ -285,7 +285,7 @@ Only output valid JSON. No explanations.`
 
   private static async performSimplifiedExtraction(textContent: string): Promise<ExtractedBrief> {
     // Use preprocessing for consistency, but with shorter limits for simplified extraction
-    const processedContent = this.preprocessContent(textContent).slice(0, 8000);
+    const processedContent = this.preprocessContent(textContent).slice(0, 25000);
     
     const response = await openai.chat.completions.create({
       model: "gpt-5",
@@ -314,7 +314,7 @@ Output only JSON.`
       ],
       response_format: { type: "json_object" },
       temperature: 0.1,
-      max_completion_tokens: 2000
+      max_completion_tokens: 8000
     });
 
     const rawResponse = response.choices[0].message.content;
