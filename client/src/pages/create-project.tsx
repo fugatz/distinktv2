@@ -334,9 +334,9 @@ const CreateProjectPage: React.FC = () => {
     if (typeof field === 'number') return String(field);
     if (typeof field === 'boolean') return String(field);
     
-    // Handle ExtractedField format with value property
-    if (field && typeof field === 'object' && 'value' in field) {
-      console.log("🔍 getValue - ExtractedField detected:", field);
+    // Handle ExtractedField format with value property - this should be prioritized
+    if (field && typeof field === 'object' && field.hasOwnProperty('value')) {
+      console.log("🔍 getValue - ExtractedField with .value detected:", field);
       const extractedValue = getValue(field.value); // Recursively process the value
       console.log("🔍 getValue - ExtractedField processed to:", extractedValue);
       return extractedValue;
@@ -349,22 +349,34 @@ const CreateProjectPage: React.FC = () => {
         return field.map(item => getValue(item)).join(', ');
       }
       
-      // If it's a plain object, convert to key-value pairs
+      // For plain objects, prefer summary field, then fall back to JSON.stringify
       try {
-        // Filter out internal properties like confidence, confidenceScore
-        const filteredEntries = Object.entries(field).filter(([key]) => 
-          !['confidence', 'confidenceScore'].includes(key)
-        );
-        
-        if (filteredEntries.length === 0) {
-          return ''; // Return empty string if only metadata fields
+        // Check if object has a summary field and use it
+        if (field.summary && typeof field.summary === 'string') {
+          console.log("🔍 getValue - Using summary field:", field.summary);
+          return field.summary;
         }
         
-        return filteredEntries
-          .map(([key, value]) => `${key}: ${getValue(value)}`)
-          .join(', ');
+        // Filter out internal properties like confidence, confidenceScore for legacy support
+        const filteredEntries = Object.entries(field).filter(([key]) => 
+          !['confidence', 'confidenceScore', 'summary'].includes(key)
+        );
+        
+        // If only metadata or empty, fall back to JSON.stringify
+        if (filteredEntries.length === 0) {
+          const jsonString = JSON.stringify(field, null, 0);
+          console.log("🔍 getValue - Using JSON.stringify fallback:", jsonString);
+          return jsonString !== '{}' ? jsonString : '';
+        }
+        
+        // Use JSON.stringify instead of manual key-value conversion for better reliability
+        const jsonString = JSON.stringify(field, null, 0);
+        console.log("🔍 getValue - Converting object to JSON string:", jsonString);
+        return jsonString;
+        
       } catch (error) {
         console.warn('Failed to convert object to string:', field, error);
+        // Ultimate fallback
         return JSON.stringify(field);
       }
     }
