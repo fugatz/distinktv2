@@ -118,6 +118,64 @@ export async function registerRoutes(app: Express): Promise<any> {
       });
     }
   });
+
+  // Enhanced database health endpoint with backend PID tracking for forensics
+  app.get('/api/db/health', async (req, res) => {
+    const correlationId = req.query.cid as string || 'none';
+    
+    try {
+      // Import storage dynamically to avoid circular dependency
+      const { storage } = await import('./storage.js');
+      const dbWrapper = (storage as any).db || storage;
+      
+      if (!dbWrapper || !dbWrapper.withClient) {
+        return res.status(500).json({
+          ok: false,
+          error: 'Database not properly initialized',
+          correlationId,
+          processId: process.pid,
+          timestamp: new Date().toISOString()
+        });
+      }
+
+      // Use withClient to get backend PID and connection info
+      const result = await dbWrapper.withClient(async (client: any) => {
+        const queryResult = await client.query(`
+          SELECT
+            pg_backend_pid() AS backend_pid,
+            inet_client_addr()::text AS client_addr,
+            now() AS server_time,
+            current_setting('application_name', true) AS app_name
+        `);
+        return queryResult.rows[0];
+      });
+
+      const poolStamp = dbWrapper.getPoolStamp();
+
+      res.json({
+        ok: true,
+        correlationId,
+        processId: process.pid,
+        pool: poolStamp,
+        backend_pid: result.backend_pid,
+        client_addr: result.client_addr,
+        server_time: result.server_time,
+        app_name: result.app_name,
+        timestamp: new Date().toISOString()
+      });
+
+    } catch (error: any) {
+      console.error(`[db-health] Health check failed:`, error);
+      res.status(500).json({
+        ok: false,
+        error: error.message || 'Database health check failed',
+        code: error.code || 'unknown',
+        correlationId,
+        processId: process.pid,
+        timestamp: new Date().toISOString()
+      });
+    }
+  });
   
   // Add API route prioritization middleware
   app.use('/api', (req, res, next) => {
