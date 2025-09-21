@@ -1,0 +1,216 @@
+Got it, Chris—this smells like classic dev-only flakiness: hot-reloads spawning duplicate pools, ephemeral dev DBs dozing/restarting, and racey reconnect logic. Postgres error 57P01 = admin_shutdown (backend terminated by server restart/shutdown). In dev, that often comes from:
+	•	Your DB process sleeping/restarting (ephemeral sandbox, low-RAM OOM kill, or provider “idle pause”).
+	•	Hot-reload / multi-worker dev server creating multiple pools and leaving old ones alive.
+	•	Long-idle or half-open TCP sockets (no keepalive), then the pool hands out a dead client.
+	•	A reconnect path that races: code tries to reuse the “old” client while a new one is spinning up.
+
+Below is a focused plan to prove it’s dev-only and to make the system self-report what’s happening.
+
+⸻
+
+1) Add “forensics” you can trust (tiny & safe)
+
+A. Health endpoint that fingerprints the connection
+
+Run this on your dev server and call it every few seconds (or when failures happen):
+
+// routes/dbHealth.ts (Express)
+import type { Request, Response } from "express";
+import { db } from "../db"; // your Drizzle instance or a raw pg Pool
+import { sql } from "drizzle-orm"; // if using Drizzle; otherwise run raw query
+
+export async function dbHealth(req: Request, res: Response) {
+  try {
+    // Works with Drizzle; adapt if using raw `pg`
+    const row = await db.execute(sql`
+      SELECT
+        pg_backend_pid()               AS backend_pid,
+        inet_client_addr()::text       AS client_addr,
+        inet_client_port()             AS client_port,
+        inet_server_addr()::text       AS server_addr,
+        current_setting('application_name', true) AS app_name,
+        now()                          AS server_time,
+        version()                      AS server_version
+    `);
+
+    res.json({ ok: true, ...row[0] });
+  } catch (err: any) {
+    res.status(500).json({
+      ok: false,
+      name: err?.name,
+      code: err?.code,
+      message: err?.message,
+      stack: err?.stack,
+    });
+  }
+}
+
+When the problem occurs, compare the last backend_pid values you saw vs. current; if they keep changing without deploys, something’s killing/restarting the backend (dev DB sleep/OOM/maintenance).
+
+B. Pool lifecycle logging (to catch hot-reload leaks)
+
+Instrument pool creation and checkout/release:
+
+// db/pool.ts
+import { Pool } from "pg";
+
+declare global {
+  // @ts-ignore
+  var __globalPgPool__: Pool | undefined;
+}
+
+export function getPool() {
+  if (!globalThis.__globalPgPool__) {
+    const pool = new Pool({
+      connectionString: process.env.DATABASE_URL,
+      application_name: `distinkt-dev:${process.pid}`,
+      // Hardening:
+      keepAlive: true,             // Node-pg TCP keepalive
+      idleTimeoutMillis: 15_000,   // reap dead idles quickly
+      connectionTimeoutMillis: 5_000,
+    });
+
+    pool.on("connect", client => {
+      console.info("[pg] connect",
+        { backend_pid: (client as any).processID, pid: process.pid });
+      // Optional: session-level safety
+      client.query(`SET statement_timeout = '30s';
+                    SET idle_in_transaction_session_timeout = '15s';`);
+    });
+
+    pool.on("acquire", client => {
+      console.info("[pg] acquire", { backend_pid: (client as any).processID });
+    });
+
+    pool.on("remove", client => {
+      console.warn("[pg] remove", { backend_pid: (client as any).processID });
+    });
+
+    pool.on("error", err => {
+      console.error("[pg] pool error", { code: (err as any).code, message: err.message });
+    });
+
+    globalThis.__globalPgPool__ = pool;
+  }
+  return globalThis.__globalPgPool__;
+}
+
+Use this pool in exactly one place, and never recreate it on hot-reload. If logs show multiple “[pg] connect” bursts after a code save, you’ve found a dev-only pool leak.
+
+C. Stamp a correlation ID around each request
+
+So you can trace a failing web request to one exact backend_pid:
+
+// middleware/corrId.ts
+import { randomUUID } from "crypto";
+export function corrId() {
+  return (req, _res, next) => {
+    (req as any).cid = req.headers["x-cid"] || randomUUID();
+    next();
+  };
+}
+
+Then log {cid, backend_pid, code, message} whenever a query fails.
+
+⸻
+
+2) Make reconnection boring (no races)
+
+If you’re using Drizzle with pg:
+
+// db/index.ts
+import { drizzle } from "drizzle-orm/node-postgres";
+import { getPool } from "./pool"; // the singleton above
+
+const pool = getPool();
+export const db = drizzle(pool, {
+  logger: {
+    logQuery(query, params) {
+      console.debug("[db] query", { query, hasParams: !!params?.length });
+    },
+  },
+});
+
+Key ideas:
+	•	Singleton pool: guard with globalThis so hot-reload doesn’t spawn more.
+	•	No “on-demand” pool rebuild inside an inflight request. If pool emits an error, let the next request grab a healthy client (pool will re-establish).
+	•	Short timeouts: a dead socket shouldn’t hang; let it fail fast and be retried at the HTTP/client layer with backoff.
+
+Optional guard (eliminate stale clients on certain errors):
+
+// query wrapper
+async function safeQuery<T>(fn: () => Promise<T>) {
+  try {
+    return await fn();
+  } catch (err: any) {
+    if (["57P01", "57P02", "57P03", "08006", "08003"].includes(err?.code)) {
+      console.warn("[db] fatal connection error; draining pool", { code: err.code });
+      const pool = getPool();
+      // Drain then recreate on next call:
+      await pool.end();
+      (globalThis as any).__globalPgPool__ = undefined;
+    }
+    throw err;
+  }
+}
+
+Use safeQuery(() => db.execute(sql…)) around critical paths in dev only.
+
+⸻
+
+3) Prove it’s dev-only (quick experiments)
+	1.	Chaos test: intentionally kill the current backend to see how your app recovers.
+
+	•	Call /db/health → note backend_pid.
+	•	In a SQL console, run:
+SELECT pg_terminate_backend(<backend_pid>);
+	•	Your next request should:
+	•	log a 57P01/08006 once,
+	•	drop the pool (if you added the guard),
+	•	create a single new connection (watch “[pg] connect”),
+	•	succeed thereafter.
+
+If you see multiple new connections after a single kill → hot-reload / duplicate pools.
+	2.	Hot-reload test: save a file repeatedly and watch logs. If each save prints a new “[pg] connect” without prior “[pg] remove/end]”, you’re leaking pools.
+	3.	Idle sleep test (provider): leave the dev server idle until the DB provider sleeps, then hit /db/health. If the first hit fails with 57P01/08006 and then the second hit succeeds with a new backend_pid, that’s consistent with sleeping dev DBs. In prod it won’t happen.
+
+⸻
+
+4) Tighten Postgres session & network settings (dev-safe)
+	•	Node-pg: keepAlive: true (already set above).
+	•	Session guards on connect:
+	•	SET statement_timeout = '30s';
+	•	SET idle_in_transaction_session_timeout = '15s';
+	•	(Optional) SET lock_timeout = '5s';
+	•	Always set application_name = env:pid so pg_stat_activity shows which process is connected. You’ll see it in /db/health and can query:
+
+SELECT pid, state, application_name, backend_start, query_start, wait_event_type, wait_event
+FROM pg_stat_activity
+WHERE usename = current_user
+ORDER BY backend_start DESC;
+
+
+⸻
+
+5) Common “only in dev” culprits to check
+	•	Dev server runs twice (e.g., Next.js/React StrictMode/TS-node watchers) → ensure DB init happens outside render paths and is guarded by global singleton.
+	•	Parallel agents/workers in Replit AI dev environment all initializing their own pools. Consider limiting pool size to something tiny in dev: max: 3.
+	•	Edge/runtime mismatch: if any part runs in a serverless/edge context, don’t share clients across invocations; create a short-lived client per request or use a truly global singleton in that runtime’s pattern.
+	•	Lingering transactions: dev code that BEGINs and never COMMIT/ROLLBACKs. Add idle_in_transaction_session_timeout to auto-reap.
+	•	Long-lived listeners (LISTEN/NOTIFY) surviving hot-reload; they keep the socket pinned. Shut them down on module dispose if you use them.
+
+⸻
+
+6) Minimal checklist you can paste into your repo
+	•	Wrap pool in a global singleton (see code).
+	•	Log on connect, acquire, remove, error.
+	•	Add /db/health returning backend_pid, application_name, server time.
+	•	Set keepAlive, short idleTimeoutMillis, and session timeouts.
+	•	Add dev-only fatal-error guard that drains the pool on 57P01/08006.
+	•	Run the chaos test (pg_terminate_backend) and hot-reload test.
+	•	If multiple connects per save → fix duplicate imports / watchers.
+	•	If first hit after idle fails but recovers → accept as dev provider sleep; prod should be fine.
+
+⸻
+
+If you want, tell me your exact DB client (node-pg vs postgres.js), and I’ll drop in the same instrumentation for that client plus a small logger snippet that prints clean one-line JSON so you can grep by cid and backend_pid.

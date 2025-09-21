@@ -1530,8 +1530,17 @@ Rules:
     const combinedContent = [emailText, deckText].filter(Boolean).join('\n\n--- DOCUMENT CONTENT ---\n\n');
     const pdfPath = req.files && req.files[0] ? req.files[0].path : '';
     
-    // Get all tags for mapping
-    const allTags = await storage.getAllTags();
+    // Get all tags for mapping (with enhanced error handling for long operations)
+    let allTags: any[] = [];
+    try {
+      console.log("🔍 Fetching tags for mapping...");
+      allTags = await storage.getAllTags();
+      console.log(`🔍 Successfully fetched ${allTags.length} tags`);
+    } catch (error) {
+      console.error("❌ Failed to fetch tags, using empty array:", error);
+      // Continue with empty tags array rather than failing the entire extraction
+      allTags = [];
+    }
     
     // Build intel and tag suggestions using combined content
     const intel = buildBriefIntel(emailText, deckText);

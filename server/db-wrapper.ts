@@ -207,18 +207,28 @@ export class DatabaseWrapper {
           throw error;
         }
         
-        // If error code is undefined and it's not clearly a connection issue, don't retry
-        if (error.code === undefined && !error.message?.includes('connection terminated')) {
-          console.error('❌ Undefined error code without clear connection issue - not retrying:', error.message);
-          throw error;
+        // Enhanced retry logic for undefined error codes
+        if (error.code === undefined) {
+          // If it's clearly a pool/connection issue, retry
+          if (poolEndedConditions || error.message?.includes('connection terminated')) {
+            console.log('🔄 Undefined error code but clear connection issue - will retry');
+          } else {
+            // For other undefined errors, still try once more in case it's transient
+            if (attempt === 1) {
+              console.log('🔄 Undefined error code, attempting one retry in case transient');
+            } else {
+              console.error('❌ Undefined error code without clear connection issue - not retrying further:', error.message);
+              throw error;
+            }
+          }
         }
           
         if (shouldRetry && attempt < maxRetries) {
           console.log('🔄 Connection/timeout error, reinitializing pool for retry...');
           await this.reinitializePool();
           
-          // Wait a bit more after reinitialization
-          const delay = 1000 * attempt;
+          // Wait progressively longer for each retry
+          const delay = Math.min(5000, 1000 * attempt * attempt); // Cap at 5 seconds
           await new Promise(resolve => setTimeout(resolve, delay));
         } else if (attempt === maxRetries) {
           throw new Error(`Database operation failed after ${maxRetries} attempts: ${error.message}`);

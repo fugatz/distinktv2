@@ -540,8 +540,30 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
     
     let user;
     if (req.session.userId) {
-      // Traditional session-based auth
-      user = await storage.getUserById(req.session.userId);
+      // Traditional session-based auth with enhanced error handling for database issues
+      try {
+        user = await storage.getUserById(req.session.userId);
+      } catch (dbError: any) {
+        console.error("❌ Database error in auth, attempting retry:", dbError);
+        const isDatabaseIssue = dbError.message?.includes('Cannot use a pool after calling end') || 
+                               dbError.message?.includes('terminating connection due to administrator command') ||
+                               dbError.code === '57P01';
+        
+        if (isDatabaseIssue) {
+          console.log('🔄 Database connection issue in auth, attempting one retry...');
+          try {
+            // Wait a moment and try once more
+            await new Promise(resolve => setTimeout(resolve, 1500));
+            user = await storage.getUserById(req.session.userId);
+            console.log('✅ Auth retry successful');
+          } catch (retryError) {
+            console.error('❌ Auth retry also failed:', retryError);
+            return res.status(500).json({ message: "Server error" });
+          }
+        } else {
+          return res.status(500).json({ message: "Server error" });
+        }
+      }
     } else if (req.isAuthenticated() && req.user) {
       // Google auth or other passport-based auth
       user = req.user;
