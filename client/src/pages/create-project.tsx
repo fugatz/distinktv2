@@ -326,6 +326,40 @@ const CreateProjectPage: React.FC = () => {
   const [creativeDecks, setCreativeDecks] = useState<{id: string, name: string, size: number, type: string, thumbnail?: string}[]>([]);
   const [productionDocs, setProductionDocs] = useState<{id: string, name: string, size: number, type: string, thumbnail?: string}[]>([]);
   
+  // Helper function to format date range objects
+  const formatDateRange = (obj: any): string => {
+    if (!obj || typeof obj !== 'object') return '';
+    
+    // If it's just a string, return it
+    if (typeof obj === 'string') return obj;
+    
+    const parts = [];
+    
+    // Handle start-end date ranges
+    if (obj.start && obj.end) {
+      if (obj.start === obj.end) {
+        parts.push(obj.start);
+      } else {
+        parts.push(`${obj.start} to ${obj.end}`);
+      }
+    } else if (obj.start) {
+      parts.push(`from ${obj.start}`);
+    } else if (obj.end) {
+      parts.push(`until ${obj.end}`);
+    }
+    
+    // Add additional info like days or note
+    if (obj.days) {
+      parts.push(`(${obj.days} days)`);
+    }
+    
+    if (obj.note) {
+      parts.push(`- ${obj.note}`);
+    }
+    
+    return parts.join(' ');
+  };
+
   // Utility functions for data extraction
   const getValue = (field: any): string => {
     // Early returns for simple types
@@ -359,27 +393,29 @@ const CreateProjectPage: React.FC = () => {
         }
         
         // Enhanced handling for timeline objects with date-like structure
-        if (field.emailDate || field.preBidDate || field.awardDate || field.shoot || field.shootWindow) {
+        if (field.emailDate || field.preBid || field.award || field.shoot || field.shootWindow || field.directorCalls || field.treatmentsAndBidsDue) {
           const timelineParts = [];
-          if (field.emailDate) timelineParts.push(`Email: ${field.emailDate}`);
-          if (field.preBidDate) timelineParts.push(`Pre-bid: ${field.preBidDate}`);
+          if (field.emailDate) timelineParts.push(`emailDate: ${field.emailDate}`);
+          if (field.preBid) timelineParts.push(`preBid: ${field.preBid}`);
           if (field.directorCalls) {
-            const calls = getValue(field.directorCalls);
-            if (calls) timelineParts.push(`Director calls: ${calls}`);
+            const calls = formatDateRange(field.directorCalls);
+            if (calls) timelineParts.push(`directorCalls: ${calls}`);
           }
-          if (field.treatmentsAndBidsDue) {
-            const treatments = getValue(field.treatmentsAndBidsDue);
-            if (treatments) timelineParts.push(`Treatments due: ${treatments}`);
-          }
-          if (field.awardDate) timelineParts.push(`Award: ${field.awardDate}`);
+          if (field.treatmentsAndBidsDue) timelineParts.push(`treatmentsAndBidsDue: ${field.treatmentsAndBidsDue}`);
+          if (field.award) timelineParts.push(`award: ${field.award}`);
           if (field.shoot) {
-            const shoot = getValue(field.shoot);
-            if (shoot) timelineParts.push(`Shoot: ${shoot}`);
+            const shoot = formatDateRange(field.shoot);
+            if (shoot) timelineParts.push(`shoot: ${shoot}`);
           }
-          if (field.shootWindow) timelineParts.push(`Shoot window: ${field.shootWindow}`);
+          if (field.shootWindow) timelineParts.push(`shootWindow: ${field.shootWindow}`);
           const result = timelineParts.join(', ');
           console.log("🔍 getValue - Timeline object converted:", result);
           return result;
+        }
+        
+        // Special handling for date range objects (directorCalls, shoot, etc.)
+        if (field && typeof field === 'object' && (field.start || field.end)) {
+          return formatDateRange(field);
         }
         
         // Enhanced handling for business challenge, objectives, insights, proposition
