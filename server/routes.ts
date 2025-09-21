@@ -53,6 +53,7 @@ import { serveObjectStorageFile } from './controllers/object-storage-proxy.js';
 import { uploadFileToStorage } from './services/object-storage.js';
 import * as tiktokAuthController from './controllers/tiktok-auth.js';
 import * as tiktokController from './controllers/tiktokController.js';
+import { sql } from 'drizzle-orm';
 import * as sitemapController from './controllers/sitemap.js';
 
 let routeCount = 0;
@@ -866,6 +867,49 @@ export async function registerRoutes(app: Express): Promise<any> {
       user: req.user,
       timestamp: new Date().toISOString()
     });
+  });
+
+  // Database health endpoint for diagnosing connection issues
+  app.get('/api/db/health', async (req, res) => {
+    try {
+      const correlationId = req.headers['x-correlation-id'] || 'none';
+      const db = storage.db; // Get the drizzle instance
+      
+      const result = await db.execute(sql`
+        SELECT
+          pg_backend_pid()               AS backend_pid,
+          inet_client_addr()::text       AS client_addr,
+          inet_client_port()             AS client_port,
+          inet_server_addr()::text       AS server_addr,
+          current_setting('application_name', true) AS app_name,
+          now()                          AS server_time,
+          version()                      AS server_version,
+          current_user                   AS db_user,
+          current_database()             AS db_name
+      `);
+
+      console.log(`[db-health] cid:${correlationId} backend_pid:${result[0].backend_pid} status:ok`);
+      
+      res.json({ 
+        ok: true, 
+        correlationId,
+        processId: process.pid,
+        ...result[0] 
+      });
+    } catch (err: any) {
+      const correlationId = req.headers['x-correlation-id'] || 'none';
+      console.error(`[db-health] cid:${correlationId} status:error code:${err?.code} message:${err?.message}`);
+      
+      res.status(500).json({
+        ok: false,
+        correlationId,
+        processId: process.pid,
+        name: err?.name,
+        code: err?.code,
+        message: err?.message,
+        stack: process.env.NODE_ENV === 'development' ? err?.stack : undefined,
+      });
+    }
   });
 
   // Dynamic profile image serving with cache-busting and proper fallbacks
