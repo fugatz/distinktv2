@@ -71,7 +71,7 @@ export class DatabaseWrapper {
   }
 
   get db() {
-    if (!this._db) {
+    if (!this._db || !this.isConnected) {
       this._db = drizzle(this.pool, { schema });
     }
     return this._db;
@@ -106,23 +106,35 @@ export class DatabaseWrapper {
     try {
       console.log('🔄 Reinitializing database pool...');
       
+      // Mark as disconnected immediately
+      this.isConnected = false;
+      
+      // Reset Drizzle instance before closing pool
+      this._db = null;
+      
       // Close the existing pool
       if (this.pool) {
-        await this.pool.end();
+        try {
+          await this.pool.end();
+        } catch (closeError) {
+          console.warn('⚠️ Error closing pool:', closeError);
+        }
       }
-      
-      // Reset Drizzle instance
-      this._db = null;
       
       // Create a new pool
       this.initializePool();
       
       // Test the new connection
       await this.testConnection();
+      
+      // Force recreation of Drizzle instance with new pool
+      this._db = null;
+      
       console.log('✅ Database pool reinitialized successfully');
     } catch (error) {
       console.error('❌ Failed to reinitialize database pool:', error);
       this.isConnected = false;
+      this._db = null;
     }
   }
 
@@ -157,6 +169,9 @@ export class DatabaseWrapper {
           error.code === '57P02' || // Connection terminated abnormally 
           error.code === '57P03' || // Connection terminated by admin
           error.code === undefined || // Query timeout/connection timeout
+          error.code === 'ECONNRESET' ||
+          error.code === 'ENOTFOUND' ||
+          error.code === 'ETIMEDOUT' ||
           error.message?.includes('timeout') ||
           error.message?.includes('connection') ||
           error.message?.includes('ECONNRESET');
