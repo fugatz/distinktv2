@@ -1536,16 +1536,34 @@ Rules:
     const combinedContent = [emailText, deckText].filter(Boolean).join('\n\n--- DOCUMENT CONTENT ---\n\n');
     const pdfPath = req.files && req.files[0] ? req.files[0].path : '';
     
-    // Get all tags for mapping (with enhanced error handling for long operations)
+    // CRITICAL: Fetch all needed data FIRST, then release DB connections before AI processing
     let allTags: any[] = [];
+    let existingProjectData = null;
+    
     try {
-      console.log("🔍 Fetching tags for mapping...");
-      allTags = await storage.getAllTags();
-      console.log(`🔍 Successfully fetched ${allTags.length} tags`);
+      console.log("🔍 [DB-PHASE-1] Fetching all required data before AI processing...");
+      
+      // Fetch tags - don't hold DB connection during AI processing
+      allTags = await storage.db.dbGuard(async () => {
+        return await storage.getAllTags();
+      });
+      console.log(`🔍 [DB-PHASE-1] Successfully fetched ${allTags.length} tags`);
+      
+      // If updating existing project, fetch current data
+      if (projectIdNum) {
+        existingProjectData = await storage.db.dbGuard(async () => {
+          return await storage.getProject(projectIdNum);
+        });
+        console.log(`🔍 [DB-PHASE-1] Fetched existing project data for project ${projectIdNum}`);
+      }
+      
+      console.log("✅ [DB-PHASE-1] All DB reads completed - DB connections released before AI processing");
+      
     } catch (error) {
-      console.error("❌ Failed to fetch tags, using empty array:", error);
-      // Continue with empty tags array rather than failing the entire extraction
+      console.error("❌ [DB-PHASE-1] Failed to fetch required data:", error);
+      // Continue with fallback data rather than failing the entire extraction
       allTags = [];
+      existingProjectData = null;
     }
     
     // Build intel and tag suggestions using combined content
@@ -1563,22 +1581,28 @@ Rules:
       existing_canonicalTags: extractedData.canonicalTags
     });
 
-    // Store intel in project if projectId provided
+    // CRITICAL: Store intel in project using separate DB connection (don't hold during AI processing)
     if (projectIdNum && projectIdNum > 0) {
-      await storage.updateProject(projectIdNum, {
-        intel: {
-          extracted: intel.extracted || {},
-          inferred: intel.inferred || {},
-          signals: intel.signals || {},
-          confidence: intel.confidence || {},
-          evidence: intel.evidence || [],
-          assets: {
-            posterPage: undefined,
-            thumbnails: [],
-            palette: []
+      console.log("🔍 [DB-PHASE-2] Storing intel results in database...");
+      
+      await storage.db.dbGuard(async () => {
+        return await storage.updateProject(projectIdNum, {
+          intel: {
+            extracted: intel.extracted || {},
+            inferred: intel.inferred || {},
+            signals: intel.signals || {},
+            confidence: intel.confidence || {},
+            evidence: intel.evidence || [],
+            assets: {
+              posterPage: undefined,
+              thumbnails: [],
+              palette: []
+            }
           }
-        }
+        });
       });
+      
+      console.log("✅ [DB-PHASE-2] Intel data stored successfully");
     }
 
     // Save uploaded documents to database and disk for thumbnail generation
@@ -1696,17 +1720,19 @@ Rules:
               console.log(`🎨 Thumbnail generation completed:`, result);
               
               if (result.thumbnailImageUrl && result.posterImageUrl) {
-                console.log(`🔍 [DATABASE UPDATE] Updating project ${projectIdNum} with thumbnails`);
+                console.log(`🔍 [DB-PHASE-3] Updating project ${projectIdNum} with thumbnails`);
                 
-                const updateResult = await storage.updateProject(projectIdNum, {
-                  thumbnailImageUrl: result.thumbnailImageUrl,
-                  posterImageUrl: result.posterImageUrl,
+                const updateResult = await storage.db.dbGuard(async () => {
+                  return await storage.updateProject(projectIdNum, {
+                    thumbnailImageUrl: result.thumbnailImageUrl,
+                    posterImageUrl: result.posterImageUrl,
+                  });
                 });
                 
                 if (updateResult) {
-                  console.log(`✅ [DATABASE UPDATE] Thumbnails saved successfully`);
+                  console.log(`✅ [DB-PHASE-3] Thumbnails saved successfully`);
                 } else {
-                  console.error(`❌ [DATABASE UPDATE] Failed to save thumbnails`);
+                  console.error(`❌ [DB-PHASE-3] Failed to save thumbnails`);
                 }
               }
             } catch (thumbnailError) {
