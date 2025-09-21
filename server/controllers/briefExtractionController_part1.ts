@@ -318,19 +318,14 @@ function performBudgetScopeAnalysis(extractedData: any) {
   }
   const isMultiLocation = locationCount > 1;
   
-  // Scope analysis rules
-  if (budgetMax > 0 && budgetMax < 10000) {
-    if (deliverableCount >= 4 || isMultiLocation) {
-      suggestions.push(`Budget of $${budgetMax.toLocaleString()} appears insufficient for ${deliverableCount} deliverables${isMultiLocation ? ' across multiple locations' : ''}. Consider budget range of $15,000-$25,000 for this scope.`);
-    }
+  // High-value project scope analysis (optimized for $20K+ budgets)
+  // Only provide suggestions for truly exceptional scope scenarios
+  if (deliverableCount >= 10 && budgetMax > 0 && budgetMax < 100000) {
+    suggestions.push(`Exceptional scope with ${deliverableCount} deliverables may benefit from additional budget allocation to ensure premium production quality across all outputs.`);
   }
   
-  if (budgetMax > 0 && budgetMax < 20000 && isMultiLocation && deliverableCount >= 3) {
-    suggestions.push(`Multi-location productions typically require $20,000+ budgets. Current budget may limit production quality or deliverable count.`);
-  }
-  
-  if (deliverableCount >= 5 && budgetMax < 30000) {
-    suggestions.push(`Large deliverable scope (${deliverableCount} items) typically requires higher production budgets. Consider prioritizing key deliverables or increasing budget allocation.`);
+  if (isMultiLocation && locationCount >= 5 && budgetMax > 0 && budgetMax < 75000) {
+    suggestions.push(`Multi-location production across ${locationCount} locations may require additional budget consideration for travel, logistics, and location-specific requirements.`);
   }
   
   return { suggestions };
@@ -1544,14 +1539,14 @@ Rules:
       console.log("🔍 [DB-PHASE-1] Fetching all required data before AI processing...");
       
       // Fetch tags - don't hold DB connection during AI processing
-      allTags = await storage.db.dbGuard(async () => {
+      allTags = await storage.dbWrapper.dbGuard(async () => {
         return await storage.getAllTags();
       });
       console.log(`🔍 [DB-PHASE-1] Successfully fetched ${allTags.length} tags`);
       
       // If updating existing project, fetch current data
       if (projectIdNum) {
-        existingProjectData = await storage.db.dbGuard(async () => {
+        existingProjectData = await storage.dbWrapper.dbGuard(async () => {
           return await storage.getProject(projectIdNum);
         });
         console.log(`🔍 [DB-PHASE-1] Fetched existing project data for project ${projectIdNum}`);
@@ -1585,7 +1580,7 @@ Rules:
     if (projectIdNum && projectIdNum > 0) {
       console.log("🔍 [DB-PHASE-2] Storing intel results in database...");
       
-      await storage.db.dbGuard(async () => {
+      await storage.dbWrapper.dbGuard(async () => {
         return await storage.updateProject(projectIdNum, {
           intel: {
             extracted: intel.extracted || {},
@@ -1722,7 +1717,7 @@ Rules:
               if (result.thumbnailImageUrl && result.posterImageUrl) {
                 console.log(`🔍 [DB-PHASE-3] Updating project ${projectIdNum} with thumbnails`);
                 
-                const updateResult = await storage.db.dbGuard(async () => {
+                const updateResult = await storage.dbWrapper.dbGuard(async () => {
                   return await storage.updateProject(projectIdNum, {
                     thumbnailImageUrl: result.thumbnailImageUrl,
                     posterImageUrl: result.posterImageUrl,

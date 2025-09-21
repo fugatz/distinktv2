@@ -275,8 +275,8 @@ export type SystemSettings = typeof systemSettings.$inferSelect;
 
 export class DBStorage {
   // Expose db and tables for complex queries in routes
-  db = dbWrapper; // Expose the DatabaseWrapper with withClient, dbGuard, etc.
-  drizzle = db;   // Keep drizzle instance for backward compatibility
+  db = db;            // Keep drizzle instance for backward compatibility
+  dbWrapper = dbWrapper; // Expose the DatabaseWrapper with withClient, dbGuard, etc.
   users = users;
   photographerProfiles = photographerProfiles;
   editorProfiles = editorProfiles;

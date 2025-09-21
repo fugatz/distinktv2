@@ -124,8 +124,9 @@ export async function registerRoutes(app: Express): Promise<any> {
     const correlationId = req.query.cid as string || 'none';
     
     try {
-      // Import dbWrapper directly to avoid circular dependency issues
-      const { dbWrapper } = await import('./db-wrapper.js');
+      // Import storage directly to access dbWrapper
+      const { storage } = await import('./storage.js');
+      const dbWrapper = storage.dbWrapper;
       
       if (!dbWrapper || !dbWrapper.withClient) {
         console.error('[db-health] dbWrapper not available or missing withClient method');
