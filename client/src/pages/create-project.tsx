@@ -349,7 +349,7 @@ const CreateProjectPage: React.FC = () => {
         return field.map(item => getValue(item)).join(', ');
       }
       
-      // For plain objects, prefer summary field, then fall back to JSON.stringify
+      // For plain objects, create intelligent text representation
       try {
         // Check if object has a summary field and use it
         if (field.summary && typeof field.summary === 'string') {
@@ -357,27 +357,69 @@ const CreateProjectPage: React.FC = () => {
           return field.summary;
         }
         
+        // Special handling for timeline objects with date-like structure
+        if (field.emailDate || field.preBidDate || field.awardDate || field.shoot) {
+          const timelineParts = [];
+          if (field.emailDate) timelineParts.push(`Email: ${field.emailDate}`);
+          if (field.preBidDate) timelineParts.push(`Pre-bid: ${field.preBidDate}`);
+          if (field.directorCalls) {
+            const calls = getValue(field.directorCalls);
+            if (calls) timelineParts.push(`Director calls: ${calls}`);
+          }
+          if (field.treatmentsAndBidsDue) {
+            const treatments = getValue(field.treatmentsAndBidsDue);
+            if (treatments) timelineParts.push(`Treatments due: ${treatments}`);
+          }
+          if (field.awardDate) timelineParts.push(`Award: ${field.awardDate}`);
+          if (field.shoot) {
+            const shoot = getValue(field.shoot);
+            if (shoot) timelineParts.push(`Shoot: ${shoot}`);
+          }
+          const result = timelineParts.join(', ');
+          console.log("🔍 getValue - Timeline object converted:", result);
+          return result;
+        }
+        
+        // Special handling for business challenge, objectives, etc.
+        if (field.challenge || field.objective || field.description || field.content) {
+          const content = field.challenge || field.objective || field.description || field.content;
+          const result = getValue(content);
+          console.log("🔍 getValue - Business object converted:", result);
+          return result;
+        }
+        
         // Filter out internal properties like confidence, confidenceScore for legacy support
         const filteredEntries = Object.entries(field).filter(([key]) => 
           !['confidence', 'confidenceScore', 'summary'].includes(key)
         );
         
-        // If only metadata or empty, fall back to JSON.stringify
+        // If only metadata or empty, return empty
         if (filteredEntries.length === 0) {
-          const jsonString = JSON.stringify(field, null, 0);
-          console.log("🔍 getValue - Using JSON.stringify fallback:", jsonString);
-          return jsonString !== '{}' ? jsonString : '';
+          console.log("🔍 getValue - Object has no meaningful content, returning empty");
+          return '';
         }
         
-        // Use JSON.stringify instead of manual key-value conversion for better reliability
-        const jsonString = JSON.stringify(field, null, 0);
-        console.log("🔍 getValue - Converting object to JSON string:", jsonString);
-        return jsonString;
+        // Convert key-value pairs to readable text instead of JSON
+        const readableText = filteredEntries
+          .map(([key, value]) => {
+            const processedValue = getValue(value);
+            if (!processedValue) return null;
+            return key.length > 15 ? processedValue : `${key}: ${processedValue}`;
+          })
+          .filter(Boolean)
+          .join(', ');
+        
+        console.log("🔍 getValue - Object converted to readable text:", readableText);
+        return readableText || '';
         
       } catch (error) {
         console.warn('Failed to convert object to string:', field, error);
-        // Ultimate fallback
-        return JSON.stringify(field);
+        // Ultimate fallback - try to extract any string values
+        if (typeof field === 'object') {
+          const stringValues = Object.values(field).filter(v => typeof v === 'string').join(', ');
+          return stringValues || '';
+        }
+        return '';
       }
     }
     
@@ -716,7 +758,26 @@ const CreateProjectPage: React.FC = () => {
         processed: processedValue,
         type: typeof rawValue
       });
-      form.setValue('businessChallenge', processedValue);
+      
+      // AI Intelligence Enhancement: If we got a meaningful business challenge, auto-populate related fields
+      if (processedValue && processedValue.length > 20) {
+        form.setValue('businessChallenge', processedValue);
+        console.log("🔍 AI INTELLIGENCE - Business challenge populated:", processedValue);
+        
+        // If no campaign objectives are set yet, try to infer from business challenge
+        const currentObjectives = form.getValues('campaignObjectives');
+        if (!currentObjectives || currentObjectives.length < 10) {
+          if (processedValue.toLowerCase().includes('awareness')) {
+            form.setValue('campaignObjectives', 'Drive brand awareness and consideration\nIncrease market share\nStrengthen brand positioning');
+            console.log("🔍 AI INTELLIGENCE - Inferred awareness-focused objectives");
+          } else if (processedValue.toLowerCase().includes('sales') || processedValue.toLowerCase().includes('conversion')) {
+            form.setValue('campaignObjectives', 'Drive sales and conversions\nIncrease customer acquisition\nBoost purchase intent');
+            console.log("🔍 AI INTELLIGENCE - Inferred sales-focused objectives");
+          }
+        }
+      } else {
+        form.setValue('businessChallenge', processedValue);
+      }
     }
     
     // Campaign strategy - enhanced to ensure intelligent expansion populates
