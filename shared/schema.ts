@@ -3148,16 +3148,16 @@ export const projects = pgTable("projects", {
   intel: jsonb("intel").$type<BriefIntel>(), // Full AI/deterministic extraction blob
   
   // AI Field Enhancement metadata
-  titleAiMeta: jsonb("title_ai_meta").$type<FieldAIMeta>().default({}),
-  briefAiMeta: jsonb("brief_ai_meta").$type<FieldAIMeta>().default({}),
-  backgroundAiMeta: jsonb("background_ai_meta").$type<FieldAIMeta>().default({}),
-  businessChallengeAiMeta: jsonb("business_challenge_ai_meta").$type<FieldAIMeta>().default({}),
-  campaignObjectivesAiMeta: jsonb("campaign_objectives_ai_meta").$type<FieldAIMeta>().default({}),
-  targetAudienceAiMeta: jsonb("target_audience_ai_meta").$type<FieldAIMeta>().default({}),
-  keyInsightsAiMeta: jsonb("key_insights_ai_meta").$type<FieldAIMeta>().default({}),
-  campaignPropositionAiMeta: jsonb("campaign_proposition_ai_meta").$type<FieldAIMeta>().default({}),
-  toneAndMannerAiMeta: jsonb("tone_and_manner_ai_meta").$type<FieldAIMeta>().default({}),
-  creativeDirectionAiMeta: jsonb("creative_direction_ai_meta").$type<FieldAIMeta>().default({}),
+  titleAiMeta: jsonb("title_ai_meta").$type<FieldAIMeta>(),
+  briefAiMeta: jsonb("brief_ai_meta").$type<FieldAIMeta>(),
+  backgroundAiMeta: jsonb("background_ai_meta").$type<FieldAIMeta>(),
+  businessChallengeAiMeta: jsonb("business_challenge_ai_meta").$type<FieldAIMeta>(),
+  campaignObjectivesAiMeta: jsonb("campaign_objectives_ai_meta").$type<FieldAIMeta>(),
+  targetAudienceAiMeta: jsonb("target_audience_ai_meta").$type<FieldAIMeta>(),
+  keyInsightsAiMeta: jsonb("key_insights_ai_meta").$type<FieldAIMeta>(),
+  campaignPropositionAiMeta: jsonb("campaign_proposition_ai_meta").$type<FieldAIMeta>(),
+  toneAndMannerAiMeta: jsonb("tone_and_manner_ai_meta").$type<FieldAIMeta>(),
+  creativeDirectionAiMeta: jsonb("creative_direction_ai_meta").$type<FieldAIMeta>(),
   
   // Production location fields
   shootCountry: text("shoot_country"),

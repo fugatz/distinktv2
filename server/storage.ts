@@ -86,7 +86,9 @@ import {
   adminActionLogs,
   notificationEvents,
   photographerQuestionnaireResponses,
-  userEngagementEvents
+  userEngagementEvents,
+  // AI Field Enhancement tables
+  briefFieldHistory
 } from '../shared/schema';
 
 import type {
@@ -189,7 +191,12 @@ import type {
   UserEngagementEvent,
   InsertUserEngagementEvent,
   TalentContactInquiry,
-  InsertTalentContactInquiry
+  InsertTalentContactInquiry,
+  // AI Field Enhancement types
+  SourceSpan,
+  FieldAIMeta,
+  BriefFieldHistory,
+  InsertBriefFieldHistory
 } from '../shared/schema';
 
 // Temporary interfaces replaced with permanent schema-generated types
@@ -5083,6 +5090,144 @@ export class DBStorage {
       return true;
     } catch (error) {
       console.error('Error deleting director unavailable date:', error);
+      throw error;
+    }
+  }
+
+  // =================================================================================
+  // AI Field Enhancement Methods
+  // =================================================================================
+
+  // Get AI metadata for a specific field
+  async getFieldAIMeta(projectId: number, fieldKey: string): Promise<FieldAIMeta | null> {
+    try {
+      const [project] = await db
+        .select()
+        .from(projects)
+        .where(eq(projects.id, projectId));
+      
+      if (!project) return null;
+
+      // Map field keys to their corresponding ai_meta columns
+      const aiMetaMap: Record<string, keyof typeof project> = {
+        'title': 'titleAiMeta',
+        'brief': 'briefAiMeta', 
+        'background': 'backgroundAiMeta',
+        'businessChallenge': 'businessChallengeAiMeta',
+        'campaignObjectives': 'campaignObjectivesAiMeta',
+        'targetAudience': 'targetAudienceAiMeta',
+        'keyInsights': 'keyInsightsAiMeta',
+        'campaignProposition': 'campaignPropositionAiMeta',
+        'toneAndManner': 'toneAndMannerAiMeta',
+        'creativeDirection': 'creativeDirectionAiMeta'
+      };
+
+      const aiMetaColumn = aiMetaMap[fieldKey];
+      if (!aiMetaColumn) {
+        throw new Error(`Invalid field key: ${fieldKey}`);
+      }
+
+      return (project[aiMetaColumn] as FieldAIMeta) || null;
+    } catch (error) {
+      console.error('Error getting field AI meta:', error);
+      throw error;
+    }
+  }
+
+  // Update AI metadata for a specific field
+  async updateFieldAIMeta(
+    projectId: number, 
+    fieldKey: string, 
+    aiMeta: FieldAIMeta
+  ): Promise<void> {
+    try {
+      // Map field keys to their corresponding ai_meta columns
+      const aiMetaMap: Record<string, string> = {
+        'title': 'titleAiMeta',
+        'brief': 'briefAiMeta',
+        'background': 'backgroundAiMeta', 
+        'businessChallenge': 'businessChallengeAiMeta',
+        'campaignObjectives': 'campaignObjectivesAiMeta',
+        'targetAudience': 'targetAudienceAiMeta',
+        'keyInsights': 'keyInsightsAiMeta',
+        'campaignProposition': 'campaignPropositionAiMeta',
+        'toneAndManner': 'toneAndMannerAiMeta',
+        'creativeDirection': 'creativeDirectionAiMeta'
+      };
+
+      const aiMetaColumn = aiMetaMap[fieldKey];
+      if (!aiMetaColumn) {
+        throw new Error(`Invalid field key: ${fieldKey}`);
+      }
+
+      await db
+        .update(projects)
+        .set({ [aiMetaColumn]: aiMeta })
+        .where(eq(projects.id, projectId));
+      
+    } catch (error) {
+      console.error('Error updating field AI meta:', error);
+      throw error;
+    }
+  }
+
+  // Create field history entry
+  async createFieldHistory(data: InsertBriefFieldHistory): Promise<BriefFieldHistory> {
+    try {
+      const [historyEntry] = await db
+        .insert(briefFieldHistory)
+        .values(data)
+        .returning();
+      
+      return historyEntry;
+    } catch (error) {
+      console.error('Error creating field history:', error);
+      throw error;
+    }
+  }
+
+  // Get field history for a specific field 
+  async getFieldHistory(
+    projectId: number, 
+    fieldKey: string, 
+    limit: number = 10
+  ): Promise<BriefFieldHistory[]> {
+    try {
+      const history = await db
+        .select()
+        .from(briefFieldHistory)
+        .where(
+          and(
+            eq(briefFieldHistory.briefId, projectId),
+            eq(briefFieldHistory.fieldKey, fieldKey)
+          )
+        )
+        .orderBy(desc(briefFieldHistory.createdAt))
+        .limit(limit);
+      
+      return history;
+    } catch (error) {
+      console.error('Error getting field history:', error);
+      throw error;
+    }
+  }
+
+  // Get all field history for a project
+  async getProjectFieldHistory(
+    projectId: number,
+    limit: number = 50
+  ): Promise<BriefFieldHistory[]> {
+    try {
+      const history = await db
+        .select()
+        .from(briefFieldHistory)
+        .where(eq(briefFieldHistory.briefId, projectId))
+        .orderBy(desc(briefFieldHistory.createdAt))
+        .limit(limit);
+      
+      return history;
+    } catch (error) {
+      console.error('Error getting project field history:', error);
       throw error;
     }
   }
