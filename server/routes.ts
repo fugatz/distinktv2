@@ -1357,6 +1357,182 @@ export async function registerRoutes(app: Express): Promise<any> {
     }
   });
 
+  // =================================================================================
+  // AI Field Enhancement Endpoints
+  // =================================================================================
+
+  // Suggest AI improvements for a specific field
+  app.post("/api/projects/:projectId/fields/:fieldKey/suggest", authController.requireAuth, async (req, res) => {
+    try {
+      const projectId = parseInt(req.params.projectId);
+      const fieldKey = req.params.fieldKey;
+      const { currentValue, sourceDocuments } = req.body;
+
+      // Validate field key
+      const validFieldKeys = [
+        'title', 'brief', 'background', 'businessChallenge', 
+        'campaignObjectives', 'targetAudience', 'keyInsights',
+        'campaignProposition', 'toneAndManner', 'creativeDirection'
+      ];
+      
+      if (!validFieldKeys.includes(fieldKey)) {
+        return sendError(res, 400, `Invalid field key: ${fieldKey}`);
+      }
+
+      // Get the project and source documents
+      const project = await storage.getProjectById(projectId);
+      if (!project) {
+        return sendError(res, 404, "Project not found");
+      }
+
+      // Check if user has access to this project
+      if (project.clientId !== req.user?.clientProfile?.id && req.user?.role !== 'admin') {
+        return sendError(res, 403, "Not authorized to access this project");
+      }
+
+      // Get project documents for context
+      const documents = await storage.getProjectDocuments(projectId);
+      
+      // Generate AI suggestion using OpenAI
+      const { generateFieldSuggestion } = await import('./services/ai-field-enhancement.js');
+      const suggestion = await generateFieldSuggestion(
+        fieldKey,
+        currentValue,
+        { project, documents: sourceDocuments || documents }
+      );
+
+      res.json({
+        success: true,
+        suggestion: suggestion.enhancedValue,
+        confidence: suggestion.confidence,
+        sourceSpans: suggestion.sourceSpans,
+        reasoning: suggestion.reasoning,
+        model: suggestion.model,
+        promptVersion: suggestion.promptVersion
+      });
+
+    } catch (error) {
+      console.error(`Error generating field suggestion for ${req.params.fieldKey}:`, error);
+      sendError(res, 500, "Failed to generate field suggestion", error.message);
+    }
+  });
+
+  // Finalize user's decision on AI field suggestion
+  app.post("/api/projects/:projectId/fields/:fieldKey/finalize", authController.requireAuth, async (req, res) => {
+    try {
+      const projectId = parseInt(req.params.projectId);
+      const fieldKey = req.params.fieldKey;
+      const { 
+        action, // 'accept' | 'reject' | 'modify'
+        finalValue, 
+        previousValue,
+        sourceSpans = [],
+        reasoning 
+      } = req.body;
+
+      // Validate inputs
+      if (!['accept', 'reject', 'modify'].includes(action)) {
+        return sendError(res, 400, "Invalid action. Must be 'accept', 'reject', or 'modify'");
+      }
+
+      // Get the project
+      const project = await storage.getProjectById(projectId);
+      if (!project) {
+        return sendError(res, 404, "Project not found");
+      }
+
+      // Check authorization
+      if (project.clientId !== req.user?.clientProfile?.id && req.user?.role !== 'admin') {
+        return sendError(res, 403, "Not authorized to access this project");
+      }
+
+      // Create field history entry for audit trail
+      const historyData = {
+        briefId: projectId,
+        fieldKey,
+        previousValue,
+        newValue: finalValue,
+        sourceSpans,
+        actorType: 'user' as const,
+        actorId: req.user.id.toString()
+      };
+
+      await storage.createFieldHistory(historyData);
+
+      // Update AI metadata for the field
+      const aiMeta = {
+        confidence: action === 'accept' ? 0.95 : 0.8, // High confidence if accepted
+        sourceSpans,
+        model: 'gpt-5',
+        promptVersion: '1.0',
+        lastSuggestion: {
+          action,
+          reasoning,
+          createdAt: new Date().toISOString()
+        },
+        lastFinalizedAt: new Date().toISOString(),
+        status: action === 'accept' ? 'ok' as const : 'needs_citation' as const
+      };
+
+      await storage.updateFieldAIMeta(projectId, fieldKey, aiMeta);
+
+      // Update the actual field value in the project
+      const updateData = { [fieldKey]: finalValue };
+      await storage.updateProject(projectId, updateData);
+
+      res.json({
+        success: true,
+        action,
+        message: `Field ${fieldKey} ${action === 'accept' ? 'accepted' : action === 'reject' ? 'rejected' : 'modified'} successfully`
+      });
+
+    } catch (error) {
+      console.error(`Error finalizing field ${req.params.fieldKey}:`, error);
+      sendError(res, 500, "Failed to finalize field change", error.message);
+    }
+  });
+
+  // Get field history and AI metadata
+  app.get("/api/projects/:projectId/fields/:fieldKey/history", authController.requireAuth, async (req, res) => {
+    try {
+      const projectId = parseInt(req.params.projectId);
+      const fieldKey = req.params.fieldKey;
+      const limit = parseInt(req.query.limit as string) || 10;
+
+      // Get the project for authorization
+      const project = await storage.getProjectById(projectId);
+      if (!project) {
+        return sendError(res, 404, "Project not found");
+      }
+
+      // Check authorization
+      if (project.clientId !== req.user?.clientProfile?.id && req.user?.role !== 'admin') {
+        return sendError(res, 403, "Not authorized to access this project");
+      }
+
+      // Get field history and AI metadata
+      const [history, aiMeta] = await Promise.all([
+        storage.getFieldHistory(projectId, fieldKey, limit),
+        storage.getFieldAIMeta(projectId, fieldKey)
+      ]);
+
+      res.json({
+        success: true,
+        history,
+        aiMeta,
+        fieldKey
+      });
+
+    } catch (error) {
+      console.error(`Error getting field history for ${req.params.fieldKey}:`, error);
+      sendError(res, 500, "Failed to get field history", error.message);
+    }
+  });
+
+  // =================================================================================
+  // End AI Field Enhancement Endpoints
+  // =================================================================================
+
   // Import directors controller
   const directorsController = await import('./controllers/directors.js');
 
