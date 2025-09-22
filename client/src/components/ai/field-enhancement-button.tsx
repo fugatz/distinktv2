@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Sparkles, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { apiRequest, queryClient } from '@/lib/queryClient';
-import { SuggestionModal } from './suggestion-modal';
+import { SuggestionModal } from '@/components/ai/suggestion-modal';
 
 export interface FieldSuggestion {
   suggestion: string;
