@@ -3241,6 +3241,7 @@ export class DBStorage {
           name: tags.name,
           category: tags.category,
           type: tags.type,
+          visibilityRoles: tags.visibilityRoles
         })
         .from(projectTags)
         .innerJoin(tags, eq(projectTags.tagId, tags.id))
