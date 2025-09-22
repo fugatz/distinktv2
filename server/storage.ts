@@ -155,69 +155,7 @@ import type {
   InsertCreatorBasicInfo
 } from '../shared/schema';
 
-// Temporary interface definitions for missing workflow tables
-// TODO: Add these tables to schema.ts when implementing enhanced workflow
-export interface WorkflowPhase {
-  id: number;
-  projectId: number;
-  phase: string;
-  status: 'pending' | 'in_progress' | 'completed' | 'skipped';
-  startedAt?: Date | null;
-  completedAt?: Date | null;
-  assignedTo?: number | null;
-  notes?: string | null;
-  metadata: any;
-  createdAt: Date;
-  updatedAt: Date;
-}
-
-export interface ProcessNotification {
-  id: number;
-  projectId: number;
-  phase: string;
-  recipientId: number;
-  type: string;
-  status: string;
-  sentAt?: Date | null;
-  readAt?: Date | null;
-  metadata: any;
-}
-
-export interface TalentInterest {
-  id: number;
-  projectId: number;
-  talentId: number;
-  role: string;
-  interestStatus: 'interested' | 'not_interested' | 'maybe';
-  availabilityStatus: 'available' | 'unavailable' | 'partial';
-  responseDate?: Date | null;
-  invitationSentDate?: Date | null;
-  metadata: any;
-}
-
-export interface ClientSelection {
-  id: number;
-  projectId: number;
-  talentId: number;
-  role: string;
-  selectionStatus: string;
-  selectionDate?: Date | null;
-  feedback?: string | null;
-}
-
-export interface ProcessMetric {
-  id: number;
-  projectId: number;
-  phase: string;
-  startTime: Date;
-  endTime?: Date | null;
-  durationMinutes?: number | null;
-  slaTarget?: number | null;
-  slaStatus: 'on_track' | 'at_risk' | 'breached';
-  participantCount?: number | null;
-  responseRate?: number | null;
-  bottlenecks: string[];
-}
+// Temporary interfaces replaced with permanent schema-generated types
 
 export interface TalentContactInquiry {
   id: number;
