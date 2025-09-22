@@ -4,12 +4,12 @@ import type { Project, ProjectDocument, SourceSpan } from '../../shared/schema.j
 
 // Configuration
 const AI_CONFIG = {
-  MODEL: "gpt-5",
-  FALLBACK_MODEL: "gpt-5-mini", 
+  MODEL: "gpt-4o",
+  FALLBACK_MODEL: "gpt-4o-mini", 
   MAX_RETRIES: 3,
   BASE_DELAY: 1000,
   TIMEOUT_MS: 30000,
-  TEMPERATURE: 1,
+  TEMPERATURE: 0.6, // Lower temperature for more deterministic results
   PROMPT_VERSION: "1.0"
 } as const;
 
@@ -191,7 +191,7 @@ export async function generateFieldSuggestion(
   context: FieldContext
 ): Promise<FieldSuggestion> {
   if (!openai) {
-    throw new FieldEnhancementError("OpenAI not configured");
+    throw new FieldEnhancementError("OpenAI API key not configured", "OPENAI_NOT_CONFIGURED");
   }
 
   if (!currentValue?.trim()) {

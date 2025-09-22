@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Sparkles, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { apiRequest } from '@/lib/queryClient';
+import { apiRequest, queryClient } from '@/lib/queryClient';
 import { SuggestionModal } from './suggestion-modal';
 
 export interface FieldSuggestion {
@@ -95,6 +95,11 @@ export function FieldEnhancementButton({
         previousValue: currentValue,
         sourceSpans: suggestion?.sourceSpans || [],
         reasoning: suggestion?.reasoning || ''
+      });
+
+      // Invalidate cache to refresh field history and AI metadata
+      await queryClient.invalidateQueries({ 
+        queryKey: ['field-history', projectId, fieldKey] 
       });
 
       if (action === 'accept' || action === 'modify') {

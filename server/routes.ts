@@ -1403,7 +1403,7 @@ export async function registerRoutes(app: Express): Promise<any> {
 
       res.json({
         success: true,
-        suggestion: suggestion.enhancedValue,
+        suggestion: suggestion.enhancedValue, // Normalize response shape for client
         confidence: suggestion.confidence,
         sourceSpans: suggestion.sourceSpans,
         reasoning: suggestion.reasoning,
@@ -1413,6 +1413,12 @@ export async function registerRoutes(app: Express): Promise<any> {
 
     } catch (error) {
       console.error(`Error generating field suggestion for ${req.params.fieldKey}:`, error);
+      
+      // Handle specific error codes
+      if (error.code === "OPENAI_NOT_CONFIGURED") {
+        return sendError(res, 503, "AI service unavailable: OpenAI API key not configured");
+      }
+      
       sendError(res, 500, "Failed to generate field suggestion", error.message);
     }
   });
