@@ -1976,21 +1976,19 @@ const CreateProjectPage: React.FC = () => {
                       <FormItem>
                         <div className="flex items-center justify-between">
                           <FormLabel>Brief Summary</FormLabel>
-                          {currentProjectId > 0 && field.value && (
-                            <FieldEnhancementButton
-                              projectId={currentProjectId}
-                              fieldKey="brief"
-                              currentValue={field.value}
-                              onValueChange={(newValue) => {
-                                field.onChange(newValue);
-                                // Auto-save the change
-                                const currentData = form.getValues();
-                                saveProject.mutate(currentData);
-                              }}
-                              size="sm"
-                              variant="outline"
-                            />
-                          )}
+                          <FieldEnhancementButton
+                            projectId={currentProjectId || 0}
+                            fieldKey="brief"
+                            currentValue={field.value || ''}
+                            onValueChange={(newValue) => {
+                              field.onChange(newValue);
+                              // Auto-save the change
+                              const currentData = form.getValues();
+                              saveProject.mutate(currentData);
+                            }}
+                            size="sm"
+                            variant="outline"
+                          />
                         </div>
                         <FormControl>
                           <Textarea 
@@ -2014,20 +2012,18 @@ const CreateProjectPage: React.FC = () => {
                       <FormItem>
                         <div className="flex items-center justify-between">
                           <FormLabel>Background</FormLabel>
-                          {currentProjectId > 0 && field.value && (
-                            <FieldEnhancementButton
-                              projectId={currentProjectId}
-                              fieldKey="background"
-                              currentValue={field.value}
-                              onValueChange={(newValue) => {
-                                field.onChange(newValue);
-                                const currentData = form.getValues();
-                                saveProject.mutate(currentData);
-                              }}
-                              size="sm"
-                              variant="outline"
-                            />
-                          )}
+                          <FieldEnhancementButton
+                            projectId={currentProjectId || 0}
+                            fieldKey="background"
+                            currentValue={field.value || ''}
+                            onValueChange={(newValue) => {
+                              field.onChange(newValue);
+                              const currentData = form.getValues();
+                              saveProject.mutate(currentData);
+                            }}
+                            size="sm"
+                            variant="outline"
+                          />
                         </div>
                         <FormControl>
                           <Textarea 
@@ -2060,20 +2056,18 @@ const CreateProjectPage: React.FC = () => {
                       <FormItem>
                         <div className="flex items-center justify-between">
                           <FormLabel>Business Challenge</FormLabel>
-                          {field.value && currentProjectId > 0 && (
-                            <FieldEnhancementButton
-                              projectId={currentProjectId}
-                              fieldKey="businessChallenge"
-                              currentValue={field.value}
-                              onValueChange={(newValue) => {
-                                field.onChange(newValue);
-                                const currentData = form.getValues();
-                                saveProject.mutate(currentData);
-                              }}
-                              size="sm"
-                              variant="outline"
-                            />
-                          )}
+                          <FieldEnhancementButton
+                            projectId={currentProjectId || 0}
+                            fieldKey="businessChallenge"
+                            currentValue={field.value || ''}
+                            onValueChange={(newValue) => {
+                              field.onChange(newValue);
+                              const currentData = form.getValues();
+                              saveProject.mutate(currentData);
+                            }}
+                            size="sm"
+                            variant="outline"
+                          />
                         </div>
                         <FormControl>
                           <Textarea 
@@ -2096,20 +2090,18 @@ const CreateProjectPage: React.FC = () => {
                       <FormItem>
                         <div className="flex items-center justify-between">
                           <FormLabel>Campaign Objectives</FormLabel>
-                          {field.value && currentProjectId > 0 && (
-                            <FieldEnhancementButton
-                              projectId={currentProjectId}
-                              fieldKey="campaignObjectives"
-                              currentValue={field.value}
-                              onValueChange={(newValue) => {
-                                field.onChange(newValue);
-                                const currentData = form.getValues();
-                                saveProject.mutate(currentData);
-                              }}
-                              size="sm"
-                              variant="outline"
-                            />
-                          )}
+                          <FieldEnhancementButton
+                            projectId={currentProjectId || 0}
+                            fieldKey="campaignObjectives"
+                            currentValue={field.value || ''}
+                            onValueChange={(newValue) => {
+                              field.onChange(newValue);
+                              const currentData = form.getValues();
+                              saveProject.mutate(currentData);
+                            }}
+                            size="sm"
+                            variant="outline"
+                          />
                         </div>
                         <FormControl>
                           <Textarea 
@@ -2132,20 +2124,18 @@ const CreateProjectPage: React.FC = () => {
                       <FormItem>
                         <div className="flex items-center justify-between">
                           <FormLabel>Target Audience</FormLabel>
-                          {field.value && currentProjectId > 0 && (
-                            <FieldEnhancementButton
-                              projectId={currentProjectId}
-                              fieldKey="targetAudience"
-                              currentValue={field.value}
-                              onValueChange={(newValue) => {
-                                field.onChange(newValue);
-                                const currentData = form.getValues();
-                                saveProject.mutate(currentData);
-                              }}
-                              size="sm"
-                              variant="outline"
-                            />
-                          )}
+                          <FieldEnhancementButton
+                            projectId={currentProjectId || 0}
+                            fieldKey="targetAudience"
+                            currentValue={field.value || ''}
+                            onValueChange={(newValue) => {
+                              field.onChange(newValue);
+                              const currentData = form.getValues();
+                              saveProject.mutate(currentData);
+                            }}
+                            size="sm"
+                            variant="outline"
+                          />
                         </div>
                         <FormControl>
                           <Textarea 

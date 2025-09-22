@@ -45,10 +45,10 @@ export function FieldEnhancementButton({
   const { toast } = useToast();
 
   const handleGetSuggestion = async () => {
-    if (!currentValue?.trim()) {
+    if (projectId === 0) {
       toast({
-        title: "Value Required",
-        description: "Please enter some content before requesting AI enhancement.",
+        title: "Project Required",
+        description: "Please save your project first before requesting AI enhancement.",
         variant: "default"
       });
       return;
