@@ -74,7 +74,19 @@ import {
   creatorQuestionnaires,
   creatorBasicInfo,
   // AI analytics tables
-  aiExtractionAnalytics
+  aiExtractionAnalytics,
+  // New workflow tables (replacing temporary interfaces)
+  workflowPhases,
+  processNotifications,
+  talentInterests,
+  clientSelections,
+  processMetrics,
+  tagAssignments,
+  abTests,
+  adminActionLogs,
+  notificationEvents,
+  photographerQuestionnaireResponses,
+  userEngagementEvents
 } from '../shared/schema';
 
 import type {
