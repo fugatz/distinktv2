@@ -2191,7 +2191,16 @@ export class DBStorage {
 
   async createAvailabilityCheck(data: InsertAvailabilityCheck): Promise<AvailabilityCheck> {
     try {
-      const result = await db.insert(availabilityChecks).values(data).returning();
+      // Ensure required fields are present and properly typed
+      const cleanData: InsertAvailabilityCheck = {
+        projectId: data.projectId,
+        directorId: data.directorId,
+        role: data.role || "director",
+        status: data.status || "pending",
+        ...data
+      };
+      
+      const result = await db.insert(availabilityChecks).values(cleanData).returning();
       return result[0];
     } catch (error) {
       console.error("Error creating availability check:", error);
