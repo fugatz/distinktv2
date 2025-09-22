@@ -1768,6 +1768,8 @@ const CreateProjectPage: React.FC = () => {
                     onExtractedData={handleExtractedData} 
                     projectId={currentProjectId}
                   />
+                  
+                  {/* REMOVED: Old test button for debugging - no longer needed */}
                 </div>
               )}
               
