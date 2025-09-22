@@ -861,8 +861,14 @@ const CreateProjectPage: React.FC = () => {
     
     // Core project information
     if (data.fields?.title || data.title) {
-      const titleValue = getValue(data.fields?.title || data.title);
+      const titleField = data.fields?.title || data.title;
+      console.log("🔍 DEBUG - Title field before getValue:", titleField);
+      console.log("🔍 DEBUG - Title field type:", typeof titleField);
+      console.log("🔍 DEBUG - Title field hasOwnProperty value:", titleField?.hasOwnProperty?.('value'));
+      console.log("🔍 DEBUG - Title field.value:", titleField?.value);
+      const titleValue = getValue(titleField);
       console.log("🔍 SETTING TITLE:", titleValue);
+      console.log("🔍 DEBUG - Title value type:", typeof titleValue);
       form.setValue('title', titleValue);
       fieldsUpdated++;
     }
