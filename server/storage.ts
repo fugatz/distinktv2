@@ -164,7 +164,30 @@ import type {
   CreatorQuestionnaire,
   InsertCreatorQuestionnaire,
   CreatorBasicInfo,
-  InsertCreatorBasicInfo
+  InsertCreatorBasicInfo,
+  // New workflow types (replacing temporary interfaces)
+  WorkflowPhase,
+  InsertWorkflowPhase,
+  ProcessNotification,
+  InsertProcessNotification,
+  TalentInterest,
+  InsertTalentInterest,
+  ClientSelection,
+  InsertClientSelection,
+  ProcessMetric,
+  InsertProcessMetric,
+  TagAssignment,
+  InsertTagAssignment,
+  AbTest,
+  InsertAbTest,
+  AdminActionLog,
+  InsertAdminActionLog,
+  NotificationEvent,
+  InsertNotificationEvent,
+  PhotographerQuestionnaireResponse,
+  InsertPhotographerQuestionnaireResponse,
+  UserEngagementEvent,
+  InsertUserEngagementEvent
 } from '../shared/schema';
 
 // Temporary interfaces replaced with permanent schema-generated types
