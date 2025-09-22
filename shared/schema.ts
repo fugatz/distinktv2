@@ -3147,6 +3147,18 @@ export const projects = pgTable("projects", {
   // Enhanced AI extraction results
   intel: jsonb("intel").$type<BriefIntel>(), // Full AI/deterministic extraction blob
   
+  // AI Field Enhancement metadata
+  titleAiMeta: jsonb("title_ai_meta").$type<FieldAIMeta>().default({}),
+  briefAiMeta: jsonb("brief_ai_meta").$type<FieldAIMeta>().default({}),
+  backgroundAiMeta: jsonb("background_ai_meta").$type<FieldAIMeta>().default({}),
+  businessChallengeAiMeta: jsonb("business_challenge_ai_meta").$type<FieldAIMeta>().default({}),
+  campaignObjectivesAiMeta: jsonb("campaign_objectives_ai_meta").$type<FieldAIMeta>().default({}),
+  targetAudienceAiMeta: jsonb("target_audience_ai_meta").$type<FieldAIMeta>().default({}),
+  keyInsightsAiMeta: jsonb("key_insights_ai_meta").$type<FieldAIMeta>().default({}),
+  campaignPropositionAiMeta: jsonb("campaign_proposition_ai_meta").$type<FieldAIMeta>().default({}),
+  toneAndMannerAiMeta: jsonb("tone_and_manner_ai_meta").$type<FieldAIMeta>().default({}),
+  creativeDirectionAiMeta: jsonb("creative_direction_ai_meta").$type<FieldAIMeta>().default({}),
+  
   // Production location fields
   shootCountry: text("shoot_country"),
   shootCity: text("shoot_city"),  
@@ -5624,6 +5636,81 @@ export type InsertWorkflowPhase = z.infer<typeof insertWorkflowPhaseSchema>;
 export type WorkflowPhase = typeof workflowPhases.$inferSelect;
 
 // =================================================================================
+// AI Field Enhancement System Types & Schema
+// =================================================================================
+
+// Source citation for AI-generated content
+export type SourceSpan = {
+  page: number;
+  quote: string;
+  start?: number; // Optional character position
+  end?: number;   // Optional character position
+};
+
+// AI metadata for enhanced fields
+export type FieldAIMeta = {
+  confidence: number;              // 0..1 confidence score
+  sourceSpans: SourceSpan[];       // Citations from source document
+  model: string;                   // AI model used (e.g., "gpt-5-mini")
+  promptVersion: string;           // Prompt version for tracking
+  lastSuggestion?: {
+    mode: "questions" | "suggestion";
+    value?: string;
+    questions?: Array<{ id: string; text: string; suggestion?: string }>;
+    diff?: { before: string; after: string };
+    createdAt: string;
+  };
+  lastSuggestedAt?: string;        // ISO timestamp
+  lastFinalizedAt?: string;        // ISO timestamp
+  status?: 'ok' | 'needs_citation' | 'incomplete';
+  notes?: string;
+};
+
+// Field history for audit trail and undo functionality
+export type FieldHistoryItem = {
+  id: string;
+  briefId: number;                 // Reference to project ID
+  fieldKey: string;               // Field name (e.g., "businessGoals", "targetAudience")
+  previousValue: any;             // Previous field value
+  newValue: any;                  // New field value after AI enhancement
+  sourceSpans: SourceSpan[];      // Citations used for the change
+  actor: {
+    type: 'user' | 'ai';
+    id?: string;                  // User ID if actor is user
+  };
+  createdAt: string;              // ISO timestamp
+};
+
+// Brief Field History table for audit trail
+export const briefFieldHistory = pgTable("brief_field_history", {
+  id: serial("id").primaryKey(),
+  briefId: integer("brief_id").notNull().references(() => projects.id, { onDelete: "cascade" }),
+  fieldKey: text("field_key").notNull(),
+  previousValue: jsonb("previous_value"),
+  newValue: jsonb("new_value").notNull(),
+  sourceSpans: jsonb("source_spans").$type<SourceSpan[]>().notNull().default([]),
+  actorType: text("actor_type").$type<"user" | "ai">().notNull(),
+  actorId: text("actor_id"), // User ID if actor is user
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (table) => [
+  index("idx_brief_field_history_brief_field").on(table.briefId, table.fieldKey),
+  index("idx_brief_field_history_created_at").on(table.createdAt),
+]);
+
+export const insertBriefFieldHistorySchema = createInsertSchema(briefFieldHistory).pick({
+  briefId: true,
+  fieldKey: true,
+  previousValue: true,
+  newValue: true,
+  sourceSpans: true,
+  actorType: true,
+  actorId: true,
+});
+
+export type InsertBriefFieldHistory = z.infer<typeof insertBriefFieldHistorySchema>;
+export type BriefFieldHistory = typeof briefFieldHistory.$inferSelect;
+
+// =================================================================================
 // Relations - Critical for database queries to work
 // =================================================================================
 
@@ -5659,5 +5746,13 @@ export const availabilityCheckEmailsRelations = relations(availabilityCheckEmail
   template: one(availabilityEmailTemplates, {
     fields: [availabilityCheckEmails.templateId],
     references: [availabilityEmailTemplates.id],
+  }),
+}));
+
+// Brief Field History Relations
+export const briefFieldHistoryRelations = relations(briefFieldHistory, ({ one }) => ({
+  project: one(projects, {
+    fields: [briefFieldHistory.briefId],
+    references: [projects.id],
   }),
 }));
