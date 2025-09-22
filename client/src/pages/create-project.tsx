@@ -376,9 +376,12 @@ const CreateProjectPage: React.FC = () => {
     
     // Handle ExtractedField format with value property - this should be prioritized
     if (field && typeof field === 'object' && field.hasOwnProperty('value')) {
-      console.log("🔍 getValue - ExtractedField with .value detected:", field);
-      const extractedValue = getValue(field.value); // Recursively process the value
-      console.log("🔍 getValue - ExtractedField processed to:", extractedValue);
+      // Extract the value property and handle null/undefined cases
+      const valueProperty = field.value;
+      if (valueProperty === null || valueProperty === undefined) {
+        return '';
+      }
+      const extractedValue = getValue(valueProperty); // Recursively process the value
       return extractedValue;
     }
     
