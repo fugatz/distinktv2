@@ -1,6 +1,7 @@
 // Startup sequence manager to prevent hanging issues
 import { Express } from 'express';
 import { storage } from './storage.js';
+import { dbWrapper } from './db-wrapper.js';
 
 export class StartupManager {
   private static instance: StartupManager;
@@ -38,6 +39,11 @@ export class StartupManager {
       await this.testDatabaseConnection();
       console.log("✅ Database connection verified");
       
+      // Initialize database schema (AI Field Enhancement)
+      console.log("🔍 Initializing database schema...");
+      await this.initializeDatabaseSchema();
+      console.log("✅ Database schema initialized");
+      
       // Initialize storage
       console.log("🔍 Initializing storage...");
       await this.initializeStorage();
@@ -72,6 +78,63 @@ export class StartupManager {
           throw error;
         }
       }
+    }
+  }
+
+  private async initializeDatabaseSchema(): Promise<void> {
+    try {
+      // Get a direct pool client for DDL operations
+      const pool = dbWrapper.getCurrentPool();
+      
+      // AI Field Enhancement: Add ai_meta columns to projects table (idempotent)
+      const addAiMetaColumns = `
+        -- Add AI metadata columns for key project fields
+        ALTER TABLE projects 
+        ADD COLUMN IF NOT EXISTS title_ai_meta JSONB,
+        ADD COLUMN IF NOT EXISTS brief_ai_meta JSONB,
+        ADD COLUMN IF NOT EXISTS background_ai_meta JSONB,
+        ADD COLUMN IF NOT EXISTS business_challenge_ai_meta JSONB,
+        ADD COLUMN IF NOT EXISTS campaign_objectives_ai_meta JSONB,
+        ADD COLUMN IF NOT EXISTS target_audience_ai_meta JSONB,
+        ADD COLUMN IF NOT EXISTS key_insights_ai_meta JSONB,
+        ADD COLUMN IF NOT EXISTS campaign_proposition_ai_meta JSONB,
+        ADD COLUMN IF NOT EXISTS tone_and_manner_ai_meta JSONB,
+        ADD COLUMN IF NOT EXISTS creative_direction_ai_meta JSONB;
+      `;
+      
+      await pool.query(addAiMetaColumns);
+      console.log("✅ AI metadata columns added to projects table");
+      
+      // Create brief_field_history table (idempotent)
+      const createHistoryTable = `
+        CREATE TABLE IF NOT EXISTS brief_field_history (
+          id SERIAL PRIMARY KEY,
+          brief_id INTEGER NOT NULL,
+          field_key VARCHAR(255) NOT NULL,
+          old_value TEXT,
+          new_value TEXT,
+          change_type VARCHAR(100) NOT NULL,
+          change_reason TEXT,
+          created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+          
+          -- Add indexes for better query performance
+          CONSTRAINT fk_brief_field_history_brief_id 
+            FOREIGN KEY (brief_id) REFERENCES projects(id) ON DELETE CASCADE
+        );
+        
+        -- Create indexes for better query performance (idempotent)
+        CREATE INDEX IF NOT EXISTS idx_brief_field_history_brief_field 
+          ON brief_field_history (brief_id, field_key);
+        CREATE INDEX IF NOT EXISTS idx_brief_field_history_created_at 
+          ON brief_field_history (created_at DESC);
+      `;
+      
+      await pool.query(createHistoryTable);
+      console.log("✅ Brief field history table and indexes created");
+      
+    } catch (error) {
+      console.error("❌ Database schema initialization failed:", error);
+      throw error;
     }
   }
 
