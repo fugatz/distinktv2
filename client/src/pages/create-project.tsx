@@ -366,6 +366,15 @@ const CreateProjectPage: React.FC = () => {
     return parts.join(' ');
   };
 
+  // Utility function to validate string values before form population
+  const isValidStringValue = (value: any): value is string => {
+    return value && 
+           typeof value === 'string' && 
+           value.trim() !== '' && 
+           value !== '[object Object]' &&
+           !value.includes('[object Object]');
+  };
+
   // Utility functions for data extraction
   const getValue = (field: any): string => {
     // Early returns for simple types
@@ -859,24 +868,31 @@ const CreateProjectPage: React.FC = () => {
 
     // Enhanced mapping with all new fields from improved prompt
     
-    // Core project information
+    // Core project information - with validation check before repopulating
     if (data.fields?.title || data.title) {
       const titleField = data.fields?.title || data.title;
-      console.log("🔍 DEBUG - Title field before getValue:", titleField);
-      console.log("🔍 DEBUG - Title field type:", typeof titleField);
-      console.log("🔍 DEBUG - Title field hasOwnProperty value:", titleField?.hasOwnProperty?.('value'));
-      console.log("🔍 DEBUG - Title field.value:", titleField?.value);
       const titleValue = getValue(titleField);
-      console.log("🔍 SETTING TITLE:", titleValue);
-      console.log("🔍 DEBUG - Title value type:", typeof titleValue);
-      form.setValue('title', titleValue);
-      fieldsUpdated++;
+      
+      // VALIDATION CHECK: Only populate if we have a valid string value
+      if (isValidStringValue(titleValue)) {
+        console.log("🔍 SETTING TITLE (validated):", titleValue);
+        form.setValue('title', titleValue);
+        fieldsUpdated++;
+      } else {
+        console.log("🔍 SKIPPING TITLE - Invalid value:", titleValue, "type:", typeof titleValue);
+      }
     }
     if (data.fields?.description || data.description) {
       const descValue = getValue(data.fields?.description || data.description);
-      console.log("🔍 SETTING DESCRIPTION:", descValue);
-      form.setValue('description', descValue);
-      fieldsUpdated++;
+      
+      // VALIDATION CHECK: Only populate if we have a valid string value
+      if (isValidStringValue(descValue)) {
+        console.log("🔍 SETTING DESCRIPTION (validated):", descValue);
+        form.setValue('description', descValue);
+        fieldsUpdated++;
+      } else {
+        console.log("🔍 SKIPPING DESCRIPTION - Invalid value:", descValue, "type:", typeof descValue);
+      }
     }
     
     // Brief Summary - enhanced with better creative specifics detection
@@ -947,7 +963,14 @@ const CreateProjectPage: React.FC = () => {
         processed: processedValue,
         type: typeof rawValue
       });
-      form.setValue('keyInsights', processedValue);
+      
+      // VALIDATION CHECK: Only populate if we have a valid string value
+      if (isValidStringValue(processedValue)) {
+        console.log("🔍 SETTING KEY INSIGHTS (validated):", processedValue);
+        form.setValue('keyInsights', processedValue);
+      } else {
+        console.log("🔍 SKIPPING KEY INSIGHTS - Invalid value:", processedValue, "type:", typeof processedValue);
+      }
     }
     if (data.fields?.campaignProposition || data.campaignProposition) {
       const rawValue = data.fields?.campaignProposition || data.campaignProposition;
