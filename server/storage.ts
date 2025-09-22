@@ -187,25 +187,14 @@ import type {
   PhotographerQuestionnaireResponse,
   InsertPhotographerQuestionnaireResponse,
   UserEngagementEvent,
-  InsertUserEngagementEvent
+  InsertUserEngagementEvent,
+  TalentContactInquiry,
+  InsertTalentContactInquiry
 } from '../shared/schema';
 
 // Temporary interfaces replaced with permanent schema-generated types
 
-export interface TalentContactInquiry {
-  id: number;
-  name: string;
-  email: string;
-  phone?: string | null;
-  company?: string | null;
-  projectDetails?: string | null;
-  talentId: number;
-  talentType: string;
-  status: string;
-  createdAt: Date;
-}
-
-export type InsertTalentContactInquiry = Omit<TalentContactInquiry, 'id' | 'createdAt'>;
+// TalentContactInquiry types now imported from schema
 
 // Additional type definitions for better type safety
 export interface DirectorStats {
@@ -1932,7 +1921,8 @@ export class DBStorage {
         id: tags.id,
         name: tags.name,
         type: tags.type,
-        category: tags.category
+        category: tags.category,
+        visibilityRoles: tags.visibilityRoles
       })
       .from(tags)
       .innerJoin(directorTags, eq(tags.id, directorTags.tagId))
