@@ -5357,7 +5357,275 @@ export const insertEditorQuestionnaireSchema = createInsertSchema(editorQuestion
 export type InsertEditorQuestionnaire = z.infer<typeof insertEditorQuestionnaireSchema>;
 export type EditorQuestionnaire = typeof editorQuestionnaires.$inferSelect;
 
+// =================================================================================
+// MISSING TABLES (Previously not in schema)
+// =================================================================================
+
+// A/B Testing System
+export const abTests = pgTable("ab_tests", {
+  id: serial("id").primaryKey(),
+  testId: varchar("test_id").notNull(),
+  name: varchar("name").notNull(),
+  testType: varchar("test_type").notNull(),
+  variants: jsonb("variants").notNull(),
+  targetSegment: varchar("target_segment"),
+  duration: integer("duration").notNull(),
+  successMetric: varchar("success_metric").notNull(),
+  status: varchar("status").default("active"),
+  createdAt: timestamp("created_at").defaultNow(),
+  completedAt: timestamp("completed_at"),
+});
+
+export const insertAbTestSchema = createInsertSchema(abTests).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertAbTest = z.infer<typeof insertAbTestSchema>;
+export type AbTest = typeof abTests.$inferSelect;
+
+// Admin Action Logs
+export const adminActionLogs = pgTable("admin_action_logs", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull(),
+  userEmail: text("user_email").notNull(),
+  action: text("action").notNull(),
+  resourceType: text("resource_type").notNull(),
+  resourceId: integer("resource_id").notNull(),
+  projectId: integer("project_id").notNull(),
+  changes: jsonb("changes").notNull().default({}),
+  reason: text("reason"),
+  ipAddress: text("ip_address"),
+  userAgent: text("user_agent"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const insertAdminActionLogSchema = createInsertSchema(adminActionLogs).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertAdminActionLog = z.infer<typeof insertAdminActionLogSchema>;
+export type AdminActionLog = typeof adminActionLogs.$inferSelect;
+
+// Client Selections
+export const clientSelections = pgTable("client_selections", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").notNull().references(() => projects.id),
+  talentId: integer("talent_id").notNull(),
+  talentRole: text("talent_role").notNull(),
+  selectionPhase: text("selection_phase").notNull(),
+  status: text("status").notNull().default("pending"),
+  clientRating: integer("client_rating"),
+  clientFeedback: text("client_feedback"),
+  pitchScheduledAt: timestamp("pitch_scheduled_at"),
+  pitchCompletedAt: timestamp("pitch_completed_at"),
+  selectionReason: text("selection_reason"),
+  rejectionReason: text("rejection_reason"),
+  metadata: jsonb("metadata").default({}),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertClientSelectionSchema = createInsertSchema(clientSelections).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertClientSelection = z.infer<typeof insertClientSelectionSchema>;
+export type ClientSelection = typeof clientSelections.$inferSelect;
+
+// Notification Events
+export const notificationEvents = pgTable("notification_events", {
+  id: serial("id").primaryKey(),
+  eventType: varchar("event_type").notNull(),
+  notificationId: varchar("notification_id").notNull(),
+  userId: integer("user_id"),
+  playerId: varchar("player_id"),
+  externalUserId: varchar("external_user_id"),
+  timestamp: timestamp("timestamp").notNull().defaultNow(),
+  metadata: jsonb("metadata").default({}),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertNotificationEventSchema = createInsertSchema(notificationEvents).omit({
+  id: true,
+  timestamp: true,
+  createdAt: true,
+});
+
+export type InsertNotificationEvent = z.infer<typeof insertNotificationEventSchema>;
+export type NotificationEvent = typeof notificationEvents.$inferSelect;
+
+// Photographer Questionnaire Responses
+export const photographerQuestionnaireResponses = pgTable("photographer_questionnaire_responses", {
+  id: serial("id").primaryKey(),
+  photographerId: integer("photographer_id").references(() => photographerProfiles.id),
+  questionnaireType: text("questionnaire_type").notNull(),
+  responses: jsonb("responses").notNull(),
+  completionStatus: text("completion_status").default("incomplete"),
+  startedAt: timestamp("started_at").defaultNow(),
+  completedAt: timestamp("completed_at"),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertPhotographerQuestionnaireResponseSchema = createInsertSchema(photographerQuestionnaireResponses).omit({
+  id: true,
+  startedAt: true,
+  updatedAt: true,
+});
+
+export type InsertPhotographerQuestionnaireResponse = z.infer<typeof insertPhotographerQuestionnaireResponseSchema>;
+export type PhotographerQuestionnaireResponse = typeof photographerQuestionnaireResponses.$inferSelect;
+
+// Process Metrics
+export const processMetrics = pgTable("process_metrics", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").notNull().references(() => projects.id),
+  phase: text("phase").notNull(),
+  startTime: timestamp("start_time").notNull(),
+  endTime: timestamp("end_time"),
+  durationMinutes: integer("duration_minutes"),
+  slaTargetMinutes: integer("sla_target_minutes"),
+  slaStatus: text("sla_status").default("on_track"),
+  participantCount: integer("participant_count"),
+  responseRate: real("response_rate"),
+  qualityScore: real("quality_score"),
+  bottlenecks: jsonb("bottlenecks").default([]),
+  improvements: text("improvements"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertProcessMetricSchema = createInsertSchema(processMetrics).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertProcessMetric = z.infer<typeof insertProcessMetricSchema>;
+export type ProcessMetric = typeof processMetrics.$inferSelect;
+
+// Process Notifications
+export const processNotifications = pgTable("process_notifications", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").notNull().references(() => projects.id),
+  recipientId: integer("recipient_id").notNull(),
+  recipientType: text("recipient_type").notNull(),
+  notificationType: text("notification_type").notNull(),
+  subject: text("subject").notNull(),
+  content: text("content").notNull(),
+  emailTemplate: text("email_template"),
+  status: text("status").notNull().default("pending"),
+  sentAt: timestamp("sent_at"),
+  deliveredAt: timestamp("delivered_at"),
+  openedAt: timestamp("opened_at"),
+  responseDeadline: timestamp("response_deadline"),
+  metadata: jsonb("metadata").default({}),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertProcessNotificationSchema = createInsertSchema(processNotifications).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertProcessNotification = z.infer<typeof insertProcessNotificationSchema>;
+export type ProcessNotification = typeof processNotifications.$inferSelect;
+
+// Tag Assignments (Junction table for tag relationships)
+export const tagAssignments = pgTable("tag_assignments", {
+  id: serial("id").primaryKey(),
+  tagId: integer("tag_id").notNull().references(() => tags.id),
+  userId: integer("user_id").notNull().references(() => users.id),
+  role: varchar("role").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertTagAssignmentSchema = createInsertSchema(tagAssignments).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertTagAssignment = z.infer<typeof insertTagAssignmentSchema>;
+export type TagAssignment = typeof tagAssignments.$inferSelect;
+
+// Talent Interests
+export const talentInterests = pgTable("talent_interests", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").notNull().references(() => projects.id),
+  talentId: integer("talent_id").notNull(),
+  talentRole: text("talent_role").notNull(),
+  interestStatus: text("interest_status").notNull().default("pending"),
+  availabilityStatus: text("availability_status").notNull().default("pending"),
+  responseDate: timestamp("response_date"),
+  availableFrom: date("available_from"),
+  availableTo: date("available_to"),
+  rateQuote: integer("rate_quote"),
+  additionalNotes: text("additional_notes"),
+  invitationSentAt: timestamp("invitation_sent_at"),
+  remindersSent: integer("reminders_sent").default(0),
+  lastReminderAt: timestamp("last_reminder_at"),
+  metadata: jsonb("metadata").default({}),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertTalentInterestSchema = createInsertSchema(talentInterests).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertTalentInterest = z.infer<typeof insertTalentInterestSchema>;
+export type TalentInterest = typeof talentInterests.$inferSelect;
+
+// User Engagement Events
+export const userEngagementEvents = pgTable("user_engagement_events", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  action: varchar("action").notNull(),
+  metadata: jsonb("metadata").default({}),
+  timestamp: timestamp("timestamp").notNull().defaultNow(),
+  sessionId: varchar("session_id"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertUserEngagementEventSchema = createInsertSchema(userEngagementEvents).omit({
+  id: true,
+  timestamp: true,
+  createdAt: true,
+});
+
+export type InsertUserEngagementEvent = z.infer<typeof insertUserEngagementEventSchema>;
+export type UserEngagementEvent = typeof userEngagementEvents.$inferSelect;
+
+// Workflow Phases
+export const workflowPhases = pgTable("workflow_phases", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").notNull().references(() => projects.id),
+  phase: text("phase").notNull(),
+  status: text("status").notNull().default("pending"),
+  startedAt: timestamp("started_at"),
+  completedAt: timestamp("completed_at"),
+  assignedTo: integer("assigned_to").references(() => users.id),
+  notes: text("notes"),
+  metadata: jsonb("metadata").default({}),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertWorkflowPhaseSchema = createInsertSchema(workflowPhases).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertWorkflowPhase = z.infer<typeof insertWorkflowPhaseSchema>;
+export type WorkflowPhase = typeof workflowPhases.$inferSelect;
+
+// =================================================================================
 // Relations - Critical for database queries to work
+// =================================================================================
 
 export const availabilityChecksRelations = relations(availabilityChecks, ({ one, many }) => ({
   project: one(projects, {
