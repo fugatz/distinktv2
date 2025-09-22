@@ -2060,7 +2060,7 @@ const CreateProjectPage: React.FC = () => {
                       <FormItem>
                         <div className="flex items-center justify-between">
                           <FormLabel>Business Challenge</FormLabel>
-                          {currentProjectId > 0 && field.value && (
+                          {field.value && currentProjectId > 0 && (
                             <FieldEnhancementButton
                               projectId={currentProjectId}
                               fieldKey="businessChallenge"
@@ -2096,7 +2096,7 @@ const CreateProjectPage: React.FC = () => {
                       <FormItem>
                         <div className="flex items-center justify-between">
                           <FormLabel>Campaign Objectives</FormLabel>
-                          {currentProjectId > 0 && field.value && (
+                          {field.value && currentProjectId > 0 && (
                             <FieldEnhancementButton
                               projectId={currentProjectId}
                               fieldKey="campaignObjectives"
@@ -2132,7 +2132,7 @@ const CreateProjectPage: React.FC = () => {
                       <FormItem>
                         <div className="flex items-center justify-between">
                           <FormLabel>Target Audience</FormLabel>
-                          {currentProjectId > 0 && field.value && (
+                          {field.value && currentProjectId > 0 && (
                             <FieldEnhancementButton
                               projectId={currentProjectId}
                               fieldKey="targetAudience"
