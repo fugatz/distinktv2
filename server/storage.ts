@@ -1645,7 +1645,7 @@ export class DBStorage {
       await db.insert(directorProjectMatches).values({
         projectId,
         directorId,
-        matchScore,
+        matchScore: matchScore.toString(),
         matchReason,
         matchStatus: 'pending',
         initialContactSent: false,
@@ -1668,7 +1668,7 @@ export class DBStorage {
       await db.insert(photographerProjectMatches).values({
         projectId,
         photographerId,
-        matchScore,
+        matchScore: matchScore.toString(),
         matchReason,
         matchStatus: 'pending',
         initialContactSent: false,
@@ -1691,7 +1691,7 @@ export class DBStorage {
       await db.insert(editorProjectMatches).values({
         projectId,
         editorId,
-        matchScore,
+        matchScore: matchScore.toString(),
         matchReason,
         matchStatus: 'pending',
         initialContactSent: false,
@@ -1714,7 +1714,7 @@ export class DBStorage {
       await db.insert(creatorProjectMatches).values({
         projectId,
         creatorId,
-        matchScore,
+        matchScore: matchScore.toString(),
         matchReason,
         matchStatus: 'pending',
         initialContactSent: false,
