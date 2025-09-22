@@ -105,27 +105,32 @@ export class StartupManager {
       await pool.query(addAiMetaColumns);
       console.log("✅ AI metadata columns added to projects table");
       
-      // Create brief_field_history table (idempotent)
+      // Create brief_field_history table (idempotent) - fix structure to match TypeScript schema
+      const dropOldTable = `DROP TABLE IF EXISTS brief_field_history;`;
+      await pool.query(dropOldTable);
+      console.log("✅ Dropped old brief_field_history table (if existed)");
+      
       const createHistoryTable = `
-        CREATE TABLE IF NOT EXISTS brief_field_history (
+        CREATE TABLE brief_field_history (
           id SERIAL PRIMARY KEY,
           brief_id INTEGER NOT NULL,
-          field_key VARCHAR(255) NOT NULL,
-          old_value TEXT,
-          new_value TEXT,
-          change_type VARCHAR(100) NOT NULL,
-          change_reason TEXT,
+          field_key TEXT NOT NULL,
+          previous_value JSONB,
+          new_value JSONB NOT NULL,
+          source_spans JSONB NOT NULL DEFAULT '[]'::jsonb,
+          actor_type TEXT NOT NULL,
+          actor_id TEXT,
           created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
           
-          -- Add indexes for better query performance
+          -- Add foreign key constraint
           CONSTRAINT fk_brief_field_history_brief_id 
             FOREIGN KEY (brief_id) REFERENCES projects(id) ON DELETE CASCADE
         );
         
-        -- Create indexes for better query performance (idempotent)
-        CREATE INDEX IF NOT EXISTS idx_brief_field_history_brief_field 
+        -- Create indexes for better query performance
+        CREATE INDEX idx_brief_field_history_brief_field 
           ON brief_field_history (brief_id, field_key);
-        CREATE INDEX IF NOT EXISTS idx_brief_field_history_created_at 
+        CREATE INDEX idx_brief_field_history_created_at 
           ON brief_field_history (created_at DESC);
       `;
       
