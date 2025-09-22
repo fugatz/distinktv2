@@ -25,6 +25,7 @@ import { DocumentUpload, ProjectDocumentList } from '@/components/project/docume
 import { ProjectTypeSelector } from '@/components/selectors/project-type-selector';
 import { SpotBriefHelper } from '@/components/project/spot-brief-helper';
 import { CreativeDecksUploader, ProductionRequirementsUploader } from '@/components/project/reference-document-uploader';
+import { FieldEnhancementButton } from '@/components/ai/field-enhancement-button';
 
 interface TagSelectorUIProps {
   projectTags: Tag[];
@@ -1973,7 +1974,24 @@ const CreateProjectPage: React.FC = () => {
                     name="brief"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Brief Summary</FormLabel>
+                        <div className="flex items-center justify-between">
+                          <FormLabel>Brief Summary</FormLabel>
+                          {currentProjectId > 0 && field.value && (
+                            <FieldEnhancementButton
+                              projectId={currentProjectId}
+                              fieldKey="brief"
+                              currentValue={field.value}
+                              onValueChange={(newValue) => {
+                                field.onChange(newValue);
+                                // Auto-save the change
+                                const currentData = form.getValues();
+                                saveProject.mutate(currentData);
+                              }}
+                              size="sm"
+                              variant="outline"
+                            />
+                          )}
+                        </div>
                         <FormControl>
                           <Textarea 
                             placeholder="Provide a general overview of your brief" 
@@ -1994,7 +2012,23 @@ const CreateProjectPage: React.FC = () => {
                     name="background"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Background</FormLabel>
+                        <div className="flex items-center justify-between">
+                          <FormLabel>Background</FormLabel>
+                          {currentProjectId > 0 && field.value && (
+                            <FieldEnhancementButton
+                              projectId={currentProjectId}
+                              fieldKey="background"
+                              currentValue={field.value}
+                              onValueChange={(newValue) => {
+                                field.onChange(newValue);
+                                const currentData = form.getValues();
+                                saveProject.mutate(currentData);
+                              }}
+                              size="sm"
+                              variant="outline"
+                            />
+                          )}
+                        </div>
                         <FormControl>
                           <Textarea 
                             placeholder="Provide relevant company/brand background" 
@@ -2024,7 +2058,23 @@ const CreateProjectPage: React.FC = () => {
                     name="businessChallenge"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Business Challenge</FormLabel>
+                        <div className="flex items-center justify-between">
+                          <FormLabel>Business Challenge</FormLabel>
+                          {currentProjectId > 0 && field.value && (
+                            <FieldEnhancementButton
+                              projectId={currentProjectId}
+                              fieldKey="businessChallenge"
+                              currentValue={field.value}
+                              onValueChange={(newValue) => {
+                                field.onChange(newValue);
+                                const currentData = form.getValues();
+                                saveProject.mutate(currentData);
+                              }}
+                              size="sm"
+                              variant="outline"
+                            />
+                          )}
+                        </div>
                         <FormControl>
                           <Textarea 
                             placeholder="What business challenge does this project address?" 
@@ -2044,7 +2094,23 @@ const CreateProjectPage: React.FC = () => {
                     name="campaignObjectives"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Campaign Objectives</FormLabel>
+                        <div className="flex items-center justify-between">
+                          <FormLabel>Campaign Objectives</FormLabel>
+                          {currentProjectId > 0 && field.value && (
+                            <FieldEnhancementButton
+                              projectId={currentProjectId}
+                              fieldKey="campaignObjectives"
+                              currentValue={field.value}
+                              onValueChange={(newValue) => {
+                                field.onChange(newValue);
+                                const currentData = form.getValues();
+                                saveProject.mutate(currentData);
+                              }}
+                              size="sm"
+                              variant="outline"
+                            />
+                          )}
+                        </div>
                         <FormControl>
                           <Textarea 
                             placeholder="What are the key objectives of this campaign?" 
@@ -2064,7 +2130,23 @@ const CreateProjectPage: React.FC = () => {
                     name="targetAudience"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Target Audience</FormLabel>
+                        <div className="flex items-center justify-between">
+                          <FormLabel>Target Audience</FormLabel>
+                          {currentProjectId > 0 && field.value && (
+                            <FieldEnhancementButton
+                              projectId={currentProjectId}
+                              fieldKey="targetAudience"
+                              currentValue={field.value}
+                              onValueChange={(newValue) => {
+                                field.onChange(newValue);
+                                const currentData = form.getValues();
+                                saveProject.mutate(currentData);
+                              }}
+                              size="sm"
+                              variant="outline"
+                            />
+                          )}
+                        </div>
                         <FormControl>
                           <Textarea 
                             placeholder="Who is this campaign's primary and secondary audience?" 
