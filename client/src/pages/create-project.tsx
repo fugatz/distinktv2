@@ -1320,6 +1320,15 @@ const CreateProjectPage: React.FC = () => {
     }
   }, [isEditMode, projectDocuments]);
 
+  // Helper function to clean up "[object Object]" values from database
+  const cleanObjectString = (value: string | null | undefined): string => {
+    if (!value) return '';
+    if (value === '[object Object]' || value === 'null' || value === 'undefined') {
+      return '';
+    }
+    return value;
+  };
+
   // Update form with existing project data when available
   React.useEffect(() => {
     if (isEditMode && existingProject) {
@@ -1348,24 +1357,25 @@ const CreateProjectPage: React.FC = () => {
       }
       
       // Reset form with existing values, ensuring null values become empty strings
+      // and cleaning up any "[object Object]" values from previous extractions
       form.reset({
         title: existingProject.title || '',
         description: existingProject.description || '',
-        brief: existingProject.brief || '',
-        background: existingProject.background || '',
-        businessChallenge: existingProject.businessChallenge || '',
-        campaignObjectives: existingProject.campaignObjectives || '',
-        targetAudience: existingProject.targetAudience || '',
-        keyInsights: existingProject.keyInsights || '',
-        campaignProposition: existingProject.campaignProposition || '',
-        toneAndManner: existingProject.toneAndManner || '',
-        creativeDirection: existingProject.creativeDirection || '',
-        timing: existingProject.timing || '',
-        projectType: existingProject.projectType || '',
-        location: existingProject.location || '',
-        measurementCriteria: existingProject.measurementCriteria || '',
-        additionalConsiderations: existingProject.additionalConsiderations || '',
-        notes: existingProject.notes || '',
+        brief: cleanObjectString(existingProject.brief),
+        background: cleanObjectString(existingProject.background),
+        businessChallenge: cleanObjectString(existingProject.businessChallenge),
+        campaignObjectives: cleanObjectString(existingProject.campaignObjectives),
+        targetAudience: cleanObjectString(existingProject.targetAudience),
+        keyInsights: cleanObjectString(existingProject.keyInsights),
+        campaignProposition: cleanObjectString(existingProject.campaignProposition),
+        toneAndManner: cleanObjectString(existingProject.toneAndManner),
+        creativeDirection: cleanObjectString(existingProject.creativeDirection),
+        timing: cleanObjectString(existingProject.timing),
+        projectType: existingProject.projectType || [],
+        location: cleanObjectString(existingProject.location),
+        measurementCriteria: cleanObjectString(existingProject.measurementCriteria),
+        additionalConsiderations: cleanObjectString(existingProject.additionalConsiderations),
+        notes: cleanObjectString(existingProject.notes),
         budgetMin: existingProject.budgetMin || undefined,
         budgetMax: existingProject.budgetMax || undefined,
         buildRequired: existingProject.buildRequired || false,
