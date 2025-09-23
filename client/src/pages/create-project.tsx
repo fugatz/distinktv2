@@ -661,6 +661,27 @@ const CreateProjectPage: React.FC = () => {
   // Get all available tags
   const { tags: allTags = [], isLoadingTags, tagsError } = useTags();
 
+  // Remove any dynamically injected test buttons
+  useEffect(() => {
+    const removeTestButtons = () => {
+      const testButtons = document.querySelectorAll('button');
+      testButtons.forEach(button => {
+        if (button.textContent?.includes('🔧') && 
+            button.textContent?.includes('TEST') && 
+            button.textContent?.includes('Populate Form')) {
+          console.log("🧹 Removing injected test button:", button.textContent);
+          button.remove();
+        }
+      });
+    };
+    
+    // Remove on mount and set up periodic cleanup
+    removeTestButtons();
+    const interval = setInterval(removeTestButtons, 2000);
+    
+    return () => clearInterval(interval);
+  }, []);
+
   // Process extracted tags when both extractedData and allTags are available
   useEffect(() => {
     console.log("🔍 TAG DEBUG - useEffect triggered:", {
