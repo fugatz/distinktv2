@@ -978,11 +978,21 @@ const CreateProjectPage: React.FC = () => {
       }
     }
     if (data.fields?.targetAudience || data.targetAudience) {
-      const audience = getValue(data.fields?.targetAudience || data.targetAudience);
-      if (audience) {
-        form.setValue('targetAudience', audience);
-        console.log("🔍 FORM POPULATION - Target audience set:", audience);
+      const rawValue = data.fields?.targetAudience || data.targetAudience;
+      const processedValue = getValue(rawValue);
+      console.log("🔍 TARGET AUDIENCE DEBUG:", {
+        raw: rawValue,
+        processed: processedValue,
+        type: typeof rawValue
+      });
+      
+      // VALIDATION CHECK: Only populate if we have a valid string value
+      if (isValidStringValue(processedValue)) {
+        console.log("🔍 SETTING TARGET AUDIENCE (validated):", processedValue);
+        form.setValue('targetAudience', processedValue);
         fieldsUpdated++;
+      } else {
+        console.log("🔍 SKIPPING TARGET AUDIENCE - Invalid value:", processedValue, "type:", typeof processedValue);
       }
     }
     
