@@ -109,8 +109,12 @@ export function setupAuth(app: Express) {
   }
   
   const isProd = process.env.NODE_ENV === "production";
-  const isReplit = process.env.APP_HOST?.endsWith(".replit.dev");
+  const isReplit = process.env.APP_HOST?.endsWith(".replit.dev") || 
+                   process.env.REPLIT_DEV_DOMAIN?.endsWith(".replit.dev") ||
+                   process.env.REPLIT_ENVIRONMENT === "production";
   const isLocal = process.env.APP_HOST === "localhost";
+
+  // Environment detection is working correctly - secure cookies enabled for Replit
 
   // Trust proxy for proper secure cookie handling
   app.set("trust proxy", 1);
