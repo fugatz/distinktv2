@@ -1,0 +1,571 @@
+The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.
+The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?
+The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.
+Distinkt:1 The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.
+Distinkt:1 The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?
+Distinkt:1 The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.
+_app-6bd70f8935ab2858.js:34 
+      /////////////////////
+   ///////////////////////////
+  ////////@@@@@@@//////////////
+  ////////@@@@@@@//////////////
+  ////////@@@@@@@//////////////        Curious and driven?
+  ///////////////@@@@@@@///////        Work with us!
+  ///////////////@@@@@@@///////
+  ///////////////@@@@@@@///////        https://join.replit.com/hack.with.us
+  ////////@@@@@@@//////////////
+  ////////@@@@@@@//////////////
+  ////////@@@@@@#//////////////
+   ///////////////////////////
+      /////////////////////
+      
+stripe.js:1 The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.
+value @ stripe.js:1
+stripe.js:1 The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?
+value @ stripe.js:1
+stripe.js:1 The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.
+value @ stripe.js:1
+_app-6bd70f8935ab2858.js:34 [LaunchDarkly] LaunchDarkly client initialized
+js?id=AW-11411994397:136 The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.
+Nc @ js?id=AW-11411994397:136
+js?id=AW-11411994397:136 The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?
+Nc @ js?id=AW-11411994397:136
+js?id=AW-11411994397:136 The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.
+Nc @ js?id=AW-11411994397:136
+js?id=AW-11411994397:136 The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.
+Nc @ js?id=AW-11411994397:136
+js?id=AW-11411994397:136 The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?
+Nc @ js?id=AW-11411994397:136
+js?id=AW-11411994397:136 The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.
+Nc @ js?id=AW-11411994397:136
+js?id=AW-11411994397:504 The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.
+q @ js?id=AW-11411994397:504
+js?id=AW-11411994397:504 The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?
+q @ js?id=AW-11411994397:504
+js?id=AW-11411994397:504 The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.
+q @ js?id=AW-11411994397:504
+main.MWM1NDgwZmE2MQ.js:1 Deprecated API for given entry type.
+(anonymous) @ main.MWM1NDgwZmE2MQ.js:1
+recaptcha__en.js:237 The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.
+(anonymous) @ recaptcha__en.js:237
+recaptcha__en.js:237 The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?
+(anonymous) @ recaptcha__en.js:237
+recaptcha__en.js:237 The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.
+(anonymous) @ recaptcha__en.js:237
+recaptcha__en.js:718 The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.
+(anonymous) @ recaptcha__en.js:718
+recaptcha__en.js:718 The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?
+(anonymous) @ recaptcha__en.js:718
+recaptcha__en.js:718 The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.
+(anonymous) @ recaptcha__en.js:718
+recaptcha__en.js:718 The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.
+(anonymous) @ recaptcha__en.js:718
+recaptcha__en.js:718 The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?
+(anonymous) @ recaptcha__en.js:718
+recaptcha__en.js:718 The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.
+(anonymous) @ recaptcha__en.js:718
+stripe.js:1 The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.
+value @ stripe.js:1
+stripe.js:1 The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?
+value @ stripe.js:1
+stripe.js:1 The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.
+value @ stripe.js:1
+Distinkt:1 Banner not shown: beforeinstallpromptevent.preventDefault() called. The page must call beforeinstallpromptevent.prompt() to show the banner.
+_app-6bd70f8935ab2858.js:34 Adding extension: Icon Generator Object
+8430-977e2582767d2d39.js:1 Uncaught Error: A table must have at least one Column with the isRowHeader prop set to true
+    at ew.updateColumns (8430-977e2582767d2d39.js:1:46683)
+    at ew.commit (8430-977e2582767d2d39.js:1:45826)
+    at o.updateCollection (2522-e7e5c041763f2ae3.js:1:37787)
+    at o.getCollection (2522-e7e5c041763f2ae3.js:1:37409)
+    at 2522-e7e5c041763f2ae3.js:1:39083
+    at Object.lk [as useSyncExternalStore] (framework-ffa11c8b58e212df.js:1:101922)
+    at t.useSyncExternalStore (framework-ffa11c8b58e212df.js:1:40922)
+    at 2522-e7e5c041763f2ae3.js:1:39009
+    at m (2522-e7e5c041763f2ae3.js:1:39287)
+    at ld (framework-ffa11c8b58e212df.js:1:99790)
+    at od (framework-ffa11c8b58e212df.js:1:114079)
+    at i (framework-ffa11c8b58e212df.js:1:161541)
+    at uI (framework-ffa11c8b58e212df.js:1:140321)
+    at uM (framework-ffa11c8b58e212df.js:1:140191)
+    at u_ (framework-ffa11c8b58e212df.js:1:137296)
+    at r6 (framework-ffa11c8b58e212df.js:1:86196)
+    at framework-ffa11c8b58e212df.js:1:152828
+    at uO (framework-ffa11c8b58e212df.js:1:152834)
+    at uS (framework-ffa11c8b58e212df.js:1:136239)
+    at C (framework-ffa11c8b58e212df.js:1:206173)
+    at MessagePort.z (framework-ffa11c8b58e212df.js:1:206703)
+8430-977e2582767d2d39.js:1 Uncaught Error: A table must have at least one Column with the isRowHeader prop set to true
+    at ew.updateColumns (8430-977e2582767d2d39.js:1:46683)
+    at ew.commit (8430-977e2582767d2d39.js:1:45826)
+    at o.updateCollection (2522-e7e5c041763f2ae3.js:1:37787)
+    at o.getCollection (2522-e7e5c041763f2ae3.js:1:37409)
+    at 2522-e7e5c041763f2ae3.js:1:39083
+    at Object.lk [as useSyncExternalStore] (framework-ffa11c8b58e212df.js:1:101922)
+    at t.useSyncExternalStore (framework-ffa11c8b58e212df.js:1:40922)
+    at 2522-e7e5c041763f2ae3.js:1:39009
+    at m (2522-e7e5c041763f2ae3.js:1:39287)
+    at ld (framework-ffa11c8b58e212df.js:1:99790)
+    at od (framework-ffa11c8b58e212df.js:1:114079)
+    at i (framework-ffa11c8b58e212df.js:1:161541)
+    at uI (framework-ffa11c8b58e212df.js:1:140321)
+    at uM (framework-ffa11c8b58e212df.js:1:140191)
+    at u_ (framework-ffa11c8b58e212df.js:1:137296)
+    at r6 (framework-ffa11c8b58e212df.js:1:86196)
+    at framework-ffa11c8b58e212df.js:1:152828
+    at uO (framework-ffa11c8b58e212df.js:1:152834)
+    at uS (framework-ffa11c8b58e212df.js:1:136239)
+    at C (framework-ffa11c8b58e212df.js:1:206173)
+    at MessagePort.z (framework-ffa11c8b58e212df.js:1:206703)
+attached_assets/image_1758570069240.png:1  Failed to load resource: the server responded with a status of 404 ()
+attached_assets/image_1758567789865.png:1  Failed to load resource: the server responded with a status of 404 ()
+attached_assets/image_1758570800089.png:1  Failed to load resource: the server responded with a status of 404 ()
+attached_assets/image_1758570512436.png:1  Failed to load resource: the server responded with a status of 404 ()
+attached_assets/image_1758570949759.png:1  Failed to load resource: the server responded with a status of 404 ()
+8430-977e2582767d2d39.js:1 Uncaught Error: A table must have at least one Column with the isRowHeader prop set to true
+    at ew.updateColumns (8430-977e2582767d2d39.js:1:46683)
+    at ew.commit (8430-977e2582767d2d39.js:1:45826)
+    at o.updateCollection (2522-e7e5c041763f2ae3.js:1:37787)
+    at o.getCollection (2522-e7e5c041763f2ae3.js:1:37409)
+    at 2522-e7e5c041763f2ae3.js:1:39083
+    at Object.lk [as useSyncExternalStore] (framework-ffa11c8b58e212df.js:1:101922)
+    at t.useSyncExternalStore (framework-ffa11c8b58e212df.js:1:40922)
+    at 2522-e7e5c041763f2ae3.js:1:39009
+    at m (2522-e7e5c041763f2ae3.js:1:39287)
+    at ld (framework-ffa11c8b58e212df.js:1:99790)
+    at od (framework-ffa11c8b58e212df.js:1:114079)
+    at i (framework-ffa11c8b58e212df.js:1:161541)
+    at uI (framework-ffa11c8b58e212df.js:1:140321)
+    at uM (framework-ffa11c8b58e212df.js:1:140191)
+    at u_ (framework-ffa11c8b58e212df.js:1:137296)
+    at r6 (framework-ffa11c8b58e212df.js:1:86196)
+    at framework-ffa11c8b58e212df.js:1:152828
+    at uO (framework-ffa11c8b58e212df.js:1:152834)
+    at uS (framework-ffa11c8b58e212df.js:1:136239)
+    at C (framework-ffa11c8b58e212df.js:1:206173)
+    at MessagePort.z (framework-ffa11c8b58e212df.js:1:206703)
+8430-977e2582767d2d39.js:1 Uncaught Error: A table must have at least one Column with the isRowHeader prop set to true
+    at ew.updateColumns (8430-977e2582767d2d39.js:1:46683)
+    at ew.commit (8430-977e2582767d2d39.js:1:45826)
+    at o.updateCollection (2522-e7e5c041763f2ae3.js:1:37787)
+    at o.getCollection (2522-e7e5c041763f2ae3.js:1:37409)
+    at 2522-e7e5c041763f2ae3.js:1:39083
+    at Object.lk [as useSyncExternalStore] (framework-ffa11c8b58e212df.js:1:101922)
+    at t.useSyncExternalStore (framework-ffa11c8b58e212df.js:1:40922)
+    at 2522-e7e5c041763f2ae3.js:1:39009
+    at m (2522-e7e5c041763f2ae3.js:1:39287)
+    at ld (framework-ffa11c8b58e212df.js:1:99790)
+    at od (framework-ffa11c8b58e212df.js:1:114079)
+    at i (framework-ffa11c8b58e212df.js:1:161541)
+    at uI (framework-ffa11c8b58e212df.js:1:140321)
+    at uM (framework-ffa11c8b58e212df.js:1:140191)
+    at u_ (framework-ffa11c8b58e212df.js:1:137296)
+    at r6 (framework-ffa11c8b58e212df.js:1:86196)
+    at framework-ffa11c8b58e212df.js:1:152828
+    at uO (framework-ffa11c8b58e212df.js:1:152834)
+    at uS (framework-ffa11c8b58e212df.js:1:136239)
+    at C (framework-ffa11c8b58e212df.js:1:206173)
+    at MessagePort.z (framework-ffa11c8b58e212df.js:1:206703)
+hook.js:608 task queue exceeded allotted deadline by 23ms
+overrideMethod @ hook.js:608
+8430-977e2582767d2d39.js:1 Uncaught Error: A table must have at least one Column with the isRowHeader prop set to true
+    at ew.updateColumns (8430-977e2582767d2d39.js:1:46683)
+    at ew.commit (8430-977e2582767d2d39.js:1:45826)
+    at o.updateCollection (2522-e7e5c041763f2ae3.js:1:37787)
+    at o.getCollection (2522-e7e5c041763f2ae3.js:1:37409)
+    at 2522-e7e5c041763f2ae3.js:1:39083
+    at Object.lk [as useSyncExternalStore] (framework-ffa11c8b58e212df.js:1:101922)
+    at t.useSyncExternalStore (framework-ffa11c8b58e212df.js:1:40922)
+    at 2522-e7e5c041763f2ae3.js:1:39009
+    at m (2522-e7e5c041763f2ae3.js:1:39287)
+    at ld (framework-ffa11c8b58e212df.js:1:99790)
+    at od (framework-ffa11c8b58e212df.js:1:114079)
+    at i (framework-ffa11c8b58e212df.js:1:161541)
+    at uI (framework-ffa11c8b58e212df.js:1:140321)
+    at uM (framework-ffa11c8b58e212df.js:1:140191)
+    at u_ (framework-ffa11c8b58e212df.js:1:137296)
+    at r6 (framework-ffa11c8b58e212df.js:1:86196)
+    at framework-ffa11c8b58e212df.js:1:134876
+8430-977e2582767d2d39.js:1 Uncaught Error: A table must have at least one Column with the isRowHeader prop set to true
+    at ew.updateColumns (8430-977e2582767d2d39.js:1:46683)
+    at ew.commit (8430-977e2582767d2d39.js:1:45826)
+    at o.updateCollection (2522-e7e5c041763f2ae3.js:1:37787)
+    at o.getCollection (2522-e7e5c041763f2ae3.js:1:37409)
+    at 2522-e7e5c041763f2ae3.js:1:39083
+    at Object.lk [as useSyncExternalStore] (framework-ffa11c8b58e212df.js:1:101922)
+    at t.useSyncExternalStore (framework-ffa11c8b58e212df.js:1:40922)
+    at 2522-e7e5c041763f2ae3.js:1:39009
+    at m (2522-e7e5c041763f2ae3.js:1:39287)
+    at ld (framework-ffa11c8b58e212df.js:1:99790)
+    at od (framework-ffa11c8b58e212df.js:1:114079)
+    at i (framework-ffa11c8b58e212df.js:1:161541)
+    at uI (framework-ffa11c8b58e212df.js:1:140321)
+    at uM (framework-ffa11c8b58e212df.js:1:140191)
+    at u_ (framework-ffa11c8b58e212df.js:1:137296)
+    at r6 (framework-ffa11c8b58e212df.js:1:86196)
+    at framework-ffa11c8b58e212df.js:1:134876
+framework-ffa11c8b58e212df.js:1 Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+_ @ framework-ffa11c8b58e212df.js:1
+framework-ffa11c8b58e212df.js:1 Unrecognized feature: 'ambient-light-sensor'.
+_ @ framework-ffa11c8b58e212df.js:1
+framework-ffa11c8b58e212df.js:1 Unrecognized feature: 'battery'.
+_ @ framework-ffa11c8b58e212df.js:1
+framework-ffa11c8b58e212df.js:1 Unrecognized feature: 'execution-while-not-rendered'.
+_ @ framework-ffa11c8b58e212df.js:1
+framework-ffa11c8b58e212df.js:1 Unrecognized feature: 'execution-while-out-of-viewport'.
+_ @ framework-ffa11c8b58e212df.js:1
+framework-ffa11c8b58e212df.js:1 Unrecognized feature: 'layout-animations'.
+_ @ framework-ffa11c8b58e212df.js:1
+framework-ffa11c8b58e212df.js:1 Unrecognized feature: 'legacy-image-formats'.
+_ @ framework-ffa11c8b58e212df.js:1
+framework-ffa11c8b58e212df.js:1 Unrecognized feature: 'navigation-override'.
+_ @ framework-ffa11c8b58e212df.js:1
+framework-ffa11c8b58e212df.js:1 Unrecognized feature: 'oversized-images'.
+_ @ framework-ffa11c8b58e212df.js:1
+framework-ffa11c8b58e212df.js:1 Unrecognized feature: 'publickey-credentials'.
+_ @ framework-ffa11c8b58e212df.js:1
+framework-ffa11c8b58e212df.js:1 Unrecognized feature: 'speaker-selection'.
+_ @ framework-ffa11c8b58e212df.js:1
+framework-ffa11c8b58e212df.js:1 Unrecognized feature: 'unoptimized-images'.
+_ @ framework-ffa11c8b58e212df.js:1
+framework-ffa11c8b58e212df.js:1 Unrecognized feature: 'unsized-media'.
+_ @ framework-ffa11c8b58e212df.js:1
+framework-ffa11c8b58e212df.js:1 Unrecognized feature: 'pointer-lock'.
+_ @ framework-ffa11c8b58e212df.js:1
+framework-ffa11c8b58e212df.js:1 Allow attribute will take precedence over 'allowfullscreen'.
+_ @ framework-ffa11c8b58e212df.js:1
+framework-ffa11c8b58e212df.js:1 Allow attribute will take precedence over 'allowpaymentrequest'.
+_ @ framework-ffa11c8b58e212df.js:1
+framework-ffa11c8b58e212df.js:1 The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.
+e @ framework-ffa11c8b58e212df.js:1
+framework-ffa11c8b58e212df.js:1 The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?
+e @ framework-ffa11c8b58e212df.js:1
+framework-ffa11c8b58e212df.js:1 The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.
+e @ framework-ffa11c8b58e212df.js:1
+framework-ffa11c8b58e212df.js:1 Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+_ @ framework-ffa11c8b58e212df.js:1
+framework-ffa11c8b58e212df.js:1 The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.
+e @ framework-ffa11c8b58e212df.js:1
+framework-ffa11c8b58e212df.js:1 The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?
+e @ framework-ffa11c8b58e212df.js:1
+framework-ffa11c8b58e212df.js:1 The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.
+e @ framework-ffa11c8b58e212df.js:1
+framework-ffa11c8b58e212df.js:1 Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+_ @ framework-ffa11c8b58e212df.js:1
+framework-ffa11c8b58e212df.js:1 The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.
+e @ framework-ffa11c8b58e212df.js:1
+framework-ffa11c8b58e212df.js:1 The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?
+e @ framework-ffa11c8b58e212df.js:1
+framework-ffa11c8b58e212df.js:1 The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.
+e @ framework-ffa11c8b58e212df.js:1
+workspace_iframe.html?initialPath=%2F&id=%3Arph%3A:32 Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+workspace_iframe.html?initialPath=%2F&id=%3Arph%3A:32 Unrecognized feature: 'ambient-light-sensor'.
+workspace_iframe.html?initialPath=%2F&id=%3Arph%3A:32 Unrecognized feature: 'battery'.
+workspace_iframe.html?initialPath=%2F&id=%3Arph%3A:32 Unrecognized feature: 'execution-while-not-rendered'.
+workspace_iframe.html?initialPath=%2F&id=%3Arph%3A:32 Unrecognized feature: 'execution-while-out-of-viewport'.
+workspace_iframe.html?initialPath=%2F&id=%3Arph%3A:32 Unrecognized feature: 'layout-animations'.
+workspace_iframe.html?initialPath=%2F&id=%3Arph%3A:32 Unrecognized feature: 'legacy-image-formats'.
+workspace_iframe.html?initialPath=%2F&id=%3Arph%3A:32 Unrecognized feature: 'navigation-override'.
+workspace_iframe.html?initialPath=%2F&id=%3Arph%3A:32 Unrecognized feature: 'oversized-images'.
+workspace_iframe.html?initialPath=%2F&id=%3Arph%3A:32 Unrecognized feature: 'publickey-credentials'.
+workspace_iframe.html?initialPath=%2F&id=%3Arph%3A:32 Unrecognized feature: 'speaker-selection'.
+workspace_iframe.html?initialPath=%2F&id=%3Arph%3A:32 Unrecognized feature: 'unoptimized-images'.
+workspace_iframe.html?initialPath=%2F&id=%3Arph%3A:32 Unrecognized feature: 'unsized-media'.
+workspace_iframe.html?initialPath=%2F&id=%3Arph%3A:32 Allow attribute will take precedence over 'allowfullscreen'.
+workspace_iframe.html?initialPath=%2F&id=%3Arph%3A:32 Allow attribute will take precedence over 'allowpaymentrequest'.
+9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/:1 The source list for the Content Security Policy directive 'img-src' contains an invalid source: 'https://space-*.video-dns.com'. It will be ignored.
+9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/:1 The source list for the Content Security Policy directive 'media-src' contains an invalid source: 'https://space-*.video-dns.com'. It will be ignored.
+9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/:1 The source list for the Content Security Policy directive 'frame-src' contains an invalid source: 'https://space-*.video-dns.com'. It will be ignored.
+9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/:1 The source list for the Content Security Policy directive 'connect-src' contains an invalid source: 'https://space-*.video-dns.com'. It will be ignored.
+9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/:7 The source list for the Content Security Policy directive 'img-src' contains an invalid source: 'https://space-*.video-dns.com'. It will be ignored.
+9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/:7 The source list for the Content Security Policy directive 'media-src' contains an invalid source: 'https://space-*.video-dns.com'. It will be ignored.
+9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/:7 The source list for the Content Security Policy directive 'connect-src' contains an invalid source: 'https://space-*.video-dns.com'. It will be ignored.
+9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/:7 The source list for the Content Security Policy directive 'frame-src' contains an invalid source: 'https://space-*.video-dns.com'. It will be ignored.
+Console.js:61 🔍 useProfileImage called with user: Object
+Console.js:61 🔍 Sidebar Profile Avatar Debug: Object
+Console.js:61 🔍 useProfileImage called with user: Object
+9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/client/profile:1 [DOM] Input elements should have autocomplete attributes (suggested: "current-password"): (More info: https://goo.gl/9p2vKq) <input type=​"password" class=​"flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-base ring-offset-background file:​border-0 file:​bg-transparent file:​text-sm file:​font-medium file:​text-foreground placeholder:​text-muted-foreground focus-visible:​outline-none focus-visible:​ring-2 focus-visible:​ring-ring focus-visible:​ring-offset-2 disabled:​cursor-not-allowed disabled:​opacity-50 md:​text-sm" name=​"currentPassword" placeholder=​"Leave blank if setting first password" value>​
+9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/client/profile:1 [DOM] Input elements should have autocomplete attributes (suggested: "new-password"): (More info: https://goo.gl/9p2vKq) <input type=​"password" class=​"flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-base ring-offset-background file:​border-0 file:​bg-transparent file:​text-sm file:​font-medium file:​text-foreground placeholder:​text-muted-foreground focus-visible:​outline-none focus-visible:​ring-2 focus-visible:​ring-ring focus-visible:​ring-offset-2 disabled:​cursor-not-allowed disabled:​opacity-50 md:​text-sm" name=​"newPassword" placeholder=​"Enter new password" value>​
+9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/client/profile:1 [DOM] Input elements should have autocomplete attributes (suggested: "new-password"): (More info: https://goo.gl/9p2vKq) <input type=​"password" class=​"flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-base ring-offset-background file:​border-0 file:​bg-transparent file:​text-sm file:​font-medium file:​text-foreground placeholder:​text-muted-foreground focus-visible:​outline-none focus-visible:​ring-2 focus-visible:​ring-ring focus-visible:​ring-offset-2 disabled:​cursor-not-allowed disabled:​opacity-50 md:​text-sm" name=​"confirmPassword" placeholder=​"Confirm new password" value>​
+Console.js:61 🔍 useProfileImage called with user: Object
+Console.js:61 🔍 useProfileImage called with user: Object
+Console.js:61 🔍 useProfileImage called with user: Object
+Console.js:61 🔍 TAG DEBUG - useEffect triggered: Object
+Console.js:61 🔍 TAG DEBUG - Conditions not met: Object
+Console.js:61 🔍 DRAFT PROJECT DEBUG: Object
+Console.js:61 🚀 Creating draft project for new form...
+Console.js:61 🔍 TAG DEBUG - useEffect triggered: Object
+Console.js:61 🔍 TAG DEBUG - Conditions not met: Object
+Console.js:61 🔍 useProfileImage called with user: Object
+Console.js:61 🔍 TAG DEBUG - useEffect triggered: Object
+Console.js:61 🔍 TAG DEBUG - Conditions not met: Object
+Console.js:61 🔍 DRAFT PROJECT DEBUG: Object
+Console.js:61 🚀 Creating draft project for new form...
+Console.js:61 📝 Created draft project with ID: 448 for document uploads
+Console.js:61 🔍 DRAFT PROJECT DEBUG - State updated: Object
+Console.js:61 No start measurement found for: API GET /api/projects/448/documents
+Mt.forEach.n.<computed> @ Console.js:61
+injected.js:3 The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.
+ze @ injected.js:3
+injected.js:3 The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?
+ze @ injected.js:3
+injected.js:3 The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.
+ze @ injected.js:3
+Console.js:61 No start measurement found for: API POST /api/projects
+Mt.forEach.n.<computed> @ Console.js:61
+Console.js:61 📝 Created draft project with ID: 449 for document uploads
+Console.js:61 🔍 DRAFT PROJECT DEBUG - State updated: Object
+Console.js:61 🔍 MUTATION - Processing file
+Console.js:61 🔍 MUTATION - File response status: 200
+Console.js:61 🔍 MUTATION - File response: Object
+Console.js:61 🔍 SPOT BRIEF HELPER - onSuccess triggered with response: Object
+Console.js:61 🔍 RAW API RESPONSE: Object
+Console.js:61 🔍 EXTRACTED DATA: Object
+Console.js:61 🔍 TAG DEBUG - SpotBriefHelper received data: Object
+Console.js:61 🔍 SPOT BRIEF HELPER DEBUG - About to call onExtractedData with: Object
+Console.js:61 🔍 FORM POPULATION DEBUG - Campaign objectives: Object
+Console.js:61 🔍 FORM POPULATION DEBUG - Target audience: Object
+Console.js:61 🔍 FORM POPULATION DEBUG - Deliverables: Object
+Console.js:61 🔍 FORM POPULATION DEBUG - Budget: Object
+Console.js:61 🔍 CALLBACK DEBUG - onExtractedData function type: function
+Console.js:61 🔍 CALLBACK DEBUG - onExtractedData function: V=>{var be,Me,Te,Y,$e,Q,rt,Ve,nt,gt,kt,Pe,it,ne,Ae,Oe,se,ge,Ee,ot,Ft,Xt,cn,In,Nn,Ha,Fi,bi,Li,Ks,ia,Ui,dl,Wc,aa,Dn,Po,Gl,yu;if(console.log("🔍 HANDLE EXTRACTED DATA - Called with:",V),!V||!U){console.…
+Console.js:61 🔍 CALLBACK DEBUG - About to call onExtractedData with data keys: Array(24)
+Console.js:61 🔍 CALLBACK DEBUG - Calling onExtractedData now...
+Console.js:61 🔍 HANDLE EXTRACTED DATA - Called with: Object
+Console.js:61 🔍 SETTING TITLE: Kellogg’s Fiber – “Feel the Fibes”
+Console.js:61 🔍 SETTING DESCRIPTION: Two 15-second comedic spots for Kellogg’s fiber cereals, shot offshore, using natural-looking film with slow-motion and practical effects.
+Console.js:61 🔍 FORM POPULATION - Campaign objectives set: Drive top-of-funnel awareness for the “Feel the Fibes” platform linking Kellogg’s fiber cereals to energetic, confidence-boosting moments
+Reframe perceptions of fiber from functional/boring to fun and empowering via visual comedy and slow-motion hero moments
+Increase consideration and household penetration for Raisin Bran and Special K among families
+Demonstrate multigenerational appeal to broaden usage occasions within the household
+Console.js:61 🔍 FORM POPULATION - Target audience set: Adults 25–54, especially parents with kids at home (primary), with multigenerational appeal including grandparents; health-conscious cereal buyers seeking fiber without sacrificing fun.
+Console.js:61 🔍 FORM POPULATION - Deliverables set: 2 x :15s commercials
+Console.js:61 🔍 BUDGET DEBUG - Full data object: Object
+Console.js:61 🔍 BUDGET DEBUG - Budget field specifically: Object
+Console.js:61 🔍 BUDGET DEBUG - Budget at top level: Object
+Console.js:61 🔍 BUDGET DEBUG - Final values: Object
+Console.js:61 🔍 BUDGET DEBUG - Setting budgetMin: 250000
+Console.js:61 🔍 BUDGET DEBUG - Setting budgetMax: 250000
+Console.js:61 🔍 TIMELINE DEBUG - Raw timeline data: Object
+Console.js:61 🔍 TIMELINE DEBUG - Processed timeline text: emailDate: June 11, bidsTreatmentsDue: June 26, awardDate: July 2, shootWindow: Week of July 21 (1 day), suggestions: [object Object],[object Object],[object Object], overallStart: 2025-06-11, overallEnd: 2025-07-21, rawMentions: June 11,Shoot Dates:	w/o,Treatments due:,June 26,July 2
+Console.js:61 🔍 TIMELINE DEBUG - Parsed dates: Object
+Console.js:61 🔍 TIMELINE DEBUG - Setting deadline: 2026-06-26
+Console.js:61 🔍 EXECUTION DEBUG - Just before TAG DEBUG, we made it this far!
+Console.js:61 🔍 TAG DEBUG - Raw data from API: Object
+Console.js:61 🔍 TAG DEBUG - Full data object keys: Array(24)
+Console.js:61 🔍 TAG DEBUG - Tag fields in data: Object
+Console.js:61 🔍 TRACE - setExtractedData called with: Object
+index-BqFGvAZW.js:1122 🔍 TRACE - Call stack:
+(anonymous) @ index-BqFGvAZW.js:1122
+(anonymous) @ index-BqFGvAZW.js:1127
+onSuccess @ index-BqFGvAZW.js:1122
+execute @ index-BqFGvAZW.js:54
+Console.js:61 🔍 SPOT BRIEF HELPER DEBUG - onExtractedData callback completed successfully
+Console.js:61 🔍 SPOT BRIEF HELPER DEBUG - Data stored in window.lastExtractedData
+Console.js:61 🔍 useProfileImage called with user: Object
+Console.js:61 🔍 TAG DEBUG - useEffect triggered: Object
+Console.js:61 🔍 TAG DEBUG - ExtractedData in useEffect: Object
+Console.js:61 🔍 TAG DEBUG - Extracted tags found: Object
+Console.js:61 🔍 TAG DEBUG - Processing extracted tags: Array(10)
+Console.js:61 🔍 TAG DEBUG - Looking for existing tag: "cinematic"
+Console.js:61 🔍 TAG DEBUG - Found existing tag: Object
+Console.js:61 🔍 TAG DEBUG - Will add existing tag: Cinematic
+Console.js:61 🔍 TAG DEBUG - Looking for existing tag: "dramatic"
+Console.js:61 🔍 TAG DEBUG - Found existing tag: Object
+Console.js:61 🔍 TAG DEBUG - Will add existing tag: dramatic
+Console.js:61 🔍 TAG DEBUG - Looking for existing tag: "natural styling"
+Console.js:61 🔍 TAG DEBUG - Found existing tag: Object
+Console.js:61 🔍 TAG DEBUG - Will add existing tag: natural styling
+Console.js:61 🔍 TAG DEBUG - Looking for existing tag: "emotional"
+Console.js:61 🔍 TAG DEBUG - Found existing tag: Object
+Console.js:61 🔍 TAG DEBUG - Will add existing tag: emotional
+Console.js:61 🔍 TAG DEBUG - Looking for existing tag: "comedy"
+Console.js:61 🔍 TAG DEBUG - Found existing tag: Object
+Console.js:61 🔍 TAG DEBUG - Will add existing tag: Comedy
+Console.js:61 🔍 TAG DEBUG - Looking for existing tag: "action"
+Console.js:61 🔍 TAG DEBUG - Found existing tag: Object
+Console.js:61 🔍 TAG DEBUG - Will add existing tag: Action
+Console.js:61 🔍 TAG DEBUG - Looking for existing tag: "family"
+Console.js:61 🔍 TAG DEBUG - Found existing tag: Object
+Console.js:61 🔍 TAG DEBUG - Will add existing tag: family
+Console.js:61 🔍 TAG DEBUG - Looking for existing tag: "food"
+Console.js:61 🔍 TAG DEBUG - Found existing tag: Object
+Console.js:61 🔍 TAG DEBUG - Will add existing tag: food
+Console.js:61 🔍 TAG DEBUG - Looking for existing tag: "dialogue-heavy"
+Console.js:61 🔍 TAG DEBUG - Found existing tag: Object
+Console.js:61 🔍 TAG DEBUG - Will add existing tag: Dialogue-heavy
+Console.js:61 🔍 TAG DEBUG - Looking for existing tag: "visual"
+Console.js:61 🔍 TAG DEBUG - Found existing tag: Object
+Console.js:61 🔍 TAG DEBUG - Will add existing tag: Visual
+Console.js:61 🔍 TAG DEBUG - Adding existing tags to project: Array(10)
+Console.js:61 🔍 TAG DEBUG - No unmapped tags to add to Creative Notes
+Console.js:61 🔍 TAG DEBUG - AI suggested tags for display: Array(10)
+Console.js:61 🔍 TAG DEBUG - Project tags after adding existing: Array(10)
+Console.js:61 🔍 TAG DEBUG - useEffect triggered: Object
+Console.js:61 🔍 TAG DEBUG - ExtractedData in useEffect: Object
+Console.js:61 🔍 TAG DEBUG - Extracted tags found: Object
+Console.js:61 🔍 TAG DEBUG - Processing extracted tags: Array(10)
+Console.js:61 🔍 TAG DEBUG - Looking for existing tag: "cinematic"
+Console.js:61 🔍 TAG DEBUG - Found existing tag: Object
+Console.js:61 🔍 TAG DEBUG - Tag already in project: Cinematic (but still showing in suggestions)
+Console.js:61 🔍 TAG DEBUG - Looking for existing tag: "dramatic"
+Console.js:61 🔍 TAG DEBUG - Found existing tag: Object
+Console.js:61 🔍 TAG DEBUG - Tag already in project: dramatic (but still showing in suggestions)
+Console.js:61 🔍 TAG DEBUG - Looking for existing tag: "natural styling"
+Console.js:61 🔍 TAG DEBUG - Found existing tag: Object
+Console.js:61 🔍 TAG DEBUG - Tag already in project: natural styling (but still showing in suggestions)
+Console.js:61 🔍 TAG DEBUG - Looking for existing tag: "emotional"
+Console.js:61 🔍 TAG DEBUG - Found existing tag: Object
+Console.js:61 🔍 TAG DEBUG - Tag already in project: emotional (but still showing in suggestions)
+Console.js:61 🔍 TAG DEBUG - Looking for existing tag: "comedy"
+Console.js:61 🔍 TAG DEBUG - Found existing tag: Object
+Console.js:61 🔍 TAG DEBUG - Tag already in project: Comedy (but still showing in suggestions)
+Console.js:61 🔍 TAG DEBUG - Looking for existing tag: "action"
+Console.js:61 🔍 TAG DEBUG - Found existing tag: Object
+Console.js:61 🔍 TAG DEBUG - Tag already in project: Action (but still showing in suggestions)
+Console.js:61 🔍 TAG DEBUG - Looking for existing tag: "family"
+Console.js:61 🔍 TAG DEBUG - Found existing tag: Object
+Console.js:61 🔍 TAG DEBUG - Tag already in project: family (but still showing in suggestions)
+Console.js:61 🔍 TAG DEBUG - Looking for existing tag: "food"
+Console.js:61 🔍 TAG DEBUG - Found existing tag: Object
+Console.js:61 🔍 TAG DEBUG - Tag already in project: food (but still showing in suggestions)
+Console.js:61 🔍 TAG DEBUG - Looking for existing tag: "dialogue-heavy"
+Console.js:61 🔍 TAG DEBUG - Found existing tag: Object
+Console.js:61 🔍 TAG DEBUG - Tag already in project: Dialogue-heavy (but still showing in suggestions)
+Console.js:61 🔍 TAG DEBUG - Looking for existing tag: "visual"
+Console.js:61 🔍 TAG DEBUG - Found existing tag: Object
+Console.js:61 🔍 TAG DEBUG - Tag already in project: Visual (but still showing in suggestions)
+Console.js:61 🔍 TAG DEBUG - No existing tags to add
+Console.js:61 🔍 TAG DEBUG - No unmapped tags to add to Creative Notes
+Console.js:61 🔍 TAG DEBUG - AI suggested tags for display: Array(10)
+Console.js:61 Auth fetch error: AbortError: signal is aborted without reason
+    at Object.o [as cancel] (index-BqFGvAZW.js:54:9906)
+    at UV.cancel (index-BqFGvAZW.js:54:12736)
+    at UV.fetch (index-BqFGvAZW.js:54:14372)
+    at index-BqFGvAZW.js:54:28408
+    at Array.map (<anonymous>)
+    at index-BqFGvAZW.js:54:28392
+    at Object.batch (index-BqFGvAZW.js:54:11136)
+    at VV.refetchQueries (index-BqFGvAZW.js:54:28332)
+    at index-BqFGvAZW.js:54:28216
+    at Object.batch (index-BqFGvAZW.js:54:11136)
+Mt.forEach.n.<computed> @ Console.js:61
+index-BqFGvAZW.js:54 Uncaught (in promise) AbortError: signal is aborted without reason
+    at Object.o [as cancel] (index-BqFGvAZW.js:54:9906)
+    at UV.cancel (index-BqFGvAZW.js:54:12736)
+    at UV.fetch (index-BqFGvAZW.js:54:14372)
+    at index-BqFGvAZW.js:54:28408
+    at Array.map (<anonymous>)
+    at index-BqFGvAZW.js:54:28392
+    at Object.batch (index-BqFGvAZW.js:54:11136)
+    at VV.refetchQueries (index-BqFGvAZW.js:54:28332)
+    at index-BqFGvAZW.js:54:28216
+    at Object.batch (index-BqFGvAZW.js:54:11136)
+Console.js:61 No start measurement found for: API GET /api/tags
+Mt.forEach.n.<computed> @ Console.js:61
+Console.js:61 🔍 useProfileImage called with user: Object
+Console.js:61 No start measurement found for: API GET /api/projects/448/documents
+Mt.forEach.n.<computed> @ Console.js:61
+Console.js:61 No start measurement found for: API GET /api/projects/448/documents
+Mt.forEach.n.<computed> @ Console.js:61
+Console.js:61 No start measurement found for: API GET /api/projects/448/documents
+Mt.forEach.n.<computed> @ Console.js:61
+Console.js:61 🔍 useProfileImage called with user: Object
+injected.js:3 The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.
+ze @ injected.js:3
+injected.js:3 The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?
+ze @ injected.js:3
+injected.js:3 The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.
+ze @ injected.js:3
+[Violation] Forced reflow while executing JavaScript took 39ms
+[Violation] Forced reflow while executing JavaScript took 34ms
+[Violation] Forced reflow while executing JavaScript took 35ms
+_app-6bd70f8935ab2858.js:34 [Violation] 'requestAnimationFrame' handler took 52ms
+[Violation] Forced reflow while executing JavaScript took 43ms
+ Fetch finished loading: POST "https://replit.com/graphql".
+(anonymous) @ _app-6bd70f8935ab2858.js:34
+(anonymous) @ _app-6bd70f8935ab2858.js:10
+e @ _app-6bd70f8935ab2858.js:4
+t.subscribe @ _app-6bd70f8935ab2858.js:4
+e.consumeQueue @ _app-6bd70f8935ab2858.js:10
+(anonymous) @ _app-6bd70f8935ab2858.js:10
+n @ _app-6bd70f8935ab2858.js:34
+setTimeout
+(anonymous) @ _app-6bd70f8935ab2858.js:34
+e.scheduleQueueConsumption @ _app-6bd70f8935ab2858.js:10
+(anonymous) @ _app-6bd70f8935ab2858.js:10
+e @ _app-6bd70f8935ab2858.js:4
+t.subscribe @ _app-6bd70f8935ab2858.js:4
+(anonymous) @ _app-6bd70f8935ab2858.js:10
+e @ _app-6bd70f8935ab2858.js:4
+t.subscribe @ _app-6bd70f8935ab2858.js:4
+e.try @ _app-6bd70f8935ab2858.js:10
+e.start @ _app-6bd70f8935ab2858.js:10
+t.request @ _app-6bd70f8935ab2858.js:10
+(anonymous) @ _app-6bd70f8935ab2858.js:36
+(anonymous) @ _app-6bd70f8935ab2858.js:36
+(anonymous) @ _app-6bd70f8935ab2858.js:10
+(anonymous) @ _app-6bd70f8935ab2858.js:36
+e.execute @ _app-6bd70f8935ab2858.js:36
+e.getObservableFromLink @ _app-6bd70f8935ab2858.js:4
+e.getResultsFromLink @ _app-6bd70f8935ab2858.js:4
+v @ _app-6bd70f8935ab2858.js:4
+e.fetchQueryByPolicy @ _app-6bd70f8935ab2858.js:4
+v @ _app-6bd70f8935ab2858.js:4
+e.fetchConcastWithInfo @ _app-6bd70f8935ab2858.js:4
+t.fetch @ _app-6bd70f8935ab2858.js:1
+t.reobserveAsConcast @ _app-6bd70f8935ab2858.js:1
+e.executeQuery @ _app-6bd70f8935ab2858.js:4
+(anonymous) @ _app-6bd70f8935ab2858.js:4
+(anonymous) @ _app-6bd70f8935ab2858.js:36
+(anonymous) @ main-2d07091af31e5f42.js:1
+n @ main-2d07091af31e5f42.js:1
+u @ main-2d07091af31e5f42.js:1
+(anonymous) @ main-2d07091af31e5f42.js:1
+(anonymous) @ main-2d07091af31e5f42.js:1
+(anonymous) @ _app-6bd70f8935ab2858.js:36
+(anonymous) @ _app-6bd70f8935ab2858.js:36
+(anonymous) @ main-2d07091af31e5f42.js:1
+n @ main-2d07091af31e5f42.js:1
+u @ main-2d07091af31e5f42.js:1
+(anonymous) @ main-2d07091af31e5f42.js:1
+(anonymous) @ main-2d07091af31e5f42.js:1
+(anonymous) @ _app-6bd70f8935ab2858.js:36
+n @ _app-6bd70f8935ab2858.js:34
+ Fetch finished loading: POST "https://replit.com/graphql".
+(anonymous) @ _app-6bd70f8935ab2858.js:34
+(anonymous) @ _app-6bd70f8935ab2858.js:10
+e @ _app-6bd70f8935ab2858.js:4
+t.subscribe @ _app-6bd70f8935ab2858.js:4
+e.consumeQueue @ _app-6bd70f8935ab2858.js:10
+(anonymous) @ _app-6bd70f8935ab2858.js:10
+n @ _app-6bd70f8935ab2858.js:34
+setTimeout
+(anonymous) @ _app-6bd70f8935ab2858.js:34
+e.scheduleQueueConsumption @ _app-6bd70f8935ab2858.js:10
+(anonymous) @ _app-6bd70f8935ab2858.js:10
+e @ _app-6bd70f8935ab2858.js:4
+t.subscribe @ _app-6bd70f8935ab2858.js:4
+(anonymous) @ _app-6bd70f8935ab2858.js:10
+e @ _app-6bd70f8935ab2858.js:4
+t.subscribe @ _app-6bd70f8935ab2858.js:4
+e.try @ _app-6bd70f8935ab2858.js:10
+e.start @ _app-6bd70f8935ab2858.js:10
+t.request @ _app-6bd70f8935ab2858.js:10
+(anonymous) @ _app-6bd70f8935ab2858.js:36
+(anonymous) @ _app-6bd70f8935ab2858.js:36
+(anonymous) @ _app-6bd70f8935ab2858.js:10
+(anonymous) @ _app-6bd70f8935ab2858.js:36
+e.execute @ _app-6bd70f8935ab2858.js:36
+e.getObservableFromLink @ _app-6bd70f8935ab2858.js:4
+(anonymous) @ _app-6bd70f8935ab2858.js:4
+(anonymous) @ _app-6bd70f8935ab2858.js:4
+(anonymous) @ _app-6bd70f8935ab2858.js:1
+(anonymous) @ _app-6bd70f8935ab2858.js:1
+s @ _app-6bd70f8935ab2858.js:1
+e.mutate @ _app-6bd70f8935ab2858.js:4
+e.mutate @ _app-6bd70f8935ab2858.js:4
+(anonymous) @ _app-6bd70f8935ab2858.js:1
+e.wait @ 3258-7fe633f9fc6ff6f5.js:1
+u @ 3082-ba0178f67e2ce4e9.js:1
+(anonymous) @ 3082-ba0178f67e2ce4e9.js:1
+n @ _app-6bd70f8935ab2858.js:34

@@ -916,22 +916,33 @@ const CreateProjectPage: React.FC = () => {
       
       // AI Intelligence Enhancement: If we got a meaningful business challenge, auto-populate related fields
       if (processedValue && processedValue.length > 20) {
-        form.setValue('businessChallenge', processedValue);
-        console.log("🔍 AI INTELLIGENCE - Business challenge populated:", processedValue);
-        
-        // If no campaign objectives are set yet, try to infer from business challenge
-        const currentObjectives = form.getValues('campaignObjectives');
-        if (!currentObjectives || currentObjectives.length < 10) {
-          if (processedValue.toLowerCase().includes('awareness')) {
-            form.setValue('campaignObjectives', 'Drive brand awareness and consideration\nIncrease market share\nStrengthen brand positioning');
-            console.log("🔍 AI INTELLIGENCE - Inferred awareness-focused objectives");
-          } else if (processedValue.toLowerCase().includes('sales') || processedValue.toLowerCase().includes('conversion')) {
-            form.setValue('campaignObjectives', 'Drive sales and conversions\nIncrease customer acquisition\nBoost purchase intent');
-            console.log("🔍 AI INTELLIGENCE - Inferred sales-focused objectives");
+        // VALIDATION CHECK: Only populate if we have a valid string value
+        if (isValidStringValue(processedValue)) {
+          form.setValue('businessChallenge', processedValue);
+          console.log("🔍 AI INTELLIGENCE - Business challenge populated (validated):", processedValue);
+          
+          // If no campaign objectives are set yet, try to infer from business challenge
+          const currentObjectives = form.getValues('campaignObjectives');
+          if (!currentObjectives || currentObjectives.length < 10) {
+            if (processedValue.toLowerCase().includes('awareness')) {
+              form.setValue('campaignObjectives', 'Drive brand awareness and consideration\nIncrease market share\nStrengthen brand positioning');
+              console.log("🔍 AI INTELLIGENCE - Inferred awareness-focused objectives");
+            } else if (processedValue.toLowerCase().includes('sales') || processedValue.toLowerCase().includes('conversion')) {
+              form.setValue('campaignObjectives', 'Drive sales and conversions\nIncrease customer acquisition\nBoost purchase intent');
+              console.log("🔍 AI INTELLIGENCE - Inferred sales-focused objectives");
+            }
           }
+        } else {
+          console.log("🔍 SKIPPING BUSINESS CHALLENGE - Invalid value:", processedValue, "type:", typeof processedValue);
         }
       } else {
-        form.setValue('businessChallenge', processedValue);
+        // VALIDATION CHECK: Only populate if we have a valid string value
+        if (isValidStringValue(processedValue)) {
+          form.setValue('businessChallenge', processedValue);
+          console.log("🔍 SETTING BUSINESS CHALLENGE (validated):", processedValue);
+        } else {
+          console.log("🔍 SKIPPING BUSINESS CHALLENGE - Invalid value:", processedValue, "type:", typeof processedValue);
+        }
       }
     }
     
@@ -1066,18 +1077,40 @@ const CreateProjectPage: React.FC = () => {
       if (typeof rawTimeline === 'object' && rawTimeline !== null) {
         // Check if it's an ExtractedField with a value property
         if (rawTimeline.value && typeof rawTimeline.value === 'object') {
-          // Convert nested object to readable text
+          // Convert nested object to readable text, but safely handle complex objects
           const timelineEntries = Object.entries(rawTimeline.value)
-            .map(([key, value]) => `${key}: ${value}`)
+            .map(([key, value]) => {
+              // Skip complex objects and specific problematic keys that would become "[object Object]"
+              if (typeof value === 'object' && value !== null) {
+                return null; // Skip this entry
+              }
+              // Skip known problematic keys
+              if (['suggestions', 'metadata', 'reference', 'data', 'items'].includes(key)) {
+                return null;
+              }
+              return `${key}: ${value}`;
+            })
+            .filter(entry => entry !== null) // Remove null entries
             .join(', ');
           timelineText = timelineEntries;
         } else if (rawTimeline.value && typeof rawTimeline.value === 'string') {
           // Use the string value directly
           timelineText = rawTimeline.value;
         } else {
-          // Convert object to readable text
+          // Convert object to readable text, but safely handle complex objects
           const timelineEntries = Object.entries(rawTimeline)
-            .map(([key, value]) => `${key}: ${value}`)
+            .map(([key, value]) => {
+              // Skip complex objects and specific problematic keys that would become "[object Object]"
+              if (typeof value === 'object' && value !== null) {
+                return null; // Skip this entry
+              }
+              // Skip known problematic keys
+              if (['suggestions', 'metadata', 'reference', 'data', 'items'].includes(key)) {
+                return null;
+              }
+              return `${key}: ${value}`;
+            })
+            .filter(entry => entry !== null) // Remove null entries
             .join(', ');
           timelineText = timelineEntries;
         }
