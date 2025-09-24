@@ -533,27 +533,27 @@ export class DBStorage {
   }
 
   async getDirectorProfiles(): Promise<any[]> {
-    // Get all users with director role and their profile data
+    // Get all users with director role and their profile data (INNER JOIN to exclude deleted profiles)
     const directorsWithUsers = await db
       .select()
       .from(users)
-      .leftJoin(directorProfiles, eq(users.id, directorProfiles.userId))
+      .innerJoin(directorProfiles, eq(users.id, directorProfiles.userId))
       .where(eq(users.role, 'director'))
       .orderBy(desc(users.createdAt));
     
     // Transform to expected format
     return directorsWithUsers.map(row => ({
-      id: row.director_profiles?.id || null,
+      id: row.director_profiles.id,
       userId: row.users.id,
       userName: row.users.name,
       userEmail: row.users.email,
-      photoUrl: row.director_profiles?.photoUrl || row.users.profileImageUrl,
-      bio: row.director_profiles?.bio || '',
-      location: row.director_profiles?.location || '',
-      website: row.director_profiles?.website || '',
-      availableForWork: row.director_profiles?.availableForWork || false,
-      experienceLevel: row.director_profiles?.experienceLevel || '',
-      portfolioUrls: row.director_profiles?.portfolioUrls || [],
+      photoUrl: row.director_profiles.photoUrl || row.users.profileImageUrl,
+      bio: row.director_profiles.bio || '',
+      location: row.director_profiles.location || '',
+      website: row.director_profiles.website || '',
+      availableForWork: row.director_profiles.availableForWork || false,
+      experienceLevel: row.director_profiles.experienceLevel || '',
+      portfolioUrls: row.director_profiles.portfolioUrls || [],
       createdAt: row.users.createdAt,
       updatedAt: row.users.createdAt,
       portfolioCount: 0,
