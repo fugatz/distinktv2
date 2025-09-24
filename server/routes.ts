@@ -5018,6 +5018,17 @@ export async function registerRoutes(app: Express): Promise<any> {
         return sendError(res, 500, "Failed to delete director profile");
       }
 
+      // Also update the user's role from "director" to "archived" since they no longer have a director profile
+      if (director.userId) {
+        try {
+          await storage.updateUser(director.userId, { role: 'archived' });
+          console.log(`🔄 Updated user ${director.userId} role from director to archived`);
+        } catch (error) {
+          console.error('Warning: Failed to update user role after deleting director profile:', error);
+          // Don't fail the whole operation if role update fails
+        }
+      }
+
       console.log(`✅ Successfully deleted director profile: ${directorId}`);
       res.json({ success: true, message: "Director profile deleted successfully" });
     } catch (error) {
