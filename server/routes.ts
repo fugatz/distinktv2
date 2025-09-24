@@ -53,7 +53,8 @@ import { serveObjectStorageFile } from './controllers/object-storage-proxy.js';
 import { uploadFileToStorage } from './services/object-storage.js';
 import * as tiktokAuthController from './controllers/tiktok-auth.js';
 import * as tiktokController from './controllers/tiktokController.js';
-import { sql } from 'drizzle-orm';
+import { sql, and, eq, isNull } from 'drizzle-orm';
+import { users, directorProfiles } from '../shared/schema.js';
 import * as sitemapController from './controllers/sitemap.js';
 
 let routeCount = 0;
@@ -4990,6 +4991,52 @@ export async function registerRoutes(app: Express): Promise<any> {
     } catch (error) {
       console.error('Error fetching director:', error);
       sendError(res, 500, "Internal server error");
+    }
+  });
+
+  // Admin endpoint to fix orphaned directors (users with role="director" but no director profile)
+  app.post('/api/admin/directors/fix-orphaned', authController.requireAuth, authController.requireAdmin, async (req, res) => {
+    try {
+      console.log(`🔧 Admin requested fix for orphaned directors`);
+      
+      // Get db instance
+      const db = storage.db;
+      
+      // Find users with role="director" but no director profile
+      const orphanedDirectors = await db
+        .select({ userId: users.id, email: users.email, name: users.name })
+        .from(users)
+        .leftJoin(directorProfiles, eq(users.id, directorProfiles.userId))
+        .where(and(eq(users.role, 'director'), isNull(directorProfiles.id)));
+
+      console.log(`🔍 Found ${orphanedDirectors.length} orphaned directors`);
+
+      if (orphanedDirectors.length === 0) {
+        return res.json({ success: true, message: "No orphaned directors found", fixedCount: 0 });
+      }
+
+      // Update their roles to "archived"
+      let fixedCount = 0;
+      for (const director of orphanedDirectors) {
+        try {
+          await storage.updateUser(director.userId, { role: 'archived' });
+          console.log(`🔄 Fixed orphaned director: ${director.email} (ID: ${director.userId})`);
+          fixedCount++;
+        } catch (error) {
+          console.error(`❌ Failed to fix director ${director.email}:`, error);
+        }
+      }
+
+      console.log(`✅ Fixed ${fixedCount} orphaned directors`);
+      res.json({ 
+        success: true, 
+        message: `Fixed ${fixedCount} orphaned directors`, 
+        fixedCount,
+        orphanedDirectors: orphanedDirectors.map(d => ({ id: d.userId, email: d.email, name: d.name }))
+      });
+    } catch (error) {
+      console.error('Error fixing orphaned directors:', error);
+      sendError(res, 500, "Failed to fix orphaned directors");
     }
   });
 
