@@ -69,12 +69,12 @@ localPort = 39389
 externalPort = 4200
 
 [[ports]]
-localPort = 42311
-externalPort = 3002
+localPort = 42271
+externalPort = 8080
 
 [[ports]]
-localPort = 42859
-externalPort = 8080
+localPort = 42311
+externalPort = 3002
 
 [[ports]]
 localPort = 43495

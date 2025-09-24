@@ -4993,6 +4993,39 @@ export async function registerRoutes(app: Express): Promise<any> {
     }
   });
 
+  // Admin endpoint for deleting director
+  app.delete('/api/admin/directors/:id', authController.requireAuth, authController.requireAdmin, async (req, res) => {
+    try {
+      const directorId = parseInt(req.params.id);
+      
+      if (!directorId) {
+        return sendError(res, 400, "Invalid director ID");
+      }
+
+      // Check if director exists
+      const director = await storage.getDirectorProfile(directorId);
+      if (!director) {
+        return sendError(res, 404, "Director not found");
+      }
+
+      console.log(`🗑️ Admin deleting director profile: ${directorId}`);
+      
+      // Delete the director profile
+      const success = await storage.deleteDirectorProfile(directorId);
+      
+      if (!success) {
+        console.error('Failed to delete director profile:', directorId);
+        return sendError(res, 500, "Failed to delete director profile");
+      }
+
+      console.log(`✅ Successfully deleted director profile: ${directorId}`);
+      res.json({ success: true, message: "Director profile deleted successfully" });
+    } catch (error) {
+      console.error('Error deleting director:', error);
+      sendError(res, 500, "Failed to delete director profile");
+    }
+  });
+
   // Admin endpoint for getting director profile by user ID
   app.get('/api/users/:userId/director-profile', authController.requireAuth, authController.requireAdmin, async (req, res) => {
     try {

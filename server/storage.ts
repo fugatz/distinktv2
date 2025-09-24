@@ -1052,6 +1052,28 @@ export class DBStorage {
     }
   }
 
+  async deleteDirectorProfile(id: number): Promise<boolean> {
+    try {
+      console.log(`🗑️ Deleting director profile with ID: ${id}`);
+      
+      // Delete the director profile
+      const result = await db.delete(directorProfiles)
+        .where(eq(directorProfiles.id, id))
+        .returning();
+      
+      if (result.length > 0) {
+        console.log(`✅ Successfully deleted director profile: ${id}`);
+        return true;
+      } else {
+        console.log(`⚠️ No director profile found with ID: ${id}`);
+        return false;
+      }
+    } catch (error) {
+      console.error('❌ Error deleting director profile:', error);
+      return false;
+    }
+  }
+
   // Client profiles
   async createClientProfile(profile: Omit<ClientProfile, 'id' | 'createdAt' | 'updatedAt'>): Promise<ClientProfile> {
     return this.executeWithRetry(async () => {
