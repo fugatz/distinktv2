@@ -133,7 +133,7 @@ export default function SidebarLayout({
       <Button
         variant="ghost"
         size="icon"
-        className="fixed top-4 left-4 z-50 md:hidden"
+        className="fixed top-4 right-4 z-50 md:hidden"
         onClick={toggleSidebar}
         aria-label={sidebarOpen ? "Close sidebar" : "Open sidebar"}
         aria-expanded={sidebarOpen}
@@ -283,7 +283,7 @@ export default function SidebarLayout({
         <div className="max-w-7xl mx-auto">
           {title && (
             <div className="mb-6">
-              <h1 className="text-3xl font-bold text-center md:text-left">{title}</h1>
+              <h1 className="text-3xl font-bold">{title}</h1>
             </div>
           )}
           {children}
