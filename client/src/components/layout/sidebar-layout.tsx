@@ -278,12 +278,12 @@ export default function SidebarLayout({
       {/* Main content */}
       <div className={cn(
         "transition-all duration-200 ease-in-out pb-24",
-        "pt-20 md:pt-6 md:ml-64 pl-20 pr-6 py-6 md:p-6"
+        "pt-20 md:pt-6 md:ml-64 px-6 py-6 md:p-6"
       )}>
         <div className="max-w-7xl mx-auto">
           {title && (
             <div className="mb-6">
-              <h1 className="text-3xl font-bold">{title}</h1>
+              <h1 className="text-3xl font-bold text-center md:text-left">{title}</h1>
             </div>
           )}
           {children}
