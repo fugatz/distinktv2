@@ -278,7 +278,7 @@ export default function SidebarLayout({
       {/* Main content */}
       <div className={cn(
         "transition-all duration-200 ease-in-out pb-24",
-        "pt-20 md:pt-6 md:ml-64 pl-16 pr-6 py-6 md:p-6"
+        "pt-20 md:pt-6 md:ml-64 pl-20 pr-6 py-6 md:p-6"
       )}>
         <div className="max-w-7xl mx-auto">
           {title && (
