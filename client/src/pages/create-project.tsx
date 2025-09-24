@@ -1703,8 +1703,36 @@ const CreateProjectPage: React.FC = () => {
           {isEditMode && existingProject?.status === 'draft' && (
             <Button 
               type="button"
-              onClick={() => {
+              onClick={async () => {
                 const formData = form.getValues();
+                
+                // Check if title is still "Untitled Project"
+                if (formData.title === 'Untitled Project') {
+                  // Set error on title field
+                  form.setError('title', {
+                    type: 'manual',
+                    message: 'Please give your project a unique name'
+                  });
+                  
+                  // Scroll to title field
+                  const titleElement = document.querySelector('input[name="title"]');
+                  if (titleElement) {
+                    titleElement.scrollIntoView({ 
+                      behavior: 'smooth', 
+                      block: 'center' 
+                    });
+                    (titleElement as HTMLElement).focus();
+                  }
+                  
+                  toast({
+                    title: "Project Name Required",
+                    description: "Please give your project a unique name before submitting.",
+                    variant: "destructive",
+                  });
+                  
+                  return;
+                }
+                
                 saveProject.mutate({
                   ...formData,
                   status: 'pending_review'
@@ -1753,6 +1781,33 @@ const CreateProjectPage: React.FC = () => {
                   console.log("🔍 Top Submit for Review clicked - validating form...");
                   const formData = form.getValues();
                   console.log("🔍 Form data:", formData);
+                  
+                  // Check if title is still "Untitled Project"
+                  if (formData.title === 'Untitled Project') {
+                    // Set error on title field
+                    form.setError('title', {
+                      type: 'manual',
+                      message: 'Please give your project a unique name'
+                    });
+                    
+                    // Scroll to title field
+                    const titleElement = document.querySelector('input[name="title"]');
+                    if (titleElement) {
+                      titleElement.scrollIntoView({ 
+                        behavior: 'smooth', 
+                        block: 'center' 
+                      });
+                      (titleElement as HTMLElement).focus();
+                    }
+                    
+                    toast({
+                      title: "Project Name Required",
+                      description: "Please give your project a unique name before submitting.",
+                      variant: "destructive",
+                    });
+                    
+                    return;
+                  }
                   
                   try {
                     const isValid = await form.trigger();
@@ -2745,6 +2800,33 @@ const CreateProjectPage: React.FC = () => {
                             console.log("🔍 Submit for Review clicked - validating form...");
                             const formData = form.getValues();
                             console.log("🔍 Form data:", formData);
+                            
+                            // Check if title is still "Untitled Project"
+                            if (formData.title === 'Untitled Project') {
+                              // Set error on title field
+                              form.setError('title', {
+                                type: 'manual',
+                                message: 'Please give your project a unique name'
+                              });
+                              
+                              // Scroll to title field
+                              const titleElement = document.querySelector('input[name="title"]');
+                              if (titleElement) {
+                                titleElement.scrollIntoView({ 
+                                  behavior: 'smooth', 
+                                  block: 'center' 
+                                });
+                                (titleElement as HTMLElement).focus();
+                              }
+                              
+                              toast({
+                                title: "Project Name Required",
+                                description: "Please give your project a unique name before submitting.",
+                                variant: "destructive",
+                              });
+                              
+                              return;
+                            }
                             
                             try {
                               const isValid = await form.trigger();
