@@ -2453,6 +2453,7 @@ export const clientProfiles = pgTable("client_profiles", {
   industry: text("industry"),
   website: text("website"),
   companySize: text("company_size"),
+  bio: text("bio"), // Company description/about information
   useCompanyResources: boolean("use_company_resources").default(false),
   // Contact fields
   cellPhone: text("cell_phone"),
@@ -2484,6 +2485,7 @@ export const insertClientProfileSchema = createInsertSchema(clientProfiles)
     industry: true,
     website: true,
     companySize: true,
+    bio: true,
     useCompanyResources: true,
     phoneNumber: true,
     emailNotifications: true,

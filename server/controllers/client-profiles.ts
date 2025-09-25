@@ -47,7 +47,7 @@ export async function createClientProfile(req: Request, res: Response) {
     // Sanitize the request body for optional fields
     const sanitizedData = {
       ...req.body,
-      userId: userId as number, // Explicitly cast to number to fix TypeScript error
+      userId: userId, // Explicitly cast to number to fix TypeScript error
       // Make sure optional string fields are explicitly null when empty
       website: req.body.website?.trim ? (req.body.website.trim() || null) : null,
       industry: req.body.industry?.trim ? (req.body.industry.trim() || null) : null,
@@ -147,6 +147,7 @@ export async function updateClientProfile(req: Request, res: Response) {
       companySize: z.string().optional().nullable(),
       cellPhone: z.string().optional().nullable(),
       businessPhone: z.string().optional().nullable(),
+      bio: z.string().optional().nullable(),
     });
     
     const validatedData = updateSchema.parse(req.body);
@@ -158,6 +159,7 @@ export async function updateClientProfile(req: Request, res: Response) {
       website: validatedData.website?.trim ? (validatedData.website.trim() || null) : null,
       industry: validatedData.industry?.trim ? (validatedData.industry.trim() || null) : null,
       companySize: validatedData.companySize?.trim ? (validatedData.companySize.trim() || null) : null,
+      bio: validatedData.bio?.trim ? (validatedData.bio.trim() || null) : null,
     };
     
     console.log("Sanitized update data:", sanitizedData);
