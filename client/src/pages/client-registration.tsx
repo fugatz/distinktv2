@@ -6,13 +6,55 @@ import { useToast } from '@/hooks/use-toast';
 export default function ClientRegistrationPage() {
   const { toast } = useToast();
 
-  const handleRegistrationComplete = (data: any) => {
+  const handleRegistrationComplete = async (data: any) => {
     console.log('Registration complete with data:', data);
     
-    toast({
-      title: 'Registration Successful',
-      description: 'Your client account has been created.',
-    });
+    try {
+      // Format data for backend API
+      const registrationData = {
+        name: `${data.firstName} ${data.lastName}`, // Combine first and last name
+        email: data.email,
+        password: data.password, // Real password from form
+        role: 'client', // Set role as client
+        // Note: company info will be handled separately in client profile
+      };
+
+      // Call the actual registration API
+      const response = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(registrationData),
+        credentials: 'include',
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Registration failed');
+      }
+
+      const result = await response.json();
+      console.log('Registration API success:', result);
+
+      toast({
+        title: 'Registration Successful',
+        description: 'Your client account has been created successfully.',
+      });
+      
+      // Redirect to login or dashboard
+      setTimeout(() => {
+        window.location.href = '/login';
+      }, 2000);
+
+    } catch (error) {
+      console.error('Registration error:', error);
+      toast({
+        title: 'Registration Failed',
+        description: error instanceof Error ? error.message : 'Failed to create account',
+        variant: 'destructive',
+      });
+    }
   };
 
   return (
