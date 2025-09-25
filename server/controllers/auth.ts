@@ -318,11 +318,14 @@ export async function register(req: Request, res: Response) {
         if (user.role === "client") {
           try {
             console.log(`Creating client profile for user ${user.id}`);
+            console.log(`Registration userData:`, userData);
             
             // Create client profile with form data
-            await storage.createClientProfile({
+            const clientProfileData = {
               userId: user.id,
               companyName: userData.company || 'Unknown Company',
+              jobTitle: userData.jobTitle || null,
+              projectDescription: userData.projectDescription || null,
               industry: null,
               website: null,
               companySize: null,
@@ -343,7 +346,10 @@ export async function register(req: Request, res: Response) {
               smsNotifications: false,
               projectUpdates: true,
               marketingEmails: false,
-            });
+            };
+            
+            console.log(`Client profile data being created:`, clientProfileData);
+            await storage.createClientProfile(clientProfileData);
             
             console.log(`✅ Client profile created successfully for user ${user.id}`);
           } catch (profileError) {
