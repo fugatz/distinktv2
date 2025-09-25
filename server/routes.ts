@@ -7291,7 +7291,7 @@ export async function registerRoutes(app: Express): Promise<any> {
   // Add missing PATCH route for client profile updates
   app.patch('/api/clients/profile', authController.requireAuth, async (req, res) => {
     try {
-      const { updateClientProfile } = await import('./controllers/client-profiles');
+      const { updateClientProfile } = await import('./controllers/client-profiles.js');
       return updateClientProfile(req, res);
     } catch (error) {
       console.error('Error loading client profile controller:', error);
@@ -7302,7 +7302,7 @@ export async function registerRoutes(app: Express): Promise<any> {
   // Also add GET route for consistency
   app.get('/api/clients/profile', authController.requireAuth, async (req, res) => {
     try {
-      const { getClientProfile } = await import('./controllers/client-profiles');
+      const { getClientProfile } = await import('./controllers/client-profiles.js');
       return getClientProfile(req, res);
     } catch (error) {
       console.error('Error loading client profile controller:', error);
