@@ -925,13 +925,13 @@ function createEnhancedProfileDescription(profile: any, role: string): string {
     case 'photographer':
       return baseInfo + `
         Specialty: ${profile.specialty || 'Not specified'}
-        Equipment: ${truncate(profile.technicalExpertise?.equipment?.join(', '), 100)}
+        Equipment: ${truncate(Array.isArray(profile.technicalExpertise?.equipment) ? profile.technicalExpertise.equipment.join(', ') : (profile.technicalExpertise?.equipment || 'Not specified'), 100)}
       `;
       
     case 'editor':
       return baseInfo + `
-        Software: ${truncate(profile.technicalExpertise?.software?.join(', '), 100)}
-        Genres: ${truncate(profile.creativeProfile?.preferredGenres?.join(', '), 100)}
+        Software: ${truncate(Array.isArray(profile.technicalExpertise?.software) ? profile.technicalExpertise.software.join(', ') : (profile.technicalExpertise?.software || 'Not specified'), 100)}
+        Genres: ${truncate(Array.isArray(profile.creativeProfile?.preferredGenres) ? profile.creativeProfile.preferredGenres.join(', ') : (profile.creativeProfile?.preferredGenres || 'Not specified'), 100)}
       `;
       
     case 'creator':
