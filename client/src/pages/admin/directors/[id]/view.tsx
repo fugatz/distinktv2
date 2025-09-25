@@ -39,6 +39,12 @@ export default function AdminDirectorView() {
     enabled: !!id,
   });
 
+  // Fetch portfolio items for the portfolio tab
+  const { data: portfolioItems, isLoading: portfolioLoading } = useQuery<any[]>({
+    queryKey: [`/api/directors/${director?.id}/portfolio`],
+    enabled: !!director?.id,
+  });
+
   if (isLoading) {
     return (
       <AdminLayout>
@@ -222,6 +228,61 @@ export default function AdminDirectorView() {
           </TabsContent>
 
           <TabsContent value="portfolio" className="space-y-6">
+            {/* Portfolio Items Section */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Portfolio Items</CardTitle>
+                <CardDescription>
+                  Work samples and projects uploaded by the director
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                {portfolioLoading ? (
+                  <div className="flex items-center justify-center py-8">
+                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
+                  </div>
+                ) : portfolioItems && portfolioItems.length > 0 ? (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {portfolioItems.map((item, index) => (
+                      <div key={item.id || index} className="border rounded-lg p-4 space-y-2">
+                        <div className="flex items-start justify-between">
+                          <h3 className="font-medium text-sm">{item.title || 'Untitled'}</h3>
+                          {item.featured && (
+                            <Star className="h-4 w-4 text-yellow-500 fill-current" />
+                          )}
+                        </div>
+                        {item.category && (
+                          <p className="text-xs text-gray-600 capitalize">{item.category}</p>
+                        )}
+                        {item.clientName && (
+                          <p className="text-xs text-gray-500">Client: {item.clientName}</p>
+                        )}
+                        {item.year && (
+                          <p className="text-xs text-gray-500">{item.year}</p>
+                        )}
+                        <div className="flex items-center space-x-2 text-xs">
+                          {item.isPublic ? (
+                            <Badge variant="default" className="bg-green-100 text-green-800">Public</Badge>
+                          ) : (
+                            <Badge variant="secondary">Private</Badge>
+                          )}
+                          {item.imageUrl && (
+                            <Badge variant="outline">Has Image</Badge>
+                          )}
+                          {item.videoUrl && (
+                            <Badge variant="outline">Has Video</Badge>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-gray-500">No portfolio items uploaded.</p>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Portfolio URLs Section */}
             <Card>
               <CardHeader>
                 <CardTitle>Portfolio URLs</CardTitle>
