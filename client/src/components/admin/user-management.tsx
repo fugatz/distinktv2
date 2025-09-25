@@ -732,7 +732,7 @@ export default function UserManagement() {
                                     const profile = await response.json();
                                     console.log('🔍 DEBUG: Director profile fetched:', profile);
                                     console.log('🔍 DEBUG: Navigating to /admin/directors/', profile.id);
-                                    navigate(`/admin/directors/${profile.id}`);
+                                    navigate(`/admin/directors/${profile.id}/view`);
                                   } catch (error) {
                                     console.error('🔍 DEBUG: Error fetching director profile:', error);
                                     toast({
