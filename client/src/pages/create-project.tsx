@@ -1255,21 +1255,31 @@ const CreateProjectPage: React.FC = () => {
     briefTextRef.current = value;
     setBriefText(value);
     // Persist to localStorage so it survives tab switches and component remounts
-    if (typeof window !== 'undefined') {
+    if (typeof window !== 'undefined' && currentUser?.id && briefTextKey) {
       localStorage.setItem(briefTextKey, value);
+      console.log('💾 Brief text saved to localStorage:', {
+        briefTextKey,
+        textLength: value.length
+      });
     }
-  }, [briefTextKey]);
+  }, [briefTextKey, currentUser?.id]);
   
-  // Restore brief text from localStorage on component mount
+  // Restore brief text from localStorage when user data is available
   useEffect(() => {
-    if (typeof window !== 'undefined') {
+    if (typeof window !== 'undefined' && currentUser?.id && briefTextKey) {
       const savedBriefText = localStorage.getItem(briefTextKey);
+      console.log('🔍 LOCALSTORAGE RESTORE:', {
+        briefTextKey,
+        savedBriefText: savedBriefText ? `${savedBriefText.substring(0, 50)}...` : null,
+        currentUser: currentUser.id
+      });
       if (savedBriefText) {
         briefTextRef.current = savedBriefText;
         setBriefText(savedBriefText);
+        console.log('✅ Brief text restored from localStorage');
       }
     }
-  }, [briefTextKey]);
+  }, [briefTextKey, currentUser?.id]);
   
   // Create a draft project immediately for new projects
   const createDraftProject = useMutation({
