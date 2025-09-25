@@ -40,9 +40,18 @@ export default function AdminDirectorView() {
   });
 
   // Fetch portfolio items for the portfolio tab
-  const { data: portfolioItems, isLoading: portfolioLoading } = useQuery<any[]>({
+  const { data: portfolioItems, isLoading: portfolioLoading, error: portfolioError } = useQuery<any[]>({
     queryKey: [`/api/directors/${director?.id}/portfolio`],
     enabled: !!director?.id,
+  });
+
+  // Debug logging
+  console.log('🔍 PORTFOLIO DEBUG:', {
+    directorId: director?.id,
+    portfolioItems,
+    portfolioLoading,
+    portfolioError,
+    portfolioItemsCount: portfolioItems?.length
   });
 
   if (isLoading) {
