@@ -8,7 +8,7 @@ import { fromZodError } from "zod-validation-error";
 export async function createClientProfile(req: Request, res: Response) {
   try {
     // Get the user ID from session and add detailed logging
-    const userId = req.session.userId;
+    const userId = req.session.userId as number;
     console.log("Create client profile request - Session userId:", userId);
     console.log("Request body:", req.body);
     
@@ -47,7 +47,7 @@ export async function createClientProfile(req: Request, res: Response) {
     // Sanitize the request body for optional fields
     const sanitizedData = {
       ...req.body,
-      userId,
+      userId: userId as number, // Explicitly cast to number to fix TypeScript error
       // Make sure optional string fields are explicitly null when empty
       website: req.body.website?.trim ? (req.body.website.trim() || null) : null,
       industry: req.body.industry?.trim ? (req.body.industry.trim() || null) : null,
@@ -98,7 +98,7 @@ export async function createClientProfile(req: Request, res: Response) {
 // Get a client profile by user ID
 export async function getClientProfile(req: Request, res: Response) {
   try {
-    const userId = req.session.userId!;
+    const userId = req.session.userId as number;
     
     // Check if user exists
     const user = await storage.getUser(userId);
@@ -123,7 +123,7 @@ export async function getClientProfile(req: Request, res: Response) {
 // Update a client profile
 export async function updateClientProfile(req: Request, res: Response) {
   try {
-    const userId = req.session.userId!;
+    const userId = req.session.userId as number;
     
     // Check if user exists
     const user = await storage.getUser(userId);
