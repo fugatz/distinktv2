@@ -83,7 +83,7 @@ export default function ClientProfile() {
     updateProfileMutation.mutate({
       name,
       companyName,
-      companyWebsite,
+      website: companyWebsite, // Map to backend field name
       bio,
       cellPhone,
       businessPhone,

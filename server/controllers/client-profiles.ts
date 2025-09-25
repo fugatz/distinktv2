@@ -47,7 +47,7 @@ export async function createClientProfile(req: Request, res: Response) {
     // Sanitize the request body for optional fields
     const sanitizedData = {
       ...req.body,
-      userId: userId, // Explicitly cast to number to fix TypeScript error
+      userId: userId, // userId already properly typed as number
       // Make sure optional string fields are explicitly null when empty
       website: req.body.website?.trim ? (req.body.website.trim() || null) : null,
       industry: req.body.industry?.trim ? (req.body.industry.trim() || null) : null,
@@ -59,7 +59,7 @@ export async function createClientProfile(req: Request, res: Response) {
     
     console.log("Creating client profile with data:", clientProfileData);
     try {
-      const clientProfile = await storage.createClientProfile(clientProfileData);
+      const clientProfile = await storage.createClientProfile(clientProfileData as any);
       console.log("Client profile created successfully:", clientProfile);
       return res.status(201).json(clientProfile);
     } catch (dbError) {
@@ -139,6 +139,7 @@ export async function updateClientProfile(req: Request, res: Response) {
     
     // Validate input data
     const updateSchema = z.object({
+      name: z.string().min(1).optional(), // Name goes to users table
       companyName: z.string().min(2).optional(),
       jobTitle: z.string().optional().nullable(),
       projectDescription: z.string().optional().nullable(),
@@ -164,12 +165,28 @@ export async function updateClientProfile(req: Request, res: Response) {
     
     console.log("Sanitized update data:", sanitizedData);
     
+    // Update user name if provided
+    if (sanitizedData.name) {
+      await storage.updateUser(userId, { name: sanitizedData.name });
+    }
+    
+    // Extract client profile fields (exclude name as it goes to users table)
+    const { name: _, ...clientProfileData } = sanitizedData;
+    
     // Update profile
-    const updatedProfile = await storage.updateClientProfile(clientProfile.id, sanitizedData);
+    const updatedProfile = await storage.updateClientProfile(clientProfile.id, clientProfileData);
+    
+    // Get updated user data if name was changed
+    const updatedUser = await storage.getUser(userId);
     
     console.log("Update successful, sending response with profile:", updatedProfile);
     res.setHeader('Content-Type', 'application/json');
-    return res.status(200).json(updatedProfile);
+    return res.status(200).json({
+      success: true,
+      message: "Profile updated successfully",
+      profile: updatedProfile,
+      user: updatedUser
+    });
   } catch (error) {
     if (error instanceof ZodError) {
       const validationError = fromZodError(error);
