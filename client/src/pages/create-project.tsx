@@ -1260,23 +1260,30 @@ const CreateProjectPage: React.FC = () => {
     },
     onError: (error) => {
       console.error('Failed to create draft project:', error);
+      // Reset the flag on error so user can retry
+      draftCreationInitiated.current = false;
     }
   });
 
+  // Track if draft creation has been initiated to prevent multiple calls
+  const draftCreationInitiated = useRef(false);
+  
   // Create draft project on form load for new projects - but only once
   useEffect(() => {
     console.log('🔍 DRAFT PROJECT DEBUG:', {
       isEditMode,
       currentProjectId, 
       isPending: createDraftProject.isPending,
-      shouldCreate: !isEditMode && currentProjectId === 0 && !createDraftProject.isPending
+      initiated: draftCreationInitiated.current,
+      shouldCreate: !isEditMode && currentProjectId === 0 && !createDraftProject.isPending && !draftCreationInitiated.current
     });
     
-    if (!isEditMode && currentProjectId === 0 && !createDraftProject.isPending) {
+    if (!isEditMode && currentProjectId === 0 && !createDraftProject.isPending && !draftCreationInitiated.current) {
       console.log('🚀 Creating draft project for new form...');
+      draftCreationInitiated.current = true;
       createDraftProject.mutate();
     }
-  }, [isEditMode]); // Remove createDraftProject from dependencies to prevent multiple calls
+  }, [isEditMode, currentProjectId, createDraftProject.isPending]);
 
   // Query to fetch project documents when we have a valid project ID
   const { data: projectDocuments } = useQuery({
