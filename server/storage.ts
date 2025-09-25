@@ -3346,14 +3346,31 @@ export class DBStorage {
 
   async deleteProject(projectId: number): Promise<boolean> {
     try {
-      // First delete all related project tags
+      // First delete all related records to avoid foreign key constraints
+      console.log(`🗑️ Cascading delete for project ${projectId}...`);
+      
+      // Delete project documents
+      console.log(`🗑️ Deleting project documents for project ${projectId}...`);
+      await db.delete(projectDocuments).where(eq(projectDocuments.projectId, projectId));
+      
+      // Delete project tags
+      console.log(`🗑️ Deleting project tags for project ${projectId}...`);
       await this.removeAllProjectTags(projectId);
       
-      // Then delete the project
+      // Delete any other related records that might exist
+      // Note: Add more cascade deletions here as needed for other tables
+      
+      // Finally delete the project itself
+      console.log(`🗑️ Deleting project ${projectId}...`);
       const result = await db
         .delete(projects)
         .where(eq(projects.id, projectId));
-      return result.rowCount ? result.rowCount > 0 : false;
+      
+      const success = result.rowCount ? result.rowCount > 0 : false;
+      if (success) {
+        console.log(`✅ Successfully deleted project ${projectId} with cascade`);
+      }
+      return success;
     } catch (error) {
       console.error("Error deleting project:", error);
       return false;
