@@ -45,23 +45,6 @@ export default function AdminDirectorView() {
     enabled: !!director?.id,
   });
 
-  // Debug logging
-  console.log('🔍 PORTFOLIO DEBUG:', {
-    directorId: director?.id,
-    portfolioItems,
-    portfolioLoading,
-    portfolioError,
-    portfolioItemsCount: portfolioItems?.length
-  });
-
-  // Add React effect to debug when Portfolio tab renders
-  React.useEffect(() => {
-    console.log('🔧 ADMIN DIRECTOR VIEW MOUNTED:', {
-      director: director?.userName,
-      directorId: director?.id,
-      portfolioItems: portfolioItems?.length || 0
-    });
-  }, [director, portfolioItems]);
 
   if (isLoading) {
     return (
@@ -246,11 +229,6 @@ export default function AdminDirectorView() {
           </TabsContent>
 
           <TabsContent value="portfolio" className="space-y-6">
-            {/* 🔧 DEBUG: Portfolio Items Section - THIS SHOULD BE VISIBLE */}
-            <div className="bg-yellow-100 p-4 border border-yellow-300 rounded">
-              <p className="text-yellow-800 font-bold">🔧 DEBUG: Portfolio tab is working! Changes are being applied.</p>
-            </div>
-            
             {/* Portfolio Items Section */}
             <Card>
               <CardHeader>
