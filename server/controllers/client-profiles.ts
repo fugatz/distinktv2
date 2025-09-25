@@ -112,8 +112,16 @@ export async function getClientProfile(req: Request, res: Response) {
       return res.status(404).json({ message: "Client profile not found" });
     }
     
+    // Include user name and email in response for avatar and display
+    const enrichedProfile = {
+      ...clientProfile,
+      name: user.name,
+      email: user.email,
+      profileImageUrl: user.profileImageUrl
+    };
+    
     res.setHeader('Content-Type', 'application/json');
-    return res.status(200).json(clientProfile);
+    return res.status(200).json(enrichedProfile);
   } catch (error) {
     console.error("Error getting client profile:", error);
     return res.status(500).json({ message: "Failed to get client profile" });
@@ -179,13 +187,20 @@ export async function updateClientProfile(req: Request, res: Response) {
     // Get updated user data if name was changed
     const updatedUser = await storage.getUser(userId);
     
-    console.log("Update successful, sending response with profile:", updatedProfile);
+    // Create enriched profile with user data for consistency  
+    const enrichedProfile = {
+      ...updatedProfile,
+      name: updatedUser?.name,
+      email: updatedUser?.email,
+      profileImageUrl: updatedUser?.profileImageUrl
+    };
+    
+    console.log("Update successful, sending response with profile:", enrichedProfile);
     res.setHeader('Content-Type', 'application/json');
     return res.status(200).json({
       success: true,
       message: "Profile updated successfully",
-      profile: updatedProfile,
-      user: updatedUser
+      profile: enrichedProfile
     });
   } catch (error) {
     if (error instanceof ZodError) {
