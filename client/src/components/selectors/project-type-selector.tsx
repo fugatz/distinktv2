@@ -9,6 +9,9 @@ interface ProjectTypeSelectorProps {
 }
 
 export function ProjectTypeSelector({ selectedTypes, onChange }: ProjectTypeSelectorProps) {
+  console.log("🔧 ProjectTypeSelector - selectedTypes received:", selectedTypes);
+  console.log("🔧 ProjectTypeSelector - selectedTypes is array?", Array.isArray(selectedTypes));
+  
   const handleCheckboxChange = (type: string, checked: boolean) => {
     if (checked) {
       onChange([...selectedTypes, type]);

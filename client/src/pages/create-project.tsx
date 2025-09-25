@@ -1401,6 +1401,10 @@ const CreateProjectPage: React.FC = () => {
   // Update form with existing project data when available
   React.useEffect(() => {
     if (isEditMode && existingProject) {
+      console.log("🔧 EDIT MODE - Loading existing project:", existingProject.title);
+      console.log("🔧 EDIT MODE - Project type from DB:", existingProject.projectType);
+      console.log("🔧 EDIT MODE - Project type is array?", Array.isArray(existingProject.projectType));
+      
       // Also set the savedProject state to handle document uploads
       setSavedProject(existingProject);
       
