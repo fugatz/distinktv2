@@ -34,7 +34,7 @@ export default function ClientProfile() {
 
   // Fetch client profile data
   const { data: profileData, isLoading: isLoadingProfile } = useQuery<any>({
-    queryKey: ["/api/clients/profile"],
+    queryKey: ["/api/client-profile"],
     enabled: !!user,
   });
 
@@ -56,7 +56,7 @@ export default function ClientProfile() {
     mutationFn: async (profileData: any) => {
       return await apiRequest(
         "PATCH",
-        "/api/clients/profile",
+        "/api/client-profile",
         profileData
       );
     },
@@ -65,7 +65,7 @@ export default function ClientProfile() {
         title: "Profile updated",
         description: "Your profile has been updated successfully.",
       });
-      queryClient.invalidateQueries({ queryKey: ["/api/clients/profile"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/client-profile"] });
       setIsEditing(false);
     },
     onError: (error: Error) => {
