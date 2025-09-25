@@ -10,13 +10,17 @@ export default function ClientRegistrationPage() {
     console.log('Registration complete with data:', data);
     
     try {
-      // Format data for backend API
+      // Format data for backend API - include ALL form data
       const registrationData = {
         name: `${data.firstName} ${data.lastName}`, // Combine first and last name
         email: data.email,
         password: data.password, // Real password from form
         role: 'client', // Set role as client
-        // Note: company info will be handled separately in client profile
+        
+        // Client profile data - now included in registration
+        company: data.company,
+        jobTitle: data.role, // Job title from form
+        projectDescription: data.projectDescription,
       };
 
       // Call the actual registration API

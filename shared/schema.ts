@@ -271,6 +271,11 @@ export const insertUserSchema = createInsertSchema(users).pick({
   homeCountryCode: true,
   newsletterOptIn: true,
   jobAlertsOptIn: true,
+}).extend({
+  // Client profile fields for registration
+  company: z.string().optional(),
+  jobTitle: z.string().optional(), 
+  projectDescription: z.string().optional(),
 });
 
 export type InsertUser = z.infer<typeof insertUserSchema>;

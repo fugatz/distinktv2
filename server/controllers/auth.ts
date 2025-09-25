@@ -314,6 +314,44 @@ export async function register(req: Request, res: Response) {
           }
         }
         
+        // If the user is a client, create a client profile
+        if (user.role === "client") {
+          try {
+            console.log(`Creating client profile for user ${user.id}`);
+            
+            // Create client profile with form data
+            await storage.createClientProfile({
+              userId: user.id,
+              companyName: userData.company || 'Unknown Company',
+              industry: null,
+              website: null,
+              companySize: null,
+              companyId: null,
+              useCompanyResources: false,
+              signatureRequestId: null,
+              signatureUrl: null,
+              signatureCompletedAt: null,
+              signatureStatus: null,
+              agreementAccepted: false,
+              agreementAcceptedDate: null,
+              cellPhone: null,
+              businessPhone: null,
+              phoneNumber: null,
+              // Set default notification preferences
+              emailNotifications: true,
+              pushNotifications: true,
+              smsNotifications: false,
+              projectUpdates: true,
+              marketingEmails: false,
+            });
+            
+            console.log(`✅ Client profile created successfully for user ${user.id}`);
+          } catch (profileError) {
+            console.error(`Failed to create client profile for user ${user.id}:`, profileError);
+            // We don't fail the registration if profile creation fails, just log it
+          }
+        }
+        
         // Send back user without password
         const { password, ...userWithoutPassword } = user;
         return res.status(201).json(userWithoutPassword);
