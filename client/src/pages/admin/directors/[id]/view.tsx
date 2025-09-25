@@ -291,7 +291,7 @@ export default function AdminDirectorView() {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                {director.portfolioUrls && director.portfolioUrls.length > 0 ? (
+                {director.portfolioUrls && Array.isArray(director.portfolioUrls) && director.portfolioUrls.length > 0 ? (
                   <div className="space-y-2">
                     {director.portfolioUrls.map((url, index) => (
                       <div key={index} className="flex items-center space-x-2">
