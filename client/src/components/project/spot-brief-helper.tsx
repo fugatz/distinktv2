@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useRef } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { useDropzone } from 'react-dropzone';
 import { Button } from '@/components/ui/button';
@@ -15,10 +15,18 @@ import { queryClient } from '@/lib/queryClient';
 interface SpotBriefHelperProps {
   onExtractedData: (data: any) => void;
   projectId?: number;
+  briefText?: string;
+  onBriefTextChange?: (value: string) => void;
 }
 
-export const SpotBriefHelper: React.FC<SpotBriefHelperProps> = ({ onExtractedData, projectId }) => {
-  const [briefText, setBriefText] = useState('');
+export const SpotBriefHelper: React.FC<SpotBriefHelperProps> = ({ 
+  onExtractedData, 
+  projectId, 
+  briefText: parentBriefText = '', 
+  onBriefTextChange: parentOnBriefTextChange 
+}) => {
+  // Use parent's briefText state if provided, otherwise use local state
+  const [localBriefText, setLocalBriefText] = useState('');
   const [googleDocsUrl, setGoogleDocsUrl] = useState('');
   const [uploadedFiles, setUploadedFiles] = useState<File[]>([]);
   const [processingStage, setProcessingStage] = useState<string>('');
@@ -26,6 +34,18 @@ export const SpotBriefHelper: React.FC<SpotBriefHelperProps> = ({ onExtractedDat
   const [retryCount, setRetryCount] = useState<number>(0);
   const [lastError, setLastError] = useState<string | null>(null);
   const { toast } = useToast();
+
+  // Use parent's briefText if provided, otherwise use local
+  const briefText = parentOnBriefTextChange ? parentBriefText : localBriefText;
+  
+  // Handle text changes - use parent handler if provided
+  const handleBriefTextChange = useCallback((value: string) => {
+    if (parentOnBriefTextChange) {
+      parentOnBriefTextChange(value);
+    } else {
+      setLocalBriefText(value);
+    }
+  }, [parentOnBriefTextChange]);
   
 
 
@@ -453,7 +473,7 @@ export const SpotBriefHelper: React.FC<SpotBriefHelperProps> = ({ onExtractedDat
           <Textarea
             placeholder="Paste your creative brief text here..."
             value={briefText}
-            onChange={(e) => setBriefText(e.target.value)}
+            onChange={(e) => handleBriefTextChange(e.target.value)}
             rows={6}
             className="min-h-[150px] text-sm bg-white border-blue-200 focus:border-blue-400 focus:ring-blue-200"
           />

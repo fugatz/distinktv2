@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useRef, useLayoutEffect } from 'react';
 import { useLocation, useParams, Link } from 'wouter';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -1235,6 +1235,20 @@ const CreateProjectPage: React.FC = () => {
     enabled: isEditMode && !!currentProjectId,
   });
 
+  // Lift briefText state to parent level to survive component remounts
+  const briefTextRef = useRef('');
+  const [briefText, setBriefText] = useState('');
+  
+  // Component-scoped flag to prevent multiple draft creation
+  const draftCreationAttempted = useRef(false);
+  const componentMountTime = useRef(Date.now());
+  
+  // Sync brief text handler for child component
+  const handleBriefTextChange = useCallback((value: string) => {
+    briefTextRef.current = value;
+    setBriefText(value);
+  }, []);
+  
   // Create a draft project immediately for new projects
   const createDraftProject = useMutation({
     mutationFn: async () => {
@@ -1253,34 +1267,34 @@ const CreateProjectPage: React.FC = () => {
       setCurrentProjectId(data.id);
       setSavedProject(data);
       setIsEditMode(true); // Switch to edit mode after draft creation
-      console.log('🔍 DRAFT PROJECT DEBUG - State updated:', {
+      console.log('🔍 SCOPED FLAG SUCCESS - State updated:', {
         newProjectId: data.id,
-        currentProjectId: data.id
+        currentProjectId: data.id,
+        componentMountTime: componentMountTime.current
       });
     },
     onError: (error) => {
       console.error('Failed to create draft project:', error);
-      // Reset the flag on error so user can retry
-      draftCreationInitiated.current = false;
+      // Reset the scoped flag on error so user can retry
+      draftCreationAttempted.current = false;
     }
   });
-
-  // Track if draft creation has been initiated to prevent multiple calls
-  const draftCreationInitiated = useRef(false);
   
-  // Create draft project on form load for new projects - but only once
-  useEffect(() => {
-    console.log('🔍 DRAFT PROJECT DEBUG:', {
+  // Create draft project ONLY ONCE per component instance
+  useLayoutEffect(() => {
+    console.log('🔍 SCOPED FLAG DRAFT CHECK:', {
       isEditMode,
       currentProjectId, 
       isPending: createDraftProject.isPending,
-      initiated: draftCreationInitiated.current,
-      shouldCreate: !isEditMode && currentProjectId === 0 && !createDraftProject.isPending && !draftCreationInitiated.current
+      attempted: draftCreationAttempted.current,
+      mountTime: componentMountTime.current,
+      shouldCreate: !isEditMode && currentProjectId === 0 && !draftCreationAttempted.current
     });
     
-    if (!isEditMode && currentProjectId === 0 && !createDraftProject.isPending && !draftCreationInitiated.current) {
-      console.log('🚀 Creating draft project for new form...');
-      draftCreationInitiated.current = true;
+    // Only create draft if this is a new project and not yet attempted
+    if (!isEditMode && currentProjectId === 0 && !draftCreationAttempted.current && !createDraftProject.isPending) {
+      console.log('🚀 SCOPED FLAG: Creating draft project for new form...');
+      draftCreationAttempted.current = true; // Set flag immediately to prevent duplicates
       createDraftProject.mutate();
     }
   }, [isEditMode, currentProjectId, createDraftProject.isPending]);
@@ -1903,6 +1917,8 @@ const CreateProjectPage: React.FC = () => {
                   <SpotBriefHelper 
                     onExtractedData={handleExtractedData} 
                     projectId={currentProjectId}
+                    briefText={briefText}
+                    onBriefTextChange={handleBriefTextChange}
                   />
                   
                   {/* REMOVED: Old test button for debugging - no longer needed */}
