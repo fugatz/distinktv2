@@ -237,6 +237,11 @@ export default function AdminDirectorView() {
           </TabsContent>
 
           <TabsContent value="portfolio" className="space-y-6">
+            {/* 🔧 DEBUG: Portfolio Items Section - THIS SHOULD BE VISIBLE */}
+            <div className="bg-yellow-100 p-4 border border-yellow-300 rounded">
+              <p className="text-yellow-800 font-bold">🔧 DEBUG: Portfolio tab is working! Changes are being applied.</p>
+            </div>
+            
             {/* Portfolio Items Section */}
             <Card>
               <CardHeader>
