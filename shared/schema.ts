@@ -2448,6 +2448,8 @@ export const clientProfiles = pgTable("client_profiles", {
   userId: integer("user_id").notNull().references(() => users.id),
   companyId: integer("company_id").references(() => companies.id), // Optional reference to company
   companyName: text("company_name").notNull(),
+  jobTitle: text("job_title"), // User's job title/role
+  projectDescription: text("project_description"), // Description of their project/needs
   industry: text("industry"),
   website: text("website"),
   companySize: text("company_size"),
@@ -2477,6 +2479,8 @@ export const insertClientProfileSchema = createInsertSchema(clientProfiles)
     userId: true,
     companyId: true,
     companyName: true,
+    jobTitle: true,
+    projectDescription: true,
     industry: true,
     website: true,
     companySize: true,

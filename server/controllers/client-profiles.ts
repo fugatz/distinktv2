@@ -140,6 +140,8 @@ export async function updateClientProfile(req: Request, res: Response) {
     // Validate input data
     const updateSchema = z.object({
       companyName: z.string().min(2).optional(),
+      jobTitle: z.string().optional().nullable(),
+      projectDescription: z.string().optional().nullable(),
       industry: z.string().optional().nullable(),
       website: z.string().url().optional().nullable().or(z.literal('')),
       companySize: z.string().optional().nullable(),
