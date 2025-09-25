@@ -7288,6 +7288,28 @@ export async function registerRoutes(app: Express): Promise<any> {
     }
   });
 
+  // Add missing PATCH route for client profile updates
+  app.patch('/api/clients/profile', authController.requireAuth, async (req, res) => {
+    try {
+      const { updateClientProfile } = await import('./controllers/client-profiles');
+      return updateClientProfile(req, res);
+    } catch (error) {
+      console.error('Error loading client profile controller:', error);
+      return res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  // Also add GET route for consistency
+  app.get('/api/clients/profile', authController.requireAuth, async (req, res) => {
+    try {
+      const { getClientProfile } = await import('./controllers/client-profiles');
+      return getClientProfile(req, res);
+    } catch (error) {
+      console.error('Error loading client profile controller:', error);
+      return res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
   // PDF Thumbnail Test Endpoint
   const pdfTestUpload = multer({
     dest: 'uploads/',
