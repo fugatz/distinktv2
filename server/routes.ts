@@ -6148,6 +6148,41 @@ export async function registerRoutes(app: Express): Promise<any> {
     }
   });
 
+  // Admin Project Delete
+  app.delete('/api/admin/projects/:id', authController.requireAuth, authController.requireAdmin, async (req, res) => {
+    try {
+      const projectId = parseInt(req.params.id);
+      
+      if (!projectId) {
+        return sendError(res, 400, "Invalid project ID");
+      }
+
+      console.log('🗑️ Deleting admin project:', projectId);
+
+      // Check if project exists first
+      const project = await storage.getProject(projectId);
+      if (!project) {
+        return sendError(res, 404, "Project not found");
+      }
+
+      // Delete the project
+      const success = await storage.deleteProject(projectId);
+      
+      if (!success) {
+        return sendError(res, 500, "Failed to delete project");
+      }
+
+      console.log('✅ Successfully deleted project:', projectId);
+      res.json({ 
+        success: true, 
+        message: "Project deleted successfully" 
+      });
+    } catch (error) {
+      console.error('❌ Error deleting admin project:', error);
+      sendError(res, 500, "Failed to delete project");
+    }
+  });
+
   // Project Tags Endpoints
   app.get('/api/projects/:id/tags', authController.requireAuth, async (req, res) => {
     try {
