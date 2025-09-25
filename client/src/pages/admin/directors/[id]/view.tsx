@@ -39,8 +39,8 @@ export default function AdminDirectorView() {
     enabled: !!id,
   });
 
-  // Fetch portfolio items for the portfolio tab
-  const { data: portfolioItems, isLoading: portfolioLoading, error: portfolioError } = useQuery<any[]>({
+  // Fetch portfolio items for the portfolio tab - using the exact working pattern
+  const { data: portfolioItems = [], isLoading: portfolioLoading, error: portfolioError } = useQuery<any[]>({
     queryKey: [`/api/directors/${director?.id}/portfolio`],
     enabled: !!director?.id,
   });
@@ -53,6 +53,15 @@ export default function AdminDirectorView() {
     portfolioError,
     portfolioItemsCount: portfolioItems?.length
   });
+
+  // Add React effect to debug when Portfolio tab renders
+  React.useEffect(() => {
+    console.log('🔧 ADMIN DIRECTOR VIEW MOUNTED:', {
+      director: director?.userName,
+      directorId: director?.id,
+      portfolioItems: portfolioItems?.length || 0
+    });
+  }, [director, portfolioItems]);
 
   if (isLoading) {
     return (
