@@ -1239,15 +1239,37 @@ const CreateProjectPage: React.FC = () => {
   const briefTextRef = useRef('');
   const [briefText, setBriefText] = useState('');
   
-  // Component-scoped flag to prevent multiple draft creation
-  const draftCreationAttempted = useRef(false);
-  const componentMountTime = useRef(Date.now());
+  // Get current user for localStorage keys
+  const { data: authData } = useQuery({
+    queryKey: ['/api/me'],
+    staleTime: 5 * 60 * 1000, // 5 minutes
+  });
+  const currentUser = authData?.user;
   
-  // Sync brief text handler for child component
+  // Global flag across ALL browser tabs using localStorage
+  const draftCreationKey = `draftCreation_${currentUser?.id}`;
+  const briefTextKey = `briefText_${currentUser?.id}`;
+  
+  // Sync brief text handler for child component and localStorage
   const handleBriefTextChange = useCallback((value: string) => {
     briefTextRef.current = value;
     setBriefText(value);
-  }, []);
+    // Persist to localStorage so it survives tab switches and component remounts
+    if (typeof window !== 'undefined') {
+      localStorage.setItem(briefTextKey, value);
+    }
+  }, [briefTextKey]);
+  
+  // Restore brief text from localStorage on component mount
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const savedBriefText = localStorage.getItem(briefTextKey);
+      if (savedBriefText) {
+        briefTextRef.current = savedBriefText;
+        setBriefText(savedBriefText);
+      }
+    }
+  }, [briefTextKey]);
   
   // Create a draft project immediately for new projects
   const createDraftProject = useMutation({
@@ -1267,37 +1289,53 @@ const CreateProjectPage: React.FC = () => {
       setCurrentProjectId(data.id);
       setSavedProject(data);
       setIsEditMode(true); // Switch to edit mode after draft creation
-      console.log('🔍 SCOPED FLAG SUCCESS - State updated:', {
+      console.log('🔍 LOCALSTORAGE SUCCESS - State updated:', {
         newProjectId: data.id,
         currentProjectId: data.id,
-        componentMountTime: componentMountTime.current
+        timestamp: new Date().toISOString()
       });
     },
     onError: (error) => {
       console.error('Failed to create draft project:', error);
-      // Reset the scoped flag on error so user can retry
-      draftCreationAttempted.current = false;
+      // Reset the localStorage flag on error so user can retry
+      if (typeof window !== 'undefined') {
+        localStorage.removeItem(draftCreationKey);
+      }
     }
   });
   
-  // Create draft project ONLY ONCE per component instance
+  // Create draft project ONLY ONCE across ALL browser tabs
   useLayoutEffect(() => {
-    console.log('🔍 SCOPED FLAG DRAFT CHECK:', {
+    if (typeof window === 'undefined') return;
+    
+    const draftCreationTime = localStorage.getItem(draftCreationKey);
+    const now = Date.now();
+    const fiveMinutesAgo = now - (5 * 60 * 1000); // 5 minutes
+    
+    console.log('🔍 GLOBAL LOCALSTORAGE DRAFT CHECK:', {
       isEditMode,
       currentProjectId, 
       isPending: createDraftProject.isPending,
-      attempted: draftCreationAttempted.current,
-      mountTime: componentMountTime.current,
-      shouldCreate: !isEditMode && currentProjectId === 0 && !draftCreationAttempted.current
+      draftCreationTime: draftCreationTime ? new Date(parseInt(draftCreationTime)) : null,
+      isRecentCreation: draftCreationTime && parseInt(draftCreationTime) > fiveMinutesAgo,
+      shouldCreate: !isEditMode && currentProjectId === 0 && (!draftCreationTime || parseInt(draftCreationTime) <= fiveMinutesAgo)
     });
     
-    // Only create draft if this is a new project and not yet attempted
-    if (!isEditMode && currentProjectId === 0 && !draftCreationAttempted.current && !createDraftProject.isPending) {
-      console.log('🚀 SCOPED FLAG: Creating draft project for new form...');
-      draftCreationAttempted.current = true; // Set flag immediately to prevent duplicates
-      createDraftProject.mutate();
+    // Only create draft if:
+    // 1. Not in edit mode
+    // 2. No current project ID
+    // 3. No recent draft creation (within 5 minutes) across ANY tab
+    // 4. Not currently pending
+    if (!isEditMode && currentProjectId === 0 && !createDraftProject.isPending) {
+      if (!draftCreationTime || parseInt(draftCreationTime) <= fiveMinutesAgo) {
+        console.log('🚀 LOCALSTORAGE: Creating draft project (GLOBAL COORDINATION)...');
+        localStorage.setItem(draftCreationKey, now.toString());
+        createDraftProject.mutate();
+      } else {
+        console.log('⏭️ LOCALSTORAGE: Skipping draft creation - recent creation detected');
+      }
     }
-  }, [isEditMode, currentProjectId, createDraftProject.isPending]);
+  }, [isEditMode, currentProjectId, createDraftProject.isPending, draftCreationKey]);
 
   // Query to fetch project documents when we have a valid project ID
   const { data: projectDocuments } = useQuery({
