@@ -1,0 +1,554 @@
+Distinkt:114 [Report Only] Refused to execute inline script because it violates the following Content Security Policy directive: "script-src 'none'". Either the 'unsafe-inline' keyword, a hash ('sha256-5qV8UBt2rDYefqDK2GjYz4tB8wofq/+5ojrT/pswpb4='), or a nonce ('nonce-...') is required to enable inline execution.
+
+Distinkt:144 [Report Only] Refused to execute inline script because it violates the following Content Security Policy directive: "script-src 'none'". Either the 'unsafe-inline' keyword, a hash ('sha256-Q2BC+6wvEMMGAG5ptiy0mdlUVz5ymLU+2wnaD11rhyc='), or a nonce ('nonce-...') is required to enable inline execution.
+
+Distinkt:147 [Report Only] Refused to execute inline script because it violates the following Content Security Policy directive: "script-src 'none'". Either the 'unsafe-inline' keyword, a hash ('sha256-XYvVliZ7kJ9JIDhACMzGUvidf8E8T+euknSiwFmyDfg='), or a nonce ('nonce-...') is required to enable inline execution.
+
+Distinkt:147 [Report Only] Refused to execute inline script because it violates the following Content Security Policy directive: "script-src 'none'". Either the 'unsafe-inline' keyword, a hash ('sha256-70c6Oh9wTRtE9qIVVVQEjK7JQj9L5HSU3jUQmhdDi/w='), or a nonce ('nonce-...') is required to enable inline execution.
+
+Distinkt:147 [Report Only] Refused to execute inline script because it violates the following Content Security Policy directive: "script-src 'none'". Either the 'unsafe-inline' keyword, a hash ('sha256-/jHy94eyFL8dTfREdmM+mpzO07r+XDqQPgiy6bP0ZUU='), or a nonce ('nonce-...') is required to enable inline execution.
+
+Distinkt:147 [Report Only] Refused to execute inline script because it violates the following Content Security Policy directive: "script-src 'none'". Either the 'unsafe-inline' keyword, a hash ('sha256-07l5B4sWF6cor6yDQ+CQBYw+BXfYaB+C6wxFZmj0wqo='), or a nonce ('nonce-...') is required to enable inline execution.
+
+Distinkt:148 [Report Only] Refused to load the script 'https://sp.replit.com/sdk.js/v1/dMePKGC4BqfBivpe0Hvl8IoPpzSHgjdX/sdk.min.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/webpack-d5a55a7d91594542.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/framework-168025c9f13334e4.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/main-440348868fa569a2.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/pages/_app-3b2252d79016bbd1.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/b7b91cd1-5aaea9ae3394e336.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/275e5802-29316999b571bb21.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/f44716c1-24945e829b35d52e.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/7973e378-ceec9a6985f0d70a.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/44cb5275-c3dfcb15d3ea49ca.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/9c08d426-342d63c8e93c22b0.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/27dcceb2-ed659a4ff3d678e0.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/2522-c707350a972b1c7d.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/4254-839d4b9fca0204d7.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/2315-f25d85a98fe2df8b.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/2944-1f21e8359b882ab0.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/2647-4bd55fc07f993334.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/9867-a24d3fcacc8bc7a5.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/6614-bb99a897383d7e86.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/7368-e64d6b7ed63a02d2.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/8508-73cdb9afbc5afd96.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/9066-a374953278fc768c.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/3984-367d23d868648a88.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/4611-dee4a4a6fc16132f.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/7-ada609a12632a631.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/4357-adbbef89b916e8e3.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/8430-d60882724889b8ea.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/3030-3fc51f7601707a7b.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/6549-7e81a56b69297ec3.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/4739-4ecd22145e1818ef.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/4490-8a884d96085537bd.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/4652-450428d095128302.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/1630-21c2589bb5cd03f1.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/2372-6cb6628b5008045a.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/6631-d10c4f32800331ff.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/6504-23fd7dedf22e9ee7.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/649-092124f13c62fb4e.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/9084-1c9ea2f6fdee1a4f.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/580-8799035b43ffa674.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/474-a8aa04d2f4e79f73.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/5235-e67037c5a7a9b7df.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/1383-3f1837081a530543.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/1316-36e5bd38d1468692.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/4096-c1a248e9e143dfe5.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/5611-bd63ef7699e0969f.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/3899-fc4c8abdb50c2579.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/1701-b897a973476be804.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/4658-508c609b03300395.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/3245-a8185182b4c2f94e.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/8230-42348aeffe2dfdd1.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/5177-308ad0c201b0da59.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/8597-02893c06d96bb722.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/6137-fc0c98185461c58f.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/464-9e1a20b282fcd695.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/5009-48415cb12f65e4b3.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/3805-747752cc5aea2727.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/8519-4ac7a8d201a03016.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/5014-396a2253aed521e4.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/251-bcd48aa5943411e0.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/4869-3b45602111ad3a63.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/9744-606bf899d1c7e326.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/5296-7015bac89d85322b.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/479-bc6b412a6f9b1e5a.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/7682-03b749b2d997093c.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/3082-1b88959e7ffda74a.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/4945-3b57160b5ee9971b.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/7276-4b9290b19a687ef1.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/6256-ee8e1746b1d05623.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/7420-b6676362105cef0a.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/6569-0a331278b8b21e98.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/2260-c7fe191374d75013.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/7683-1531918f44bccff8.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/5338-8ea0824f60686189.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/353-90a3691508f5f8ef.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/3953-aafae8081c0b6818.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/7122-2a58cebaf14c813d.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/6116-a6d91c1665c07113.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/9398-facbb7d1ae76599e.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/4644-3a133f110e0cf39d.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/3251-95568ec7f6acd084.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/662-342d0b745f48ffd1.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/7410-62e66117da9330b0.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/4060-d87b04f2efb77355.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/8200-6fa835f88cc8258f.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/pages/replEnvironmentDesktop-5789a8e76174acc9.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/SsQIXW3rp8sVGDDywMdKP/_buildManifest.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/SsQIXW3rp8sVGDDywMdKP/_ssgManifest.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+make namespace object:2 [Report Only] Refused to load the script 'https://cdn.segment.com/analytics-next/bundles/ajs-destination.bundle.8e6b895db75187c55313.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+_app-3b2252d79016bbd1.js:22 [Report Only] Refused to create a worker from 'https://replit.com/public/stallwart.build.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'worker-src' was not explicitly set, so 'script-src' is used as a fallback.
+
+The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.
+The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?
+The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.
+Distinkt:1 The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.
+Distinkt:1 The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?
+Distinkt:1 The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.
+make namespace object:2 [Report Only] Refused to load the script 'https://cdn.segment.com/analytics-next/bundles/schemaFilter.bundle.1b218d13fed021531d4e.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+load-script.ts:58 [Report Only] Refused to load the script 'https://cdn.segment.com/next-integrations/actions/tiktok-pixel/1526190d7b84ef9800b4.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+load script:40 [Report Only] Refused to load the script 'https://cdn.segment.com/next-integrations/actions/845/b71991e64b93843f6eeb.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+load-script.ts:58 [Report Only] Refused to load the script 'https://cdn.segment.com/next-integrations/integrations/google-analytics/2.18.6/google-analytics.dynamic.js.gz' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+load-script.ts:58 [Report Only] Refused to load the script 'https://cdn.segment.com/next-integrations/integrations/google-adwords-new/1.3.0/google-adwords-new.dynamic.js.gz' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+load-script.ts:58 [Report Only] Refused to load the script 'https://cdn.segment.com/next-integrations/integrations/twitter-ads/2.5.4/twitter-ads.dynamic.js.gz' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+init-script.ts:45 [Report Only] Refused to load the script 'https://analytics.tiktok.com/i18n/pixel/events.js?sdkid=D004GE3C77U8PIVDSDJG&lib=ttq' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+load-script.ts:58 [Report Only] Refused to load the script 'https://cdn.segment.com/next-integrations/integrations/vendor/commons.59560acdd69ed701c941.js.gz' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+index.js:58 [Report Only] Refused to load the script 'https://www.google-analytics.com/analytics.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+index.js:58 [Report Only] Refused to load the script 'https://www.googletagmanager.com/gtag/js?id=AW-11411994397' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+analytics.js:34 [Report Only] Refused to load the script 'https://www.google-analytics.com/plugins/ua/linkid.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+analytics.js:34 [Report Only] Refused to load the script 'https://www.google-analytics.com/gtm/js?id=OPT-TG46GJV&cid=1394532035.1746384345' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+ [Report Only] Refused to load the script 'https://analytics.tiktok.com/i18n/pixel/static/main.MWI4MDAwODU3MQ.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+js?id=AW-11411994397:135 [Report Only] Refused to load the script 'https://googleads.g.doubleclick.net/pagead/viewthroughconversion/11411994397/?random=1758824914947&cv=11&fst=1758824914947&bg=ffffff&guid=ON&async=1&en=gtag.config&gtm=45be59n2v9171242957za200zd9171242957xec&gcd=13l3l3l3l1l1&dma=0&tag_exp=101509157~103116026~103200004~103233427~104527907~104528501~104684208~104684211~104948813~115480710~115497442~115616985&u_w=1728&u_h=1117&url=https%3A%2F%2Freplit.com%2F%40gibbin%2FDistinkt&frm=0&tiba=Loading...%20-%20Replit&hn=www.googleadservices.com&npa=0&pscdl=noapi&auid=1876267725.1754169751&data=event%3Dgtag.config&rfmt=3&fmt=4' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+js?id=AW-11411994397:136 The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.
+Nc @ js?id=AW-11411994397:136
+js?id=AW-11411994397:136 The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?
+Nc @ js?id=AW-11411994397:136
+js?id=AW-11411994397:136 The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.
+Nc @ js?id=AW-11411994397:136
+js?id=AW-11411994397:136 The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.
+Nc @ js?id=AW-11411994397:136
+js?id=AW-11411994397:136 The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?
+Nc @ js?id=AW-11411994397:136
+js?id=AW-11411994397:136 The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.
+Nc @ js?id=AW-11411994397:136
+js?id=AW-11411994397:506 The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.
+q @ js?id=AW-11411994397:506
+js?id=AW-11411994397:506 The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?
+q @ js?id=AW-11411994397:506
+js?id=AW-11411994397:506 The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.
+q @ js?id=AW-11411994397:506
+main.MWI4MDAwODU3MQ.js:1 [Report Only] Refused to load the script 'https://analytics.tiktok.com/i18n/pixel/static/identify_4e6f0095.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+main.MWI4MDAwODU3MQ.js:1 Deprecated API for given entry type.
+(anonymous) @ main.MWI4MDAwODU3MQ.js:1
+4652-450428d095128302.js:1 [Report Only] Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'none'".
+
+4652-450428d095128302.js:1 [Report Only] Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'none'".
+
+4869-3b45602111ad3a63.js:1 [Report Only] Refused to load the script 'https://js.hcaptcha.com/1/api.js?render=explicit&host=repl.it' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+464-9e1a20b282fcd695.js:1 [Report Only] Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'none'".
+
+_app-3b2252d79016bbd1.js:34 
+      /////////////////////
+   ///////////////////////////
+  ////////@@@@@@@//////////////
+  ////////@@@@@@@//////////////
+  ////////@@@@@@@//////////////        Curious and driven?
+  ///////////////@@@@@@@///////        Work with us!
+  ///////////////@@@@@@@///////
+  ///////////////@@@@@@@///////        https://join.replit.com/hack.with.us
+  ////////@@@@@@@//////////////
+  ////////@@@@@@@//////////////
+  ////////@@@@@@#//////////////
+   ///////////////////////////
+      /////////////////////
+      
+webpack-d5a55a7d91594542.js:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/5123.443730486553b930.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+_app-3b2252d79016bbd1.js:1 [Report Only] Refused to load the script 'https://js.stripe.com/acacia/stripe.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+_app-3b2252d79016bbd1.js:34 [LaunchDarkly] LaunchDarkly client initialized
+analytics.js:34 [Report Only] Refused to load the script 'https://www.googletagmanager.com/gtag/js?id=G-MPJY3F1YEL&cx=c&_slc=1' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+_app-3b2252d79016bbd1.js:1 [Report Only] Refused to load the script 'https://www.google.com/recaptcha/enterprise.js?render=6LdqhwwoAAAAAFPdw8jCuvY3PaHQItGj3RzOS4fW' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+ [Report Only] Refused to load the script 'https://www.gstatic.com/recaptcha/releases/44LqIOwVrGhp2lJ3fODa493O/recaptcha__en.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+recaptcha__en.js:265 The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.
+(anonymous) @ recaptcha__en.js:265
+recaptcha__en.js:265 The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?
+(anonymous) @ recaptcha__en.js:265
+recaptcha__en.js:265 The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.
+(anonymous) @ recaptcha__en.js:265
+stripe.js:1 The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.
+value @ stripe.js:1
+stripe.js:1 The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?
+value @ stripe.js:1
+stripe.js:1 The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.
+value @ stripe.js:1
+recaptcha__en.js:329 The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.
+(anonymous) @ recaptcha__en.js:329
+recaptcha__en.js:329 The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?
+(anonymous) @ recaptcha__en.js:329
+recaptcha__en.js:329 The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.
+(anonymous) @ recaptcha__en.js:329
+recaptcha__en.js:329 The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.
+(anonymous) @ recaptcha__en.js:329
+recaptcha__en.js:329 The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?
+(anonymous) @ recaptcha__en.js:329
+recaptcha__en.js:329 The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.
+(anonymous) @ recaptcha__en.js:329
+_app-3b2252d79016bbd1.js:36 [Report Only] Refused to create a worker from 'https://replit.com/service-worker.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'worker-src' was not explicitly set, so 'script-src' is used as a fallback.
+
+Distinkt:1 Banner not shown: beforeinstallpromptevent.preventDefault() called. The page must call beforeinstallpromptevent.prompt() to show the banner.
+main-440348868fa569a2.js:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/9765-2baa9919f782ae71.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+main-440348868fa569a2.js:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/9363-208299ac042f0472.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+main-440348868fa569a2.js:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/pages/usage-f091a95f50db1d29.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+webpack-d5a55a7d91594542.js:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/7b975a49.74083a1ba5d8d8d7.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+webpack-d5a55a7d91594542.js:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/127.66113249cb0443d3.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+webpack-d5a55a7d91594542.js:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/1227.4aab08fc0982f859.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+webpack-d5a55a7d91594542.js:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/6613.296c5b7a9dff81d4.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+webpack-d5a55a7d91594542.js:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/2899.dab710017f3ab0df.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+webpack-d5a55a7d91594542.js:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/8531.770acb28f2ff11fd.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+webpack-d5a55a7d91594542.js:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/9228.403c45993fdae078.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+webpack-d5a55a7d91594542.js:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/427.a8a5acd9042e6db7.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+webpack-d5a55a7d91594542.js:1 [Report Only] Refused to load the script 'https://cdn.replit.com/_next/static/chunks/6344.38a44fc974a33ad5.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+framework-168025c9f13334e4.js:1 Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+_ @ framework-168025c9f13334e4.js:1
+framework-168025c9f13334e4.js:1 Unrecognized feature: 'ambient-light-sensor'.
+_ @ framework-168025c9f13334e4.js:1
+framework-168025c9f13334e4.js:1 Unrecognized feature: 'battery'.
+_ @ framework-168025c9f13334e4.js:1
+framework-168025c9f13334e4.js:1 Unrecognized feature: 'execution-while-not-rendered'.
+_ @ framework-168025c9f13334e4.js:1
+framework-168025c9f13334e4.js:1 Unrecognized feature: 'execution-while-out-of-viewport'.
+_ @ framework-168025c9f13334e4.js:1
+framework-168025c9f13334e4.js:1 Unrecognized feature: 'layout-animations'.
+_ @ framework-168025c9f13334e4.js:1
+framework-168025c9f13334e4.js:1 Unrecognized feature: 'legacy-image-formats'.
+_ @ framework-168025c9f13334e4.js:1
+framework-168025c9f13334e4.js:1 Unrecognized feature: 'navigation-override'.
+_ @ framework-168025c9f13334e4.js:1
+framework-168025c9f13334e4.js:1 Unrecognized feature: 'oversized-images'.
+_ @ framework-168025c9f13334e4.js:1
+framework-168025c9f13334e4.js:1 Unrecognized feature: 'publickey-credentials'.
+_ @ framework-168025c9f13334e4.js:1
+framework-168025c9f13334e4.js:1 Unrecognized feature: 'speaker-selection'.
+_ @ framework-168025c9f13334e4.js:1
+framework-168025c9f13334e4.js:1 Unrecognized feature: 'unoptimized-images'.
+_ @ framework-168025c9f13334e4.js:1
+framework-168025c9f13334e4.js:1 Unrecognized feature: 'unsized-media'.
+_ @ framework-168025c9f13334e4.js:1
+framework-168025c9f13334e4.js:1 Unrecognized feature: 'pointer-lock'.
+_ @ framework-168025c9f13334e4.js:1
+framework-168025c9f13334e4.js:1 Allow attribute will take precedence over 'allowfullscreen'.
+_ @ framework-168025c9f13334e4.js:1
+framework-168025c9f13334e4.js:1 Allow attribute will take precedence over 'allowpaymentrequest'.
+_ @ framework-168025c9f13334e4.js:1
+framework-168025c9f13334e4.js:1 The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.
+e @ framework-168025c9f13334e4.js:1
+framework-168025c9f13334e4.js:1 The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?
+e @ framework-168025c9f13334e4.js:1
+framework-168025c9f13334e4.js:1 The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.
+e @ framework-168025c9f13334e4.js:1
+_app-3b2252d79016bbd1.js:34 Adding extension: Icon Generator Object
+stripe.js:1 The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.
+value @ stripe.js:1
+stripe.js:1 The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?
+value @ stripe.js:1
+stripe.js:1 The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.
+value @ stripe.js:1
+stripe.js:1 [Report Only] Refused to load the script 'https://js.stripe.com/v3/fingerprinted/js/trusted-types-checker-efd8cf45ce422659c098993bfc62531b.js' because it violates the following Content Security Policy directive: "script-src 'none'". Note that 'script-src-elem' was not explicitly set, so 'script-src' is used as a fallback.
+
+framework-168025c9f13334e4.js:1 Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+_ @ framework-168025c9f13334e4.js:1
+framework-168025c9f13334e4.js:1 The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.
+e @ framework-168025c9f13334e4.js:1
+framework-168025c9f13334e4.js:1 The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?
+e @ framework-168025c9f13334e4.js:1
+framework-168025c9f13334e4.js:1 The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.
+e @ framework-168025c9f13334e4.js:1
+workspace_iframe.html?initialPath=%2F&id=%3Arne%3A:32 Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+workspace_iframe.html?initialPath=%2F&id=%3Arne%3A:32 Unrecognized feature: 'ambient-light-sensor'.
+workspace_iframe.html?initialPath=%2F&id=%3Arne%3A:32 Unrecognized feature: 'battery'.
+workspace_iframe.html?initialPath=%2F&id=%3Arne%3A:32 Unrecognized feature: 'execution-while-not-rendered'.
+workspace_iframe.html?initialPath=%2F&id=%3Arne%3A:32 Unrecognized feature: 'execution-while-out-of-viewport'.
+workspace_iframe.html?initialPath=%2F&id=%3Arne%3A:32 Unrecognized feature: 'layout-animations'.
+workspace_iframe.html?initialPath=%2F&id=%3Arne%3A:32 Unrecognized feature: 'legacy-image-formats'.
+workspace_iframe.html?initialPath=%2F&id=%3Arne%3A:32 Unrecognized feature: 'navigation-override'.
+workspace_iframe.html?initialPath=%2F&id=%3Arne%3A:32 Unrecognized feature: 'oversized-images'.
+workspace_iframe.html?initialPath=%2F&id=%3Arne%3A:32 Unrecognized feature: 'publickey-credentials'.
+workspace_iframe.html?initialPath=%2F&id=%3Arne%3A:32 Unrecognized feature: 'speaker-selection'.
+workspace_iframe.html?initialPath=%2F&id=%3Arne%3A:32 Unrecognized feature: 'unoptimized-images'.
+workspace_iframe.html?initialPath=%2F&id=%3Arne%3A:32 Unrecognized feature: 'unsized-media'.
+workspace_iframe.html?initialPath=%2F&id=%3Arne%3A:32 Allow attribute will take precedence over 'allowfullscreen'.
+workspace_iframe.html?initialPath=%2F&id=%3Arne%3A:32 Allow attribute will take precedence over 'allowpaymentrequest'.
+9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/:1 The source list for the Content Security Policy directive 'img-src' contains an invalid source: 'https://space-*.video-dns.com'. It will be ignored.
+9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/:1 The source list for the Content Security Policy directive 'media-src' contains an invalid source: 'https://space-*.video-dns.com'. It will be ignored.
+9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/:1 The source list for the Content Security Policy directive 'frame-src' contains an invalid source: 'https://space-*.video-dns.com'. It will be ignored.
+9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/:1 The source list for the Content Security Policy directive 'connect-src' contains an invalid source: 'https://space-*.video-dns.com'. It will be ignored.
+9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/:7 The source list for the Content Security Policy directive 'img-src' contains an invalid source: 'https://space-*.video-dns.com'. It will be ignored.
+9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/:7 The source list for the Content Security Policy directive 'media-src' contains an invalid source: 'https://space-*.video-dns.com'. It will be ignored.
+9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/:7 The source list for the Content Security Policy directive 'connect-src' contains an invalid source: 'https://space-*.video-dns.com'. It will be ignored.
+9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/:7 The source list for the Content Security Policy directive 'frame-src' contains an invalid source: 'https://space-*.video-dns.com'. It will be ignored.
+Console.js:61 🔍 useProfileImage called with user: Object
+Console.js:61 🔍 Sidebar Profile Avatar Debug: Object
+Console.js:61 🔍 useProfileImage called with user: Object
+Console.js:61 🔍 useProfileImage called with user: Object
+Console.js:61 🔍 useProfileImage called with user: Object
+Console.js:61 🔍 useProfileImage called with user: Object
+9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/api/admin/music-analysis/users:1  Failed to load resource: the server responded with a status of 404 (Not Found)
+9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/api/admin/music-analysis/users:1  Failed to load resource: the server responded with a status of 404 (Not Found)
+Console.js:61 🔍 useProfileImage called with user: Object
+Console.js:61 🔍 useProfileImage called with user: Object
+Console.js:61 🔍 useProfileImage called with user: Object
+Console.js:61 🔍 useProfileImage called with user: Object
+9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/uploads/photos/director-1754418888951-753599188.jpg:1  Failed to load resource: the server responded with a status of 404 (Not Found)
+9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/uploads/photos/director-1754185042426-70780522.jpg:1  Failed to load resource: the server responded with a status of 404 (Not Found)
+directors-60-1754790986051.jpg:1  Failed to load resource: the server responded with a status of 404 (Not Found)
+Console.js:61 🔍 useProfileImage called with user: Object
+Console.js:61 🔍 useProfileImage called with user: Object
+Console.js:61 🔍 useProfileImage called with user: Object
+directors-60-1754790986051.jpg:1  Failed to load resource: the server responded with a status of 404 (Not Found)
+[Violation] Forced reflow while executing JavaScript took 31ms
+[Violation] Forced reflow while executing JavaScript took 41ms
+[Violation] Forced reflow while executing JavaScript took 30ms
+[Violation] Forced reflow while executing JavaScript took 30ms
+[Violation] Forced reflow while executing JavaScript took 32ms
+[Violation] Forced reflow while executing JavaScript took 32ms
+[Violation] Forced reflow while executing JavaScript took 32ms
+[Violation] Forced reflow while executing JavaScript took 34ms
+[Violation] Forced reflow while executing JavaScript took 36ms
+[Violation] Forced reflow while executing JavaScript took 42ms
+ Fetch finished loading: POST "https://replit.com/graphql".
+(anonymous) @ _app-3b2252d79016bbd1.js:34
+(anonymous) @ _app-3b2252d79016bbd1.js:10
+e @ _app-3b2252d79016bbd1.js:4
+t.subscribe @ _app-3b2252d79016bbd1.js:4
+e.consumeQueue @ _app-3b2252d79016bbd1.js:10
+(anonymous) @ _app-3b2252d79016bbd1.js:10
+n @ _app-3b2252d79016bbd1.js:34
+setTimeout
+(anonymous) @ _app-3b2252d79016bbd1.js:34
+e.scheduleQueueConsumption @ _app-3b2252d79016bbd1.js:10
+(anonymous) @ _app-3b2252d79016bbd1.js:10
+e @ _app-3b2252d79016bbd1.js:4
+t.subscribe @ _app-3b2252d79016bbd1.js:4
+(anonymous) @ _app-3b2252d79016bbd1.js:10
+e @ _app-3b2252d79016bbd1.js:4
+t.subscribe @ _app-3b2252d79016bbd1.js:4
+e.try @ _app-3b2252d79016bbd1.js:10
+e.start @ _app-3b2252d79016bbd1.js:10
+t.request @ _app-3b2252d79016bbd1.js:10
+(anonymous) @ _app-3b2252d79016bbd1.js:36
+(anonymous) @ _app-3b2252d79016bbd1.js:36
+(anonymous) @ _app-3b2252d79016bbd1.js:10
+(anonymous) @ _app-3b2252d79016bbd1.js:36
+e.execute @ _app-3b2252d79016bbd1.js:36
+e.getObservableFromLink @ _app-3b2252d79016bbd1.js:4
+e.getResultsFromLink @ _app-3b2252d79016bbd1.js:4
+v @ _app-3b2252d79016bbd1.js:4
+e.fetchQueryByPolicy @ _app-3b2252d79016bbd1.js:4
+v @ _app-3b2252d79016bbd1.js:4
+e.fetchConcastWithInfo @ _app-3b2252d79016bbd1.js:4
+t.fetch @ _app-3b2252d79016bbd1.js:1
+t.reobserveAsConcast @ _app-3b2252d79016bbd1.js:1
+e.executeQuery @ _app-3b2252d79016bbd1.js:4
+(anonymous) @ _app-3b2252d79016bbd1.js:4
+(anonymous) @ _app-3b2252d79016bbd1.js:36
+(anonymous) @ main-440348868fa569a2.js:1
+n @ main-440348868fa569a2.js:1
+u @ main-440348868fa569a2.js:1
+(anonymous) @ main-440348868fa569a2.js:1
+(anonymous) @ main-440348868fa569a2.js:1
+(anonymous) @ _app-3b2252d79016bbd1.js:36
+(anonymous) @ _app-3b2252d79016bbd1.js:36
+(anonymous) @ main-440348868fa569a2.js:1
+n @ main-440348868fa569a2.js:1
+u @ main-440348868fa569a2.js:1
+(anonymous) @ main-440348868fa569a2.js:1
+(anonymous) @ main-440348868fa569a2.js:1
+(anonymous) @ _app-3b2252d79016bbd1.js:36
+n @ _app-3b2252d79016bbd1.js:34
+ Fetch finished loading: POST "https://logs.browser-intake-us5-datadoghq.com/api/v2/logs?ddsource=browser&ddtags=sdk_version%3A4.46.0%2Capi%3Afetch%2Cenv%3Aproduction%2Cservice%3Awebsite%2Cversion%3Ade3447e0&dd-api-key=pub31a5047a3a4692afb84a423db984dc57&dd-evp-origin-version=4.46.0&dd-evp-origin=browser&dd-request-id=cf5b28ae-d14c-426a-8e28-3ac8f27d5d4f".
+(anonymous) @ _app-3b2252d79016bbd1.js:34
+o @ _app-3b2252d79016bbd1.js:36
+m @ _app-3b2252d79016bbd1.js:36
+g @ _app-3b2252d79016bbd1.js:36
+send @ _app-3b2252d79016bbd1.js:36
+e.flush @ _app-3b2252d79016bbd1.js:1
+(anonymous) @ _app-3b2252d79016bbd1.js:1
+(anonymous) @ _app-3b2252d79016bbd1.js:1
+e.notify @ _app-3b2252d79016bbd1.js:1
+f @ _app-3b2252d79016bbd1.js:1
+(anonymous) @ _app-3b2252d79016bbd1.js:1
+d @ _app-3b2252d79016bbd1.js:1
+(anonymous) @ _app-3b2252d79016bbd1.js:1
+n @ _app-3b2252d79016bbd1.js:34
+setTimeout
+(anonymous) @ _app-3b2252d79016bbd1.js:34
+o @ _app-3b2252d79016bbd1.js:1
+notifyBeforeAddMessage @ _app-3b2252d79016bbd1.js:1
+e.push @ _app-3b2252d79016bbd1.js:1
+e.addOrUpdate @ _app-3b2252d79016bbd1.js:1
+e.add @ _app-3b2252d79016bbd1.js:1
+add @ _app-3b2252d79016bbd1.js:10
+(anonymous) @ _app-3b2252d79016bbd1.js:10
+(anonymous) @ _app-3b2252d79016bbd1.js:10
+e.notify @ _app-3b2252d79016bbd1.js:10
+(anonymous) @ _app-3b2252d79016bbd1.js:10
+(anonymous) @ _app-3b2252d79016bbd1.js:10
+e.notify @ _app-3b2252d79016bbd1.js:10
+handleLog @ _app-3b2252d79016bbd1.js:10
+(anonymous) @ _app-3b2252d79016bbd1.js:10
+e.log @ _app-3b2252d79016bbd1.js:10
+d @ _app-3b2252d79016bbd1.js:1
+(anonymous) @ _app-3b2252d79016bbd1.js:1
+r.value @ _app-3b2252d79016bbd1.js:1
+e.info @ _app-3b2252d79016bbd1.js:10
+info @ _app-3b2252d79016bbd1.js:10
+A @ 7122-2a58cebaf14c813d.js:1
+info @ 6631-d10c4f32800331ff.js:1
+(anonymous) @ 6631-d10c4f32800331ff.js:1
+(anonymous) @ 6631-d10c4f32800331ff.js:1
+(anonymous) @ 6631-d10c4f32800331ff.js:1
+(anonymous) @ 6631-d10c4f32800331ff.js:1
+apply @ 6631-d10c4f32800331ff.js:1
+(anonymous) @ 4060-d87b04f2efb77355.js:1
+(anonymous) @ main-440348868fa569a2.js:1
+n @ main-440348868fa569a2.js:1
+u @ main-440348868fa569a2.js:1
+(anonymous) @ main-440348868fa569a2.js:1
+(anonymous) @ main-440348868fa569a2.js:1
+(anonymous) @ 4060-d87b04f2efb77355.js:1
+fire @ 7b975a49.74083a1ba5d8d8d7.js:3
+(anonymous) @ 7b975a49.74083a1ba5d8d8d7.js:3
+fire @ 7b975a49.74083a1ba5d8d8d7.js:3
+resize @ 7b975a49.74083a1ba5d8d8d7.js:3
+resize @ 7b975a49.74083a1ba5d8d8d7.js:3
+resize @ 7b975a49.74083a1ba5d8d8d7.js:3
+resize @ 7b975a49.74083a1ba5d8d8d7.js:3
+fit @ 127.66113249cb0443d3.js:1
+fit @ 4060-d87b04f2efb77355.js:1
+O.eo.type @ 4060-d87b04f2efb77355.js:1
+(anonymous) @ _app-3b2252d79016bbd1.js:1
+v @ _app-3b2252d79016bbd1.js:36
+_ @ _app-3b2252d79016bbd1.js:36
+E @ _app-3b2252d79016bbd1.js:36
+n @ _app-3b2252d79016bbd1.js:34
