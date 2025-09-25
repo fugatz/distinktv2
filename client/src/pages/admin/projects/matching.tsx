@@ -118,6 +118,9 @@ export default function MatchingProjectsPage() {
   // State for selecting matching algorithm
   const [matchingAlgorithm, setMatchingAlgorithm] = useState<"ai" | "tags">("ai");
   
+  // State to track which project is currently being processed
+  const [processingProjectId, setProcessingProjectId] = useState<number | null>(null);
+  
   // Query for matched directors when dialog is open
   const {
     data: matchedDirectors = [],
@@ -142,6 +145,7 @@ export default function MatchingProjectsPage() {
 
   // Handle quick matching (rules-based, instant - no animation needed)
   const handleGenerateMatches = (projectId: number, algorithm: "ai" | "tags" = "ai") => {
+    setProcessingProjectId(projectId);
     generateMatchesMutation.mutate({ projectId, algorithm });
   };
 
@@ -171,6 +175,10 @@ export default function MatchingProjectsPage() {
         description: error.message,
         variant: "destructive",
       });
+    },
+    onSettled: () => {
+      // Clear processing state when mutation completes (success or error)
+      setProcessingProjectId(null);
     },
   });
 
@@ -317,29 +325,36 @@ export default function MatchingProjectsPage() {
                       <div className="flex justify-end gap-2">
                         {!project.matchingStatus?.totalDirectorsMatched && (
                           <div className="flex">
-                            <Button
-                              variant="default"
-                              size="sm"
-                              className="rounded-r-none"
-                              onClick={() => handleGenerateMatches(project.id)}
-                              disabled={generateMatchesMutation.isPending}
-                            >
-                              <Zap className="h-4 w-4 mr-2" />
-                              {generateMatchesMutation.isPending ? "Processing..." : "Run AI Match"}
-                            </Button>
-                            <Button
-                              variant="default"
-                              size="sm"
-                              className="rounded-l-none border-l border-l-primary-foreground/20"
-                              disabled={generateMatchesMutation.isPending}
-                              onClick={() => {
-                                // Run tag-based matching
-                                handleGenerateMatches(project.id, "tags");
-                              }}
-                              title="Use tag-based matching algorithm"
-                            >
-                              <Tags className="h-4 w-4" />
-                            </Button>
+                            {(() => {
+                              const isProcessing = generateMatchesMutation.isPending && processingProjectId === project.id;
+                              return (
+                                <>
+                                  <Button
+                                    variant="default"
+                                    size="sm"
+                                    className="rounded-r-none"
+                                    onClick={() => handleGenerateMatches(project.id)}
+                                    disabled={generateMatchesMutation.isPending}
+                                  >
+                                    <Zap className="h-4 w-4 mr-2" />
+                                    {isProcessing ? "Processing..." : "Run AI Match"}
+                                  </Button>
+                                  <Button
+                                    variant="default"
+                                    size="sm"
+                                    className="rounded-l-none border-l border-l-primary-foreground/20"
+                                    disabled={generateMatchesMutation.isPending}
+                                    onClick={() => {
+                                      // Run tag-based matching
+                                      handleGenerateMatches(project.id, "tags");
+                                    }}
+                                    title="Use tag-based matching algorithm"
+                                  >
+                                    <Tags className="h-4 w-4" />
+                                  </Button>
+                                </>
+                              );
+                            })()}
                           </div>
                         )}
                         <Button
