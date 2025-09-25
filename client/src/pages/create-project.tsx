@@ -1476,7 +1476,7 @@ const CreateProjectPage: React.FC = () => {
         campaignProposition: data.campaignProposition || null,
         toneAndManner: data.toneAndManner || null,
         timing: data.timing || null,
-        projectType: data.projectType || null,
+        projectType: data.projectType || [],
         location: data.location || null,
         measurementCriteria: data.measurementCriteria || null,
         additionalConsiderations: data.additionalConsiderations || null,
