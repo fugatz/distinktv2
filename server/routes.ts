@@ -1380,14 +1380,18 @@ export async function registerRoutes(app: Express): Promise<any> {
       }
 
       // Get the project and source documents
-      const project = await storage.getProjectById(projectId);
+      const project = await storage.getProject(projectId);
       if (!project) {
         return sendError(res, 404, "Project not found");
       }
 
-      // Check if user has access to this project
-      if (project.clientId !== req.user?.clientProfile?.id && req.user?.role !== 'admin') {
-        return sendError(res, 403, "Not authorized to access this project");
+      // Check if user has access to this project - simplified access check
+      if (req.user?.role !== 'admin') {
+        // For non-admin users, check if they own this project via client profile
+        const clientProfile = await storage.getClientProfileByUserId(req.user?.id || 0);
+        if (!clientProfile || project.clientId !== clientProfile.id) {
+          return sendError(res, 403, "Not authorized to access this project");
+        }
       }
 
       // Get project documents for context
