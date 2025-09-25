@@ -1,0 +1,186 @@
+main.MWI4MDAwODU3MQ.js:1 Deprecated API for given entry type.
+(anonymous) @ main.MWI4MDAwODU3MQ.js:1Understand this warning
+recaptcha__en.js:237 The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.
+(anonymous) @ recaptcha__en.js:237Understand this error
+recaptcha__en.js:237 The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?
+(anonymous) @ recaptcha__en.js:237Understand this error
+recaptcha__en.js:237 The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.
+(anonymous) @ recaptcha__en.js:237Understand this error
+recaptcha__en.js:718 The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.
+(anonymous) @ recaptcha__en.js:718Understand this error
+recaptcha__en.js:718 The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?
+(anonymous) @ recaptcha__en.js:718Understand this error
+recaptcha__en.js:718 The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.
+(anonymous) @ recaptcha__en.js:718Understand this error
+recaptcha__en.js:718 The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.
+(anonymous) @ recaptcha__en.js:718Understand this error
+recaptcha__en.js:718 The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?
+(anonymous) @ recaptcha__en.js:718Understand this error
+recaptcha__en.js:718 The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.
+(anonymous) @ recaptcha__en.js:718Understand this error
+Distinkt:1 Banner not shown: beforeinstallpromptevent.preventDefault() called. The page must call beforeinstallpromptevent.prompt() to show the banner.
+stripe.js:1 The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.
+value @ stripe.js:1Understand this error
+stripe.js:1 The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?
+value @ stripe.js:1Understand this error
+stripe.js:1 The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.
+value @ stripe.js:1Understand this error
+framework-50220155b137581a.js:1 Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.
+_ @ framework-50220155b137581a.js:1Understand this error
+framework-50220155b137581a.js:1 Unrecognized feature: 'ambient-light-sensor'.
+_ @ framework-50220155b137581a.js:1Understand this warning
+framework-50220155b137581a.js:1 Unrecognized feature: 'battery'.
+_ @ framework-50220155b137581a.js:1Understand this warning
+framework-50220155b137581a.js:1 Unrecognized feature: 'execution-while-not-rendered'.
+_ @ framework-50220155b137581a.js:1Understand this warning
+framework-50220155b137581a.js:1 Unrecognized feature: 'execution-while-out-of-viewport'.
+_ @ framework-50220155b137581a.js:1Understand this warning
+framework-50220155b137581a.js:1 Unrecognized feature: 'layout-animations'.
+_ @ framework-50220155b137581a.js:1Understand this warning
+framework-50220155b137581a.js:1 Unrecognized feature: 'legacy-image-formats'.
+_ @ framework-50220155b137581a.js:1Understand this warning
+framework-50220155b137581a.js:1 Unrecognized feature: 'navigation-override'.
+_ @ framework-50220155b137581a.js:1Understand this warning
+framework-50220155b137581a.js:1 Unrecognized feature: 'oversized-images'.
+_ @ framework-50220155b137581a.js:1Understand this warning
+framework-50220155b137581a.js:1 Unrecognized feature: 'publickey-credentials'.
+_ @ framework-50220155b137581a.js:1Understand this warning
+framework-50220155b137581a.js:1 Unrecognized feature: 'speaker-selection'.
+_ @ framework-50220155b137581a.js:1Understand this warning
+framework-50220155b137581a.js:1 Unrecognized feature: 'unoptimized-images'.
+_ @ framework-50220155b137581a.js:1Understand this warning
+framework-50220155b137581a.js:1 Unrecognized feature: 'unsized-media'.
+_ @ framework-50220155b137581a.js:1Understand this warning
+framework-50220155b137581a.js:1 Unrecognized feature: 'pointer-lock'.
+_ @ framework-50220155b137581a.js:1Understand this warning
+framework-50220155b137581a.js:1 Allow attribute will take precedence over 'allowfullscreen'.
+_ @ framework-50220155b137581a.js:1Understand this warning
+framework-50220155b137581a.js:1 Allow attribute will take precedence over 'allowpaymentrequest'.
+_ @ framework-50220155b137581a.js:1Understand this warning
+framework-50220155b137581a.js:1 The source list for the Content Security Policy directive 'default-src' contains an invalid source: ''unsafe-dynamic''. It will be ignored.
+e @ framework-50220155b137581a.js:1Understand this error
+framework-50220155b137581a.js:1 The Content-Security-Policy directive 'default-src' contains 'report-uri' as a source expression. Did you want to add it as a directive and forget a semicolon?
+e @ framework-50220155b137581a.js:1Understand this error
+framework-50220155b137581a.js:1 The source list for Content Security Policy directive 'default-src' contains a source with an invalid path: '/api/4509669501698048/security/?sentry_key=7eb3d90eb4660416caf507087367e67e'. The query component, including the '?', will be ignored.
+e @ framework-50220155b137581a.js:1Understand this error
+workspace_iframe.html?initialPath=%2F&id=%3Ar58%3A:32 Error while parsing the 'sandbox' attribute: 'allow-downloads-without-user-activation' is an invalid sandbox flag.Understand this error
+workspace_iframe.html?initialPath=%2F&id=%3Ar58%3A:32 Unrecognized feature: 'ambient-light-sensor'.Understand this warning
+workspace_iframe.html?initialPath=%2F&id=%3Ar58%3A:32 Unrecognized feature: 'battery'.Understand this warning
+workspace_iframe.html?initialPath=%2F&id=%3Ar58%3A:32 Unrecognized feature: 'execution-while-not-rendered'.Understand this warning
+workspace_iframe.html?initialPath=%2F&id=%3Ar58%3A:32 Unrecognized feature: 'execution-while-out-of-viewport'.Understand this warning
+workspace_iframe.html?initialPath=%2F&id=%3Ar58%3A:32 Unrecognized feature: 'layout-animations'.Understand this warning
+workspace_iframe.html?initialPath=%2F&id=%3Ar58%3A:32 Unrecognized feature: 'legacy-image-formats'.Understand this warning
+workspace_iframe.html?initialPath=%2F&id=%3Ar58%3A:32 Unrecognized feature: 'navigation-override'.Understand this warning
+workspace_iframe.html?initialPath=%2F&id=%3Ar58%3A:32 Unrecognized feature: 'oversized-images'.Understand this warning
+workspace_iframe.html?initialPath=%2F&id=%3Ar58%3A:32 Unrecognized feature: 'publickey-credentials'.Understand this warning
+workspace_iframe.html?initialPath=%2F&id=%3Ar58%3A:32 Unrecognized feature: 'speaker-selection'.Understand this warning
+workspace_iframe.html?initialPath=%2F&id=%3Ar58%3A:32 Unrecognized feature: 'unoptimized-images'.Understand this warning
+workspace_iframe.html?initialPath=%2F&id=%3Ar58%3A:32 Unrecognized feature: 'unsized-media'.Understand this warning
+workspace_iframe.html?initialPath=%2F&id=%3Ar58%3A:32 Allow attribute will take precedence over 'allowfullscreen'.Understand this warning
+workspace_iframe.html?initialPath=%2F&id=%3Ar58%3A:32 Allow attribute will take precedence over 'allowpaymentrequest'.Understand this warning
+9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/:1 The source list for the Content Security Policy directive 'img-src' contains an invalid source: 'https://space-*.video-dns.com'. It will be ignored.Understand this error
+9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/:1 The source list for the Content Security Policy directive 'media-src' contains an invalid source: 'https://space-*.video-dns.com'. It will be ignored.Understand this error
+9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/:1 The source list for the Content Security Policy directive 'frame-src' contains an invalid source: 'https://space-*.video-dns.com'. It will be ignored.Understand this error
+9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/:1 The source list for the Content Security Policy directive 'connect-src' contains an invalid source: 'https://space-*.video-dns.com'. It will be ignored.Understand this error
+_app-a7975b67c312dadd.js:34 Adding extension: Icon Generator Object
+9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/:7 The source list for the Content Security Policy directive 'img-src' contains an invalid source: 'https://space-*.video-dns.com'. It will be ignored.Understand this error
+9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/:7 The source list for the Content Security Policy directive 'media-src' contains an invalid source: 'https://space-*.video-dns.com'. It will be ignored.Understand this error
+9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/:7 The source list for the Content Security Policy directive 'frame-src' contains an invalid source: 'https://space-*.video-dns.com'. It will be ignored.Understand this error
+9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/:7 The source list for the Content Security Policy directive 'connect-src' contains an invalid source: 'https://space-*.video-dns.com'. It will be ignored.Understand this error
+9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/:7 The Content Security Policy directive 'frame-ancestors' is ignored when delivered via a <meta> element.Understand this error
+Console.js:61 🔍 useProfileImage called with user: Object
+Console.js:61 🔍 Sidebar Profile Avatar Debug: Object
+Console.js:61 🔍 useProfileImage called with user: Object
+9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/client/profile:1 [DOM] Input elements should have autocomplete attributes (suggested: "current-password"): (More info: https://goo.gl/9p2vKq) <input type=​"password" class=​"flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-base ring-offset-background file:​border-0 file:​bg-transparent file:​text-sm file:​font-medium file:​text-foreground placeholder:​text-muted-foreground focus-visible:​outline-none focus-visible:​ring-2 focus-visible:​ring-ring focus-visible:​ring-offset-2 disabled:​cursor-not-allowed disabled:​opacity-50 md:​text-sm" name=​"currentPassword" placeholder=​"Leave blank if setting first password" value>​
+9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/client/profile:1 [DOM] Input elements should have autocomplete attributes (suggested: "new-password"): (More info: https://goo.gl/9p2vKq) <input type=​"password" class=​"flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-base ring-offset-background file:​border-0 file:​bg-transparent file:​text-sm file:​font-medium file:​text-foreground placeholder:​text-muted-foreground focus-visible:​outline-none focus-visible:​ring-2 focus-visible:​ring-ring focus-visible:​ring-offset-2 disabled:​cursor-not-allowed disabled:​opacity-50 md:​text-sm" name=​"newPassword" placeholder=​"Enter new password" value>​
+9782f7cc-02a3-47b1-a6c1-30c1928d89ee-00-1jebm5xwo1yui.picard.replit.dev/client/profile:1 [DOM] Input elements should have autocomplete attributes (suggested: "new-password"): (More info: https://goo.gl/9p2vKq) <input type=​"password" class=​"flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-base ring-offset-background file:​border-0 file:​bg-transparent file:​text-sm file:​font-medium file:​text-foreground placeholder:​text-muted-foreground focus-visible:​outline-none focus-visible:​ring-2 focus-visible:​ring-ring focus-visible:​ring-offset-2 disabled:​cursor-not-allowed disabled:​opacity-50 md:​text-sm" name=​"confirmPassword" placeholder=​"Confirm new password" value>​
+Console.js:61 🔍 useProfileImage called with user: Object
+Console.js:61 🔍 useProfileImage called with user: Object
+Console.js:61 🔍 useProfileImage called with user: Object
+Console.js:61 🔍 TAG DEBUG - useEffect triggered: Object
+Console.js:61 🔍 TAG DEBUG - Conditions not met: Object
+Console.js:61 🔍 DRAFT PROJECT DEBUG: Object
+Console.js:61 🚀 Creating draft project for new form...
+Console.js:61 🔍 TAG DEBUG - useEffect triggered: Object
+Console.js:61 🔍 TAG DEBUG - Conditions not met: Object
+Console.js:61 🔍 useProfileImage called with user: Object
+Console.js:61 🔍 TAG DEBUG - useEffect triggered: Object
+Console.js:61 🔍 TAG DEBUG - Conditions not met: Object
+Console.js:61 🔍 DRAFT PROJECT DEBUG: Object
+Console.js:61 🚀 Creating draft project for new form...
+Console.js:61 📝 Created draft project with ID: 527 for document uploads
+Console.js:61 🔍 DRAFT PROJECT DEBUG - State updated: Object
+Console.js:61 No start measurement found for: API POST /api/projects
+Mt.forEach.n.<computed> @ Console.js:61Understand this warning
+Console.js:61 📝 Created draft project with ID: 528 for document uploads
+Console.js:61 🔍 DRAFT PROJECT DEBUG - State updated: Object
+Console.js:61 🔍 DRAFT PROJECT DEBUG: Object
+Console.js:61 🔍 TAG DEBUG - useEffect triggered: Object
+Console.js:61 🔍 TAG DEBUG - Conditions not met: Object
+_app-a7975b67c312dadd.js:34 Fetch failed loading: POST "https://analytics.google.com/g/collect?v=2&tid=G-MPJY3F1YEL&gtm=45je59n2v9135634466za200&_p=1758839897666&gcd=13l3l3l3l2l1&npa=0&dma=0&ul=en-us&sr=1728x1117&cid=1394532035.1746384345&ecid=1857252263&ir=1&uaa=arm&uab=64&uafvl=Chromium%3B140.0.7339.214%7CNot%253DA%253FBrand%3B24.0.0.0%7CGoogle%2520Chrome%3B140.0.7339.214&uamb=0&uam=&uap=macOS&uapv=15.6.0&uaw=0&are=1&frm=0&pscdl=noapi&_eu=EBAIAAQ&_s=3&tag_exp=101509157~103116026~103200004~103233427~104527906~104528500~104684208~104684211~104948813~115480709~115616986&dl=https%3A%2F%2Freplit.com%2F%40gibbin%2FDistinkt&dp=%2F%40gibbin%2FDistinkt&dt=replEnvironmentDesktop&sid=1758830754&sct=573&seg=1&_tu=wAQ&en=Packager%20Packages%20Installed&_ee=1&ep.event_category=All&ep.value=0&_et=6412&tfd=24885".
+(anonymous) @ _app-a7975b67c312dadd.js:34
+$c @ js?id=G-MPJY3F1YEL&cx=c&_slc=1:251
+cl @ js?id=G-MPJY3F1YEL&cx=c&_slc=1:402
+vN @ js?id=G-MPJY3F1YEL&cx=c&_slc=1:909
+k.flush @ js?id=G-MPJY3F1YEL&cx=c&_slc=1:916
+(anonymous) @ js?id=G-MPJY3F1YEL&cx=c&_slc=1:914
+n @ _app-a7975b67c312dadd.js:34
+_app-a7975b67c312dadd.js:34 Fetch finished loading: POST "https://logs.browser-intake-us5-datadoghq.com/api/v2/logs?ddsource=browser&ddtags=sdk_version%3A4.46.0%2Capi%3Afetch%2Cenv%3Aproduction%2Cservice%3Awebsite%2Cversion%3Acfe233e9&dd-api-key=pub31a5047a3a4692afb84a423db984dc57&dd-evp-origin-version=4.46.0&dd-evp-origin=browser&dd-request-id=f0e3e1e2-058f-4f17-9993-9d32606d015b".
+(anonymous) @ _app-a7975b67c312dadd.js:34
+a @ _app-a7975b67c312dadd.js:36
+m @ _app-a7975b67c312dadd.js:36
+g @ _app-a7975b67c312dadd.js:36
+send @ _app-a7975b67c312dadd.js:36
+e.flush @ _app-a7975b67c312dadd.js:1
+(anonymous) @ _app-a7975b67c312dadd.js:1
+(anonymous) @ _app-a7975b67c312dadd.js:1
+e.notify @ _app-a7975b67c312dadd.js:1
+f @ _app-a7975b67c312dadd.js:1
+notifyBeforeAddMessage @ _app-a7975b67c312dadd.js:1
+e.push @ _app-a7975b67c312dadd.js:1
+e.addOrUpdate @ _app-a7975b67c312dadd.js:1
+e.add @ _app-a7975b67c312dadd.js:1
+add @ _app-a7975b67c312dadd.js:36
+(anonymous) @ _app-a7975b67c312dadd.js:36
+(anonymous) @ _app-a7975b67c312dadd.js:10
+e.notify @ _app-a7975b67c312dadd.js:10
+(anonymous) @ _app-a7975b67c312dadd.js:36
+(anonymous) @ _app-a7975b67c312dadd.js:10
+e.notify @ _app-a7975b67c312dadd.js:10
+handleLog @ _app-a7975b67c312dadd.js:36
+(anonymous) @ _app-a7975b67c312dadd.js:36
+e.log @ _app-a7975b67c312dadd.js:36
+d @ _app-a7975b67c312dadd.js:1
+(anonymous) @ _app-a7975b67c312dadd.js:1
+r.value @ _app-a7975b67c312dadd.js:1
+e.info @ _app-a7975b67c312dadd.js:36
+info @ _app-a7975b67c312dadd.js:36
+ed @ 4945-c9fca1b6f918b929.js:1
+info @ 649-d6c3b1d740ef60b4.js:1
+(anonymous) @ 649-d6c3b1d740ef60b4.js:1
+z @ _app-a7975b67c312dadd.js:4
+(anonymous) @ _app-a7975b67c312dadd.js:1
+apply @ _app-a7975b67c312dadd.js:1
+(anonymous) @ 4945-c9fca1b6f918b929.js:1
+(anonymous) @ main-f0adff0216f231a4.js:1
+n @ main-f0adff0216f231a4.js:1
+u @ main-f0adff0216f231a4.js:1
+Promise.then
+n @ main-f0adff0216f231a4.js:1
+u @ main-f0adff0216f231a4.js:1
+Promise.then
+n @ main-f0adff0216f231a4.js:1
+u @ main-f0adff0216f231a4.js:1
+Promise.then
+n @ main-f0adff0216f231a4.js:1
+u @ main-f0adff0216f231a4.js:1
+Promise.then
+n @ main-f0adff0216f231a4.js:1
+u @ main-f0adff0216f231a4.js:1
+Promise.then
+n @ main-f0adff0216f231a4.js:1
+u @ main-f0adff0216f231a4.js:1
+Promise.then
+n @ main-f0adff0216f231a4.js:1
+u @ main-f0adff0216f231a4.js:1
+_app-a7975b67c312dadd.js:34 Fetch finished loading: POST "https://sp.replit.com/v1/m".
