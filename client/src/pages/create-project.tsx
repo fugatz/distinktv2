@@ -1401,9 +1401,6 @@ const CreateProjectPage: React.FC = () => {
   // Update form with existing project data when available
   React.useEffect(() => {
     if (isEditMode && existingProject) {
-      console.log("🔧 EDIT MODE - Loading existing project:", existingProject.title);
-      console.log("🔧 EDIT MODE - Project type from DB:", existingProject.projectType);
-      console.log("🔧 EDIT MODE - Project type is array?", Array.isArray(existingProject.projectType));
       
       // Also set the savedProject state to handle document uploads
       setSavedProject(existingProject);
@@ -1963,8 +1960,8 @@ const CreateProjectPage: React.FC = () => {
         <div>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-              {/* Document upload section - only in create mode */}
-              {!isEditMode && form && (
+              {/* Document upload section - available in both create and edit modes */}
+              {form && (
                 <div className="space-y-6">
                   <SpotBriefHelper 
                     onExtractedData={handleExtractedData} 
