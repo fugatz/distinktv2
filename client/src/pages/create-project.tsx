@@ -843,6 +843,81 @@ const CreateProjectPage: React.FC = () => {
     defaultValues,
   });
 
+  // Function to detect and map project types from AI extraction data
+  const detectProjectTypes = useCallback((data: any): string[] => {
+    const detectedTypes: string[] = [];
+    
+    // Get all text content to analyze
+    const analysisText = [
+      getValue(data.fields?.title || data.title),
+      getValue(data.fields?.description || data.description), 
+      getValue(data.fields?.briefSummary || data.briefSummary),
+      getValue(data.fields?.background || data.background)
+    ].filter(Boolean).join(' ').toLowerCase();
+    
+    console.log("🔍 PROJECT TYPE DETECTION - Analyzing text:", analysisText.substring(0, 200) + "...");
+    
+    // Project type detection patterns - maps detected patterns to formal PROJECT_TYPES
+    const typePatterns = {
+      "Television Commercial": [
+        "tv commercial", "television commercial", "tv spot", "tv ad", 
+        "commercial spot", "broadcast commercial", ":60", ":30", ":15", 
+        "anthem olv", "olv spot", "tv/olv"
+      ],
+      "Social Media Campaign": [
+        "social media", "instagram", "facebook", "twitter", "tiktok", 
+        "youtube", "social campaign", "digital campaign", "social content"
+      ],
+      "Brand Film": [
+        "brand film", "branded content", "brand video", "brand story",
+        "corporate film", "anthem film"
+      ],
+      "Web Series": [
+        "web series", "digital series", "online series", "episodic content",
+        "streaming series"
+      ],
+      "Product Launch": [
+        "product launch", "launch campaign", "new product", "product reveal",
+        "launch video", "product introduction"
+      ],
+      "Corporate Video": [
+        "corporate video", "company video", "internal video", "training video",
+        "corporate communication", "employee video"
+      ],
+      "Music Video": [
+        "music video", "mv", "artist video", "song video", "performance video"
+      ],
+      "Documentary": [
+        "documentary", "doc", "documentary film", "docu-style", "documentary style",
+        "real stories", "behind the scenes"
+      ]
+    };
+    
+    // Check each project type for matches
+    for (const [projectType, patterns] of Object.entries(typePatterns)) {
+      const hasMatch = patterns.some(pattern => 
+        analysisText.includes(pattern)
+      );
+      
+      if (hasMatch) {
+        detectedTypes.push(projectType);
+        console.log(`🔍 PROJECT TYPE DETECTION - Found "${projectType}" via pattern match`);
+      }
+    }
+    
+    // Special case: Look for specific format indicators
+    if (analysisText.includes("cinematic") && analysisText.includes("anthem")) {
+      if (!detectedTypes.includes("Television Commercial") && 
+          (analysisText.includes(":60") || analysisText.includes("olv"))) {
+        detectedTypes.push("Television Commercial");
+        console.log("🔍 PROJECT TYPE DETECTION - Found 'Television Commercial' via cinematic anthem + :60/OLV");
+      }
+    }
+    
+    console.log("🔍 PROJECT TYPE DETECTION - Final detected types:", detectedTypes);
+    return detectedTypes;
+  }, [getValue]);
+
   // Handle extracted data from AI processing - now after form is declared
   const handleExtractedData = useCallback((data: any) => {
     console.log("🔍 HANDLE EXTRACTED DATA - Called with:", data);
@@ -1180,6 +1255,19 @@ const CreateProjectPage: React.FC = () => {
     }
     
     // Preserve all tag fields from the API response
+    // Project Type Detection - Detect and auto-select project types based on AI analysis
+    const detectedProjectTypes = detectProjectTypes(data);
+    if (detectedProjectTypes.length > 0) {
+      console.log("🔍 PROJECT TYPE DEBUG - Detected types:", detectedProjectTypes);
+      const currentTypes = form.getValues('projectType') || [];
+      const updatedTypes = [...new Set([...currentTypes, ...detectedProjectTypes])]; // Remove duplicates
+      form.setValue('projectType', updatedTypes);
+      console.log("🔍 PROJECT TYPE DEBUG - Updated form with types:", updatedTypes);
+      fieldsUpdated++;
+    } else {
+      console.log("🔍 PROJECT TYPE DEBUG - No project types detected from AI extraction");
+    }
+    
     console.log("🔍 EXECUTION DEBUG - Just before TAG DEBUG, we made it this far!");
     console.log("🔍 TAG DEBUG - Raw data from API:", data);
     console.log("🔍 TAG DEBUG - Full data object keys:", Object.keys(data));
