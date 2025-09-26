@@ -1117,6 +1117,17 @@ const CreateProjectPage: React.FC = () => {
         console.log("🔍 FORM POPULATION - Deliverables set:", deliverablesText);
       }
     }
+    
+    // Creative reference links - populate from extracted URLs
+    if (data.fields?.creativeLinks || data.creativeLinks) {
+      const creativeLinks = getArrayValue(data.fields?.creativeLinks || data.creativeLinks);
+      if (creativeLinks.length > 0) {
+        const creativeLinksText = creativeLinks.join('\n');
+        form.setValue('creativeLinksString', creativeLinksText);
+        console.log("🔍 FORM POPULATION - Creative Links set:", creativeLinksText);
+        fieldsUpdated++;
+      }
+    }
     if (data.fields?.timeline || data.timing) {
       form.setValue('timing', getValue(data.fields?.timeline || data.timing));
     }

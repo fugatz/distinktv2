@@ -205,6 +205,7 @@ Output format:
     "budgetRaw": string|null,
     "timelineRaw": string|null,
     "locations": [string],
+    "creativeLinks": [string],
     "notes": [string]
   },
   "inferred": {
@@ -241,6 +242,12 @@ Timeline patterns:
 - Dates: "due March 15", "deliver by Q2", "shoot in May"
 - Durations: "4 week project", "3 month timeline"
 - Milestones: "pre-pro starts", "principal photography", "post deadline"
+
+Creative Links extraction:
+- Look for: http://, https:// URLs
+- Reference platforms: youtube.com, vimeo.com, drive.google.com, dropbox.com, behance.net, instagram.com
+- Context clues: "reference", "example", "inspiration", "similar to", "like this", "check out"
+- Extract ALL valid URLs found in the text
 
 Evidence priority: Email content > Deck content for budgets/timelines.
 
@@ -299,12 +306,14 @@ Only output valid JSON. No explanations.`
   "budgetRaw": string|null,      // Any budget mention: "$50K", "fifty thousand", etc.
   "timelineRaw": string|null,    // Any deadline: "due March", "3 weeks", etc.  
   "deliverables": [{"type": "video"|"stills"|"audio"|"other", "count": number|null}],
+  "creativeLinks": [string],     // Any URLs found: http://, https://
   "style": [string],             // Visual style cues
   "confidence": {"budget": number, "timeline": number, "deliverables": number}
 }
 
 Focus on budget patterns: $50K, $50,000, fifty thousand, budget of $X, max $X, not more than $X
 Timeline patterns: due [date], deadline [date], deliver by [date], [X] weeks, [X] months
+URL patterns: Extract ALL http://, https:// URLs found in text
 Output only JSON.`
         },
         {
@@ -331,6 +340,7 @@ Output only JSON.`
         budgetRaw: simplifiedData.budgetRaw,
         timelineRaw: simplifiedData.timelineRaw,
         deliverables: simplifiedData.deliverables || [],
+        creativeLinks: simplifiedData.creativeLinks || [],
         client: null,
         agency: null,
         producer: null,
@@ -371,6 +381,7 @@ Output only JSON.`
     const budgetMatch = this.extractBudgetWithRegex(textContent);
     const timelineMatch = this.extractTimelineWithRegex(textContent);
     const titleMatch = this.extractTitleWithRegex(textContent);
+    const urlMatches = this.extractUrlsWithRegex(textContent);
     
     const briefIntelData = {
       extracted: {
@@ -378,6 +389,7 @@ Output only JSON.`
         budgetRaw: budgetMatch?.raw || null,
         timelineRaw: timelineMatch || null,
         deliverables: [],
+        creativeLinks: urlMatches,
         client: null,
         agency: null,
         producer: null,
@@ -435,6 +447,14 @@ Output only JSON.`
       if (regexBudget) {
         extractedFields.budgetRaw = regexBudget.raw;
         briefIntelData.confidence.budgetRaw = 0.4; // Lower confidence for regex match
+      }
+    }
+    
+    // Always try to extract URLs with regex as fallback
+    if (!extractedFields.creativeLinks || extractedFields.creativeLinks.length === 0) {
+      const regexUrls = this.extractUrlsWithRegex(originalText);
+      if (regexUrls.length > 0) {
+        extractedFields.creativeLinks = regexUrls;
       }
     }
 
@@ -596,6 +616,11 @@ Output only JSON.`
           confidence: confidence.timelineRaw >= 0.7 ? "high" : confidence.timelineRaw >= 0.4 ? "medium" : "low",
           confidenceScore: confidence.timelineRaw || 0.5
         } : undefined,
+        creativeLinks: extracted.creativeLinks && extracted.creativeLinks.length > 0 ? {
+          value: extracted.creativeLinks,
+          confidence: "medium",
+          confidenceScore: 0.7
+        } : undefined,
         notes: inferred.productionNotes?.length > 0 ? {
           value: inferred.productionNotes.join(', '),
           confidence: "medium",
@@ -677,6 +702,15 @@ Output only JSON.`
     }
 
     return extractedData;
+  }
+
+  private static extractUrlsWithRegex(text: string): string[] {
+    // Comprehensive URL regex pattern
+    const urlPattern = /https?:\/\/(?:[-\w.])+(?:\:[0-9]+)?(?:\/(?:[\w\/_.])*(?:\?(?:[\w&=%.])*)?(?:\#(?:[\w.])*)?)?/gi;
+    const matches = text.match(urlPattern) || [];
+    
+    // Remove duplicates and return unique URLs
+    return [...new Set(matches)];
   }
 
   private static extractBudgetWithRegex(text: string): any | null {
