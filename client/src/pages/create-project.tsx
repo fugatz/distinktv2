@@ -2305,9 +2305,12 @@ const CreateProjectPage: React.FC = () => {
                             currentValue={field.value || ''}
                             onValueChange={(newValue) => {
                               field.onChange(newValue);
-                              // Auto-save the change
-                              const currentData = form.getValues();
-                              saveProject.mutate(currentData);
+                              // Don't auto-save when AI enhancement is used - let user save manually
+                              toast({
+                                title: "Field Enhanced",
+                                description: "Brief has been enhanced with AI suggestions. Remember to save your changes.",
+                                variant: "default"
+                              });
                             }}
                             size="sm"
                             variant="outline"
@@ -2341,8 +2344,12 @@ const CreateProjectPage: React.FC = () => {
                             currentValue={field.value || ''}
                             onValueChange={(newValue) => {
                               field.onChange(newValue);
-                              const currentData = form.getValues();
-                              saveProject.mutate(currentData);
+                              // Don't auto-save when AI enhancement is used - let user save manually
+                              toast({
+                                title: "Field Enhanced",
+                                description: "Background has been enhanced with AI suggestions. Remember to save your changes.",
+                                variant: "default"
+                              });
                             }}
                             size="sm"
                             variant="outline"
@@ -2385,8 +2392,12 @@ const CreateProjectPage: React.FC = () => {
                             currentValue={field.value || ''}
                             onValueChange={(newValue) => {
                               field.onChange(newValue);
-                              const currentData = form.getValues();
-                              saveProject.mutate(currentData);
+                              // Don't auto-save when AI enhancement is used - let user save manually
+                              toast({
+                                title: "Field Enhanced",
+                                description: "Business Challenge has been enhanced with AI suggestions. Remember to save your changes.",
+                                variant: "default"
+                              });
                             }}
                             size="sm"
                             variant="outline"
@@ -2419,8 +2430,12 @@ const CreateProjectPage: React.FC = () => {
                             currentValue={field.value || ''}
                             onValueChange={(newValue) => {
                               field.onChange(newValue);
-                              const currentData = form.getValues();
-                              saveProject.mutate(currentData);
+                              // Don't auto-save when AI enhancement is used - let user save manually
+                              toast({
+                                title: "Field Enhanced",
+                                description: "Campaign Objectives has been enhanced with AI suggestions. Remember to save your changes.",
+                                variant: "default"
+                              });
                             }}
                             size="sm"
                             variant="outline"
@@ -2453,8 +2468,12 @@ const CreateProjectPage: React.FC = () => {
                             currentValue={field.value || ''}
                             onValueChange={(newValue) => {
                               field.onChange(newValue);
-                              const currentData = form.getValues();
-                              saveProject.mutate(currentData);
+                              // Don't auto-save when AI enhancement is used - let user save manually
+                              toast({
+                                title: "Field Enhanced", 
+                                description: "Target Audience has been enhanced with AI suggestions. Remember to save your changes.",
+                                variant: "default"
+                              });
                             }}
                             size="sm"
                             variant="outline"
