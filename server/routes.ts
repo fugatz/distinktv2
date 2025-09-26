@@ -1451,9 +1451,12 @@ export async function registerRoutes(app: Express): Promise<any> {
         return sendError(res, 404, "Project not found");
       }
 
-      // Check authorization
-      if (project.clientId !== req.user?.clientProfile?.id && req.user?.role !== 'admin') {
-        return sendError(res, 403, "Not authorized to access this project");
+      // Check authorization - get client profile the same way as suggest endpoint
+      if (req.user?.role !== 'admin') {
+        const clientProfile = await storage.getClientProfileByUserId(req.user?.id || 0);
+        if (!clientProfile || project.clientId !== clientProfile.id) {
+          return sendError(res, 403, "Not authorized to access this project");
+        }
       }
 
       // Create field history entry for audit trail
