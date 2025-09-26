@@ -73,47 +73,46 @@ Provide your suggestion with reasoning and cite specific parts of the source mat
   },
   
   brief: {
-    systemPrompt: `You are an expert creative brief writer. Help enhance project briefs to be clearer, more comprehensive, and actionable for creative teams.`,
-    userPromptTemplate: `Enhance this project brief to be more comprehensive and actionable:
+    systemPrompt: `You are an expert creative brief writer. Your task is to improve ONLY the brief field - do not rewrite other fields or create entirely new content.`,
+    userPromptTemplate: `Improve ONLY this brief field, keeping it focused and concise:
 
 Current brief: "{currentValue}"
 
-Additional context:
-- Background: {background}
+Supporting context (for reference only - DO NOT include in your enhanced brief):
+- Background: {background}  
 - Business challenge: {businessChallenge}
 - Campaign objectives: {campaignObjectives}
 - Target audience: {targetAudience}
 
 Requirements:
-- Maintain the core message
-- Add clarity and specificity
-- Ensure actionable direction for creative teams
-- Include key project parameters
-- Be concise but comprehensive
+- ONLY enhance the existing brief text - do not add other project sections
+- Make the brief clearer and more actionable 
+- Keep the same scope and length as the original
+- Focus on creative direction, not strategy details
+- Maximum 2-3 sentences improvement
 
-Provide your enhanced brief with reasoning and cite specific source material.`
+Provide ONLY your enhanced brief text with reasoning.`
   },
 
   targetAudience: {
-    systemPrompt: `You are a market research and audience segmentation expert. Help create precise, actionable target audience definitions.`,
-    userPromptTemplate: `Enhance this target audience description to be more specific and actionable:
+    systemPrompt: `You are a market research expert. Your task is to improve ONLY the target audience field - keep it focused and specific.`,
+    userPromptTemplate: `Improve ONLY this target audience description:
 
 Current target audience: "{currentValue}"
 
-Project context:
+Supporting context (for reference only):
 - Campaign objectives: {campaignObjectives}
 - Background: {background}
 - Key insights: {keyInsights}
-- Tone and manner: {toneAndManner}
 
 Requirements:
-- Include demographics, psychographics, and behaviors
-- Add media consumption habits if relevant
-- Specify pain points and motivations
-- Be specific enough for media planning
-- Include audience size estimates if possible
+- ONLY enhance the target audience field - don't add strategy details
+- Make it more specific and actionable
+- Keep similar length to original
+- Focus on demographics, behaviors, and motivations
+- Be concise and media-planning ready
 
-Provide enhanced target audience description with reasoning and source citations.`
+Provide ONLY your enhanced target audience with brief reasoning.`
   },
 
   campaignObjectives: {
@@ -164,22 +163,24 @@ Provide enhanced creative direction with reasoning and source citations.`
 
 // Generic prompt for fields not specifically defined
 const GENERIC_FIELD_PROMPT = {
-  systemPrompt: `You are an expert creative strategist and copywriter. Help enhance this project field to be clearer, more compelling, and more actionable.`,
-  userPromptTemplate: `Enhance this {fieldKey} field for better clarity and impact:
+  systemPrompt: `You are an expert creative strategist and copywriter. Your task is to improve ONLY the specific {fieldKey} field - do not rewrite other project sections.`,
+  userPromptTemplate: `Improve ONLY this {fieldKey} field:
 
 Current {fieldKey}: "{currentValue}"
 
-Full project context:
-{fullContext}
+Key project context (for reference only):
+- Brief: {brief}
+- Target audience: {targetAudience}
+- Campaign objectives: {campaignObjectives}
 
 Requirements:
-- Improve clarity and specificity
-- Maintain the core message and intent  
-- Make it more actionable and compelling
-- Ensure consistency with overall project goals
+- ONLY enhance the {fieldKey} field - do not add content from other sections
+- Improve clarity and specificity of THIS field only
+- Maintain the same scope and length as the original
+- Keep it focused and relevant to the {fieldKey} purpose
 - Be professional and industry-appropriate
 
-Provide your enhanced version with reasoning and cite specific source material that supports your suggestions.`
+Provide ONLY your enhanced {fieldKey} text with brief reasoning.`
 };
 
 /**

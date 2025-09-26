@@ -1446,7 +1446,7 @@ export async function registerRoutes(app: Express): Promise<any> {
       }
 
       // Get the project
-      const project = await storage.getProjectById(projectId);
+      const project = await storage.getProject(projectId);
       if (!project) {
         return sendError(res, 404, "Project not found");
       }
