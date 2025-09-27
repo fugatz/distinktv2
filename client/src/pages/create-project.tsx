@@ -1363,29 +1363,33 @@ const CreateProjectPage: React.FC = () => {
     }
   }, [briefTextKey, currentUser?.id]);
   
-  // Clear brief text from localStorage when starting a fresh project (not in edit mode)
-  // Only restore if we're in edit mode (continuing existing project)
+  // AGGRESSIVE FIX: Clear brief text localStorage on fresh project creation
   useEffect(() => {
     if (typeof window !== 'undefined' && currentUser?.id && briefTextKey) {
       const savedBriefText = localStorage.getItem(briefTextKey);
       
-      console.log('🔍 LOCALSTORAGE RESTORE:', {
+      console.log('🔍 AGGRESSIVE LOCALSTORAGE CLEAR:', {
         briefTextKey,
         savedBriefText: savedBriefText ? `${savedBriefText.substring(0, 50)}...` : null,
         currentUser: currentUser.id,
         isEditMode,
-        currentProjectId
+        currentProjectId,
+        clearing: !isEditMode
       });
       
-      if (isEditMode && savedBriefText) {
-        // Restore text only if we're editing an existing project
+      if (!isEditMode && savedBriefText) {
+        // FORCE CLEAR: Always clear old text when starting fresh project
+        localStorage.removeItem(briefTextKey);
+        console.log('🧹 FORCE CLEARED old brief text from localStorage (fresh project)');
+        
+        // Ensure the UI state is also cleared
+        briefTextRef.current = '';
+        setBriefText('');
+      } else if (isEditMode && savedBriefText) {
+        // Only restore if we're editing an existing project
         briefTextRef.current = savedBriefText;
         setBriefText(savedBriefText);
         console.log('✅ Brief text restored from localStorage (edit mode)');
-      } else if (!isEditMode && savedBriefText) {
-        // Clear old text when starting fresh project to prevent confusion
-        localStorage.removeItem(briefTextKey);
-        console.log('🧹 Cleared old brief text from localStorage (fresh project)');
       }
     }
   }, [briefTextKey, currentUser?.id, isEditMode, currentProjectId]);
