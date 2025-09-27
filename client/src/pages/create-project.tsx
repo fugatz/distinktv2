@@ -1363,22 +1363,36 @@ const CreateProjectPage: React.FC = () => {
     }
   }, [briefTextKey, currentUser?.id]);
   
-  // Restore brief text from localStorage when user data is available
+  // Restore brief text from localStorage ONLY if there was recent activity (continuing interrupted session)
+  // Otherwise clear it to prevent leftover text from previous projects
   useEffect(() => {
     if (typeof window !== 'undefined' && currentUser?.id && briefTextKey) {
       const savedBriefText = localStorage.getItem(briefTextKey);
+      const draftCreationTime = localStorage.getItem(draftCreationKey);
+      const now = Date.now();
+      const fiveMinutesAgo = now - (5 * 60 * 1000);
+      const hasRecentActivity = draftCreationTime && parseInt(draftCreationTime) > fiveMinutesAgo;
+      
       console.log('🔍 LOCALSTORAGE RESTORE:', {
         briefTextKey,
         savedBriefText: savedBriefText ? `${savedBriefText.substring(0, 50)}...` : null,
-        currentUser: currentUser.id
+        currentUser: currentUser.id,
+        hasRecentActivity,
+        draftCreationTime: draftCreationTime ? new Date(parseInt(draftCreationTime)) : null
       });
-      if (savedBriefText) {
+      
+      if (savedBriefText && hasRecentActivity) {
+        // Restore text only if there was recent activity (continuing session)
         briefTextRef.current = savedBriefText;
         setBriefText(savedBriefText);
-        console.log('✅ Brief text restored from localStorage');
+        console.log('✅ Brief text restored from localStorage (continuing session)');
+      } else if (savedBriefText && !hasRecentActivity) {
+        // Clear old text from previous projects to prevent confusion
+        localStorage.removeItem(briefTextKey);
+        console.log('🧹 Cleared old brief text from localStorage (starting fresh)');
       }
     }
-  }, [briefTextKey, currentUser?.id]);
+  }, [briefTextKey, draftCreationKey, currentUser?.id]);
   
   // Create a draft project immediately for new projects
   const createDraftProject = useMutation({
