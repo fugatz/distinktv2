@@ -1343,7 +1343,7 @@ const CreateProjectPage: React.FC = () => {
     queryKey: ['/api/me'],
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
-  const currentUser = authData?.user;
+  const currentUser = (authData as any)?.user;
   
   // Global flag across ALL browser tabs using localStorage
   const draftCreationKey = `draftCreation_${currentUser?.id}`;
@@ -1363,36 +1363,32 @@ const CreateProjectPage: React.FC = () => {
     }
   }, [briefTextKey, currentUser?.id]);
   
-  // Restore brief text from localStorage ONLY if there was recent activity (continuing interrupted session)
-  // Otherwise clear it to prevent leftover text from previous projects
+  // Clear brief text from localStorage when starting a fresh project (not in edit mode)
+  // Only restore if we're in edit mode (continuing existing project)
   useEffect(() => {
     if (typeof window !== 'undefined' && currentUser?.id && briefTextKey) {
       const savedBriefText = localStorage.getItem(briefTextKey);
-      const draftCreationTime = localStorage.getItem(draftCreationKey);
-      const now = Date.now();
-      const fiveMinutesAgo = now - (5 * 60 * 1000);
-      const hasRecentActivity = draftCreationTime && parseInt(draftCreationTime) > fiveMinutesAgo;
       
       console.log('🔍 LOCALSTORAGE RESTORE:', {
         briefTextKey,
         savedBriefText: savedBriefText ? `${savedBriefText.substring(0, 50)}...` : null,
         currentUser: currentUser.id,
-        hasRecentActivity,
-        draftCreationTime: draftCreationTime ? new Date(parseInt(draftCreationTime)) : null
+        isEditMode,
+        currentProjectId
       });
       
-      if (savedBriefText && hasRecentActivity) {
-        // Restore text only if there was recent activity (continuing session)
+      if (isEditMode && savedBriefText) {
+        // Restore text only if we're editing an existing project
         briefTextRef.current = savedBriefText;
         setBriefText(savedBriefText);
-        console.log('✅ Brief text restored from localStorage (continuing session)');
-      } else if (savedBriefText && !hasRecentActivity) {
-        // Clear old text from previous projects to prevent confusion
+        console.log('✅ Brief text restored from localStorage (edit mode)');
+      } else if (!isEditMode && savedBriefText) {
+        // Clear old text when starting fresh project to prevent confusion
         localStorage.removeItem(briefTextKey);
-        console.log('🧹 Cleared old brief text from localStorage (starting fresh)');
+        console.log('🧹 Cleared old brief text from localStorage (fresh project)');
       }
     }
-  }, [briefTextKey, draftCreationKey, currentUser?.id]);
+  }, [briefTextKey, currentUser?.id, isEditMode, currentProjectId]);
   
   // Create a draft project immediately for new projects
   const createDraftProject = useMutation({
