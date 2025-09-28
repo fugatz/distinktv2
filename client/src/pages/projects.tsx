@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'wouter';
 import { useQuery } from '@tanstack/react-query';
 import { 
@@ -45,11 +45,16 @@ interface ProjectWithRelations extends Project {
 const ProjectsPage: React.FC = () => {
   const [location, setLocation] = useLocation();
   const { user } = useAuth();
+  const [activeTab, setActiveTab] = useState<string>('all');
   
-  // Parse URL parameters to set initial filter
-  const urlParams = new URLSearchParams(window.location.search);
-  const initialTab = urlParams.get('tab') || 'all';
-  const [activeTab, setActiveTab] = useState<string>(initialTab);
+  // Parse URL parameters and update activeTab when location changes
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const tabParam = urlParams.get('tab');
+    if (tabParam) {
+      setActiveTab(tabParam);
+    }
+  }, [location]); // Dependency on location ensures this runs when URL changes
 
   const { data: projects, isLoading, error } = useQuery<ProjectWithRelations[]>({
     queryKey: [API_ROUTES.PROJECTS],
