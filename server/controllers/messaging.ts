@@ -129,8 +129,8 @@ export const flagMessage = async (req: Request, res: Response) => {
       return res.status(403).json({ message: "Permission denied" });
     }
     
-    const updatedMessage = await storage.flagMessage(messageId, flagged);
-    res.json(updatedMessage);
+    await storage.flagMessage(messageId);
+    res.json({ success: true, flagged: true });
   } catch (error) {
     console.error("Error flagging message:", error);
     res.status(500).json({ message: "Server error" });
@@ -164,7 +164,74 @@ export const moderateMessage = async (req: Request, res: Response) => {
   }
 };
 
-// Get potential message recipients
+// Helper function to get project participants (client + assigned talent)
+const getProjectParticipants = async (projectId: number): Promise<number[]> => {
+  try {
+    const participants: number[] = [];
+    
+    // Get the project to find the client
+    const project = await storage.getProject(projectId);
+    if (!project) return participants;
+    
+    // Get client profile and user ID
+    const clientProfile = await storage.getClientProfile(project.clientId);
+    if (clientProfile) {
+      participants.push(clientProfile.userId);
+    }
+    
+    // Get all talent matches for this project with 'selected' or 'contracted' status
+    const directorMatches = await storage.getDirectorProjectMatches(projectId);
+    const photographerMatches = await storage.getPhotographerProjectMatches(projectId);
+    const editorMatches = await storage.getEditorProjectMatches(projectId);
+    const creatorMatches = await storage.getCreatorProjectMatches(projectId);
+    
+    // Filter for assigned talent (selected or contracted status) and get their user IDs
+    const assignedDirectors = directorMatches
+      .filter(match => match.matchStatus === 'selected' || match.matchStatus === 'contracted')
+      .map(match => match.directorId);
+    
+    const assignedPhotographers = photographerMatches
+      .filter(match => match.matchStatus === 'selected' || match.matchStatus === 'contracted')
+      .map(match => match.photographerId);
+    
+    const assignedEditors = editorMatches
+      .filter(match => match.matchStatus === 'selected' || match.matchStatus === 'contracted')
+      .map(match => match.editorId);
+    
+    const assignedCreators = creatorMatches
+      .filter(match => match.matchStatus === 'selected' || match.matchStatus === 'contracted')
+      .map(match => match.creatorId);
+    
+    // Get user IDs from talent profile IDs
+    for (const directorId of assignedDirectors) {
+      const directorProfile = await storage.getDirectorProfile(directorId);
+      if (directorProfile) participants.push(directorProfile.userId);
+    }
+    
+    for (const photographerId of assignedPhotographers) {
+      const photographerProfile = await storage.getPhotographerProfile(photographerId);
+      if (photographerProfile) participants.push(photographerProfile.userId);
+    }
+    
+    for (const editorId of assignedEditors) {
+      const editorProfile = await storage.getEditorProfile(editorId);
+      if (editorProfile) participants.push(editorProfile.userId);
+    }
+    
+    for (const creatorId of assignedCreators) {
+      const creatorProfile = await storage.getCreatorProfile(creatorId);
+      if (creatorProfile) participants.push(creatorProfile.userId);
+    }
+    
+    // Remove duplicates
+    return [...new Set(participants)];
+  } catch (error) {
+    console.error("Error getting project participants:", error);
+    return [];
+  }
+};
+
+// Get potential message recipients with project-based restrictions
 export const getMessageRecipients = async (req: Request, res: Response) => {
   try {
     // Get user from session
@@ -173,12 +240,65 @@ export const getMessageRecipients = async (req: Request, res: Response) => {
       return res.status(401).json({ message: "Authentication required" });
     }
     
-    // Get all users except the current user
-    const allUsers = await storage.getAllUsers();
+    // Get current user details
+    const currentUser = await storage.getUser(userId);
+    if (!currentUser) {
+      return res.status(401).json({ message: "User not found" });
+    }
     
-    // Filter out the current user and return limited data
+    let allowedUserIds: number[] = [];
+    
+    // Admins can message anyone
+    if (currentUser.role === 'admin') {
+      const allUsers = await storage.getAllUsers();
+      allowedUserIds = allUsers.filter(user => user.id !== userId).map(user => user.id);
+    } else {
+      // Get user's project assignments based on role
+      const userProjects: number[] = [];
+      
+      if (currentUser.role === 'client') {
+        // Clients can message talent assigned to their projects
+        const clientProfile = await storage.getClientProfileByUserId(userId);
+        if (clientProfile) {
+          const projects = await storage.getProjectsByClient(clientProfile.id);
+          userProjects.push(...projects.map(p => p.id));
+        }
+      } else {
+        // Talent can message clients who hired them + other talent on same projects
+        let talentProfile = null;
+        
+        // For talent roles, we'll find their project assignments by checking all projects
+        // This is a simpler approach than trying to get matches by talent ID
+        
+        // For talent, we need to find all projects where they are assigned
+        // This requires a different approach - let me get all projects and check assignments
+        const allProjects = await storage.getProjects();
+        
+        for (const project of allProjects) {
+          const participants = await getProjectParticipants(project.id);
+          if (participants.includes(userId)) {
+            userProjects.push(project.id);
+          }
+        }
+      }
+      
+      // Collect all allowed user IDs from user's projects
+      const allowedUserIdsSet = new Set<number>();
+      
+      for (const projectId of userProjects) {
+        const participants = await getProjectParticipants(projectId);
+        participants.forEach(id => allowedUserIdsSet.add(id));
+      }
+      
+      // Remove current user from allowed recipients
+      allowedUserIdsSet.delete(userId);
+      allowedUserIds = Array.from(allowedUserIdsSet);
+    }
+    
+    // Get user details for allowed recipients
+    const allUsers = await storage.getAllUsers();
     const recipients = allUsers
-      .filter(user => user.id !== userId)
+      .filter(user => allowedUserIds.includes(user.id))
       .map(user => ({
         id: user.id, 
         name: user.name || user.email,
@@ -186,7 +306,7 @@ export const getMessageRecipients = async (req: Request, res: Response) => {
         profileImageUrl: user.profileImageUrl
       }));
     
-    console.log(`Found ${recipients.length} potential message recipients for user ${userId}`);
+    console.log(`Found ${recipients.length} potential message recipients for user ${userId} (role: ${currentUser.role})`);
     return res.json(recipients);
   } catch (error) {
     console.error("Error fetching potential message recipients:", error);
