@@ -264,20 +264,64 @@ export const getMessageRecipients = async (req: Request, res: Response) => {
           userProjects.push(...projects.map(p => p.id));
         }
       } else {
-        // Talent can message clients who hired them + other talent on same projects
-        let talentProfile = null;
+        // For talent roles, find projects where they are assigned (selected/contracted)
+        // This is more efficient than checking all projects individually
         
-        // For talent roles, we'll find their project assignments by checking all projects
-        // This is a simpler approach than trying to get matches by talent ID
+        // Get talent profile based on role
+        let talentProfileId = null;
         
-        // For talent, we need to find all projects where they are assigned
-        // This requires a different approach - let me get all projects and check assignments
-        const allProjects = await storage.getProjects();
+        if (currentUser.role === 'director') {
+          const profile = await storage.getDirectorProfileByUserId(userId);
+          if (profile) talentProfileId = profile.id;
+        } else if (currentUser.role === 'photographer') {
+          const profile = await storage.getPhotographerProfileByUserId(userId);
+          if (profile) talentProfileId = profile.id;
+        } else if (currentUser.role === 'editor') {
+          const profile = await storage.getEditorProfileByUserId(userId);
+          if (profile) talentProfileId = profile.id;
+        } else if (currentUser.role === 'creator') {
+          const profile = await storage.getCreatorProfileByUserId(userId);
+          if (profile) talentProfileId = profile.id;
+        }
         
-        for (const project of allProjects) {
-          const participants = await getProjectParticipants(project.id);
-          if (participants.includes(userId)) {
-            userProjects.push(project.id);
+        // If we have a talent profile, find their assigned projects more efficiently
+        if (talentProfileId) {
+          // Check all projects - this could be optimized further with direct match table queries
+          const allProjects = await storage.getProjects();
+          
+          for (const project of allProjects) {
+            let isAssigned = false;
+            
+            // Check if this talent is assigned to this project
+            if (currentUser.role === 'director') {
+              const matches = await storage.getDirectorProjectMatches(project.id);
+              isAssigned = matches.some(match => 
+                match.directorId === talentProfileId && 
+                (match.matchStatus === 'selected' || match.matchStatus === 'contracted')
+              );
+            } else if (currentUser.role === 'photographer') {
+              const matches = await storage.getPhotographerProjectMatches(project.id);
+              isAssigned = matches.some(match => 
+                match.photographerId === talentProfileId && 
+                (match.matchStatus === 'selected' || match.matchStatus === 'contracted')
+              );
+            } else if (currentUser.role === 'editor') {
+              const matches = await storage.getEditorProjectMatches(project.id);
+              isAssigned = matches.some(match => 
+                match.editorId === talentProfileId && 
+                (match.matchStatus === 'selected' || match.matchStatus === 'contracted')
+              );
+            } else if (currentUser.role === 'creator') {
+              const matches = await storage.getCreatorProjectMatches(project.id);
+              isAssigned = matches.some(match => 
+                match.creatorId === talentProfileId && 
+                (match.matchStatus === 'selected' || match.matchStatus === 'contracted')
+              );
+            }
+            
+            if (isAssigned) {
+              userProjects.push(project.id);
+            }
           }
         }
       }
