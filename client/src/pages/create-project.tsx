@@ -298,18 +298,17 @@ const CreateProjectPage: React.FC = () => {
   const [isEditMode, setIsEditMode] = useState(Boolean(existingProjectId));
   const { toast } = useToast();
   
-  // NUCLEAR FIX: Force clear briefText localStorage immediately for fresh projects
+  // COMPLETE CLEANUP: Remove all briefText localStorage for all users
   React.useEffect(() => {
-    if (!existingProjectId && typeof window !== 'undefined') {
-      // Get current user ID from any existing localStorage pattern
+    if (typeof window !== 'undefined') {
       const keys = Object.keys(localStorage);
       const briefTextKeys = keys.filter(key => key.startsWith('briefText_'));
       briefTextKeys.forEach(key => {
-        console.log(`🗑️ NUCLEAR CLEAR: Removing ${key} from localStorage`);
+        console.log(`🧹 COMPLETE CLEANUP: Removing ${key} from localStorage`);
         localStorage.removeItem(key);
       });
     }
-  }, [existingProjectId]);
+  }, []);
   
   // For new projects, create a projectId immediately on form load
   const [currentProjectId, setCurrentProjectId] = useState<number>(existingProjectId);
