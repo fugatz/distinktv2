@@ -24,7 +24,6 @@ import { useTags, type Tag } from '@/hooks/use-tags';
 import { DocumentUpload, ProjectDocumentList } from '@/components/project/document-upload';
 import { ProjectTypeSelector } from '@/components/selectors/project-type-selector';
 import { SpotBriefHelper } from '@/components/project/spot-brief-helper';
-import { CreativeDecksUploader, ProductionRequirementsUploader } from '@/components/project/reference-document-uploader';
 import { FieldEnhancementButton } from '@/components/ai/field-enhancement-button';
 
 interface TagSelectorUIProps {
@@ -334,9 +333,6 @@ const CreateProjectPage: React.FC = () => {
   const extractedData = extractedDataRaw;
   const [uploadedFilesFromExtraction, setUploadedFilesFromExtraction] = useState<any[]>([]);
   
-  // Reference document state
-  const [creativeDecks, setCreativeDecks] = useState<{id: string, name: string, size: number, type: string, thumbnail?: string}[]>([]);
-  const [productionDocs, setProductionDocs] = useState<{id: string, name: string, size: number, type: string, thumbnail?: string}[]>([]);
   
   // Helper function to format date range objects
   const formatDateRange = (obj: any): string => {
@@ -2677,109 +2673,35 @@ const CreateProjectPage: React.FC = () => {
                 </CardContent>
               </Card>
 
-              {/* Additional Materials Upload Section */}
+              {/* Consolidated Document Upload Section */}
               <Card>
                 <CardHeader>
-                  <CardTitle>Additional Materials</CardTitle>
+                  <CardTitle>Project Documents</CardTitle>
                   <CardDescription>
-                    Upload supporting documents like storyboards, sample scripts, schedules, and calendars
+                    Do you want to add any other documents? Upload briefs, creative decks, schedules, and references
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6">
-                  {/* Project Brief PDF Upload - Available for all projects */}
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <h4 className="text-sm font-medium">Project Brief Document</h4>
-                      <Badge variant="secondary" className="text-xs">
-                        PDF thumbnails auto-generated
-                      </Badge>
-                    </div>
-                    <div className="border-2 border-dashed border-gray-300 rounded-lg p-6">
-                      <div className="text-center">
-                        <div className="mx-auto h-12 w-12 text-gray-400">
-                          <svg className="mx-auto h-12 w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48" aria-hidden="true">
-                            <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
-                          </svg>
-                        </div>
-                        <div className="mt-4">
-                          <label htmlFor="brief-pdf-upload" className="cursor-pointer">
-                            <span className="mt-2 block text-sm font-medium text-gray-900">
-                              Upload project brief PDF to auto-generate thumbnails
-                            </span>
-                            <span className="mt-1 block text-xs text-gray-500">
-                              PDF files up to 50MB will be processed to create project thumbnails
-                            </span>
-                          </label>
-                          <input
-                            id="brief-pdf-upload"
-                            name="brief-pdf-upload"
-                            type="file"
-                            accept=".pdf"
-                            className="sr-only"
-                            onChange={async (e) => {
-                              const file = e.target.files?.[0];
-                              if (file && file.type === 'application/pdf') {
-                                try {
-                                  // Trigger the same AI extraction workflow as SpotBriefHelper
-                                  console.log("🔍 MANUAL PDF UPLOAD - Processing file:", file.name);
-                                  
-                                  const formData = new FormData();
-                                  formData.append('file', file);
-                                  formData.append('text', 'Manual PDF upload for thumbnail generation');
-                                  formData.append('projectId', (savedProject?.id || currentProjectId || 0).toString());
-                                  
-                                  const response = await fetch('/api/ai/extract-brief', {
-                                    method: 'POST',
-                                    body: formData,
-                                  });
-                                  
-                                  if (response.ok) {
-                                    const result = await response.json();
-                                    console.log("🔍 MANUAL PDF UPLOAD - Success:", result);
-                                    
-                                    // Store the uploaded file info for processing after project creation
-                                    if (result.uploadedFiles) {
-                                      setUploadedFilesFromExtraction(prev => [...prev, ...result.uploadedFiles]);
-                                    }
-                                    
-                                    toast({
-                                      title: "PDF Uploaded Successfully",
-                                      description: "Project thumbnail will be generated from your PDF",
-                                    });
-                                  } else {
-                                    throw new Error('Upload failed');
-                                  }
-                                } catch (error) {
-                                  console.error("❌ MANUAL PDF UPLOAD - Error:", error);
-                                  toast({
-                                    title: "Upload Failed",
-                                    description: "Failed to process PDF. Please try again.",
-                                    variant: "destructive",
-                                  });
-                                }
-                              }
-                            }}
-                          />
-                        </div>
+                  {/* Unified Document Upload with Classification */}
+                  {(savedProject?.id || currentProjectId > 0) ? (
+                    <div className="space-y-4">
+                      <DocumentUpload 
+                        projectId={savedProject?.id || currentProjectId || 0}
+                      />
+                      <div className="border-t pt-4">
+                        <h4 className="text-sm font-medium mb-3">Uploaded Documents</h4>
+                        <ProjectDocumentList 
+                          projectId={savedProject?.id || currentProjectId || 0}
+                        />
                       </div>
                     </div>
-                  </div>
-
-                  {/* Show upload components immediately - they'll handle the project creation automatically */}
-                  <CreativeDecksUploader 
-                    onDocumentsChange={setCreativeDecks}
-                    documents={creativeDecks}
-                    projectId={savedProject?.id || currentProjectId || 0}
-                    allowTempUpload={true}
-                    onProjectCreated={(project) => setSavedProject(project)}
-                  />
-                  <ProductionRequirementsUploader 
-                    onDocumentsChange={setProductionDocs}
-                    documents={productionDocs}
-                    projectId={savedProject?.id || currentProjectId || 0}
-                    allowTempUpload={true}
-                    onProjectCreated={(project) => setSavedProject(project)}
-                  />
+                  ) : (
+                    <div className="text-center py-8 text-muted-foreground border-2 border-dashed rounded-lg">
+                      <Upload className="mx-auto h-8 w-8 mb-2" />
+                      <p className="font-medium">Save your project first to upload documents</p>
+                      <p className="text-sm">Documents will be available after your project is saved</p>
+                    </div>
+                  )}
                 </CardContent>
               </Card>
 
@@ -3121,33 +3043,6 @@ const CreateProjectPage: React.FC = () => {
               </Card>
             </form>
           </Form>
-          
-          {/* Document upload section - shown when we have a valid project ID */}
-          {currentProjectId > 0 && (
-            <Card className="mt-8">
-              <CardHeader>
-                <CardTitle>Project Documents</CardTitle>
-                <CardDescription>
-                  Upload documents related to your project such as briefs, decks, mood boards, and references
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                <div className="border-b pb-6">
-                  <h3 className="text-lg font-medium mb-3">Add More Documents/References</h3>
-                  <DocumentUpload 
-                    projectId={currentProjectId || 0} 
-                  />
-                </div>
-                
-                <div>
-                  <h3 className="text-lg font-medium mb-3">All Project Documents</h3>
-                  <ProjectDocumentList 
-                    projectId={currentProjectId || 0}
-                  />
-                </div>
-              </CardContent>
-            </Card>
-          )}
         </div>
       </div>
     </div>
