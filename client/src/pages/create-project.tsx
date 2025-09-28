@@ -2059,21 +2059,6 @@ const CreateProjectPage: React.FC = () => {
                 </div>
               )}
               
-              {/* Reference document uploaders - only in edit mode when we have a valid projectId */}
-              {isEditMode && currentProjectId && (
-                <div className="space-y-6">
-                  <CreativeDecksUploader 
-                    onDocumentsChange={setCreativeDecks}
-                    documents={creativeDecks}
-                    projectId={currentProjectId}
-                  />
-                  <ProductionRequirementsUploader 
-                    onDocumentsChange={setProductionDocs}
-                    documents={productionDocs}
-                    projectId={currentProjectId}
-                  />
-                </div>
-              )}
               
               <Card>
                 <CardHeader>
