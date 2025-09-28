@@ -1487,33 +1487,6 @@ const CreateProjectPage: React.FC = () => {
     }
   }, [projectTagsData]);
 
-  // Update reference documents when project documents are loaded
-  React.useEffect(() => {
-    if (isEditMode && projectDocuments && Array.isArray(projectDocuments)) {
-      const creativeDecksFromDB = projectDocuments
-        .filter(doc => doc.documentType === 'creative_deck')
-        .map(doc => ({
-          id: doc.id.toString(),
-          name: doc.fileName,
-          size: doc.fileSize || 0,
-          type: doc.fileType || 'application/pdf',
-          thumbnail: undefined
-        }));
-      
-      const productionDocsFromDB = projectDocuments
-        .filter(doc => doc.documentType === 'schedule')
-        .map(doc => ({
-          id: doc.id.toString(),
-          name: doc.fileName,
-          size: doc.fileSize || 0,
-          type: doc.fileType || 'application/pdf',
-          thumbnail: undefined
-        }));
-      
-      setCreativeDecks(creativeDecksFromDB);
-      setProductionDocs(productionDocsFromDB);
-    }
-  }, [isEditMode, projectDocuments]);
 
   // Helper function to clean up "[object Object]" values from database
   const cleanObjectString = (value: string | null | undefined): string => {
@@ -1699,21 +1672,9 @@ const CreateProjectPage: React.FC = () => {
         }
       }
       
-      // Add reference documents to the project data
+      // Project data is ready for submission (documents handled separately via DocumentUpload component)
       const submissionData = {
-        ...projectData,
-        creativeDecks: creativeDecks.map(doc => ({
-          name: doc.name,
-          url: `/uploads/${doc.id}`, // Use the uploaded file path
-          size: doc.size,
-          type: doc.type
-        })),
-        productionDocs: productionDocs.map(doc => ({
-          name: doc.name,
-          url: `/uploads/${doc.id}`, // Use the uploaded file path
-          size: doc.size,
-          type: doc.type
-        }))
+        ...projectData
       };
       
       console.log('Submitting data:', submissionData);
@@ -1848,11 +1809,9 @@ const CreateProjectPage: React.FC = () => {
       
       console.log('Sanitized form values:', sanitizedValues);
       
-      // Include reference documents in submission
+      // Project data ready for submission (documents handled separately via DocumentUpload component)
       const projectData = {
-        ...sanitizedValues,
-        creativeDecks,
-        productionDocs
+        ...sanitizedValues
       };
       saveProject.mutate(projectData);
     } catch (error) {
