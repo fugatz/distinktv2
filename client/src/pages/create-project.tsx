@@ -1336,7 +1336,15 @@ const CreateProjectPage: React.FC = () => {
 
   // Lift briefText state to parent level to survive component remounts
   const briefTextRef = useRef('');
-  const [briefText, setBriefText] = useState('');
+  const [briefText, setBriefText] = useState(() => {
+    // NEVER restore from localStorage for fresh projects (when no existingProjectId)
+    if (!existingProjectId) {
+      console.log('🧹 PREVENTING localStorage restoration for fresh project');
+      return '';
+    }
+    // Only restore from localStorage in edit mode
+    return '';
+  });
   
   // Get current user for localStorage keys
   const { data: authData } = useQuery({
@@ -1363,36 +1371,34 @@ const CreateProjectPage: React.FC = () => {
     }
   }, [briefTextKey, currentUser?.id]);
   
-  // AGGRESSIVE FIX: Clear brief text localStorage on fresh project creation
+  // IMMEDIATE CLEAR: Clear localStorage for fresh projects the moment we know it's not edit mode
   useEffect(() => {
     if (typeof window !== 'undefined' && currentUser?.id && briefTextKey) {
       const savedBriefText = localStorage.getItem(briefTextKey);
       
-      console.log('🔍 AGGRESSIVE LOCALSTORAGE CLEAR:', {
+      console.log('🔍 IMMEDIATE LOCALSTORAGE CHECK:', {
         briefTextKey,
         savedBriefText: savedBriefText ? `${savedBriefText.substring(0, 50)}...` : null,
         currentUser: currentUser.id,
         isEditMode,
-        currentProjectId,
-        clearing: !isEditMode
+        existingProjectId,
+        clearing: !existingProjectId
       });
       
-      if (!isEditMode && savedBriefText) {
-        // FORCE CLEAR: Always clear old text when starting fresh project
+      // Clear immediately if no existing project ID (fresh project)
+      if (!existingProjectId && savedBriefText) {
         localStorage.removeItem(briefTextKey);
-        console.log('🧹 FORCE CLEARED old brief text from localStorage (fresh project)');
-        
-        // Ensure the UI state is also cleared
+        console.log('🧹 IMMEDIATE CLEAR: Removed briefText from localStorage (fresh project)');
         briefTextRef.current = '';
         setBriefText('');
-      } else if (isEditMode && savedBriefText) {
-        // Only restore if we're editing an existing project
+      } else if (existingProjectId && savedBriefText) {
+        // Only restore if we have an existing project ID (edit mode)
         briefTextRef.current = savedBriefText;
         setBriefText(savedBriefText);
         console.log('✅ Brief text restored from localStorage (edit mode)');
       }
     }
-  }, [briefTextKey, currentUser?.id, isEditMode, currentProjectId]);
+  }, [briefTextKey, currentUser?.id, existingProjectId]);
   
   // Create a draft project immediately for new projects
   const createDraftProject = useMutation({
