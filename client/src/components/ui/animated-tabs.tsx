@@ -158,10 +158,9 @@ function AnimatedTabContent({
   icon?: React.ReactNode;
 }) {
   return (
-    <div className={cn("flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-medium whitespace-nowrap w-full h-full", className)}>
+    <div className={cn("flex items-center justify-center gap-2 px-3 py-2.5 text-sm font-medium whitespace-nowrap w-full h-full", className)}>
       {icon && <span className="w-4 h-4 flex-shrink-0">{icon}</span>}
-      <span className="hidden sm:inline tracking-wide flex-grow text-center">{children}</span>
-      {icon && <span className="sm:hidden w-4 h-4 flex-shrink-0">{icon}</span>}
+      <span className="inline tracking-wide flex-grow text-center min-w-0">{children}</span>
     </div>
   );
 }
@@ -172,10 +171,10 @@ export default function AnimatedTabs({
   onValueChange,
   className = "",
   spring = { mass: 0.1, stiffness: 150, damping: 12 },
-  magnification = 140,
+  magnification = 160,
   distance = 120,
   panelHeight = 48,
-  baseItemSize = 100,
+  baseItemSize = 120,
 }: AnimatedTabsProps) {
   const mouseX = useMotionValue(Infinity);
   const isHovered = useMotionValue(0);
