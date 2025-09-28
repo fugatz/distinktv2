@@ -157,7 +157,7 @@ export default function SidebarLayout({
       {/* Sidebar */}
       <div
         className={cn(
-          "fixed inset-y-0 left-0 z-50 w-64 transform bg-white border-r border-gray-200 p-4 shadow-lg transition-transform duration-200 ease-in-out overflow-y-auto",
+          "fixed inset-y-0 left-0 z-50 w-72 transform bg-white border-r border-gray-200 p-4 shadow-lg transition-transform duration-200 ease-in-out overflow-y-auto",
           sidebarOpen ? "translate-x-0" : "-translate-x-full",
           "md:translate-x-0"
         )}
@@ -239,7 +239,7 @@ export default function SidebarLayout({
                         aria-current={isActive(item.href) ? "page" : undefined}
                       >
                         {item.icon}
-                        <span className="ml-3 flex-1">{item.title}</span>
+                        <span className="ml-3 flex-1 min-w-0">{item.title}</span>
                         {item.badge && item.badge()}
                       </div>
                     </Link>
@@ -260,7 +260,7 @@ export default function SidebarLayout({
                               aria-current={isActive(subItem.href) ? "page" : undefined}
                             >
                               {subItem.icon}
-                              <span className="ml-3 flex-1">{subItem.title}</span>
+                              <span className="ml-3 flex-1 min-w-0">{subItem.title}</span>
                               {subItem.badge && subItem.badge()}
                             </div>
                           </Link>
@@ -278,7 +278,7 @@ export default function SidebarLayout({
       {/* Main content */}
       <div className={cn(
         "transition-all duration-200 ease-in-out pb-24",
-        "pt-20 md:pt-6 md:ml-64 px-6 py-6 md:p-6"
+        "pt-20 md:pt-6 md:ml-72 px-6 py-6 md:p-6"
       )}>
         <div className="max-w-7xl mx-auto">
           {title && (
