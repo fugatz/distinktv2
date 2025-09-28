@@ -6533,6 +6533,7 @@ export async function registerRoutes(app: Express): Promise<any> {
   // Messaging routes
   app.post('/api/messages', authController.requireAuth, messagingController.sendMessage);
   app.get('/api/messages', authController.requireAuth, messagingController.getMyMessages);
+  app.get('/api/messages/recipients', authController.requireAuth, messagingController.getMessageRecipients);
   app.get('/api/messages/conversation/:userId', authController.requireAuth, messagingController.getConversation);
   app.put('/api/messages/:messageId/read', authController.requireAuth, messagingController.markMessageAsRead);
   app.put('/api/messages/:messageId/flag', authController.requireAuth, messagingController.flagMessage);
