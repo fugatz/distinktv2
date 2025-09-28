@@ -298,13 +298,12 @@ const CreateProjectPage: React.FC = () => {
   const [isEditMode, setIsEditMode] = useState(Boolean(existingProjectId));
   const { toast } = useToast();
   
-  // COMPLETE CLEANUP: Remove all briefText localStorage for all users
+  // Complete cleanup: Remove all briefText localStorage for all users on page load
   React.useEffect(() => {
     if (typeof window !== 'undefined') {
       const keys = Object.keys(localStorage);
       const briefTextKeys = keys.filter(key => key.startsWith('briefText_'));
       briefTextKeys.forEach(key => {
-        console.log(`🧹 COMPLETE CLEANUP: Removing ${key} from localStorage`);
         localStorage.removeItem(key);
       });
     }
