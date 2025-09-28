@@ -116,7 +116,7 @@ export default function ClientDashboard() {
       color: 'from-purple-400 to-purple-600',
       icon: CheckCircle,
       shape: 'triangle',
-      onClick: () => setLocation('/projects')
+      onClick: () => setLocation('/projects?tab=completed')
     },
     {
       id: 'messages',

@@ -44,8 +44,12 @@ interface ProjectWithRelations extends Project {
 
 const ProjectsPage: React.FC = () => {
   const [location, setLocation] = useLocation();
-  const [activeTab, setActiveTab] = useState<string>('all');
   const { user } = useAuth();
+  
+  // Parse URL parameters to set initial filter
+  const urlParams = new URLSearchParams(window.location.search);
+  const initialTab = urlParams.get('tab') || 'all';
+  const [activeTab, setActiveTab] = useState<string>(initialTab);
 
   const { data: projects, isLoading, error } = useQuery<ProjectWithRelations[]>({
     queryKey: [API_ROUTES.PROJECTS],
