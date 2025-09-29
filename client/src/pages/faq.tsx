@@ -480,6 +480,56 @@ export default function FaqPage() {
           </Accordion>
         </div>
 
+        {/* Platform Benefits */}
+        <div className="mb-10">
+          <h2 className="text-2xl font-semibold mb-4 text-[#6A8D8D]">
+            Platform Benefits
+          </h2>
+          <Accordion type="single" collapsible className="w-full">
+            <AccordionItem
+              value="platform-1"
+              className="border-b border-gray-200"
+            >
+              <AccordionTrigger className="text-lg font-medium hover:no-underline">
+                Does AI replace agents or production companies?
+              </AccordionTrigger>
+              <AccordionContent className="text-muted-foreground text-base">
+                <p>
+                  No. Distinkt doesn't replace human collaboration—it amplifies it by making discovery smarter and faster. Agents and producers still play a critical role in negotiation, execution, and strategy.
+                </p>
+              </AccordionContent>
+            </AccordionItem>
+
+            <AccordionItem
+              value="platform-2"
+              className="border-b border-gray-200"
+            >
+              <AccordionTrigger className="text-lg font-medium hover:no-underline">
+                Won't rate-setting drive prices down?
+              </AccordionTrigger>
+              <AccordionContent className="text-muted-foreground text-base">
+                <p>
+                  In some cases, yes—especially at entry level. But it also creates access. Brands that never worked with professional creatives before can now afford to. That expands the sector, leading to more opportunities at every tier. Successful creatives grow their rates over time.
+                </p>
+              </AccordionContent>
+            </AccordionItem>
+
+            <AccordionItem
+              value="platform-3"
+              className="border-b border-gray-200"
+            >
+              <AccordionTrigger className="text-lg font-medium hover:no-underline">
+                Why not just use LinkedIn?
+              </AccordionTrigger>
+              <AccordionContent className="text-muted-foreground text-base">
+                <p>
+                  Because LinkedIn isn't built for creative storytelling. Distinkt is purpose-built: curated reels, treatments, briefs, and a matching engine designed for brands and creatives—not generic networking.
+                </p>
+              </AccordionContent>
+            </AccordionItem>
+          </Accordion>
+        </div>
+
         {/* International Users */}
         <div className="mb-10">
           <h2 className="text-2xl font-semibold mb-4 text-[#6A8D8D]">
