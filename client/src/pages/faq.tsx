@@ -597,35 +597,6 @@ export default function FaqPage() {
           </h2>
           <Accordion type="single" collapsible className="w-full">
             <AccordionItem
-              value="dispute-1"
-              className="border-b border-gray-200"
-            >
-              <AccordionTrigger className="text-lg font-medium hover:no-underline">
-                How are disputes handled?
-              </AccordionTrigger>
-              <AccordionContent className="text-muted-foreground text-base">
-                <p className="mb-3">
-                  We encourage informal resolution first. If that fails,
-                  disputes proceed to mediation, then binding arbitration:
-                </p>
-                <ul className="list-disc pl-6 space-y-2">
-                  <li>
-                    <strong>Claims under $250,000:</strong> American Arbitration
-                    Association
-                  </li>
-                  <li>
-                    <strong>Claims $250,000 or more:</strong> JAMS arbitration
-                  </li>
-                </ul>
-                <p className="mt-3">
-                  All arbitration takes place in Los Angeles, California. The
-                  prevailing party may recover reasonable attorneys' fees and
-                  costs. You waive the right to participate in class actions.
-                </p>
-              </AccordionContent>
-            </AccordionItem>
-
-            <AccordionItem
               value="dispute-2"
               className="border-b border-gray-200"
             >
