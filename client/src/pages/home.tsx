@@ -5,6 +5,7 @@ import { ArrowDown, Play, Users, Target, Zap, Award } from "lucide-react";
 import { useEffect, useState } from "react";
 import { trackEvent } from "@/lib/analytics";
 import { useAuth } from "@/hooks/useAuth";
+import { Helmet } from 'react-helmet';
 
 export default function Home() {
   const [, navigate] = useLocation();
@@ -59,14 +60,25 @@ export default function Home() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#6a8d8d]">
+    <>
+      <Helmet>
+        <title>Creative Talent Marketplace | Hire Commercial Directors Online | Distinkt.co</title>
+        <meta name="description" content="The leading creative talent marketplace to hire commercial directors online. Connect with top directors, photographers, editors & content creators for your brand campaigns through AI-powered matching." />
+        <meta name="keywords" content="creative talent marketplace, hire commercial directors online, commercial director for advertising, tv commercial director services, hire advertising photographer, hire video editor for commercial" />
+        
+        {/* Open Graph tags */}
+        <meta property="og:title" content="Creative Talent Marketplace | Hire Commercial Directors Online" />
+        <meta property="og:description" content="The leading creative talent marketplace to hire commercial directors online. Connect with top creative talent through AI-powered matching." />
+        <meta property="og:type" content="website" />
+      </Helmet>
+      <div className="min-h-screen bg-[#6a8d8d]">
       {/* Hero Section */}
       <div className="relative">
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-32 pt-[118px] pb-[118px]">
           <div className="mx-auto max-w-4xl text-left">
             <h1 className="font-bold tracking-tight text-black text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl 2xl:text-8xl leading-tight">
-              CONNECTING<br />
-              BRANDS TO:<br />
+              CREATIVE TALENT<br />
+              MARKETPLACE FOR:<br />
               <span 
                 className={`inline-block transition-all duration-700 ${
                   showDirectors ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
@@ -100,10 +112,10 @@ export default function Home() {
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
           <div className="mx-auto max-w-4xl">
             <h2 className="text-4xl font-bold text-[#6a8d8d] mb-8">
-              AI-Powered Creative Talent Matching
+              Hire Commercial Directors Online & Find Top Creative Talent
             </h2>
             <p className="text-xl text-white leading-relaxed">
-              The fastest, smartest way to hire exceptional creative talent. Distinkt.co uses advanced AI to match brands with the right directors, photographers, editors, and creators—based on your goals, aesthetic, and real creative nuance. Whether you're launching a global campaign or a rapid-turn social spot, we deliver the perfect partner to bring your vision to life.
+              The leading creative talent marketplace to hire commercial directors online, advertising photographers, video editors, and content creators. Our AI-powered platform matches brands with the perfect creative talent based on your campaign goals, visual style, and budget. Whether you need a commercial director for advertising or want to hire video editors for commercial projects, we connect you with vetted professionals ready to bring your vision to life.
             </p>
           </div>
         </div>
@@ -191,5 +203,6 @@ export default function Home() {
         </div>
       </div>
     </div>
+    </>
   );
 }

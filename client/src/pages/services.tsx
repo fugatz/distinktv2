@@ -3,12 +3,24 @@ import { Button } from "@/components/ui/button";
 import { useLocation } from "wouter";
 import { ROUTES } from "@/lib/constants";
 import { CheckCircle, Zap, Users, FileText, Brain, Star, Globe } from "lucide-react";
+import { Helmet } from 'react-helmet';
 
 export default function Services() {
   const [, navigate] = useLocation();
   
   return (
-    <PageContainer>
+    <>
+      <Helmet>
+        <title>Hire Director for Brand Campaign | Advertising Production Services | Distinkt.co</title>
+        <meta name="description" content="Hire director for brand campaign and access professional advertising production services. Best production company for commercials with video content production agency expertise and campaign creative talent marketplace." />
+        <meta name="keywords" content="hire director for brand campaign, advertising production services, best production company for commercials, video content production agency, brand storytelling services, campaign creative talent marketplace" />
+        
+        {/* Open Graph tags */}
+        <meta property="og:title" content="Hire Director for Brand Campaign | Advertising Production Services" />
+        <meta property="og:description" content="Professional advertising production services to hire director for brand campaigns. Access the best production company expertise for commercials." />
+        <meta property="og:type" content="website" />
+      </Helmet>
+      <PageContainer>
       {/* Hero Section */}
       <div className="max-w-7xl mx-auto py-16">
         <div className="flex flex-col md:flex-row items-center">
@@ -16,11 +28,11 @@ export default function Services() {
             <div className="space-y-8">
               <div>
                 <h1 className="text-5xl font-extrabold text-gray-900 mb-4">
-                  Find the <span className="text-gray-900">perfect</span> <br /> 
-                  <span className="text-[#6A8D8D]">services</span> for your project
+                  Hire Director for <span className="text-gray-900">Brand Campaign</span> <br /> 
+                  <span className="text-[#6A8D8D]">Advertising Production Services</span>
                 </h1>
                 <p className="text-lg text-gray-600 max-w-2xl mt-6">
-                  Distinkt.co connects commercial talent with clients through AI-powered matching based on your project requirements and creative capabilities.
+                  The best production company for commercials and advertising production services. We help brands hire director for brand campaign needs through our video content production agency expertise. Connect with top commercial talent through our campaign creative talent marketplace designed for brand storytelling services.
                 </p>
               </div>
               
@@ -59,13 +71,13 @@ export default function Services() {
       {/* Introduction Section */}
       <div className="max-w-7xl mx-auto py-12">
         <h2 className="text-sm text-[#6A8D8D] font-semibold tracking-wide uppercase mb-2">FEATURED</h2>
-        <h3 className="text-3xl font-bold mb-6">A better way to find talent</h3>
+        <h3 className="text-3xl font-bold mb-6">The Best Production Company for Commercials</h3>
         <div className="text-gray-600 space-y-4">
           <p>
-            Our streamlined process eliminates the traditional headaches of talent discovery for both sides of the equation. For clients, we solve the frustration of being presented with talent who are unavailable, outside your budget range, or uninterested in your project type. For creative professionals, we end the endless cycle of unsuitable project inquiries.
+            When you need to hire director for brand campaign, our advertising production services eliminate traditional discovery headaches. We solve the frustration of being presented with unavailable talent or creators outside your budget range. Our video content production agency approach connects you only with interested professionals who match your project requirements.
           </p>
           <p>
-            Submit your brief, and our platform instantly identifies talent who meet your specific requirements—budget, timeline, location, style, and experience level—while filtering out those who aren't a viable match. Review our expertly curated shortlist containing only available, interested creative professionals within your budget parameters, select your favorites, and receive custom treatments tailored to your project vision.
+            As the best production company for commercials, we provide brand storytelling services that go beyond basic matching. Submit your brief and instantly access our campaign creative talent marketplace where talent meets your specific requirements—budget, timeline, location, and creative style. Our platform filters out unsuitable matches, delivering only available, interested creative professionals ready for your advertising production services needs.
           </p>
         </div>
       </div>
@@ -180,5 +192,6 @@ export default function Services() {
         </div>
       </div>
     </PageContainer>
+    </>
   );
 }

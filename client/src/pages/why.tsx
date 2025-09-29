@@ -5,9 +5,9 @@ export default function WhyPage() {
   return (
     <>
       <Helmet>
-        <title>Why Distinkt | The Future of Creative Collaboration</title>
-        <meta name="description" content="Why Distinkt exists: to connect brands and creatives worldwide through AI-powered matching that saves time, opens opportunities, and grows the future of storytelling." />
-        <meta name="keywords" content="why distinkt, creative collaboration platform, AI-powered talent matching, global creative talent, creative industry innovation, talent discovery platform, creative matching service, commercial creative talent, creative project management, talent marketplace" />
+        <title>Why Distinkt | Global Creative Talent Platform & Brand Storytelling Services</title>
+        <meta name="description" content="Discover why Distinkt is the leading global creative talent platform for brand storytelling services. We connect brands worldwide through AI-powered matching that opens opportunities and grows the future of creative collaboration." />
+        <meta name="keywords" content="global creative talent platform, brand storytelling services, creative talent marketplace, platform to hire video editors, find advertising photographers, match with content creators, creative collaboration platform, AI-powered talent matching" />
         
         {/* Open Graph tags */}
         <meta property="og:title" content="Why Distinkt | The Future of Creative Collaboration" />
@@ -51,8 +51,10 @@ export default function WhyPage() {
               they're not in the right network, that connection never happens.
             </p>
             <p className="text-xl text-muted-foreground leading-relaxed mt-4">
-              Meanwhile, AI is reshaping every industry—but most platforms use it to replace human 
-              creativity, not amplify it.
+              Meanwhile, AI is reshaping every industry—but most creative talent marketplace 
+              platforms use it to replace human creativity, not amplify it. Our platform to hire 
+              video editors, find advertising photographers, and match with content creators uses 
+              AI differently.
             </p>
             <p className="text-xl text-[#6A8D8D] font-semibold mt-6">
               Distinkt was built to solve both problems at once.
@@ -62,7 +64,7 @@ export default function WhyPage() {
           {/* Platform Without Borders */}
           <section className="mb-16">
             <h2 className="text-3xl font-bold mb-6 text-[#6A8D8D]">
-              A Platform Without Borders
+              A Global Creative Talent Platform Without Borders
             </h2>
             <div className="space-y-4 text-lg text-muted-foreground leading-relaxed">
               <p>
@@ -78,9 +80,11 @@ export default function WhyPage() {
                 everywhere. Geography becomes irrelevant. Talent becomes everything.
               </p>
               <p>
-                For brands, that means instant access to a richer, more diverse pool of talent 
-                than any single agency could ever house. For creatives, it means a fairer shot 
-                at the work they deserve, regardless of where they wake up each morning.
+                For brands seeking brand storytelling services, that means instant access to a richer, 
+                more diverse pool of talent than any traditional agency could house. Our global creative 
+                talent platform gives creatives a fairer shot at the work they deserve, while providing 
+                brands the perfect platform to hire video editors, find advertising photographers, 
+                and match with content creators worldwide.
               </p>
             </div>
           </section>
@@ -233,9 +237,52 @@ export default function WhyPage() {
                 </li>
               </ul>
               <p>
-                With Distinkt, brands spend less time searching and more time creating. Marketing 
-                teams become more agile, campaigns become more diverse, and creative output becomes 
-                more consistent.
+                With our global creative talent platform, brands spend less time searching and more 
+                time on brand storytelling services that matter. Marketing teams become more agile, 
+                campaigns become more diverse, and creative output becomes more consistent. Whether 
+                you need to hire video editors, find advertising photographers, or match with content 
+                creators, our creative talent marketplace delivers results.
+              </p>
+            </div>
+          </section>
+
+          {/* Specialized Creative Services */}
+          <section className="mb-16">
+            <h2 className="text-3xl font-bold mb-6 text-[#6A8D8D]">
+              Platform to Hire Video Editors, Find Advertising Photographers, and Match with Content Creators
+            </h2>
+            <div className="space-y-4 text-lg text-muted-foreground leading-relaxed">
+              <p>
+                Our global creative talent platform specializes in connecting brands with the exact creative talent they need. Whether you need to hire commercial directors for advertising campaigns, find commercial editing services for post-production, or locate advertising photographers for brand photoshoots, we've built the most comprehensive creative talent marketplace.
+              </p>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 my-8">
+                <div className="bg-gray-50 p-6 rounded-lg">
+                  <h4 className="text-xl font-bold text-gray-900 mb-3">🎥 Commercial Directors</h4>
+                  <p className="text-gray-700">
+                    Hire commercial director talent for TV commercial director services, branded content production, and advertising campaigns. Find the perfect director for your next brand campaign through our curated network.
+                  </p>
+                </div>
+                <div className="bg-gray-50 p-6 rounded-lg">
+                  <h4 className="text-xl font-bold text-gray-900 mb-3">📸 Advertising Photographers</h4>
+                  <p className="text-gray-700">
+                    Find advertising photographers specializing in commercial photography services, brand photoshoot production, and lifestyle advertising photography. Connect with top commercial photographers globally.
+                  </p>
+                </div>
+                <div className="bg-gray-50 p-6 rounded-lg">
+                  <h4 className="text-xl font-bold text-gray-900 mb-3">✂️ Video Editors</h4>
+                  <p className="text-gray-700">
+                    Hire video editor for commercial projects, access professional commercial editing services, and find freelance video editor talent for corporate video editing and social media ad editing.
+                  </p>
+                </div>
+                <div className="bg-gray-50 p-6 rounded-lg">
+                  <h4 className="text-xl font-bold text-gray-900 mb-3">🎬 Content Creators</h4>
+                  <p className="text-gray-700">
+                    Match with content creators specializing in branded content production, social media ad creation, UGC creator services, and influencer-style video ads for your brand.
+                  </p>
+                </div>
+              </div>
+              <p>
+                This isn't just another creative talent marketplace—it's the platform where brands consistently find their perfect creative match, and where talented professionals build sustainable careers through transparent, merit-based connections.
               </p>
             </div>
           </section>
