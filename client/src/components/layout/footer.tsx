@@ -53,6 +53,14 @@ export const Footer: React.FC = () => {
                 </li>
                 
                 <li>
+                  <Link href="/why" onClick={() => window.scrollTo(0, 0)}>
+                    <div className="text-muted-foreground hover:text-[#FFA500] transition-colors cursor-pointer">
+                      Why Distinkt
+                    </div>
+                  </Link>
+                </li>
+                
+                <li>
                   <Link href="/faq" onClick={() => window.scrollTo(0, 0)}>
                     <div className="text-muted-foreground hover:text-[#FFA500] transition-colors cursor-pointer">
                       FAQ
