@@ -5,6 +5,9 @@ We connect clients with top creative talent (directors, photographers, editors, 
 ## About Distinkt.co
 Distinkt.co is an innovative platform that streamlines the process of finding the perfect creative talent for commercial projects. Using advanced AI technology, we match project briefs with compatible talent based on creative, technical, practical, and personal criteria.
 
+## Why Distinkt
+Distinkt addresses the core paradox of the creative industry: brands everywhere need fresh perspectives, while talented creatives worldwide struggle to get discovered. We break down geographic barriers, amplify human creativity with AI (rather than replacing it), and create merit-based discovery that prioritizes craft over connections. Our platform enables transparent pricing, global talent access, and builds the future of storytelling where geography doesn't determine opportunity.
+
 ## Key Features
 - AI-powered talent matching across multiple dimensions
 - Comprehensive profile system for creative professionals

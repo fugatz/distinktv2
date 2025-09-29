@@ -20,6 +20,7 @@ export async function generateSitemap(req: Request, res: Response) {
     const staticPages = [
       { url: '/', priority: '1.0', changefreq: 'daily' },
       { url: '/about', priority: '0.8', changefreq: 'monthly' },
+      { url: '/why', priority: '0.8', changefreq: 'monthly' },
       { url: '/contact', priority: '0.8', changefreq: 'monthly' },
       { url: '/how-it-works', priority: '0.7', changefreq: 'monthly' },
       { url: '/services', priority: '0.7', changefreq: 'monthly' },
@@ -64,6 +65,7 @@ export async function generateRobotsTxt(req: Request, res: Response) {
 Allow: /
 Allow: /directors/*
 Allow: /about
+Allow: /why
 Allow: /contact
 Allow: /how-it-works
 Allow: /services
