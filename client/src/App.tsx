@@ -86,6 +86,7 @@ import Terms from "./pages/terms";
 import PrivacyPolicy from "./pages/privacy-policy";
 import CookiePolicy from "./pages/cookie-policy";
 import AboutPage from "./pages/about";
+import WhyPage from "./pages/why";
 import DirectorAgreement from "./pages/director-agreement";
 
 import FaqPage from "./pages/faq";
@@ -291,6 +292,15 @@ function Router() {
           keywords={['about distinkt', 'creative talent matching company', 'creative industry platform', 'creative talent network']}
         >
           <AboutPage />
+        </PublicLayout>
+      </Route>
+      <Route path={ROUTES.WHY}>
+        <PublicLayout
+          title="Why Distinkt | The Future of Creative Talent Matching"
+          description="Discover why Distinkt is revolutionizing the creative industry. Learn how we're using AI to amplify human creativity, not replace it, while breaking down geographic barriers for global talent discovery."
+          keywords={['why distinkt', 'creative industry platform', 'AI creative matching', 'global talent discovery', 'creative collaboration platform', 'talent platform benefits']}
+        >
+          <WhyPage />
         </PublicLayout>
       </Route>
       <Route path={ROUTES.FAQ}>
