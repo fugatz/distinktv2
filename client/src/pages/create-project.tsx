@@ -2626,7 +2626,7 @@ const CreateProjectPage: React.FC = () => {
                   onBriefExtracted={(data) => {
                     // Handle brief extraction like the main extraction at the top
                     if (data && data.extractedBrief) {
-                      handleAIExtractedData(data);
+                      handleExtractedData(data);
                     }
                   }}
                 />
