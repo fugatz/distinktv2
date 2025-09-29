@@ -2046,18 +2046,14 @@ const CreateProjectPage: React.FC = () => {
         <div>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-              {/* Document upload section - available in both create and edit modes */}
+              {/* Brief extraction section */}
               {form && (
-                <div className="space-y-6">
-                  <SpotBriefHelper 
-                    onExtractedData={handleExtractedData} 
-                    projectId={currentProjectId}
-                    briefText={briefText}
-                    onBriefTextChange={handleBriefTextChange}
-                  />
-                  
-                  {/* REMOVED: Old test button for debugging - no longer needed */}
-                </div>
+                <SpotBriefHelper 
+                  onExtractedData={handleExtractedData} 
+                  projectId={currentProjectId}
+                  briefText={briefText}
+                  onBriefTextChange={handleBriefTextChange}
+                />
               )}
               
               
