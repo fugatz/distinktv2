@@ -1,8 +1,66 @@
 import PageContainer from "@/components/layout/page-container";
+import SEO from "@/components/layout/seo-head";
 
 export default function WhyPage() {
   return (
-    <PageContainer title="Why Distinkt">
+    <>
+      <SEO
+        title="Why Distinkt | The Future of Creative Collaboration"
+        description="Why Distinkt exists: to connect brands and creatives worldwide through AI-powered matching that saves time, opens opportunities, and grows the future of storytelling."
+        keywords={[
+          'why distinkt',
+          'creative collaboration platform',
+          'AI-powered talent matching',
+          'global creative talent',
+          'creative industry innovation',
+          'talent discovery platform',
+          'creative matching service',
+          'commercial creative talent',
+          'creative project management',
+          'talent marketplace'
+        ]}
+        url="https://distinkt.co/why"
+        type="article"
+      />
+      
+      {/* Structured Data for SEO */}
+      <script type="application/ld+json">
+        {JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "AboutPage",
+          "name": "Why Distinkt | The Future of Creative Collaboration",
+          "description": "Why Distinkt exists: to connect brands and creatives worldwide through AI-powered matching that saves time, opens opportunities, and grows the future of storytelling.",
+          "url": "https://distinkt.co/why",
+          "about": {
+            "@type": "Organization",
+            "name": "Distinkt",
+            "url": "https://distinkt.co",
+            "description": "AI-powered platform connecting brands with global creative talent including directors, photographers, editors, and creators for commercial projects.",
+            "foundingDate": "2025",
+            "industry": "Creative Services",
+            "serviceType": "Creative Talent Matching",
+            "areaServed": "Worldwide"
+          },
+          "mainEntity": {
+            "@type": "Article",
+            "headline": "Why Distinkt Exists: Breaking Down Barriers in Creative Collaboration",
+            "author": {
+              "@type": "Organization",
+              "name": "Distinkt"
+            },
+            "publisher": {
+              "@type": "Organization",
+              "name": "Distinkt",
+              "url": "https://distinkt.co"
+            },
+            "datePublished": "2025-09-29",
+            "dateModified": "2025-09-29",
+            "description": "The creative industry runs on a paradox: brands everywhere need fresh perspectives, while talented creatives worldwide struggle to get discovered. Distinkt removes geographic barriers and amplifies human creativity with AI.",
+            "keywords": ["creative collaboration", "AI-powered matching", "global talent", "creative industry", "talent discovery"]
+          }
+        })}
+      </script>
+      <PageContainer title="Why Distinkt">
       <div className="max-w-4xl mx-auto my-12">
         <div className="prose prose-lg max-w-none">
           {/* Hero Section */}
@@ -282,5 +340,6 @@ export default function WhyPage() {
         </div>
       </div>
     </PageContainer>
+    </>
   );
 }
