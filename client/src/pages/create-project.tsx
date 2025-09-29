@@ -22,6 +22,7 @@ import { Loader2, FileText, Upload, ChevronLeft, ChevronRight } from 'lucide-rea
 import { TagSelector } from '@/components/tags/tag-selector';
 import { useTags, type Tag } from '@/hooks/use-tags';
 import { DocumentUpload, ProjectDocumentList } from '@/components/project/document-upload';
+import { ConsolidatedMaterialsUploader } from '@/components/project/reference-document-uploader';
 import { ProjectTypeSelector } from '@/components/selectors/project-type-selector';
 import { SpotBriefHelper } from '@/components/project/spot-brief-helper';
 import { FieldEnhancementButton } from '@/components/ai/field-enhancement-button';
@@ -2617,37 +2618,52 @@ const CreateProjectPage: React.FC = () => {
                 </CardContent>
               </Card>
 
-              {/* Consolidated Document Upload Section */}
-              <Card>
-                <CardHeader>
-                  <CardTitle>Project Documents</CardTitle>
-                  <CardDescription>
-                    Do you want to add any other documents? Upload briefs, creative decks, schedules, and references
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-6">
-                  {/* Unified Document Upload with Classification */}
-                  {(savedProject?.id || currentProjectId > 0) ? (
-                    <div className="space-y-4">
-                      <DocumentUpload 
-                        projectId={savedProject?.id || currentProjectId || 0}
-                      />
-                      <div className="border-t pt-4">
-                        <h4 className="text-sm font-medium mb-3">Uploaded Documents</h4>
-                        <ProjectDocumentList 
-                          projectId={savedProject?.id || currentProjectId || 0}
-                        />
-                      </div>
-                    </div>
-                  ) : (
+              {/* Consolidated Additional Materials Upload Section */}
+              {(savedProject?.id || currentProjectId > 0) ? (
+                <ConsolidatedMaterialsUploader 
+                  projectId={savedProject?.id || currentProjectId || 0}
+                  allowTempUpload={false}
+                  onBriefExtracted={(data) => {
+                    // Handle brief extraction like the main extraction at the top
+                    if (data && data.extractedBrief) {
+                      handleAIExtractedData(data);
+                    }
+                  }}
+                />
+              ) : (
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Additional Materials</CardTitle>
+                    <CardDescription>
+                      Upload supporting documents for your project
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
                     <div className="text-center py-8 text-muted-foreground border-2 border-dashed rounded-lg">
                       <Upload className="mx-auto h-8 w-8 mb-2" />
-                      <p className="font-medium">Save your project first to upload documents</p>
+                      <p className="font-medium">Save your project first to upload additional materials</p>
                       <p className="text-sm">Documents will be available after your project is saved</p>
                     </div>
-                  )}
-                </CardContent>
-              </Card>
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* Document List Section */}
+              {(savedProject?.id || currentProjectId > 0) && (
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Uploaded Documents</CardTitle>
+                    <CardDescription>
+                      All documents uploaded for this project
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <ProjectDocumentList 
+                      projectId={savedProject?.id || currentProjectId || 0}
+                    />
+                  </CardContent>
+                </Card>
+              )}
 
               <Card>
                 <CardHeader>
