@@ -6869,6 +6869,12 @@ export async function registerRoutes(app: Express): Promise<any> {
   const systemSettingsController = await import('./controllers/system-settings.js');
   app.get('/api/admin/system-settings', authController.requireAuth, authController.requireAdmin, systemSettingsController.getSystemSettings);
 
+  // Signed Agreements routes (BoldSign API integration)
+  const signedAgreementsController = await import('./controllers/signed-agreements.js');
+  app.get('/api/admin/agreements/signed', authController.requireAuth, authController.requireAdmin, signedAgreementsController.getSignedAgreements);
+  app.get('/api/admin/agreements/signed/:documentId', authController.requireAuth, authController.requireAdmin, signedAgreementsController.getDocumentProperties);
+  app.get('/api/admin/agreements/signed/:documentId/download', authController.requireAuth, authController.requireAdmin, signedAgreementsController.downloadSignedDocument);
+
   // Admin availability check endpoint - all availability checks
   app.get('/api/admin/projects/availability', authController.requireAuth, async (req, res) => {
     try {
