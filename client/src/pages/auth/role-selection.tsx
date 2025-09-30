@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -81,9 +81,18 @@ export default function RoleSelection() {
   const [, navigate] = useLocation();
   const [selectedRole, setSelectedRole] = useState<string>("");
   const [viewMode, setViewMode] = useState<'client' | 'talent'>('talent'); // Default to talent
+  const continueButtonRef = useRef<HTMLDivElement>(null);
 
   const handleRoleSelect = (roleId: string) => {
     setSelectedRole(roleId);
+    
+    // Smooth scroll to the continue button after a short delay to ensure rendering
+    setTimeout(() => {
+      continueButtonRef.current?.scrollIntoView({ 
+        behavior: 'smooth', 
+        block: 'center'
+      });
+    }, 100);
   };
 
   const handleContinue = () => {
@@ -222,7 +231,7 @@ export default function RoleSelection() {
         </div>
 
         {/* Continue Button */}
-        <div className="text-center mb-2">
+        <div ref={continueButtonRef} className="text-center mb-2">
           <div className={`transition-all duration-300 ${selectedRole ? 'scale-100 opacity-100' : 'scale-95 opacity-75'}`}>
             <Button 
               onClick={handleContinue}
