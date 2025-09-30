@@ -695,31 +695,6 @@ export default function DirectorProfileEdit() {
 
                   <FormField
                     control={form.control}
-                    name="territories"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Territories</FormLabel>
-                        <FormControl>
-                          <Input 
-                            placeholder="e.g. North America, Europe" 
-                            value={Array.isArray(field.value) ? field.value.join(', ') : field.value || ''}
-                            onChange={(e) => {
-                              const value = e.target.value;
-                              const territories = value.split(',').map(t => t.trim()).filter(Boolean);
-                              field.onChange(territories);
-                            }}
-                          />
-                        </FormControl>
-                        <FormDescription>
-                          The territories you're able to work in (comma-separated).
-                        </FormDescription>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
                     name="immigrationStatus"
                     render={({ field }) => (
                       <FormItem>
