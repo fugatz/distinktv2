@@ -24,7 +24,7 @@ const editorEditSchema = z.object({
   bio: z.string().optional(),
   location: z.string().optional(),
   website: z.union([z.string().url(), z.literal("")]).optional(),
-  experienceLevel: z.enum(["junior", "mid", "senior", "expert"]).optional(),
+  experienceLevel: z.enum(["emerging", "mid-level", "established", "veteran"]).optional(),
   availableForWork: z.boolean(),
   dayRate: z.number().min(0).optional(),
   editingStyle: z.string().optional(),
@@ -63,7 +63,7 @@ export default function AdminEditorEdit() {
       bio: "",
       location: "",
       website: "",
-      experienceLevel: "mid",
+      experienceLevel: "mid-level",
       availableForWork: true,
       dayRate: 0,
       editingStyle: "",
@@ -321,10 +321,10 @@ export default function AdminEditorEdit() {
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="junior">Junior</SelectItem>
-                        <SelectItem value="mid">Mid-level</SelectItem>
-                        <SelectItem value="senior">Senior</SelectItem>
-                        <SelectItem value="expert">Expert</SelectItem>
+                        <SelectItem value="emerging">Emerging</SelectItem>
+                        <SelectItem value="mid-level">Mid-level</SelectItem>
+                        <SelectItem value="established">Established</SelectItem>
+                        <SelectItem value="veteran">Veteran</SelectItem>
                       </SelectContent>
                     </Select>
                     <FormMessage />
