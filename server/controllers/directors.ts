@@ -435,18 +435,24 @@ export async function updatePortfolioItem(req: Request, res: Response) {
     // Prepare update data
     let updateData = { ...req.body };
     
-    // Auto-fetch Vimeo thumbnail if video URL is updated and no thumbnail exists
+    // Auto-fetch Vimeo thumbnail if video URL has changed (unless user provided custom thumbnail)
     if (updateData.videoUrl && isVimeoUrl(updateData.videoUrl)) {
-      if (!updateData.thumbnailUrl && !existingItem.thumbnailUrl) {
-        console.log('🎬 Auto-fetching thumbnail for updated Vimeo URL:', updateData.videoUrl);
+      const videoUrlChanged = updateData.videoUrl !== existingItem.videoUrl;
+      const userProvidedThumbnail = updateData.thumbnailUrl && updateData.thumbnailUrl.trim() !== '';
+      
+      // Fetch new thumbnail if: video URL changed AND user didn't provide a custom thumbnail
+      if (videoUrlChanged && !userProvidedThumbnail) {
+        console.log('🎬 Video URL changed, auto-fetching new thumbnail for:', updateData.videoUrl);
         const thumbnailUrl = await fetchVimeoThumbnail(updateData.videoUrl);
         
         if (thumbnailUrl) {
           updateData.thumbnailUrl = thumbnailUrl;
-          console.log('✅ Auto-fetched thumbnail for update:', thumbnailUrl);
+          console.log('✅ Auto-fetched new thumbnail:', thumbnailUrl);
         } else {
-          console.log('⚠️  Could not auto-fetch thumbnail for update:', updateData.videoUrl);
+          console.log('⚠️  Could not auto-fetch thumbnail for:', updateData.videoUrl);
         }
+      } else if (userProvidedThumbnail) {
+        console.log('ℹ️  Using user-provided custom thumbnail');
       }
     }
     
