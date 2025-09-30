@@ -610,23 +610,6 @@ export default function DirectorProfileEdit() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <FormField
                       control={form.control}
-                      name="location"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Location</FormLabel>
-                          <FormControl>
-                            <Input placeholder="e.g. Los Angeles, CA" {...field} />
-                          </FormControl>
-                          <FormDescription>
-                            Your primary location or base of operations.
-                          </FormDescription>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-
-                    <FormField
-                      control={form.control}
                       name="nationality"
                       render={({ field }) => (
                         <FormItem>
@@ -636,6 +619,23 @@ export default function DirectorProfileEdit() {
                           </FormControl>
                           <FormDescription>
                             Your country of origin.
+                          </FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="phoneNumber"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Phone Number</FormLabel>
+                          <FormControl>
+                            <Input placeholder="e.g. +44 7860 914 909" {...field} />
+                          </FormControl>
+                          <FormDescription>
+                            Your contact phone number.
                           </FormDescription>
                           <FormMessage />
                         </FormItem>
