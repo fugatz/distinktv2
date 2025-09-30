@@ -781,8 +781,13 @@ export class DBStorage {
         console.log('🔍 Backend - Mapped basic info (auto-populated from profile):', mappedBasicInfo);
       }
       
-      // Extract professional links data from questionnaire record
-      const professionalLinksData = (result as any).professionalLinksData || null;
+      // Extract professional links data from questionnaire record with auto-population
+      let professionalLinksData = (result as any).professionalLinksData || {};
+      // Auto-populate website from profile ONLY if truly absent (null/undefined), not if deliberately cleared ("")
+      if ((professionalLinksData.website === null || professionalLinksData.website === undefined) && directorProfile[0]?.website) {
+        professionalLinksData.website = directorProfile[0].website;
+        console.log('🔄 Auto-populated website from profile:', directorProfile[0].website);
+      }
       
       // Format career development data for CareerDevelopmentForm
       let careerDevelopmentData = null;

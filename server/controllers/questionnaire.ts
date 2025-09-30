@@ -995,6 +995,22 @@ export async function saveDirectorProfessionalLinks(req: Request, res: Response)
     
     console.log('✅ Professional links questionnaire data successfully processed:', result);
 
+    // Sync website to profile for consistency (handles both updates and deliberate clears)
+    try {
+      const websiteValue = professionalLinksData.website?.trim() || null;
+      await storage.db
+        .update(directorProfiles)
+        .set({
+          website: websiteValue,
+          updatedAt: new Date()
+        })
+        .where(eq(directorProfiles.id, directorId));
+      console.log(`✅ Synced website to profile: ${websiteValue ? websiteValue : '(cleared)'}`);
+    } catch (syncError) {
+      console.error("⚠️ Error syncing website to profile:", syncError);
+      // Don't fail - professional links were saved successfully
+    }
+
     console.log('✅ Professional links questionnaire data saved successfully');
     
     // Automatically update completion percentage
