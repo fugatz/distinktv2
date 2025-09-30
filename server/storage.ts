@@ -751,26 +751,34 @@ export class DBStorage {
       console.log('🔍 Backend - Director ID:', directorId);
       console.log('🔍 Backend - Raw basic info query result:', basicInfo);
       
+      // Get user profile data to auto-populate duplicate fields
+      const [user] = await db.select()
+        .from(users)
+        .where(eq(users.id, userId))
+        .limit(1);
+      
       // Structure the response to match frontend expectations
       const result = questionnaire[0] || { directorId: directorId };
       
-      // Map database fields to frontend camelCase format
+      // Map database fields to frontend camelCase format with auto-population from user profile
       let mappedBasicInfo = null;
-      if (basicInfo[0]) {
+      if (basicInfo[0] || user) {
         mappedBasicInfo = {
-          fullName: basicInfo[0].fullName,
-          email: basicInfo[0].email,
-          phone: basicInfo[0].phone,
-          city: basicInfo[0].city,
-          country: basicInfo[0].country,
-          yearsExperience: basicInfo[0].yearsExperience,
-          eligibleUS: basicInfo[0].eligibleUS,  // Fixed: use correct camelCase field name
-          eligibilityDetails: basicInfo[0].eligibilityDetails,
-          currentlyRepresented: basicInfo[0].currentlyRepresented,
-          representationDetails: basicInfo[0].representationDetails,
-          unionAffiliations: basicInfo[0].unionAffiliations,
+          // Auto-populate from user profile if questionnaire field is empty
+          fullName: basicInfo[0]?.fullName || user?.name || "",
+          email: basicInfo[0]?.email || user?.email || "",
+          phone: basicInfo[0]?.phone || directorProfile[0]?.phoneNumber || "",
+          city: basicInfo[0]?.city || directorProfile[0]?.homeBaseCity || "",
+          country: basicInfo[0]?.country || directorProfile[0]?.homeBaseCountry || "",
+          // Keep unique questionnaire fields
+          yearsExperience: basicInfo[0]?.yearsExperience || "",
+          eligibleUS: basicInfo[0]?.eligibleUS || undefined,
+          eligibilityDetails: basicInfo[0]?.eligibilityDetails || "",
+          currentlyRepresented: basicInfo[0]?.currentlyRepresented || undefined,
+          representationDetails: basicInfo[0]?.representationDetails || "",
+          unionAffiliations: basicInfo[0]?.unionAffiliations || "",
         };
-        console.log('🔍 Backend - Mapped basic info:', mappedBasicInfo);
+        console.log('🔍 Backend - Mapped basic info (auto-populated from profile):', mappedBasicInfo);
       }
       
       // Extract professional links data from questionnaire record
