@@ -4810,6 +4810,47 @@ export async function registerRoutes(app: Express): Promise<any> {
     }
   });
 
+  app.put('/api/admin/editors/:id', authController.requireAuth, authController.requireAdmin, async (req, res) => {
+    try {
+      const editorId = parseInt(req.params.id);
+      
+      if (!editorId) {
+        return sendError(res, 400, "Invalid editor ID");
+      }
+
+      const editor = await storage.getEditorById(editorId);
+      
+      if (!editor) {
+        return sendError(res, 404, "Editor not found");
+      }
+
+      // Extract user fields and editor fields
+      const { name, email, verified, status, ...editorFields } = req.body;
+
+      // Update user fields if provided
+      if (name || email || verified !== undefined || status) {
+        await storage.updateUser(editor.userId, {
+          ...(name && { name }),
+          ...(email && { email }),
+          ...(verified !== undefined && { verified }),
+          ...(status && { status })
+        });
+      }
+
+      // Update editor profile fields
+      const updatedEditor = await storage.updateEditorProfile(editorId, editorFields);
+
+      res.json({ 
+        success: true, 
+        message: "Editor updated successfully",
+        editor: updatedEditor 
+      });
+    } catch (error) {
+      console.error('Error updating editor:', error);
+      sendError(res, 500, "Internal server error");
+    }
+  });
+
   // Regular editor profile endpoint for profile editing
   app.get('/api/editors/:id', authController.requireAuth, async (req, res) => {
     try {
