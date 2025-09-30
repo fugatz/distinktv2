@@ -13,6 +13,7 @@ import { apiRequest } from "@/lib/queryClient";
 import CreatorAgreementFlow from "@/components/CreatorAgreementFlow";
 import { AuthProviderButtons } from "@/components/auth-provider-buttons";
 import { Separator } from "@/components/ui/separator";
+import { EXPERIENCE_LEVELS } from "@/lib/constants";
 
 const PLATFORMS = [
   { value: "instagram", label: "Instagram", icon: Instagram },
@@ -21,13 +22,6 @@ const PLATFORMS = [
   { value: "twitter", label: "Twitter", icon: Sparkles },
   { value: "linkedin", label: "LinkedIn", icon: Sparkles },
   { value: "multi_platform", label: "Multi-Platform", icon: Sparkles }
-];
-
-const EXPERIENCE_LEVELS = [
-  { value: "micro", label: "Micro Creator (1K-10K followers)" },
-  { value: "macro", label: "Macro Creator (10K-100K followers)" },
-  { value: "mega", label: "Mega Creator (100K-1M followers)" },
-  { value: "celebrity", label: "Celebrity Creator (1M+ followers)" }
 ];
 
 const CONTENT_NICHES = [

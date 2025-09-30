@@ -40,7 +40,7 @@ const creatorProfileSchema = z.object({
   location: z.string().optional(),
   website: z.string().url().optional().or(z.literal("")),
   availableForWork: z.boolean(),
-  experienceLevel: z.enum(["micro", "emerging", "established", "top_tier"]),
+  experienceLevel: z.enum(["emerging", "mid-level", "established", "veteran"]),
   creatorType: z.enum(["content_creator", "influencer", "hybrid"]),
   primaryPlatform: z.enum(["tiktok", "youtube", "instagram", "multi_platform"]),
   contentNiche: z.array(z.string()).min(1, "Select at least one content niche"),
@@ -411,10 +411,10 @@ export default function CreatorProfileEdit() {
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            <SelectItem value="micro">Micro (1K-10K followers)</SelectItem>
-                            <SelectItem value="emerging">Emerging (10K-100K followers)</SelectItem>
-                            <SelectItem value="established">Established (100K-1M followers)</SelectItem>
-                            <SelectItem value="top_tier">Top Tier (1M+ followers)</SelectItem>
+                            <SelectItem value="emerging">Emerging (0-2 years)</SelectItem>
+                            <SelectItem value="mid-level">Mid-Level (3-7 years)</SelectItem>
+                            <SelectItem value="established">Established (8-15 years)</SelectItem>
+                            <SelectItem value="veteran">Veteran (15+ years)</SelectItem>
                           </SelectContent>
                         </Select>
                         <FormMessage />
