@@ -3341,7 +3341,47 @@ export async function registerRoutes(app: Express): Promise<any> {
     }
   });
 
+  // Director profile update endpoint (for admin edit)
+  app.put("/api/directors/:id", authController.requireAuth, authController.requireAdmin, async (req, res) => {
+    try {
+      const directorId = parseInt(req.params.id);
+      
+      if (!directorId) {
+        return sendError(res, 400, "Invalid director ID");
+      }
 
+      const director = await storage.getDirectorProfile(directorId);
+      
+      if (!director) {
+        return sendError(res, 404, "Director profile not found");
+      }
+
+      // Extract user fields and director fields
+      const { name, email, verified, status, ...directorFields } = req.body;
+
+      // Update user fields if provided
+      if (name || email || verified !== undefined || status) {
+        await storage.updateUser(director.userId, {
+          ...(name && { name }),
+          ...(email && { email }),
+          ...(verified !== undefined && { verified }),
+          ...(status && { status })
+        });
+      }
+
+      // Update director profile fields
+      const updatedDirector = await storage.updateDirectorProfile(directorId, directorFields);
+
+      res.json({ 
+        success: true, 
+        message: "Director profile updated successfully",
+        director: updatedDirector 
+      });
+    } catch (error) {
+      console.error('Error updating director profile:', error);
+      sendError(res, 500, "Failed to update director profile");
+    }
+  });
 
   // Editor profile by user ID endpoint
   app.get("/api/editors/user/:userId", authController.requireAuth, async (req, res) => {
@@ -5041,6 +5081,47 @@ export async function registerRoutes(app: Express): Promise<any> {
     }
   });
 
+  // Admin endpoint for updating director
+  app.put('/api/admin/directors/:id', authController.requireAuth, authController.requireAdmin, async (req, res) => {
+    try {
+      const directorId = parseInt(req.params.id);
+      
+      if (!directorId) {
+        return sendError(res, 400, "Invalid director ID");
+      }
+
+      const director = await storage.getDirectorProfile(directorId);
+      
+      if (!director) {
+        return sendError(res, 404, "Director not found");
+      }
+
+      // Extract user fields and director fields
+      const { name, email, verified, status, ...directorFields } = req.body;
+
+      // Update user fields if provided
+      if (name || email || verified !== undefined || status) {
+        await storage.updateUser(director.userId, {
+          ...(name && { name }),
+          ...(email && { email }),
+          ...(verified !== undefined && { verified }),
+          ...(status && { status })
+        });
+      }
+
+      // Update director profile fields
+      const updatedDirector = await storage.updateDirectorProfile(directorId, directorFields);
+
+      res.json({ 
+        success: true, 
+        message: "Director updated successfully",
+        director: updatedDirector 
+      });
+    } catch (error) {
+      console.error('Error updating director:', error);
+      sendError(res, 500, "Internal server error");
+    }
+  });
 
   // Admin endpoint for deleting director
   app.delete('/api/admin/directors/:id', authController.requireAuth, authController.requireAdmin, async (req, res) => {
