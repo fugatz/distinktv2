@@ -309,9 +309,9 @@ export default function AgreementsPage() {
             
             <Card>
               <CardHeader>
-                <CardTitle>Manage Director Agreements</CardTitle>
+                <CardTitle>Manage Talent Agreements</CardTitle>
                 <CardDescription>
-                  View and manage existing director agreement versions.
+                  View and manage existing talent agreement versions.
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -520,9 +520,9 @@ export default function AgreementsPage() {
             
             <Card>
               <CardHeader>
-                <CardTitle>Manage Client Agreements</CardTitle>
+                <CardTitle>Manage Brand Agreements</CardTitle>
                 <CardDescription>
-                  View and manage existing client agreement versions.
+                  View and manage existing brand agreement versions.
                 </CardDescription>
               </CardHeader>
               <CardContent>
