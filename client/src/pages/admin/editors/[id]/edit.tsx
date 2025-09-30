@@ -23,7 +23,7 @@ const editorEditSchema = z.object({
   email: z.string().email("Invalid email address"),
   bio: z.string().optional(),
   location: z.string().optional(),
-  website: z.string().url().optional().or(z.literal("")),
+  website: z.union([z.string().url(), z.literal("")]).optional(),
   experienceLevel: z.enum(["junior", "mid", "senior", "expert"]).optional(),
   availableForWork: z.boolean(),
   dayRate: z.number().min(0).optional(),
@@ -32,7 +32,7 @@ const editorEditSchema = z.object({
   projectTypes: z.array(z.string()).optional(),
   technicalSpecialties: z.array(z.string()).optional(),
   portfolioUrls: z.array(z.string().url()).optional(),
-  reelUrl: z.string().url().optional().or(z.literal("")),
+  reelUrl: z.union([z.string().url(), z.literal("")]).optional(),
   remoteWorkCapable: z.boolean(),
   colorGradingCapable: z.boolean(),
   motionGraphicsCapable: z.boolean(),
@@ -148,8 +148,17 @@ export default function AdminEditorEdit() {
   });
 
   const onSubmit = (data: EditorEditForm) => {
+    console.log("Form submitted with data:", data);
     updateMutation.mutate(data);
   };
+
+  // Debug form errors
+  React.useEffect(() => {
+    const errors = form.formState.errors;
+    if (Object.keys(errors).length > 0) {
+      console.log("Form validation errors:", errors);
+    }
+  }, [form.formState.errors]);
 
   if (isLoading) {
     return (
