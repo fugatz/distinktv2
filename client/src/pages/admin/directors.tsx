@@ -118,10 +118,10 @@ export default function AdminDirectorsPage() {
 
   const getExperienceBadgeColor = (level: string) => {
     switch (level?.toLowerCase()) {
-      case 'junior': return 'bg-green-100 text-green-800';
+      case 'emerging': return 'bg-green-100 text-green-800';
       case 'mid-level': return 'bg-blue-100 text-blue-800';
-      case 'senior': return 'bg-purple-100 text-purple-800';
-      case 'expert': return 'bg-orange-100 text-orange-800';
+      case 'established': return 'bg-purple-100 text-purple-800';
+      case 'veteran': return 'bg-orange-100 text-orange-800';
       default: return 'bg-gray-100 text-gray-800';
     }
   };
@@ -245,10 +245,10 @@ export default function AdminDirectorsPage() {
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="all">All levels</SelectItem>
-                      <SelectItem value="junior">Junior</SelectItem>
+                      <SelectItem value="emerging">Emerging</SelectItem>
                       <SelectItem value="mid-level">Mid-Level</SelectItem>
-                      <SelectItem value="senior">Senior</SelectItem>
-                      <SelectItem value="expert">Expert</SelectItem>
+                      <SelectItem value="established">Established</SelectItem>
+                      <SelectItem value="veteran">Veteran</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>

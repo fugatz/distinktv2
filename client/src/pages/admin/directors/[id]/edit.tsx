@@ -258,10 +258,10 @@ export default function AdminDirectorEdit() {
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            <SelectItem value="junior">Junior</SelectItem>
+                            <SelectItem value="emerging">Emerging</SelectItem>
                             <SelectItem value="mid-level">Mid-Level</SelectItem>
-                            <SelectItem value="senior">Senior</SelectItem>
-                            <SelectItem value="expert">Expert</SelectItem>
+                            <SelectItem value="established">Established</SelectItem>
+                            <SelectItem value="veteran">Veteran</SelectItem>
                           </SelectContent>
                         </Select>
                         <FormMessage />

@@ -680,7 +680,7 @@ export const creatorProfiles = pgTable("creator_profiles", {
   availableForWork: boolean("available_for_work").default(true),
   
   // Creator classification
-  experienceLevel: text("experience_level").$type<"micro" | "emerging" | "established" | "top_tier">().default("emerging"),
+  experienceLevel: text("experience_level").$type<"emerging" | "mid-level" | "established" | "veteran">().default("emerging"),
   creatorType: text("creator_type").$type<"content_creator" | "influencer" | "hybrid">().default("content_creator"),
   
   // Primary platform and niche
