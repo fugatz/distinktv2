@@ -34,7 +34,6 @@ const directorRegisterSchema = z.object({
   location: z.string().min(2, "Location must be at least 2 characters"),
   experienceLevel: z.string().min(1, "Please select your experience level"),
   website: z.string().url("Please enter a valid URL").or(z.string().length(0)),
-  reelUrl: z.string().url("Please enter a valid URL for your reel").or(z.string().length(0)),
   availableForWork: z.boolean().default(true),
   agreeToTerms: z.boolean().refine(value => value === true, {
     message: "You must agree to the terms of service",
@@ -120,7 +119,6 @@ export default function DirectorRegistration() {
       location: "",
       experienceLevel: "",
       website: "",
-      reelUrl: "",
       availableForWork: true,
       agreeToTerms: false,
       // Agreement is now handled through e-signature
@@ -133,7 +131,7 @@ export default function DirectorRegistration() {
   const calculateCompletion = () => {
     const formValues = form.getValues();
     const requiredFields = ['name', 'email', 'password', 'confirmPassword', 'bio', 'location', 'experienceLevel', 'agreeToTerms'];
-    const optionalFields = ['website', 'reelUrl'];
+    const optionalFields = ['website'];
     
     // Required fields count more toward completion
     const requiredFieldsCompletion = requiredFields
@@ -549,36 +547,6 @@ export default function DirectorRegistration() {
                           <FormControl>
                             <Input 
                               placeholder="https://yourwebsite.com" 
-                              {...field} 
-                              className="bg-white border-gray-300 text-gray-900 placeholder:text-gray-500"
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    
-                    <FormField
-                      control={form.control}
-                      name="reelUrl"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>
-                            Reel URL (optional)
-                            <TooltipProvider>
-                              <Tooltip>
-                                <TooltipTrigger asChild>
-                                  <InfoIcon className="h-4 w-4 text-gray-400 ml-1 inline cursor-help" />
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                  <p className="max-w-xs">Link to your reel on platforms like Vimeo or YouTube. Directors with showcase reels are 3x more likely to be shortlisted.</p>
-                                </TooltipContent>
-                              </Tooltip>
-                            </TooltipProvider>
-                          </FormLabel>
-                          <FormControl>
-                            <Input 
-                              placeholder="https://vimeo.com/yourreel" 
                               {...field} 
                               className="bg-white border-gray-300 text-gray-900 placeholder:text-gray-500"
                             />
