@@ -770,8 +770,8 @@ export class DBStorage {
           phone: basicInfo[0]?.phone || directorProfile[0]?.phoneNumber || "",
           city: basicInfo[0]?.city || directorProfile[0]?.homeBaseCity || "",
           country: basicInfo[0]?.country || directorProfile[0]?.homeBaseCountry || "",
-          // Keep unique questionnaire fields
-          yearsExperience: basicInfo[0]?.yearsExperience || "",
+          // Auto-populate yearsExperience from profile experienceLevel to avoid duplication
+          yearsExperience: basicInfo[0]?.yearsExperience || directorProfile[0]?.experienceLevel || "",
           eligibleUS: basicInfo[0]?.eligibleUS || undefined,
           eligibilityDetails: basicInfo[0]?.eligibilityDetails || "",
           currentlyRepresented: basicInfo[0]?.currentlyRepresented || undefined,

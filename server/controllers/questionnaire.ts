@@ -1564,6 +1564,7 @@ export async function saveDirectorBasicInfo(req: Request, res: Response) {
     }
 
     console.log(`🔍 Director basic info save request for director ${directorId}`);
+    console.log(`🔍 Request body:`, JSON.stringify(req.body, null, 2));
 
     // Add directorId to the request body before validation
     const dataWithDirectorId = { ...req.body, directorId };
@@ -1588,6 +1589,26 @@ export async function saveDirectorBasicInfo(req: Request, res: Response) {
     } else {
       // Create new record
       result = await storage.createDirectorBasicInfo(basicInfoData);
+    }
+
+    // Sync yearsExperience to profile's experienceLevel for AI matching
+    console.log(`🔄 Attempting to sync yearsExperience: "${basicInfoData.yearsExperience}" to directorProfile ${directorId}`);
+    if (basicInfoData.yearsExperience) {
+      try {
+        const updateResult = await storage.db
+          .update(directorProfiles)
+          .set({
+            experienceLevel: basicInfoData.yearsExperience,
+            updatedAt: new Date()
+          })
+          .where(eq(directorProfiles.id, directorId));
+        console.log("✅ Synced yearsExperience to profile experienceLevel for AI matching", updateResult);
+      } catch (syncError) {
+        console.error("⚠️ Error syncing experience level to profile:", syncError);
+        // Don't fail - basic info was saved successfully
+      }
+    } else {
+      console.log("⚠️ yearsExperience is empty, skipping sync");
     }
 
     // Update the questionnaire record to link to this basic info
@@ -1698,6 +1719,23 @@ export async function saveBasicInfo(req: Request, res: Response) {
             unionAffiliations: data.unionAffiliations
           });
 
+      }
+
+      // Sync yearsExperience to profile's experienceLevel for AI matching
+      if (data.yearsExperience) {
+        try {
+          await storage.db
+            .update(directorProfiles)
+            .set({
+              experienceLevel: data.yearsExperience,
+              updatedAt: new Date()
+            })
+            .where(eq(directorProfiles.id, directorProfile.id));
+          console.log("✅ Synced yearsExperience to profile experienceLevel for AI matching");
+        } catch (syncError) {
+          console.error("⚠️ Error syncing experience level to profile:", syncError);
+          // Don't fail - basic info was saved successfully
+        }
       }
 
       // Ensure the main questionnaire record exists and link the basic info
