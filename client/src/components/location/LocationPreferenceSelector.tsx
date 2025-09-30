@@ -882,6 +882,9 @@ export function LocationPreferenceSelector({
                           touchZoom={true}
                           keyboard={true}
                           boxZoom={true}
+                          worldCopyJump={false}
+                          maxBounds={[[-90, -180], [90, 180]]}
+                          maxBoundsViscosity={1.0}
                         >
                           <TileLayer
                             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
