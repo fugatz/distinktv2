@@ -113,7 +113,7 @@ export function EditPortfolioItemModal({
   const onSubmit = async (data: PortfolioItemFormData) => {
     setIsLoading(true);
     try {
-      const response = await fetch(`/api/directors/portfolio/${item.id}`, {
+      const response = await fetch(`/api/directors/${item.directorId}/portfolio/${item.id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
