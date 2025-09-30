@@ -23,6 +23,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useToast } from '@/hooks/use-toast';
 import { VideoPlayer } from '@/components/portfolio/VideoPlayer';
+import { queryClient } from '@/lib/queryClient';
 
 const portfolioItemSchema = z.object({
   title: z.string().min(1, 'Title is required').max(100),
@@ -122,6 +123,10 @@ export function EditPortfolioItemModal({
       });
 
       if (!response.ok) throw new Error('Failed to update portfolio item');
+
+      // Invalidate both private and public portfolio caches
+      queryClient.invalidateQueries({ queryKey: [`/api/directors/${item.directorId}/portfolio`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/public/directors/${item.directorId}/portfolio`] });
 
       toast({
         title: "Success",
