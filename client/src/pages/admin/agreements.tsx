@@ -693,14 +693,33 @@ function SignedAgreementsList() {
   const { toast } = useToast();
 
   // Fetch signed agreements from BoldSign API
-  const { data: signedAgreementsData, isLoading, refetch } = useQuery({
+  const { data: signedAgreementsData, isLoading, error, refetch } = useQuery({
     queryKey: ['/api/admin/agreements/signed'],
     queryFn: async () => {
+      console.log('🔍 Fetching signed agreements from BoldSign API...');
       const response = await fetch('/api/admin/agreements/signed?pageSize=100');
-      if (!response.ok) throw new Error('Failed to load signed agreements');
-      return response.json();
-    }
+      console.log('📥 Response status:', response.status);
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        console.error('❌ Failed to fetch signed agreements:', errorData);
+        throw new Error(errorData.error || 'Failed to load signed agreements');
+      }
+      const data = await response.json();
+      console.log('✅ Signed agreements data:', data);
+      return data;
+    },
+    retry: 1
   });
+
+  // Show error message if query failed
+  if (error) {
+    console.error('Query error:', error);
+    toast({
+      title: "Error Loading Signed Agreements",
+      description: error instanceof Error ? error.message : "Failed to fetch from BoldSign API",
+      variant: "destructive"
+    });
+  }
 
   const signedAgreements = signedAgreementsData?.agreements || [];
   const pageDetails = signedAgreementsData?.pageDetails;
