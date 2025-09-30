@@ -674,23 +674,6 @@ export default function DirectorProfileEdit() {
                         </FormItem>
                       )}
                     />
-
-                    <FormField
-                      control={form.control}
-                      name="phoneNumber"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Phone Number</FormLabel>
-                          <FormControl>
-                            <Input placeholder="e.g. +1 (555) 123-4567" {...field} />
-                          </FormControl>
-                          <FormDescription>
-                            Your contact phone number.
-                          </FormDescription>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
                   </div>
 
                   <FormField
