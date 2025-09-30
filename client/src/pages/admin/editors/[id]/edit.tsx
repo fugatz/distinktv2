@@ -126,8 +126,7 @@ export default function AdminEditorEdit() {
   // Update mutation
   const updateMutation = useMutation({
     mutationFn: async (data: EditorEditForm) => {
-      const response = await apiRequest("PUT", `/api/admin/editors/${editorId}`, data);
-      return response.json();
+      return await apiRequest("PUT", `/api/admin/editors/${editorId}`, data);
     },
     onSuccess: () => {
       toast({
