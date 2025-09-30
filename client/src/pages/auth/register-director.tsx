@@ -212,15 +212,32 @@ export default function DirectorRegistration() {
 
     try {
       setIsLoading(true);
-      // First register the user account
-      await register({
-        name: data.name,
-        email: data.email,
-        password: data.password,
-        role: "director",
+      
+      // Call the custom director registration endpoint with complete profile data
+      const response = await fetch('/api/directors/register', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+        body: JSON.stringify({
+          name: data.name,
+          email: data.email,
+          password: data.password,
+          bio: data.bio,
+          location: data.location,
+          experienceLevel: data.experienceLevel,
+          website: data.website || null,
+          availableForWork: data.availableForWork,
+        }),
       });
 
-      // Then we would create the director profile, but for now, we'll just show success
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Registration failed');
+      }
+
+      // Registration successful - user is now logged in with complete profile
       toast({
         title: "Registration successful",
         description: "Complete your director questionnaire to enhance your matching potential.",

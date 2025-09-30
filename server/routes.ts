@@ -55,6 +55,11 @@ import * as tiktokAuthController from './controllers/tiktok-auth.js';
 import * as tiktokController from './controllers/tiktokController.js';
 import { sql } from 'drizzle-orm';
 import * as sitemapController from './controllers/sitemap.js';
+import * as bcrypt from 'bcrypt';
+import { directorProfiles, UserRole } from '@shared/schema';
+import { db } from './db.js';
+import { oneSignalUserSync } from './services/onesignal-user-sync.js';
+import { sendEmailVerification } from './services/emailVerification.js';
 
 let routeCount = 0;
 
@@ -731,6 +736,166 @@ export async function registerRoutes(app: Express): Promise<any> {
   app.post("/api/auth/logout", authController.logout);
   app.post("/api/auth/change-password", authController.requireAuth, authController.changePassword);
   
+  // Role-specific registration endpoints
+  app.post("/api/editors/register", async (req, res) => {
+    try {
+      // Ensure role is set to editor
+      req.body.role = "editor";
+      
+      // Call the main registration function
+      await authController.register(req, res);
+    } catch (error) {
+      console.error('Editor registration error:', error);
+      res.status(500).json({ message: "Editor registration failed" });
+    }
+  });
+
+  // Director registration endpoint - atomic registration with complete profile creation
+  app.post("/api/directors/register", async (req, res) => {
+    try {
+      console.log('🎬 Director registration request received');
+      console.log('📋 Request body:', JSON.stringify(req.body, null, 2));
+      
+      // Validate required fields
+      const { name, email, password, bio, location, experienceLevel, website, availableForWork } = req.body;
+      
+      console.log('🔍 Extracted fields:', {
+        name,
+        email,
+        hasPassword: !!password,
+        bio: bio || 'EMPTY',
+        location: location || 'EMPTY',
+        experienceLevel: experienceLevel || 'EMPTY',
+        website: website || 'EMPTY',
+        availableForWork
+      });
+      
+      if (!name || !email || !password) {
+        console.log('❌ Missing required fields');
+        return res.status(400).json({ message: "Name, email, and password are required" });
+      }
+      
+      // Check if user already exists
+      const existingUser = await storage.getUserByEmail(email);
+      if (existingUser && existingUser.status !== "archived") {
+        return res.status(400).json({ message: "User with this email already exists" });
+      }
+      
+      // Hash password
+      const hashedPassword = bcrypt.hashSync(password, 10);
+      
+      // Create user account
+      const user = await storage.createUser({
+        name: name.trim(),
+        email: email,
+        password: hashedPassword,
+        role: "director" as UserRole,
+        verified: false,
+        status: "active",
+        profileImageUrl: null,
+        urlSlug: null,
+        onesignalPlayerIds: null,
+        onesignalExternalId: null,
+        pushOptInStatus: false,
+        pushOptInDate: null,
+        lastNotificationSentAt: null,
+        homeCityNormalized: null,
+        homeCountryCode: null,
+        onesignalSyncHash: null,
+        onesignalLastSyncedAt: null,
+        newsletterOptIn: false,
+        jobAlertsOptIn: false,
+        welcomeEventSentAt: null,
+      });
+      
+      console.log(`✅ User account created for director: ${user.id}`);
+      
+      // Create director profile with all form data
+      const directorProfile = await db
+        .insert(directorProfiles)
+        .values({
+          userId: user.id,
+          bio: bio || null,
+          location: location || null,
+          experienceLevel: experienceLevel || null,
+          website: website || null,
+          availableForWork: availableForWork !== undefined ? availableForWork : true,
+          portfolioUrls: [],
+          reelUrl: null,
+          reelThumbnailUrl: null,
+          photoUrl: null,
+          gender: null,
+          nationality: null,
+          territories: [],
+          availableRegions: [],
+          travelWillingness: "local",
+          remoteCapable: false,
+          travelDayRateMultiplier: 1.0,
+          dayRate: null,
+          passports: [],
+          instagramUrl: null,
+          snapchatUrl: null,
+          phoneNumber: null,
+          immigrationStatus: null,
+          agreementAccepted: false,
+          agreementAcceptedDate: null,
+          agreementAcceptedByAdmin: false,
+          agreementVersion: null,
+          lastAgreementReminderSent: null,
+          signatureRequestId: null,
+          signatureUrl: null,
+          signatureCompletedAt: null,
+          signatureStatus: null,
+          languages: ['English'], // Default language
+        })
+        .returning();
+      
+      console.log(`✅ Director profile created with ID: ${directorProfile[0].id}`);
+      
+      // Authenticate user using Passport for consistency
+      req.login(user as any, (loginErr) => {
+        if (loginErr) {
+          console.error("❌ Login error for new director:", loginErr);
+          return res.status(500).json({ message: "Authentication failed" });
+        }
+        
+        // Save session for PostgreSQL persistence
+        req.session.save(async (saveErr) => {
+          if (saveErr) {
+            console.error("❌ Session save error for new director:", saveErr);
+            return res.status(500).json({ message: "Session save failed" });
+          }
+          
+          console.log("✅ Session saved successfully for new director");
+          
+          // Send email verification
+          try {
+            await sendEmailVerification(user.id);
+            console.log(`✅ Email verification sent for director ${user.id}`);
+          } catch (verificationError) {
+            console.error(`Email verification failed for director ${user.id}:`, verificationError);
+            // Don't fail registration if verification email fails
+          }
+          
+          // Return success response with user data (without password)
+          const { password: _, ...userWithoutPassword } = user;
+          return res.status(201).json({
+            user: userWithoutPassword,
+            directorProfile: directorProfile[0],
+            message: "Director registration successful"
+          });
+        });
+      });
+    } catch (error) {
+      console.error('Director registration error:', error);
+      res.status(500).json({ 
+        message: "Director registration failed",
+        error: error instanceof Error ? error.message : String(error)
+      });
+    }
+  });
+  
+  // Email verification routes
   app.get("/api/auth/verify-email", emailVerificationController.verifyEmail);
   app.post("/api/auth/resend-verification", authController.requireAuth, emailVerificationController.resendVerification);
   
