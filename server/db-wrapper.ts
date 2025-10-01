@@ -203,7 +203,8 @@ export class DatabaseWrapper {
       const oldPool = this.pool;
       
       // Clear the global singleton so initializePool creates a new one
-      globalThis.__globalPgPool__ = undefined;
+      globalThis.__PG_POOL__ = undefined;
+      globalThis.__PG_POOL_STAMP__ = undefined;
       
       // Create a new pool first
       this.initializePool();
@@ -249,9 +250,10 @@ export class DatabaseWrapper {
         
         // Drain the singleton pool to force recreation
         try {
-          if (globalThis.__globalPgPool__) {
-            await globalThis.__globalPgPool__.end();
-            globalThis.__globalPgPool__ = undefined;
+          if (globalThis.__PG_POOL__) {
+            await globalThis.__PG_POOL__.end();
+            globalThis.__PG_POOL__ = undefined;
+            globalThis.__PG_POOL_STAMP__ = undefined;
             console.log('🗑️ Singleton pool drained and reset successfully');
           }
         } catch (drainError) {
