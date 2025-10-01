@@ -30,6 +30,8 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { useToast } from '@/hooks/use-toast';
 import { apiRequest, queryClient } from '@/lib/queryClient';
 import { LocationPreferenceSelector } from '@/components/location/LocationPreferenceSelector';
+import { ChangeEmailForm } from '@/components/auth/change-email-form';
+import { ChangePasswordForm } from '@/components/auth/change-password-form';
 
 const photographerEditSchema = z.object({
   name: z.string().min(1, "Name is required"),
@@ -571,6 +573,26 @@ export default function PhotographerProfileEdit() {
               </Form>
             </CardContent>
           </Card>
+
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.2 }}
+            className="mt-6"
+          >
+            <Card>
+              <CardHeader>
+                <CardTitle>Security Settings</CardTitle>
+                <CardDescription>Manage your account security, email, and password</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid md:grid-cols-2 gap-6">
+                  <ChangeEmailForm />
+                  <ChangePasswordForm />
+                </div>
+              </CardContent>
+            </Card>
+          </motion.div>
         </motion.div>
       </div>
     </PhotographerLayout>

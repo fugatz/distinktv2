@@ -19,6 +19,7 @@ import PhoneInput from "react-phone-number-input";
 import "react-phone-number-input/style.css";
 import { ProfileEditingHelper } from "@/components/help/profile-helpers";
 import { ChangePasswordForm } from "@/components/auth/change-password-form";
+import { ChangeEmailForm } from "@/components/auth/change-email-form";
 
 export default function ClientProfile() {
   const { user } = useAuth();
@@ -326,10 +327,11 @@ export default function ClientProfile() {
         <Card>
           <CardHeader>
             <CardTitle>Security Settings</CardTitle>
-            <CardDescription>Manage your account security and password</CardDescription>
+            <CardDescription>Manage your account security, email, and password</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="flex justify-center">
+            <div className="grid md:grid-cols-2 gap-6">
+              <ChangeEmailForm />
               <ChangePasswordForm />
             </div>
           </CardContent>

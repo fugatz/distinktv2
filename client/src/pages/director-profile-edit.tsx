@@ -30,6 +30,7 @@ import { Loader2, Save, ArrowLeft, PlusCircle, X, Edit, FileVideo, Image as Imag
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { ChangePasswordForm } from "@/components/auth/change-password-form";
+import { ChangeEmailForm } from "@/components/auth/change-email-form";
 import { LocationPreferenceSelector } from "@/components/location/LocationPreferenceSelector";
 
 // Define the form schema
@@ -813,11 +814,12 @@ export default function DirectorProfileEdit() {
                 <CardHeader>
                   <CardTitle>Security Settings</CardTitle>
                   <CardDescription>
-                    Manage your account security and password
+                    Manage your account security, email, and password
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <div className="flex justify-center">
+                  <div className="grid md:grid-cols-2 gap-6">
+                    <ChangeEmailForm />
                     <ChangePasswordForm />
                   </div>
                 </CardContent>

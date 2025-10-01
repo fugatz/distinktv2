@@ -32,6 +32,8 @@ import MultiSelectFormField from "@/components/ui/multi-select-field";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import CreatorLayout from '@/components/creator/layout';
 import type { CreatorProfile } from "@shared/schema";
+import { ChangeEmailForm } from '@/components/auth/change-email-form';
+import { ChangePasswordForm } from '@/components/auth/change-password-form';
 
 const creatorProfileSchema = z.object({
   displayName: z.string().min(2, "Display name must be at least 2 characters"),
@@ -824,6 +826,18 @@ export default function CreatorProfileEdit() {
           </div>
         </form>
       </Form>
+
+      <Card className="mt-6">
+        <CardHeader>
+          <CardTitle>Security Settings</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid md:grid-cols-2 gap-6">
+            <ChangeEmailForm />
+            <ChangePasswordForm />
+          </div>
+        </CardContent>
+      </Card>
       </div>
     </CreatorLayout>
   );

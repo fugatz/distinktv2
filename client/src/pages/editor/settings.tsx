@@ -4,6 +4,8 @@ import NotificationPreferences from "@/components/shared/NotificationPreferences
 import { useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import EditorLayout from "@/components/editor/layout";
+import { ChangeEmailForm } from "@/components/auth/change-email-form";
+import { ChangePasswordForm } from "@/components/auth/change-password-form";
 // Simple loading component
 const LoadingSpinner = () => (
   <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
@@ -72,6 +74,11 @@ export default function EditorSettings() {
               </div>
             </CardContent>
           </Card>
+
+          <div className="grid md:grid-cols-2 gap-6">
+            <ChangeEmailForm />
+            <ChangePasswordForm />
+          </div>
 
           <Card>
             <CardHeader>
