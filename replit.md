@@ -36,9 +36,11 @@ The platform utilizes a multi-role architecture with standardized processes and 
 - **Image Storage**: Profile images stored in `users.profileImageUrl`.
 - **Portfolio Schema Standardization**: Standardized `imageUrl` and `thumbnailUrl` fields across all portfolio item schemas.
 - **Enhanced OneSignal Fields**: Cached location data, sync optimization, and communication preferences. Includes `languages` TEXT[] fields for multilingual talent segmentation.
-- **Data Consolidation**: Eliminated duplicate data entry with two-way sync between questionnaire and profile fields:
+- **Data Consolidation**: Eliminated duplicate data entry with automatic two-way sync between questionnaire and profile fields:
   - **Experience Level**: Auto-populates questionnaire from `director_profiles.experienceLevel`, syncs back on save for AI matching consistency
   - **Website/Portfolio**: Auto-populates questionnaire from `director_profiles.website`, syncs updates and clears back to profile (handles null/undefined/empty string edge cases)
+  - **Day Rate**: Automatically syncs from availability questionnaire to profile tables for all talent types (directors, photographers, editors, creators). Parses formatted string (e.g., "$8,000") to integer for database storage
+  - **Profile Photos**: Automatically syncs to both `users.profile_image_url` and talent-specific `photo_url` fields (e.g., `director_profiles.photo_url`) on upload via unified storage methods
 
 ### Key Features and Workflow
 - **AI-Powered Matching**: Unified multi-role AI matching with role-specific prompts, parallel processing, multi-dimensional scoring (Creative, Technical, Practical, Personal), geographic compatibility, intelligent brief analysis, and budget-scope validation.
