@@ -2964,12 +2964,12 @@ export class DBStorage {
       }
 
       // Get projects associated with the client profile
-      const projects = await db.select().from(projects).where(eq(projects.clientId, teamMember.clientProfileId));
+      const teamProjects = await db.select().from(projects).where(eq(projects.clientId, teamMember.clientProfileId));
       
       return {
         teamMember,
-        projects,
-        projectCount: projects.length,
+        projects: teamProjects,
+        projectCount: teamProjects.length,
         permissions: teamMember.permissions
       };
     } catch (error) {
