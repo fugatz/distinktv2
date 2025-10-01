@@ -541,6 +541,20 @@ export class DBStorage {
       .where(eq(users.role, 'director'))
       .orderBy(desc(users.createdAt));
     
+    // Get portfolio counts for all directors
+    const portfolioCounts = await db
+      .select({
+        directorId: portfolioItems.directorId,
+        count: sql<number>`cast(count(*) as integer)`
+      })
+      .from(portfolioItems)
+      .groupBy(portfolioItems.directorId);
+    
+    // Create a map of director ID to portfolio count
+    const portfolioCountMap = new Map(
+      portfolioCounts.map(item => [item.directorId, item.count])
+    );
+    
     // Transform to expected format
     return directorsWithUsers.map(row => ({
       id: row.director_profiles.id,
@@ -556,7 +570,7 @@ export class DBStorage {
       portfolioUrls: row.director_profiles.portfolioUrls || [],
       createdAt: row.users.createdAt,
       updatedAt: row.users.createdAt,
-      portfolioCount: 0,
+      portfolioCount: portfolioCountMap.get(row.director_profiles.id) || 0,
       tags: [],
       spotifyConnected: false
     }));
