@@ -4203,8 +4203,8 @@ export class DBStorage {
       
       // Map creative style data from JSONB field if available
       let creativeStyleFromData = null;
-      if (questionnaireData.creativeStyleData) {
-        creativeStyleFromData = questionnaireData.creativeStyleData;
+      if (questionnaire.length > 0 && (questionnaireData as any).creativeStyleData) {
+        creativeStyleFromData = (questionnaireData as any).creativeStyleData;
       }
 
       return {
