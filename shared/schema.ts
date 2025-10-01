@@ -59,6 +59,30 @@ export const passwordResetTokens = pgTable("password_reset_tokens", {
 export type PasswordResetToken = typeof passwordResetTokens.$inferSelect;
 export type InsertPasswordResetToken = typeof passwordResetTokens.$inferInsert;
 
+// Email Change Requests table - for secure email change workflow
+export const emailChangeRequests = pgTable("email_change_requests", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  oldEmail: text("old_email").notNull(),
+  newEmail: text("new_email").notNull(),
+  confirmToken: text("confirm_token").notNull().unique(), // Hashed token for new email verification
+  rollbackToken: text("rollback_token").notNull().unique(), // Hashed token for old email rollback
+  passwordVerifiedAt: timestamp("password_verified_at"),
+  newEmailVerifiedAt: timestamp("new_email_verified_at"),
+  status: text("status").notNull().default("pending"), // pending, confirmed, expired, cancelled
+  initiatedByOAuth: boolean("initiated_by_oauth").default(false),
+  expiresAt: timestamp("expires_at").notNull(),
+  completedAt: timestamp("completed_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (table) => [
+  index("idx_email_change_user_id").on(table.userId),
+  index("idx_email_change_status").on(table.status),
+  index("idx_email_change_new_email").on(table.newEmail),
+]);
+
+export type EmailChangeRequest = typeof emailChangeRequests.$inferSelect;
+export type InsertEmailChangeRequest = typeof emailChangeRequests.$inferInsert;
+
 // System Settings table
 export const systemSettings = pgTable("system_settings", {
   id: serial("id").primaryKey(),

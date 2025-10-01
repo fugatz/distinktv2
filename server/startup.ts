@@ -137,6 +137,36 @@ export class StartupManager {
       await pool.query(createHistoryTable);
       console.log("✅ Brief field history table and indexes created");
       
+      // Create email_change_requests table (idempotent) - for secure email change workflow
+      const createEmailChangeTable = `
+        CREATE TABLE IF NOT EXISTS email_change_requests (
+          id SERIAL PRIMARY KEY,
+          user_id INTEGER NOT NULL REFERENCES users(id),
+          old_email TEXT NOT NULL,
+          new_email TEXT NOT NULL,
+          confirm_token TEXT NOT NULL UNIQUE,
+          rollback_token TEXT NOT NULL UNIQUE,
+          password_verified_at TIMESTAMP,
+          new_email_verified_at TIMESTAMP,
+          status TEXT NOT NULL DEFAULT 'pending',
+          initiated_by_oauth BOOLEAN DEFAULT false,
+          expires_at TIMESTAMP NOT NULL,
+          completed_at TIMESTAMP,
+          created_at TIMESTAMP DEFAULT NOW() NOT NULL
+        );
+        
+        CREATE INDEX IF NOT EXISTS idx_email_change_user_id ON email_change_requests(user_id);
+        CREATE INDEX IF NOT EXISTS idx_email_change_status ON email_change_requests(status);
+        CREATE INDEX IF NOT EXISTS idx_email_change_new_email ON email_change_requests(new_email);
+        
+        -- Enforce single active request per user (security: prevents token spam/denial attacks)
+        CREATE UNIQUE INDEX IF NOT EXISTS idx_email_change_user_pending 
+          ON email_change_requests(user_id) WHERE status = 'pending';
+      `;
+      
+      await pool.query(createEmailChangeTable);
+      console.log("✅ Email change requests table and indexes created");
+      
     } catch (error) {
       console.error("❌ Database schema initialization failed:", error);
       throw error;
