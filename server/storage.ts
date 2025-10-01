@@ -2250,13 +2250,13 @@ export class DBStorage {
   async createAvailabilityCheck(data: InsertAvailabilityCheck): Promise<AvailabilityCheck> {
     try {
       // Ensure required fields are present and properly typed
-      const cleanData: InsertAvailabilityCheck = {
+      const cleanData = {
         projectId: data.projectId,
         directorId: data.directorId,
         role: data.role || "director",
         status: data.status || "pending",
         ...data
-      };
+      } as typeof availabilityChecks.$inferInsert;
       
       const result = await db.insert(availabilityChecks).values(cleanData).returning();
       return result[0];
@@ -2830,7 +2830,7 @@ export class DBStorage {
   async createCompany(company: InsertCompany): Promise<Company> {
     try {
       const [createdCompany] = await db.insert(companies)
-        .values(company)
+        .values(company as typeof companies.$inferInsert)
         .returning();
       
       return createdCompany;
@@ -2865,7 +2865,7 @@ export class DBStorage {
   async addCompanyMember(member: InsertCompanyMember): Promise<CompanyMember> {
     try {
       const [createdMember] = await db.insert(companyMembers)
-        .values(member)
+        .values(member as typeof companyMembers.$inferInsert)
         .returning();
       
       return createdMember;
@@ -2922,7 +2922,7 @@ export class DBStorage {
   async createTeamMember(data: InsertTeamMember): Promise<TeamMember> {
     try {
       const [createdTeamMember] = await db.insert(teamMembers)
-        .values(data)
+        .values(data as typeof teamMembers.$inferInsert)
         .returning();
       
       return createdTeamMember;
@@ -3411,7 +3411,7 @@ export class DBStorage {
     try {
       const [newInquiry] = await db
         .insert(talentContactInquiries)
-        .values(inquiry)
+        .values(inquiry as typeof talentContactInquiries.$inferInsert)
         .returning();
       return newInquiry;
     } catch (error) {
