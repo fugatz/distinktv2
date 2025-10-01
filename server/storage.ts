@@ -2096,6 +2096,14 @@ export class DBStorage {
     };
   }
 
+  async getDirectorById(id: number): Promise<DirectorProfile | undefined> {
+    return this.getDirectorProfile(id);
+  }
+
+  async updateDirectorById(id: number, profile: Partial<DirectorProfile>): Promise<DirectorProfile | undefined> {
+    return this.updateDirectorProfile(id, profile);
+  }
+
   async getPhotographerById(id: number): Promise<PhotographerProfile | undefined> {
     return this.getPhotographerProfile(id);
   }
@@ -2110,6 +2118,14 @@ export class DBStorage {
 
   async updateEditorById(id: number, profile: Partial<EditorProfile>): Promise<EditorProfile | undefined> {
     return this.updateEditorProfile(id, profile);
+  }
+
+  async getCreatorById(id: number): Promise<CreatorProfile | undefined> {
+    return this.getCreatorProfile(id);
+  }
+
+  async updateCreatorById(id: number, profile: Partial<CreatorProfile>): Promise<CreatorProfile | undefined> {
+    return this.updateCreatorProfile(id, profile);
   }
 
   async getAllCreatorProfiles(): Promise<CreatorProfile[]> {
