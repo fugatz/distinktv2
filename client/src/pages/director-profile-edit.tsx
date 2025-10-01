@@ -808,24 +808,24 @@ export default function DirectorProfileEdit() {
                 </CardFooter>
               </Card>
             </TabsContent>
-
-            <TabsContent value="security">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Security Settings</CardTitle>
-                  <CardDescription>
-                    Manage your account security, email, and password
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid md:grid-cols-2 gap-6">
-                    <ChangeEmailForm />
-                    <ChangePasswordForm />
-                  </div>
-                </CardContent>
-              </Card>
-            </TabsContent>
           </Form>
+
+          <TabsContent value="security">
+            <Card>
+              <CardHeader>
+                <CardTitle>Security Settings</CardTitle>
+                <CardDescription>
+                  Manage your account security, email, and password
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid md:grid-cols-2 gap-6">
+                  <ChangeEmailForm />
+                  <ChangePasswordForm />
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
         </Tabs>
       </div>
     </DirectorLayout>
