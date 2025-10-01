@@ -1105,6 +1105,18 @@ export async function saveDirectorAvailability(req: Request, res: Response) {
 
     console.log(`✅ Availability data saved for director ${directorId}`);
     
+    // Sync day rate to director profile if provided
+    if (req.body.dayRate) {
+      const dayRateString = req.body.dayRate.replace(/[$,]/g, '').trim();
+      const dayRateNumber = parseInt(dayRateString);
+      if (!isNaN(dayRateNumber)) {
+        await storage.updateDirectorProfile(directorId, {
+          dayRate: dayRateNumber
+        });
+        console.log(`✅ Synced day rate (${dayRateNumber}) to director profile ${directorId}`);
+      }
+    }
+    
     // Automatically update completion percentage
     await updateCompletionStatus(directorId);
 
@@ -1149,6 +1161,18 @@ export async function savePhotographerAvailability(req: Request, res: Response) 
 
     console.log(`✅ Availability data saved for photographer ${photographerId}`);
     
+    // Sync day rate to photographer profile if provided
+    if (req.body.dayRate) {
+      const dayRateString = req.body.dayRate.replace(/[$,]/g, '').trim();
+      const dayRateNumber = parseInt(dayRateString);
+      if (!isNaN(dayRateNumber)) {
+        await storage.updatePhotographerProfile(photographerId, {
+          dayRate: dayRateNumber
+        });
+        console.log(`✅ Synced day rate (${dayRateNumber}) to photographer profile ${photographerId}`);
+      }
+    }
+    
     // Automatically update completion percentage
     await updatePhotographerCompletionStatus(photographerId);
 
@@ -1192,6 +1216,18 @@ export async function saveCreatorAvailability(req: Request, res: Response) {
     });
 
     console.log(`✅ Availability data saved for creator ${creatorId}`);
+    
+    // Sync day rate to creator profile if provided
+    if (req.body.dayRate) {
+      const dayRateString = req.body.dayRate.replace(/[$,]/g, '').trim();
+      const dayRateNumber = parseInt(dayRateString);
+      if (!isNaN(dayRateNumber)) {
+        await storage.updateCreatorProfile(creatorId, {
+          dayRate: dayRateNumber
+        });
+        console.log(`✅ Synced day rate (${dayRateNumber}) to creator profile ${creatorId}`);
+      }
+    }
     
     // Automatically update completion percentage
     await updateCreatorCompletionStatus(creatorId);
@@ -2277,6 +2313,19 @@ export async function saveEditorAvailability(req: Request, res: Response) {
     });
 
     console.log(`✅ Availability data saved for editor ${editorId}`);
+    
+    // Sync day rate to editor profile if provided
+    if (req.body.dayRate || availabilityData.dayRate) {
+      const dayRateValue = req.body.dayRate || availabilityData.dayRate;
+      const dayRateString = dayRateValue.replace(/[$,]/g, '').trim();
+      const dayRateNumber = parseInt(dayRateString);
+      if (!isNaN(dayRateNumber)) {
+        await storage.updateEditorProfile(editorId, {
+          dayRate: dayRateNumber
+        });
+        console.log(`✅ Synced day rate (${dayRateNumber}) to editor profile ${editorId}`);
+      }
+    }
     
     // Automatically update completion percentage
     await updateEditorCompletionStatus(editorId);
