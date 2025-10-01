@@ -736,6 +736,13 @@ export async function registerRoutes(app: Express): Promise<any> {
   app.post("/api/auth/logout", authController.logout);
   app.post("/api/auth/change-password", authController.requireAuth, authController.changePassword);
   
+  // Email change routes
+  const emailChangeController = await import('./controllers/email-change.js');
+  app.post("/api/account/email-change/initiate", authController.requireAuth, emailChangeController.initiateEmailChange);
+  app.post("/api/account/email-change/confirm", emailChangeController.confirmEmailChange);
+  app.post("/api/account/email-change/rollback", emailChangeController.rollbackEmailChange);
+  app.get("/api/account/email-change/status", authController.requireAuth, emailChangeController.getEmailChangeStatus);
+  
   // Role-specific registration endpoints
   app.post("/api/editors/register", async (req, res) => {
     try {
