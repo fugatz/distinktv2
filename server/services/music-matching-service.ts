@@ -1,69 +1,92 @@
 import { db } from "../db";
 import { eq, and } from "drizzle-orm";
 import {
-  directorMusicPreferences,
-  directorMusicAnalysis,
+  musicProfiles,
+  musicAnalyses,
   projectMusicReferences,
   musicCompatibilityScores,
-  type DirectorMusicPreference,
-  type InsertDirectorMusicPreference,
-  type DirectorMusicAnalysis,
-  type InsertDirectorMusicAnalysis,
+  directorProfiles,
+  photographerProfiles,
+  editorProfiles,
+  creatorProfiles,
+  type MusicProfile,
+  type InsertMusicProfile,
+  type MusicAnalysis,
+  type InsertMusicAnalysis,
   type ProjectMusicReference,
   type InsertProjectMusicReference,
   type MusicCompatibilityScore,
   type InsertMusicCompatibilityScore,
+  type UserRole,
 } from "@shared/schema";
 import OpenAI from "openai";
 
 // Initialize OpenAI with API key from environment variables
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
-// Using GPT-4.1 Nano model as requested by the user
 
 export class MusicMatchingService {
   /**
-   * DIRECTOR MUSIC PREFERENCES
+   * MUSIC PROFILES (UNIFIED FOR ALL ROLES)
    */
 
-  // Get a director's music preferences
-  async getDirectorMusicPreferences(directorId: number): Promise<DirectorMusicPreference | undefined> {
-    const [preferences] = await db
+  // Get a user's music profile
+  async getMusicProfile(userId: number): Promise<MusicProfile | undefined> {
+    const [profile] = await db
       .select()
-      .from(directorMusicPreferences)
-      .where(eq(directorMusicPreferences.directorId, directorId));
+      .from(musicProfiles)
+      .where(eq(musicProfiles.userId, userId));
     
-    return preferences;
+    return profile;
   }
 
-  // Create or update a director's music preferences
-  async saveDirectorMusicPreferences(
-    data: InsertDirectorMusicPreference
-  ): Promise<DirectorMusicPreference> {
-    const existingPrefs = await this.getDirectorMusicPreferences(data.directorId);
+  // Get music profile by role-specific profile ID (for backward compatibility)
+  async getMusicProfileByRoleProfileId(roleProfileId: number, role: UserRole): Promise<MusicProfile | undefined> {
+    // Find userId from role-specific profile table
+    let userId: number | undefined;
+    
+    switch (role) {
+      case 'director':
+        const [dirProfile] = await db.select().from(directorProfiles).where(eq(directorProfiles.id, roleProfileId));
+        userId = dirProfile?.userId;
+        break;
+      case 'photographer':
+        const [photoProfile] = await db.select().from(photographerProfiles).where(eq(photographerProfiles.id, roleProfileId));
+        userId = photoProfile?.userId;
+        break;
+      case 'editor':
+        const [editProfile] = await db.select().from(editorProfiles).where(eq(editorProfiles.id, roleProfileId));
+        userId = editProfile?.userId;
+        break;
+      case 'creator':
+        const [creatProfile] = await db.select().from(creatorProfiles).where(eq(creatorProfiles.id, roleProfileId));
+        userId = creatProfile?.userId;
+        break;
+    }
+    
+    if (!userId) return undefined;
+    return this.getMusicProfile(userId);
+  }
 
-    if (existingPrefs) {
+  // Create or update a user's music profile
+  async saveMusicProfile(data: InsertMusicProfile): Promise<MusicProfile> {
+    const existingProfile = await this.getMusicProfile(data.userId);
+
+    if (existingProfile) {
       // Update existing record
       const [updated] = await db
-        .update(directorMusicPreferences)
+        .update(musicProfiles)
         .set({
-          spotifyConnected: data.spotifyConnected,
-          spotifyUserId: data.spotifyUserId,
-          spotifyRefreshToken: data.spotifyRefreshToken,
-          genres: data.genres,
-          artists: data.artists,
-          tracks: data.tracks,
-          shareMusicProfile: data.shareMusicProfile,
-          allowDataCollection: data.allowDataCollection,
+          ...data,
           lastUpdated: new Date(),
         })
-        .where(eq(directorMusicPreferences.id, existingPrefs.id))
+        .where(eq(musicProfiles.id, existingProfile.id))
         .returning();
       
       return updated;
     } else {
       // Insert new record
       const [created] = await db
-        .insert(directorMusicPreferences)
+        .insert(musicProfiles)
         .values(data)
         .returning();
       
@@ -72,58 +95,68 @@ export class MusicMatchingService {
   }
 
   /**
-   * DIRECTOR MUSIC ANALYSIS
+   * MUSIC ANALYSIS (UNIFIED FOR ALL ROLES)
    */
   
-  // Get a director's music analysis
-  async getDirectorMusicAnalysis(directorId: number): Promise<DirectorMusicAnalysis | undefined> {
+  // Get a user's music analysis by profile ID
+  async getMusicAnalysis(profileId: number): Promise<MusicAnalysis | undefined> {
     const [analysis] = await db
       .select()
-      .from(directorMusicAnalysis)
-      .where(eq(directorMusicAnalysis.directorId, directorId));
+      .from(musicAnalyses)
+      .where(eq(musicAnalyses.profileId, profileId));
     
     return analysis;
   }
 
-  // Analyze a director's music preferences and store the results
-  async analyzeDirectorMusicPreferences(directorId: number): Promise<DirectorMusicAnalysis> {
-    const preferences = await this.getDirectorMusicPreferences(directorId);
+  // Analyze a user's music preferences and store the results (works for any role)
+  async analyzeMusicPreferences(userId: number): Promise<MusicAnalysis> {
+    const profile = await this.getMusicProfile(userId);
     
-    if (!preferences) {
-      throw new Error("Director music preferences not found");
+    if (!profile) {
+      throw new Error("Music profile not found");
     }
 
     // Prepare data for analysis
     const analysisData: any = {
-      genres: preferences.genres || [],
-      artists: preferences.artists || [],
-      tracks: preferences.tracks || [],
+      genres: profile.genres || [],
+      artists: profile.artists || [],
+      tracks: profile.tracks || [],
     };
 
     // Call OpenAI to analyze music preferences
     const analysis = await this.generateMusicPersonalityAnalysis(analysisData);
     
     // Save analysis to database
-    const existingAnalysis = await this.getDirectorMusicAnalysis(directorId);
+    const existingAnalysis = await this.getMusicAnalysis(profile.id);
     
     if (existingAnalysis) {
       // Update existing analysis
       const [updated] = await db
-        .update(directorMusicAnalysis)
+        .update(musicAnalyses)
         .set({
           ...analysis,
           analysisDate: new Date(),
         })
-        .where(eq(directorMusicAnalysis.id, existingAnalysis.id))
+        .where(eq(musicAnalyses.id, existingAnalysis.id))
         .returning();
+      
+      // Also update the personalityAnalysis in the profile
+      await db
+        .update(musicProfiles)
+        .set({
+          personalityAnalysis: analysis.personalityAnalysis as any,
+          personalityAnalysisGeneratedAt: new Date(),
+          lastAnalyzed: new Date(),
+        })
+        .where(eq(musicProfiles.id, profile.id));
       
       return updated;
     } else {
       // Create new analysis
       const [created] = await db
-        .insert(directorMusicAnalysis)
+        .insert(musicAnalyses)
         .values({
-          directorId,
+          profileId: profile.id,
           openness: analysis.openness,
           conscientiousness: analysis.conscientiousness,
           extraversion: analysis.extraversion,
@@ -135,33 +168,53 @@ export class MusicMatchingService {
           avgValence: analysis.avgValence,
           avgAcousticness: analysis.avgAcousticness,
           lyricalThemes: analysis.lyricalThemes,
+          workingStyle: analysis.workingStyle,
           confidenceScore: analysis.confidenceScore,
           analysisVersion: analysis.analysisVersion,
           analysisDate: new Date(),
         })
         .returning();
       
+      // Also update the personalityAnalysis in the profile
+      await db
+        .update(musicProfiles)
+        .set({
+          personalityAnalysis: analysis.personalityAnalysis as any,
+          personalityAnalysisGeneratedAt: new Date(),
+          lastAnalyzed: new Date(),
+        })
+        .where(eq(musicProfiles.id, profile.id));
+      
       return created;
     }
   }
 
+  // Backward compatibility: Analyze by director profile ID
+  async analyzeDirectorMusicPreferences(directorProfileId: number): Promise<MusicAnalysis> {
+    const musicProfile = await this.getMusicProfileByRoleProfileId(directorProfileId, 'director');
+    if (!musicProfile) {
+      throw new Error("Director music profile not found");
+    }
+    return this.analyzeMusicPreferences(musicProfile.userId);
+  }
+
   // Unified AI analysis combining personality traits, creative insights, and musical dimensions
-  private async generateMusicPersonalityAnalysis(musicData: any): Promise<Partial<InsertDirectorMusicAnalysis>> {
+  private async generateMusicPersonalityAnalysis(musicData: any): Promise<Partial<InsertMusicAnalysis>> {
     try {
       const response = await openai.chat.completions.create({
         model: "gpt-4o",
         messages: [
           {
             role: "system",
-            content: "You are an expert in music psychology and creative personality analysis. You analyze music preferences to determine Big Five personality traits, creative working style, and musical dimensions that help match creative directors with commercial projects."
+            content: "You are an expert in music psychology and creative personality analysis. You analyze music preferences to determine Big Five personality traits, creative working style, and musical dimensions that help match creative talent with commercial projects."
           },
           {
             role: "user",
-            content: `Analyze these music preferences from a creative director to generate a comprehensive personality and creative profile:
+            content: `Analyze these music preferences from a creative professional to generate a comprehensive personality and creative profile:
 
 Genres: ${musicData.genres?.slice(0, 20).join(', ') || 'Various'}
 Artists: ${musicData.artists?.slice(0, 20).join(', ') || 'Various'}  
-Tracks: ${musicData.tracks?.slice(0, 20).join(', ') || 'Various'}
+Tracks: ${musicData.tracks?.slice(0, 20).map((t: any) => `${t.name} by ${t.artist}`).join(', ') || 'Various'}
 
 Return a JSON object with:
 {
@@ -187,16 +240,27 @@ Return a JSON object with:
       "score": number 1-10,
       "description": string (1 sentence on work energy)
     },
+    "mood": {
+      "primary": string (e.g., "Optimistic", "Reflective"),
+      "secondary": string,
+      "description": string (1 sentence)
+    },
     "workingStyle": {
       "type": string (e.g., "Collaborative Creative", "Independent Visionary"),
       "description": string (2 sentences),
-      "projectRecommendations": string[] (3 project types they'd excel at)
+      "recommendations": string[] (3 project types they'd excel at)
     },
-    "creativeSummary": string (3-4 sentences on their creative personality for matching)
+    "summary": string (3-4 sentences on their creative personality for matching)
+  },
+  "workingStyle": {
+    "type": string,
+    "description": string,
+    "recommendations": string[],
+    "creativeSummary": string
   }
 }
 
-Focus on insights that help match this director with appropriate commercial projects based on their creative personality revealed through music taste.`
+Focus on insights that help match this creative professional with appropriate commercial projects based on their creative personality revealed through music taste.`
           }
         ],
         response_format: { type: "json_object" },
@@ -205,7 +269,7 @@ Focus on insights that help match this director with appropriate commercial proj
 
       const result = JSON.parse(response.choices[0].message.content || '{}');
       
-      // Store the comprehensive personality analysis in the personalityAnalysis field
+      // Store the comprehensive personality analysis
       return {
         openness: result.openness || 0.5,
         conscientiousness: result.conscientiousness || 0.5,
@@ -218,6 +282,7 @@ Focus on insights that help match this director with appropriate commercial proj
         avgValence: result.avgValence || 0.5,
         avgAcousticness: result.avgAcousticness || 0.5,
         lyricalThemes: result.lyricalThemes || [],
+        workingStyle: result.workingStyle || null,
         confidenceScore: result.confidenceScore || 0.7,
         personalityAnalysis: result.personalityAnalysis || null,
         analysisVersion: "2.0",
@@ -273,9 +338,9 @@ Focus on insights that help match this director with appropriate commercial proj
    * MUSIC COMPATIBILITY SCORING
    */
 
-  // Get music compatibility score between a director and project
+  // Get music compatibility score between a talent and project
   async getMusicCompatibilityScore(
-    directorId: number,
+    musicProfileId: number,
     projectId: number
   ): Promise<MusicCompatibilityScore | undefined> {
     const [score] = await db
@@ -283,7 +348,7 @@ Focus on insights that help match this director with appropriate commercial proj
       .from(musicCompatibilityScores)
       .where(
         and(
-          eq(musicCompatibilityScores.directorId, directorId),
+          eq(musicCompatibilityScores.musicProfileId, musicProfileId),
           eq(musicCompatibilityScores.projectId, projectId)
         )
       );
@@ -291,15 +356,25 @@ Focus on insights that help match this director with appropriate commercial proj
     return score;
   }
 
-  // Calculate and save music compatibility score between a director and project
+  // Calculate and save music compatibility score between talent and project
   async calculateMusicCompatibility(
-    directorId: number,
+    musicProfileId: number,
     projectId: number
   ): Promise<MusicCompatibilityScore> {
     // Get necessary data
-    const directorAnalysis = await this.getDirectorMusicAnalysis(directorId);
-    if (!directorAnalysis) {
-      throw new Error("Director music analysis not found");
+    const musicProfile = await db
+      .select()
+      .from(musicProfiles)
+      .where(eq(musicProfiles.id, musicProfileId))
+      .limit(1);
+    
+    if (!musicProfile[0]) {
+      throw new Error("Music profile not found");
+    }
+    
+    const talentAnalysis = await this.getMusicAnalysis(musicProfileId);
+    if (!talentAnalysis) {
+      throw new Error("Music analysis not found");
     }
     
     const projectRef = await this.getProjectMusicReferences(projectId);
@@ -308,10 +383,10 @@ Focus on insights that help match this director with appropriate commercial proj
     }
 
     // Calculate compatibility score using OpenAI
-    const compatibilityScore = await this.generateCompatibilityScore(directorAnalysis, projectRef);
+    const compatibilityScore = await this.generateCompatibilityScore(talentAnalysis, projectRef);
     
     // Save or update score
-    const existingScore = await this.getMusicCompatibilityScore(directorId, projectId);
+    const existingScore = await this.getMusicCompatibilityScore(musicProfileId, projectId);
     
     if (existingScore) {
       // Update existing score
@@ -330,7 +405,7 @@ Focus on insights that help match this director with appropriate commercial proj
       const [created] = await db
         .insert(musicCompatibilityScores)
         .values({
-          directorId,
+          musicProfileId,
           projectId,
           ...compatibilityScore,
         })
@@ -340,9 +415,9 @@ Focus on insights that help match this director with appropriate commercial proj
     }
   }
 
-  // Use OpenAI to generate compatibility score between director and project
+  // Use OpenAI to generate compatibility score between talent and project
   private async generateCompatibilityScore(
-    directorAnalysis: DirectorMusicAnalysis,
+    talentAnalysis: MusicAnalysis,
     projectRef: ProjectMusicReference
   ): Promise<Partial<InsertMusicCompatibilityScore>> {
     try {
@@ -351,14 +426,14 @@ Focus on insights that help match this director with appropriate commercial proj
         messages: [
           {
             role: "system",
-            content: `You are an expert in matching creative directors with commercial projects based on music taste. 
-            You analyze a director's musical preferences and personality against a project's music references to determine compatibility.`
+            content: `You are an expert in matching creative talent with commercial projects based on music taste. 
+            You analyze a talent's musical preferences and personality against a project's music references to determine compatibility.`
           },
           {
             role: "user",
-            content: `Calculate the compatibility between this director and project based on their music profiles.
+            content: `Calculate the compatibility between this creative talent and project based on their music profiles.
             
-            Director Analysis: ${JSON.stringify(directorAnalysis)}
+            Talent Analysis: ${JSON.stringify(talentAnalysis)}
             
             Project Music References: ${JSON.stringify(projectRef)}
             
@@ -389,17 +464,6 @@ Focus on insights that help match this director with appropriate commercial proj
       throw new Error("Failed to calculate music compatibility");
     }
   }
-
-  /**
-   * SPOTIFY INTEGRATION
-   */
-
-  // The Spotify integration methods would go here
-  // This would include methods to:
-  // 1. Handle OAuth authentication with Spotify
-  // 2. Fetch and process a director's Spotify data
-  // 3. Store the processed data in directorMusicPreferences
-  // These methods would need to be implemented when the Spotify integration is ready
 }
 
 export const musicMatchingService = new MusicMatchingService();
