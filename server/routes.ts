@@ -2270,36 +2270,37 @@ export async function registerRoutes(app: Express): Promise<any> {
         return sendError(res, 404, "User not found");
       }
 
-      console.log(`Creating photographer agreement for photographer ${user.name} (${user.email})`);
-      
-      console.log('BoldSign photographer agreement creation - temporarily unavailable');
-      
-      // Temporary fallback implementation
-      const result = {
-        success: true,
-        signingUrl: `/agreements/photographer/view/${photographerId}`,
-        documentId: `temp-photographer-${Date.now()}-${photographerId}`
-      };
-      
-      if (result.success) {
-        console.log(`Photographer agreement created successfully for ${user.email}`);
-        
-        res.json({
-          success: true,
-          message: 'Photographer agreement created successfully',
-          signingUrl: result.signingUrl,
-          documentId: result.documentId
-        });
-      } else {
-        console.error('Failed to create photographer agreement:', result.error);
-        
-        // Provide fallback response
-        res.json({
-          success: false,
-          fallback: true,
-          message: result.error || 'Failed to create photographer agreement. Please contact support.'
+      const name = user.name;
+      const email = user.email;
+
+      if (!name || !email) {
+        return res.status(400).json({ 
+          error: 'Missing required fields', 
+          message: 'Name and email are required' 
         });
       }
+
+      console.log(`Creating photographer agreement for: ${name} (${email})`);
+      
+      const { createPhotographerAgreementSigningUrl } = await import('./services/boldsign-embedded.js');
+      const result = await createPhotographerAgreementSigningUrl(name, email);
+
+      if (!result.success) {
+        console.error('BoldSign photographer agreement failed:', result.error);
+        return res.status(500).json({ 
+          error: 'Agreement creation failed', 
+          message: result.error 
+        });
+      }
+
+      console.log('BoldSign photographer agreement created successfully');
+      
+      res.json({
+        success: true,
+        message: 'Photographer agreement created successfully',
+        signingUrl: result.sendUrl,
+        documentId: result.documentId
+      });
     } catch (error) {
       console.error('Error creating photographer agreement:', error);
       sendError(res, 500, 'Failed to create photographer agreement');

@@ -3,11 +3,9 @@ import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { CheckCircle, AlertTriangle, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useBoldSignHandler } from "@/hooks/useBoldSignHandler";
-import { marked } from "marked";
 
 interface PhotographerAgreementStatus {
   hasCurrentVersion: boolean;
@@ -19,8 +17,6 @@ interface PhotographerAgreementStatus {
 
 export default function PhotographerAgreementCard({ photographerId }: { photographerId: number }) {
   const { toast } = useToast();
-  const [isAgreementOpen, setIsAgreementOpen] = useState(false);
-  const [agreementContent, setAgreementContent] = useState<string>("");
   const [isLoading, setIsLoading] = useState(false);
   const [isSigningOpen, setIsSigningOpen] = useState(false);
   const [signingUrl, setSigningUrl] = useState<string>("");
@@ -62,36 +58,6 @@ export default function PhotographerAgreementCard({ photographerId }: { photogra
     queryKey: [`/api/photographers/${photographerId}/signature-status`],
   });
 
-  const loadAgreementContent = async () => {
-    try {
-      setIsLoading(true);
-      // Load the agreement content from a markdown file
-      const response = await fetch('/agreements/photographer/agreement-v1.0.md');
-      
-      if (!response.ok) {
-        throw new Error(`Failed to load agreement: ${response.status}`);
-      }
-      
-      const text = await response.text();
-      
-      // Check if we got HTML instead of markdown
-      if (text.includes('<script') || text.includes('<html')) {
-        throw new Error('Received HTML instead of agreement content');
-      }
-      
-      setAgreementContent(text);
-      setIsAgreementOpen(true);
-    } catch (error) {
-      console.error("Error loading agreement:", error);
-      toast({
-        title: "Error",
-        description: "Failed to load the agreement content. Please try again later.",
-        variant: "destructive",
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  };
 
   const handleRequestSignature = async () => {
     try {
@@ -187,11 +153,6 @@ export default function PhotographerAgreementCard({ photographerId }: { photogra
             You have accepted the most recent version of our photographer agreement. Thank you!
           </p>
         </CardContent>
-        <CardFooter>
-          <Button variant="outline" onClick={loadAgreementContent}>
-            View Agreement
-          </Button>
-        </CardFooter>
       </Card>
     );
   }
@@ -215,9 +176,6 @@ export default function PhotographerAgreementCard({ photographerId }: { photogra
           </p>
         </CardContent>
         <CardFooter className="flex gap-2">
-          <Button variant="outline" onClick={loadAgreementContent}>
-            Review Agreement
-          </Button>
           <Button onClick={handleRequestSignature} disabled={isLoading}>
             {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             Sign Agreement
@@ -243,30 +201,12 @@ export default function PhotographerAgreementCard({ photographerId }: { photogra
           </p>
         </CardContent>
         <CardFooter className="flex gap-2">
-          <Button variant="outline" onClick={loadAgreementContent}>
-            View Agreement
-          </Button>
           <Button onClick={handleRequestSignature} disabled={isLoading}>
             {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Sign Agreement
+            Review & Sign Agreement
           </Button>
         </CardFooter>
       </Card>
-
-      {/* Agreement Content Modal */}
-      <Dialog open={isAgreementOpen} onOpenChange={setIsAgreementOpen}>
-        <DialogContent className="max-w-4xl max-h-[90vh]">
-          <DialogHeader>
-            <DialogTitle>Photographer Agreement</DialogTitle>
-          </DialogHeader>
-          <ScrollArea className="max-h-[calc(90vh-120px)] mt-4">
-            <div 
-              className="prose prose-sm max-w-none px-6" 
-              dangerouslySetInnerHTML={{ __html: marked(agreementContent) }}
-            />
-          </ScrollArea>
-        </DialogContent>
-      </Dialog>
 
       {/* BoldSign Embedded Signing Modal */}
       <Dialog open={isSigningOpen} onOpenChange={setIsSigningOpen}>
