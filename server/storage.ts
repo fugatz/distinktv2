@@ -665,7 +665,7 @@ export class DBStorage {
     }
   }
 
-  async togglePortfolioItemVisibility(itemId: number): Promise<void> {
+  async togglePortfolioItemVisibility(itemId: number): Promise<boolean | null> {
     try {
       // Get current visibility state
       const [item] = await db
@@ -675,18 +675,21 @@ export class DBStorage {
       
       if (item) {
         // Toggle visibility
+        const newVisibility = !item.isPublic;
         await db
           .update(portfolioItems)
-          .set({ isPublic: !item.isPublic } as any)
+          .set({ isPublic: newVisibility } as any)
           .where(eq(portfolioItems.id, itemId));
+        return newVisibility;
       }
+      return null;
     } catch (error) {
       console.error('Error toggling portfolio item visibility:', error);
       throw error;
     }
   }
 
-  async togglePortfolioItemFeatured(itemId: number): Promise<void> {
+  async togglePortfolioItemFeatured(itemId: number): Promise<boolean | null> {
     try {
       // Get current featured state
       const [item] = await db
@@ -696,11 +699,14 @@ export class DBStorage {
       
       if (item) {
         // Toggle featured status
+        const newFeatured = !item.featured;
         await db
           .update(portfolioItems)
-          .set({ featured: !item.featured } as any)
+          .set({ featured: newFeatured } as any)
           .where(eq(portfolioItems.id, itemId));
+        return newFeatured;
       }
+      return null;
     } catch (error) {
       console.error('Error toggling portfolio item featured status:', error);
       throw error;

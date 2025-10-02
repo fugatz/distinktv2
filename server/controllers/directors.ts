@@ -521,9 +521,13 @@ export async function togglePortfolioItemVisibility(req: Request, res: Response)
     }
     
     // Toggle visibility
-    await storage.togglePortfolioItemVisibility(itemId);
+    const newVisibility = await storage.togglePortfolioItemVisibility(itemId);
     
-    return res.status(200).json({ message: "Portfolio item visibility toggled successfully" });
+    if (newVisibility === null) {
+      return res.status(404).json({ message: "Portfolio item not found" });
+    }
+    
+    return res.status(200).json({ isPublic: newVisibility });
   } catch (error) {
     console.error('Error toggling portfolio item visibility:', error);
     return res.status(500).json({ message: 'An error occurred while toggling portfolio item visibility' });
@@ -551,9 +555,13 @@ export async function togglePortfolioItemFeatured(req: Request, res: Response) {
     }
     
     // Toggle featured status
-    await storage.togglePortfolioItemFeatured(itemId);
+    const newFeatured = await storage.togglePortfolioItemFeatured(itemId);
     
-    return res.status(200).json({ message: "Portfolio item featured status toggled successfully" });
+    if (newFeatured === null) {
+      return res.status(404).json({ message: "Portfolio item not found" });
+    }
+    
+    return res.status(200).json({ featured: newFeatured });
   } catch (error) {
     console.error('Error toggling portfolio item featured status:', error);
     return res.status(500).json({ message: 'An error occurred while toggling portfolio item featured status' });
