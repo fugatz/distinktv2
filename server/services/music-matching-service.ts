@@ -124,7 +124,7 @@ export class MusicMatchingService {
     };
 
     // Call OpenAI to analyze music preferences
-    const analysis = await this.generateMusicPersonalityAnalysis(analysisData);
+    const { analysis, personalityAnalysis } = await this.generateMusicPersonalityAnalysis(analysisData);
     
     // Save analysis to database
     const existingAnalysis = await this.getMusicAnalysis(profile.id);
@@ -144,7 +144,7 @@ export class MusicMatchingService {
       await db
         .update(musicProfiles)
         .set({
-          personalityAnalysis: analysis.personalityAnalysis as any,
+          personalityAnalysis: personalityAnalysis as any,
           personalityAnalysisGeneratedAt: new Date(),
           lastAnalyzed: new Date(),
         })
@@ -157,21 +157,7 @@ export class MusicMatchingService {
         .insert(musicAnalyses)
         .values({
           profileId: profile.id,
-          openness: analysis.openness,
-          conscientiousness: analysis.conscientiousness,
-          extraversion: analysis.extraversion,
-          agreeableness: analysis.agreeableness,
-          neuroticism: analysis.neuroticism,
-          musicalDimensions: analysis.musicalDimensions,
-          avgTempo: analysis.avgTempo,
-          avgEnergy: analysis.avgEnergy,
-          avgValence: analysis.avgValence,
-          avgAcousticness: analysis.avgAcousticness,
-          lyricalThemes: analysis.lyricalThemes,
-          workingStyle: analysis.workingStyle,
-          confidenceScore: analysis.confidenceScore,
-          analysisVersion: analysis.analysisVersion,
-          analysisDate: new Date(),
+          ...analysis,
         })
         .returning();
       
@@ -179,7 +165,7 @@ export class MusicMatchingService {
       await db
         .update(musicProfiles)
         .set({
-          personalityAnalysis: analysis.personalityAnalysis as any,
+          personalityAnalysis: personalityAnalysis as any,
           personalityAnalysisGeneratedAt: new Date(),
           lastAnalyzed: new Date(),
         })
@@ -199,7 +185,10 @@ export class MusicMatchingService {
   }
 
   // Unified AI analysis combining personality traits, creative insights, and musical dimensions
-  private async generateMusicPersonalityAnalysis(musicData: any): Promise<Partial<InsertMusicAnalysis>> {
+  private async generateMusicPersonalityAnalysis(musicData: any): Promise<{
+    analysis: Partial<InsertMusicAnalysis>;
+    personalityAnalysis: any;
+  }> {
     try {
       const response = await openai.chat.completions.create({
         model: "gpt-4o",
@@ -271,21 +260,23 @@ Focus on insights that help match this creative professional with appropriate co
       
       // Store the comprehensive personality analysis
       return {
-        openness: result.openness || 0.5,
-        conscientiousness: result.conscientiousness || 0.5,
-        extraversion: result.extraversion || 0.5,
-        agreeableness: result.agreeableness || 0.5,
-        neuroticism: result.neuroticism || 0.5,
-        musicalDimensions: result.musicalDimensions || [],
-        avgTempo: result.avgTempo || 120,
-        avgEnergy: result.avgEnergy || 0.5,
-        avgValence: result.avgValence || 0.5,
-        avgAcousticness: result.avgAcousticness || 0.5,
-        lyricalThemes: result.lyricalThemes || [],
-        workingStyle: result.workingStyle || null,
-        confidenceScore: result.confidenceScore || 0.7,
+        analysis: {
+          openness: String(result.openness || 0.5),
+          conscientiousness: String(result.conscientiousness || 0.5),
+          extraversion: String(result.extraversion || 0.5),
+          agreeableness: String(result.agreeableness || 0.5),
+          neuroticism: String(result.neuroticism || 0.5),
+          musicalDimensions: result.musicalDimensions || [],
+          avgTempo: String(result.avgTempo || 120),
+          avgEnergy: String(result.avgEnergy || 0.5),
+          avgValence: String(result.avgValence || 0.5),
+          avgAcousticness: String(result.avgAcousticness || 0.5),
+          lyricalThemes: result.lyricalThemes || [],
+          workingStyle: result.workingStyle || null,
+          confidenceScore: String(result.confidenceScore || 0.7),
+          analysisVersion: "2.0",
+        },
         personalityAnalysis: result.personalityAnalysis || null,
-        analysisVersion: "2.0",
       };
     } catch (error) {
       console.error("Error generating music personality analysis:", error);
