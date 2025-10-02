@@ -354,7 +354,10 @@ export default function PhotographerProfileEdit() {
                             <Star className="w-4 h-4 mr-2" />
                             Specialty
                           </FormLabel>
-                          <Select onValueChange={field.onChange} value={field.value || ""}>
+                          <Select 
+                            onValueChange={field.onChange} 
+                            value={Array.isArray(field.value) ? field.value[0] : (field.value || "")}
+                          >
                             <FormControl>
                               <SelectTrigger className="border-gray-300 focus:border-[#6A8D8D]">
                                 <SelectValue placeholder="Select your specialty" />

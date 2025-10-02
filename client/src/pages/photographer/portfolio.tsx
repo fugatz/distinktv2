@@ -236,13 +236,6 @@ export default function PhotographerPortfolio() {
     }
   }, [portfolioItems]);
 
-  // Update local state when profile data loads
-  React.useEffect(() => {
-    if (user?.profileImageUrl) {
-      setProfilePhotoUrl(user.profileImageUrl);
-    }
-  }, [user?.profileImageUrl]);
-
   // Reorder mutation - MOVED TO TOP BEFORE ANY EARLY RETURNS
   const reorderMutation = useMutation({
     mutationFn: async (items: { id: number; displayOrder: number }[]) => {
