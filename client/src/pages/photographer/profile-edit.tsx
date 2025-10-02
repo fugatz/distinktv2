@@ -32,6 +32,7 @@ import { apiRequest, queryClient } from '@/lib/queryClient';
 import { LocationPreferenceSelector } from '@/components/location/LocationPreferenceSelector';
 import { ChangeEmailForm } from '@/components/auth/change-email-form';
 import { ChangePasswordForm } from '@/components/auth/change-password-form';
+import { ProfileImageUpload } from '@/components/profile/ProfileImageUpload';
 
 const photographerEditSchema = z.object({
   name: z.string().min(1, "Name is required"),
@@ -240,17 +241,38 @@ export default function PhotographerProfileEdit() {
           </div>
         </motion.div>
 
+        {/* Profile Image Upload */}
+        {photographerProfile && photographerProfile.id && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+          >
+            <ProfileImageUpload
+              talentType="photographer"
+              talentId={photographerProfile.id}
+              talentName={user?.name || 'Photographer'}
+              currentImageUrl={photographerProfile.photoUrl}
+              onImageUpdated={(newUrl) => {
+                queryClient.invalidateQueries({ queryKey: ["/api/photographer/profile"] });
+                queryClient.invalidateQueries({ queryKey: ["/api/photographer/profile/current"] });
+                queryClient.invalidateQueries({ queryKey: ["/api/me"] });
+              }}
+            />
+          </motion.div>
+        )}
+
         {/* Edit Form */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
+          transition={{ delay: 0.2 }}
         >
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center text-[#2C5530]">
-                <Camera className="w-5 h-5 mr-2" />
-                Profile Information
+                <User className="w-5 h-5 mr-2" />
+                Basic Information
               </CardTitle>
               <CardDescription>
                 Update your professional photography profile details
