@@ -41,7 +41,7 @@ const photographerEditSchema = z.object({
   specialty: z.union([z.string(), z.array(z.string())]).optional(),
   experienceLevel: z.string().optional(),
   website: z.string().url().optional().or(z.literal("")),
-  portfolioWebsite: z.string().url().optional().or(z.literal("")),
+  portfolioWebsite: z.string().url().optional().or(z.literal("")), // Deprecated - keeping for backward compatibility
   dayRate: z.string().optional(),
   availableForWork: z.boolean(),
   // Location preference fields
@@ -380,7 +380,7 @@ export default function PhotographerProfileEdit() {
                     />
                   </div>
 
-                  {/* Websites and Rates */}
+                  {/* Website and Day Rate */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <FormField
                       control={form.control}
@@ -405,27 +405,6 @@ export default function PhotographerProfileEdit() {
 
                     <FormField
                       control={form.control}
-                      name="portfolioWebsite"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Portfolio Website</FormLabel>
-                          <FormControl>
-                            <Input 
-                              placeholder="https://portfolio.com" 
-                              {...field}
-                              className="border-gray-300 focus:border-[#6A8D8D]"
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-
-                  {/* Day Rate and Availability */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <FormField
-                      control={form.control}
                       name="dayRate"
                       render={({ field }) => (
                         <FormItem>
@@ -445,7 +424,10 @@ export default function PhotographerProfileEdit() {
                         </FormItem>
                       )}
                     />
+                  </div>
 
+                  {/* Availability */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <FormField
                       control={form.control}
                       name="availableForWork"
