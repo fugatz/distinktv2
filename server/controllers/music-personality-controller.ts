@@ -161,19 +161,19 @@ export async function generateMusicPersonalityAnalysis(req: Request, res: Respon
     // Use the unified music matching service to generate analysis
     const analysis = await musicMatchingService.analyzeDirectorMusicPreferences(directorProfile.id);
 
-    // Get the stored analysis with personality data
-    const [fullAnalysis] = await db
+    // Get the updated music preferences with personality data
+    const [updatedMusicPrefs] = await db
       .select()
-      .from(directorMusicAnalysis)
-      .where(eq(directorMusicAnalysis.directorId, directorProfile.id))
+      .from(directorMusicPreferences)
+      .where(eq(directorMusicPreferences.directorId, directorProfile.id))
       .limit(1);
 
-    if (!fullAnalysis?.personalityAnalysis) {
+    if (!updatedMusicPrefs?.personalityAnalysis) {
       return res.status(500).json({ error: 'Failed to generate personality analysis' });
     }
 
     // Return formatted response matching the expected interface
-    const personalityData = fullAnalysis.personalityAnalysis as any;
+    const personalityData = updatedMusicPrefs.personalityAnalysis as any;
     
     const personalityAnalysis: PersonalityAnalysis = {
       userId: user.id,
@@ -193,8 +193,8 @@ export async function generateMusicPersonalityAnalysis(req: Request, res: Respon
         description: personalityData.creativeSummary || "Diverse emotional range"
       },
       genres: {
-        top: musicPrefs.genres?.slice(0, 5) || [],
-        analysis: fullAnalysis.lyricalThemes?.join(', ') || "Diverse musical interests"
+        top: updatedMusicPrefs.genres?.slice(0, 5) || [],
+        analysis: updatedMusicPrefs.genres?.join(', ') || "Diverse musical interests"
       },
       workingStyle: personalityData.workingStyle || {
         type: "Creative Professional",
