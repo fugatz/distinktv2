@@ -51,6 +51,7 @@ import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { apiRequest, queryClient } from '@/lib/queryClient';
 import { useAuth } from '@/hooks/useAuth';
+import { cn } from '@/lib/utils';
 import CreatorLayout from '@/components/creator/layout';
 import AddPortfolioItemModal from '@/components/portfolio/AddPortfolioItemModal';
 
@@ -225,7 +226,7 @@ function SortablePortfolioItem({
               onClick={() => onToggleFeatured(item.id, !item.featured)}
               title={item.featured ? 'Remove from featured' : 'Make featured'}
             >
-              <Star className="h-4 w-4" />
+              <Star className={cn("h-4 w-4", item.featured && "fill-yellow-500 text-yellow-500")} />
             </Button>
           </div>
           

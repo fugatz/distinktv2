@@ -14,6 +14,7 @@ import { ProfileImageUpload } from '@/components/profile/ProfileImageUpload';
 import { Plus, Camera, Eye, Edit2, Trash2, GripVertical, Star, Upload, X } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { apiRequest, queryClient } from '@/lib/queryClient';
+import { cn } from '@/lib/utils';
 import {
   DndContext,
   closestCenter,
@@ -147,7 +148,7 @@ function SortablePortfolioItem({
                 }}
                 title={item.featured ? "Remove from featured" : "Mark as featured"}
               >
-                <Star className={`h-4 w-4 ${item.featured ? 'fill-current' : ''}`} />
+                <Star className={cn("h-4 w-4", item.featured && "fill-yellow-500 text-yellow-500")} />
               </Button>
               <Button
                 size="sm"
