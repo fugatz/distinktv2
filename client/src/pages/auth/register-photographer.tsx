@@ -30,7 +30,7 @@ const photographerRegisterSchema = z.object({
   bio: z.string().min(10, "Bio must be at least 10 characters").max(500, "Bio cannot exceed 500 characters"),
   experienceLevel: z.string().min(1, "Please select your experience level"),
   website: z.string().url("Please enter a valid URL").or(z.string().length(0)),
-  portfolioWebsite: z.string().url("Please enter a valid URL for your portfolio").or(z.string().length(0)),
+  portfolioWebsite: z.string().url("Please enter a valid URL for your portfolio").or(z.string().length(0)), // Deprecated - keeping for backward compatibility
   availableForWork: z.boolean().default(true),
   agreeToTerms: z.boolean().refine(value => value === true, {
     message: "You must agree to the terms of service",
@@ -349,30 +349,10 @@ export default function PhotographerRegistration() {
               name="website"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Personal Website (Optional)</FormLabel>
+                  <FormLabel>Website (Optional)</FormLabel>
                   <FormControl>
                     <Input 
                       placeholder="https://yourwebsite.com" 
-                      value={field.value}
-                      onChange={field.onChange}
-                      onBlur={field.onBlur}
-                      autoComplete="url" 
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="portfolioWebsite"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Portfolio Website (Optional)</FormLabel>
-                  <FormControl>
-                    <Input 
-                      placeholder="https://yourportfolio.com" 
                       value={field.value}
                       onChange={field.onChange}
                       onBlur={field.onBlur}
