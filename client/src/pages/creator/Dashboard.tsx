@@ -120,7 +120,8 @@ export function CreatorDashboard() {
 
   // Profile completion checks
   const safeProfile = profile || {};
-  const profileComplete = safeProfile.displayName && safeProfile.bio && safeProfile.location && safeProfile.website;
+  const hasLocation = !!(safeProfile.homeBaseCity || safeProfile.homeBaseCountry || safeProfile.location);
+  const profileComplete = safeProfile.displayName && safeProfile.bio && hasLocation && safeProfile.website;
   const portfolioComplete = safeProfile.hasPortfolio && topContent?.length >= 3;
   const agreementComplete = safeProfile.agreementAccepted;
 

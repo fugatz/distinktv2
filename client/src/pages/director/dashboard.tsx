@@ -47,7 +47,8 @@ export default function DirectorDashboard() {
     ? (portfolioItems as any).portfolioItems 
     : [];
   
-  const profileComplete = safeProfile.bio && safeProfile.location && safeProfile.experienceLevel && safeProfile.dayRate;
+  const hasLocation = !!(safeProfile.homeBaseCity || safeProfile.homeBaseCountry || safeProfile.location);
+  const profileComplete = safeProfile.bio && hasLocation && safeProfile.experienceLevel && safeProfile.dayRate;
   const portfolioComplete = safePortfolio.length >= 3;
   const agreementComplete = safeProfile.agreementAccepted;
 

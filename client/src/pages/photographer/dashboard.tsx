@@ -31,6 +31,8 @@ const PhotographerDashboard: React.FC = () => {
     name: string;
     bio?: string;
     location?: string;
+    homeBaseCity?: string;
+    homeBaseCountry?: string;
     experienceLevel?: string;
     specialty?: string;
     dayRate?: number;
@@ -79,8 +81,9 @@ const PhotographerDashboard: React.FC = () => {
   const safeProjects = Array.isArray(recentProjects) ? recentProjects : [];
   const safeOpportunities = Array.isArray(jobOpportunities) ? jobOpportunities : [];
 
-  // Profile completion checks - updated to match registration fields
-  const profileComplete = !!(photographerProfile?.bio && photographerProfile?.location && photographerProfile?.experienceLevel);
+  // Profile completion checks - updated to use structured location fields
+  const hasLocation = !!(photographerProfile?.homeBaseCity || photographerProfile?.homeBaseCountry || photographerProfile?.location);
+  const profileComplete = !!(photographerProfile?.bio && hasLocation && photographerProfile?.experienceLevel);
   const portfolioComplete = safePortfolio.length >= 3;
   const agreementComplete = !!photographerProfile?.agreementAccepted;
 

@@ -73,7 +73,8 @@ const EditorDashboard: React.FC = () => {
       const profile = editorProfile;
       
       // Check if basic profile fields are complete (simplified completion check)
-      const hasBasicInfo = profile.bio && profile.location && profile.experience_level;
+      const hasLocation = !!(profile.homeBaseCity || profile.homeBaseCountry || profile.location);
+      const hasBasicInfo = profile.bio && hasLocation && profile.experience_level;
       const hasPortfolio = profile.portfolio_urls && profile.portfolio_urls.length > 0;
       const hasSkills = profile.software_proficiency && Object.keys(profile.software_proficiency).length > 0;
       
@@ -252,8 +253,9 @@ const EditorDashboard: React.FC = () => {
     editorProfileId: editorProfile?.id
   });
   
-  // FIXED: Use snake_case field names (actual database structure)
-  const profileComplete = safeProfile.bio && safeProfile.location && safeProfile.experience_level && safeProfile.day_rate;
+  // FIXED: Use snake_case field names (actual database structure) and structured location fields
+  const hasLocation = !!(safeProfile.homeBaseCity || safeProfile.homeBaseCountry || safeProfile.location);
+  const profileComplete = safeProfile.bio && hasLocation && safeProfile.experience_level && safeProfile.day_rate;
   const portfolioComplete = safePortfolio.length >= 3;
   const agreementComplete = safeProfile.agreementAccepted;
   
