@@ -4393,19 +4393,21 @@ export const insertTreatmentFeedbackSchema = createInsertSchema(treatmentFeedbac
 export type InsertTreatmentFeedback = z.infer<typeof insertTreatmentFeedbackSchema>;
 export type TreatmentFeedback = typeof treatmentFeedback.$inferSelect;
 
-// Music Feature Schema Definitions
+// Music Feature Schema Definitions - Unified for All Talent Roles
 
 /**
- * Director Music Preferences Table
+ * Music Profiles Table (Unified for All Roles)
  * 
- * Stores a director's music preferences, including:
+ * Stores music preferences for all talent types (directors, photographers, editors, creators), including:
  * - Spotify integration status
  * - Manual preferences (genres, artists, tracks)
  * - Privacy and sharing settings
+ * - Personality analysis results
  */
-export const directorMusicPreferences = pgTable("director_music_preferences", {
+export const musicProfiles = pgTable("music_profiles", {
   id: serial("id").primaryKey(),
-  directorId: integer("director_id").notNull().references(() => directorProfiles.id).unique(),
+  userId: integer("user_id").notNull().references(() => users.id).unique(),
+  role: text("role").$type<UserRole>().notNull(),
   
   // Spotify integration
   spotifyConnected: boolean("spotify_connected").default(false),
@@ -4419,7 +4421,7 @@ export const directorMusicPreferences = pgTable("director_music_preferences", {
   
   // Privacy settings
   shareMusicProfile: boolean("share_music_profile").default(false),
-  allowDataCollection: boolean("allow_data_collection").default(false),
+  allowDataCollection: boolean("allow_data_collection").default(true),
   
   // Stored Personality Analysis Results
   personalityAnalysis: jsonb("personality_analysis").$type<{
@@ -4450,35 +4452,33 @@ export const directorMusicPreferences = pgTable("director_music_preferences", {
   lastUpdated: timestamp("last_updated").defaultNow(),
   lastAnalyzed: timestamp("last_analyzed"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (table) => ({
+  roleIdx: index("music_profiles_role_idx").on(table.role),
+  userIdIdx: index("music_profiles_user_id_idx").on(table.userId),
+}));
+
+export const insertMusicProfileSchema = createInsertSchema(musicProfiles).omit({
+  id: true,
+  lastUpdated: true,
+  createdAt: true,
 });
 
-export const insertDirectorMusicPreferenceSchema = createInsertSchema(directorMusicPreferences).pick({
-  directorId: true,
-  spotifyConnected: true,
-  spotifyUserId: true,
-  spotifyRefreshToken: true,
-  genres: true,
-  artists: true,
-  tracks: true,
-  shareMusicProfile: true,
-  allowDataCollection: true,
-});
-
-export type InsertDirectorMusicPreference = z.infer<typeof insertDirectorMusicPreferenceSchema>;
-export type DirectorMusicPreference = typeof directorMusicPreferences.$inferSelect;
+export type InsertMusicProfile = z.infer<typeof insertMusicProfileSchema>;
+export type MusicProfile = typeof musicProfiles.$inferSelect;
 
 /**
- * Director Music Analysis Table
+ * Music Analyses Table (Unified for All Roles)
  * 
- * Stores the analysis of a director's music preferences, including:
- * - Personality traits inferred from music
+ * Stores the analysis of music preferences for all talent types, including:
+ * - Personality traits inferred from music (Big Five)
  * - Musical dimensions (tempo, energy, valence)
  * - Audio feature analysis
  * - Lyrical themes
+ * - Working style insights
  */
-export const directorMusicAnalysis = pgTable("director_music_analysis", {
+export const musicAnalyses = pgTable("music_analyses", {
   id: serial("id").primaryKey(),
-  directorId: integer("director_id").notNull().references(() => directorProfiles.id).unique(),
+  profileId: integer("profile_id").notNull().references(() => musicProfiles.id).unique(),
   
   // Big Five personality traits (0-1 scale)
   openness: numeric("openness", { precision: 3, scale: 2 }),
@@ -4499,19 +4499,27 @@ export const directorMusicAnalysis = pgTable("director_music_analysis", {
   // Lyrical themes
   lyricalThemes: jsonb("lyrical_themes").$type<string[]>().default([]),
   
+  // Working style insights (from AI analysis)
+  workingStyle: jsonb("working_style").$type<{
+    type: string;
+    description: string;
+    recommendations: string[];
+    creativeSummary?: string;
+  }>(),
+  
   // Analysis metadata
   analysisDate: timestamp("analysis_date").defaultNow().notNull(),
-  analysisVersion: text("analysis_version").default("1.0"),
+  analysisVersion: text("analysis_version").default("2.0"),
   confidenceScore: numeric("confidence_score", { precision: 3, scale: 2 }),
 });
 
-export const insertDirectorMusicAnalysisSchema = createInsertSchema(directorMusicAnalysis).omit({
+export const insertMusicAnalysisSchema = createInsertSchema(musicAnalyses).omit({
   id: true,
   analysisDate: true,
 });
 
-export type InsertDirectorMusicAnalysis = z.infer<typeof insertDirectorMusicAnalysisSchema>;
-export type DirectorMusicAnalysis = typeof directorMusicAnalysis.$inferSelect;
+export type InsertMusicAnalysis = z.infer<typeof insertMusicAnalysisSchema>;
+export type MusicAnalysis = typeof musicAnalyses.$inferSelect;
 
 /**
  * Project Music References Table
@@ -4558,14 +4566,14 @@ export type ProjectMusicReference = typeof projectMusicReferences.$inferSelect;
 /**
  * Music Compatibility Score Table
  * 
- * Stores the music-based compatibility scores between directors and projects:
+ * Stores the music-based compatibility scores between talent and projects:
  * - Overall compatibility score
  * - Component scores (personality match, style match, mood match)
  * - Explanation of the compatibility analysis
  */
 export const musicCompatibilityScores = pgTable("music_compatibility_scores", {
   id: serial("id").primaryKey(),
-  directorId: integer("director_id").notNull().references(() => directorProfiles.id),
+  musicProfileId: integer("music_profile_id").notNull().references(() => musicProfiles.id),
   projectId: integer("project_id").notNull().references(() => projects.id),
   
   // Compatibility scores (0-1 scale)
