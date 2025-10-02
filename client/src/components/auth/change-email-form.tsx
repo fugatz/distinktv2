@@ -52,7 +52,7 @@ export function ChangeEmailForm() {
   const [showPassword, setShowPassword] = useState(false);
 
   const { data: pendingRequest, refetch: refetchPendingRequest } = useQuery<PendingEmailChangeRequest | null>({
-    queryKey: ["/api/email-change/status"],
+    queryKey: ["/api/account/email-change/status"],
     enabled: !!user,
   });
 
@@ -66,7 +66,7 @@ export function ChangeEmailForm() {
 
   const initiateEmailChangeMutation = useMutation({
     mutationFn: async (data: ChangeEmailFormData) => {
-      return await apiRequest("POST", "/api/email-change/initiate", data);
+      return await apiRequest("POST", "/api/account/email-change/initiate", data);
     },
     onSuccess: () => {
       toast({
@@ -87,7 +87,7 @@ export function ChangeEmailForm() {
 
   const cancelEmailChangeMutation = useMutation({
     mutationFn: async () => {
-      return await apiRequest("POST", "/api/email-change/cancel", {});
+      return await apiRequest("POST", "/api/account/email-change/rollback", {});
     },
     onSuccess: () => {
       toast({
