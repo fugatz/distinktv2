@@ -33,6 +33,26 @@ interface PersonalityAnalysis {
   summary: string;
 }
 
+export async function getAllDirectorsWithSpotify(req: Request, res: Response) {
+  try {
+    const directorsWithSpotify = await db
+      .select({
+        userId: users.id,
+        userName: users.name,
+        spotifyConnected: directorProfiles.spotifyConnected,
+        spotifyUserId: directorProfiles.spotifyUsername
+      })
+      .from(users)
+      .innerJoin(directorProfiles, eq(users.id, directorProfiles.userId))
+      .where(eq(users.role, 'director'));
+
+    res.json(directorsWithSpotify);
+  } catch (error) {
+    console.error('Error fetching directors with Spotify:', error);
+    res.status(500).json({ error: 'Failed to fetch directors' });
+  }
+}
+
 export async function getExistingPersonalityAnalysis(req: Request, res: Response) {
   try {
     const userId = parseInt(req.params.userId);

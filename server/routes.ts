@@ -55,6 +55,7 @@ import * as tiktokAuthController from './controllers/tiktok-auth.js';
 import * as tiktokController from './controllers/tiktokController.js';
 import { sql } from 'drizzle-orm';
 import * as sitemapController from './controllers/sitemap.js';
+import * as musicPersonalityController from './controllers/music-personality-controller.js';
 import * as bcrypt from 'bcrypt';
 import { directorProfiles, UserRole } from '@shared/schema';
 import { db } from './db.js';
@@ -6268,6 +6269,21 @@ export async function registerRoutes(app: Express): Promise<any> {
       sendError(res, 500, "Internal server error");
     }
   });
+
+  // Admin Music Analysis - List directors with Spotify
+  app.get('/api/admin/music-analysis/users', authController.requireAuth, authController.requireAdmin, 
+    musicPersonalityController.getAllDirectorsWithSpotify
+  );
+
+  // Admin Music Personality - Generate analysis
+  app.post('/api/admin/music-personality/analyze/:userId', authController.requireAuth, authController.requireAdmin,
+    musicPersonalityController.generateMusicPersonalityAnalysis
+  );
+
+  // Admin Music Personality - Get existing analysis
+  app.get('/api/admin/music-personality/existing/:userId', authController.requireAuth, authController.requireAdmin,
+    musicPersonalityController.getExistingPersonalityAnalysis
+  );
 
   // Admin Recent Projects
   app.get('/api/admin/projects/recent', authController.requireAuth, authController.requireAdmin, async (req, res) => {
