@@ -10,7 +10,6 @@ import { useAuth } from '@/lib/auth';
 import { useToast } from '@/hooks/use-toast';
 import PhotographerLayout from '@/components/photographer/layout';
 import AddPortfolioItemModal from '@/components/portfolio/AddPortfolioItemModal';
-import { ProfileImageUpload } from '@/components/profile/ProfileImageUpload';
 import { Plus, Camera, Eye, Edit2, Trash2, GripVertical, Star, Upload, X } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { apiRequest, queryClient } from '@/lib/queryClient';
@@ -200,7 +199,6 @@ export default function PhotographerPortfolio() {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [sortedItems, setSortedItems] = useState<PortfolioItem[]>([]);
-  const [profilePhotoUrl, setProfilePhotoUrl] = useState<string | null>(null);
   const { toast } = useToast();
 
   const sensors = useSensors(
@@ -526,44 +524,6 @@ export default function PhotographerPortfolio() {
             }}
           />
         )}
-
-        {/* Profile Image Upload Section - Following Directors Pattern */}
-        <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <h2 className="text-xl font-semibold">Profile Photo</h2>
-                <p className="text-sm text-muted-foreground">
-                  Add a professional photo to your profile to help clients connect with your work
-                </p>
-              </div>
-            </div>
-            
-            {photographerProfile && photographerProfile.id ? (
-              <ProfileImageUpload
-                talentType="photographer"
-                talentId={photographerProfile.id}
-                talentName={user?.name || 'Photographer'}
-                currentImageUrl={profilePhotoUrl}
-                onImageUpdated={(newUrl) => {
-                  setProfilePhotoUrl(newUrl);
-                  // Comprehensive cache invalidation to update sidebar and profile
-                  queryClient.invalidateQueries({ queryKey: ["/api/photographer/profile"] });
-                  queryClient.invalidateQueries({ queryKey: ["/api/photographer/profile/current"] });
-                  queryClient.invalidateQueries({ queryKey: ["/api/me"] });
-                  // Force refetch to ensure immediate UI update
-                  queryClient.refetchQueries({ queryKey: ["/api/photographer/profile"] });
-                  queryClient.refetchQueries({ queryKey: ["/api/me"] });
-                }}
-              />
-            ) : (
-              <div className="text-center py-8 text-muted-foreground">
-                <p>Loading profile data...</p>
-                <p className="text-sm">Please wait a moment for your profile to initialize.</p>
-              </div>
-            )}
-          </CardContent>
-        </Card>
       </div>
     </PhotographerLayout>
   );
