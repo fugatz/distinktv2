@@ -55,7 +55,7 @@ The platform utilizes a multi-role architecture with standardized processes and 
 - **Admin Dashboard**: Management interface with bulk operations, analytics, and monitoring.
 - **Tag Extraction System**: AI-powered tag detection and creation.
 - **TikTok Integration**: Complete TikTok Display API integration with OAuth authentication, content fetching, and portfolio import functionality.
-- **Spotify Music Personality Matching**: OAuth-based integration that automatically fetches directors' top 50 artists and tracks after authorization. Features unified GPT-4o analysis generating Big Five personality traits, creative working style insights, musical dimensions, and project recommendations. Stores comprehensive personality data including creativity scores, energy levels, mood analysis, and tailored project matching suggestions.
+- **Spotify Music Personality Matching**: Cross-role OAuth-based integration that automatically fetches top 50 artists and tracks after authorization for all creative talent types (directors, photographers, editors, creators). Features unified architecture with userId-based lookups using `music_profiles` and `music_analyses` tables. GPT-4o analysis generates Big Five personality traits, creative working style insights, musical dimensions, and project recommendations. Stores comprehensive personality data including creativity scores, energy levels, mood analysis, and tailored project matching suggestions. Includes backward compatibility methods for legacy code.
 
 ## External Dependencies
 - **OpenAI API**: For AI matching, brief analysis, and content processing.
