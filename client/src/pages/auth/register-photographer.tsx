@@ -4,7 +4,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
@@ -28,7 +28,6 @@ const photographerRegisterSchema = z.object({
   password: z.string().min(8, "Password must be at least 8 characters"),
   confirmPassword: z.string(),
   bio: z.string().min(10, "Bio must be at least 10 characters").max(500, "Bio cannot exceed 500 characters"),
-  location: z.string().min(2, "Location must be at least 2 characters"),
   experienceLevel: z.string().min(1, "Please select your experience level"),
   website: z.string().url("Please enter a valid URL").or(z.string().length(0)),
   portfolioWebsite: z.string().url("Please enter a valid URL for your portfolio").or(z.string().length(0)),
@@ -111,7 +110,6 @@ export default function PhotographerRegistration() {
       password: "",
       confirmPassword: "",
       bio: "",
-      location: "",
       experienceLevel: "",
       website: "",
       portfolioWebsite: "",
@@ -183,7 +181,7 @@ export default function PhotographerRegistration() {
   };
 
   const canContinueStep1 = form.watch("name") && form.watch("email") && form.watch("password") && form.watch("confirmPassword");
-  const canContinueStep2 = form.watch("bio") && form.watch("location") && form.watch("experienceLevel");
+  const canContinueStep2 = form.watch("bio") && form.watch("experienceLevel");
 
   const renderStep = () => {
     switch (step) {
@@ -310,25 +308,6 @@ export default function PhotographerRegistration() {
 
             <FormField
               control={form.control}
-              name="location"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Location</FormLabel>
-                  <FormControl>
-                    <Input 
-                      placeholder="New York, USA" 
-                      {...field}
-                      autoComplete="off"
-                      type="text"
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
               name="experienceLevel"
               render={({ field }) => (
                 <FormItem>
@@ -348,6 +327,9 @@ export default function PhotographerRegistration() {
                     </SelectContent>
                   </Select>
                   <FormMessage />
+                  <FormDescription className="text-sm text-muted-foreground">
+                    You'll provide your location details in the profile questionnaire
+                  </FormDescription>
                 </FormItem>
               )}
             />

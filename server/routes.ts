@@ -762,7 +762,6 @@ export async function registerRoutes(app: Express): Promise<any> {
   app.post("/api/directors/register", async (req, res) => {
     try {
       console.log('🎬 Director registration request received');
-      console.log('📋 Request body:', JSON.stringify(req.body, null, 2));
       
       // Validate required fields
       const { name, email, password, bio, location, experienceLevel, website, availableForWork } = req.body;
@@ -771,10 +770,10 @@ export async function registerRoutes(app: Express): Promise<any> {
         name,
         email,
         hasPassword: !!password,
-        bio: bio || 'EMPTY',
-        location: location || 'EMPTY',
+        bio: bio ? 'PROVIDED' : 'EMPTY',
+        location: location ? 'PROVIDED' : 'EMPTY',
         experienceLevel: experienceLevel || 'EMPTY',
-        website: website || 'EMPTY',
+        website: website ? 'PROVIDED' : 'EMPTY',
         availableForWork
       });
       
@@ -898,6 +897,130 @@ export async function registerRoutes(app: Express): Promise<any> {
       console.error('Director registration error:', error);
       res.status(500).json({ 
         message: "Director registration failed",
+        error: error instanceof Error ? error.message : String(error)
+      });
+    }
+  });
+
+  // Photographer registration endpoint - atomic registration with complete profile creation
+  app.post("/api/photographers/register", async (req, res) => {
+    try {
+      console.log('📷 Photographer registration request received');
+      
+      // Validate required fields (note: no location required at registration, added in questionnaire)
+      const { name, email, password, bio, experienceLevel, website, portfolioWebsite, availableForWork } = req.body;
+      
+      console.log('🔍 Extracted fields:', {
+        name,
+        email,
+        hasPassword: !!password,
+        bio: bio ? 'PROVIDED' : 'EMPTY',
+        experienceLevel: experienceLevel || 'EMPTY',
+        website: website ? 'PROVIDED' : 'EMPTY',
+        portfolioWebsite: portfolioWebsite ? 'PROVIDED' : 'EMPTY',
+        availableForWork
+      });
+      
+      if (!name || !email || !password) {
+        console.log('❌ Missing required fields');
+        return res.status(400).json({ message: "Name, email, and password are required" });
+      }
+      
+      // Check if user already exists
+      const existingUser = await storage.getUserByEmail(email);
+      if (existingUser && existingUser.status !== "archived") {
+        return res.status(400).json({ message: "User with this email already exists" });
+      }
+      
+      // Hash password
+      const hashedPassword = bcrypt.hashSync(password, 10);
+      
+      // Create user account
+      const user = await storage.createUser({
+        name: name.trim(),
+        email: email,
+        password: hashedPassword,
+        role: "photographer" as UserRole,
+        verified: false,
+        status: "active",
+        profileImageUrl: null,
+        urlSlug: null,
+        onesignalPlayerIds: null,
+        onesignalExternalId: null,
+        pushOptInStatus: false,
+        pushOptInDate: null,
+        lastNotificationSentAt: null,
+        homeCityNormalized: null,
+        homeCountryCode: null,
+        onesignalSyncHash: null,
+        onesignalLastSyncedAt: null,
+        newsletterOptIn: false,
+        jobAlertsOptIn: false,
+        welcomeEventSentAt: null,
+      });
+      
+      console.log(`✅ User account created for photographer: ${user.id}`);
+      
+      // Create photographer profile with form data
+      const photographerProfile = await db
+        .insert(photographerProfiles)
+        .values({
+          userId: user.id,
+          bio: bio || null,
+          experienceLevel: experienceLevel || null,
+          website: website || null,
+          portfolioWebsite: portfolioWebsite || null,
+          availableForWork: availableForWork !== undefined ? availableForWork : true,
+          photoUrl: null,
+          location: null, // Will be filled in questionnaire
+          dayRate: null,
+          portfolioUrls: [],
+          specialties: [],
+          equipment: [],
+          languages: ['English'], // Default language
+        })
+        .returning();
+      
+      console.log(`✅ Photographer profile created with ID: ${photographerProfile[0].id}`);
+      
+      // Authenticate user using Passport for consistency
+      req.login(user as any, (loginErr) => {
+        if (loginErr) {
+          console.error("❌ Login error for new photographer:", loginErr);
+          return res.status(500).json({ message: "Authentication failed" });
+        }
+        
+        // Save session for PostgreSQL persistence
+        req.session.save(async (saveErr) => {
+          if (saveErr) {
+            console.error("❌ Session save error for new photographer:", saveErr);
+            return res.status(500).json({ message: "Session save failed" });
+          }
+          
+          console.log("✅ Session saved successfully for new photographer");
+          
+          // Send email verification
+          try {
+            await sendEmailVerification(user.id);
+            console.log(`✅ Email verification sent for photographer ${user.id}`);
+          } catch (verificationError) {
+            console.error(`Email verification failed for photographer ${user.id}:`, verificationError);
+            // Don't fail registration if verification email fails
+          }
+          
+          // Return success response with user data (without password)
+          const { password: _, ...userWithoutPassword } = user;
+          return res.status(201).json({
+            user: userWithoutPassword,
+            photographerProfile: photographerProfile[0],
+            message: "Photographer registration successful"
+          });
+        });
+      });
+    } catch (error) {
+      console.error('Photographer registration error:', error);
+      res.status(500).json({ 
+        message: "Photographer registration failed",
         error: error instanceof Error ? error.message : String(error)
       });
     }
