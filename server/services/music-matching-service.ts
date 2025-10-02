@@ -145,58 +145,82 @@ export class MusicMatchingService {
     }
   }
 
-  // Use OpenAI to generate personality traits and musical dimensions from music preferences
+  // Unified AI analysis combining personality traits, creative insights, and musical dimensions
   private async generateMusicPersonalityAnalysis(musicData: any): Promise<Partial<InsertDirectorMusicAnalysis>> {
     try {
       const response = await openai.chat.completions.create({
-        model: "gpt-4o-mini",
+        model: "gpt-4o",
         messages: [
           {
             role: "system",
-            content: "You are a music psychology expert who can analyze a person's music preferences to determine their Big Five personality traits and musical dimensions. Respond with a detailed JSON analysis."
+            content: "You are an expert in music psychology and creative personality analysis. You analyze music preferences to determine Big Five personality traits, creative working style, and musical dimensions that help match creative directors with commercial projects."
           },
           {
             role: "user",
-            content: `Analyze these music preferences to determine personality traits and musical dimensions. 
-            
-            Music preferences: ${JSON.stringify(musicData)}
-            
-            Return a JSON object with the following structure:
-            {
-              "openness": number between 0-1,
-              "conscientiousness": number between 0-1,
-              "extraversion": number between 0-1,
-              "agreeableness": number between 0-1,
-              "neuroticism": number between 0-1,
-              "musicalDimensions": string array of key musical dimensions,
-              "avgTempo": approximate average tempo (bpm),
-              "avgEnergy": number between 0-1,
-              "avgValence": number between 0-1,
-              "avgAcousticness": number between 0-1,
-              "lyricalThemes": string array of common lyrical themes,
-              "confidenceScore": number between 0-1 indicating confidence in this analysis
-            }`
+            content: `Analyze these music preferences from a creative director to generate a comprehensive personality and creative profile:
+
+Genres: ${musicData.genres?.slice(0, 20).join(', ') || 'Various'}
+Artists: ${musicData.artists?.slice(0, 20).join(', ') || 'Various'}  
+Tracks: ${musicData.tracks?.slice(0, 20).join(', ') || 'Various'}
+
+Return a JSON object with:
+{
+  "openness": number 0-1 (creative openness, experimentation),
+  "conscientiousness": number 0-1 (structure, planning, attention to detail),
+  "extraversion": number 0-1 (social energy, collaboration preference),
+  "agreeableness": number 0-1 (teamwork, empathy, client relations),
+  "neuroticism": number 0-1 (emotional sensitivity, artistic depth),
+  "musicalDimensions": string[] (3-5 key musical characteristics),
+  "avgTempo": number (estimated average BPM),
+  "avgEnergy": number 0-1,
+  "avgValence": number 0-1 (positivity/negativity),
+  "avgAcousticness": number 0-1,
+  "lyricalThemes": string[] (3-5 common themes),
+  "confidenceScore": number 0-1,
+  "personalityAnalysis": {
+    "creativity": {
+      "score": number 1-10,
+      "traits": string[] (3-4 creative traits),
+      "description": string (2 sentences)
+    },
+    "energy": {
+      "score": number 1-10,
+      "description": string (1 sentence on work energy)
+    },
+    "workingStyle": {
+      "type": string (e.g., "Collaborative Creative", "Independent Visionary"),
+      "description": string (2 sentences),
+      "projectRecommendations": string[] (3 project types they'd excel at)
+    },
+    "creativeSummary": string (3-4 sentences on their creative personality for matching)
+  }
+}
+
+Focus on insights that help match this director with appropriate commercial projects based on their creative personality revealed through music taste.`
           }
         ],
         response_format: { type: "json_object" },
+        max_completion_tokens: 2000,
       });
 
-      const analysisResult = JSON.parse(response.choices[0].message.content);
+      const result = JSON.parse(response.choices[0].message.content || '{}');
       
+      // Store the comprehensive personality analysis in the personalityAnalysis field
       return {
-        openness: analysisResult.openness,
-        conscientiousness: analysisResult.conscientiousness,
-        extraversion: analysisResult.extraversion,
-        agreeableness: analysisResult.agreeableness,
-        neuroticism: analysisResult.neuroticism,
-        musicalDimensions: analysisResult.musicalDimensions,
-        avgTempo: analysisResult.avgTempo,
-        avgEnergy: analysisResult.avgEnergy,
-        avgValence: analysisResult.avgValence,
-        avgAcousticness: analysisResult.avgAcousticness,
-        lyricalThemes: analysisResult.lyricalThemes,
-        confidenceScore: analysisResult.confidenceScore,
-        analysisVersion: "1.0",
+        openness: result.openness || 0.5,
+        conscientiousness: result.conscientiousness || 0.5,
+        extraversion: result.extraversion || 0.5,
+        agreeableness: result.agreeableness || 0.5,
+        neuroticism: result.neuroticism || 0.5,
+        musicalDimensions: result.musicalDimensions || [],
+        avgTempo: result.avgTempo || 120,
+        avgEnergy: result.avgEnergy || 0.5,
+        avgValence: result.avgValence || 0.5,
+        avgAcousticness: result.avgAcousticness || 0.5,
+        lyricalThemes: result.lyricalThemes || [],
+        confidenceScore: result.confidenceScore || 0.7,
+        personalityAnalysis: result.personalityAnalysis || null,
+        analysisVersion: "2.0",
       };
     } catch (error) {
       console.error("Error generating music personality analysis:", error);

@@ -82,17 +82,57 @@ export async function handleSpotifyCallback(req: Request, res: Response) {
           .update(directorProfiles)
           .set({
             spotifyUsername: spotifyProfile.id,
-            allowPlaylistAnalysis: true
-          })
-          .where(eq(directorProfiles.userId, userId));
-
-        // Also update director profile to mark as connected
-        await db
-          .update(directorProfiles)
-          .set({
+            allowPlaylistAnalysis: true,
             spotifyConnected: true
           })
           .where(eq(directorProfiles.userId, userId));
+
+        // Fetch top artists and tracks
+        try {
+          const topData = await spotifyOAuthService.fetchUserTopData(tokenData.access_token);
+          
+          // Get director profile ID
+          const [directorProfile] = await db
+            .select({ id: directorProfiles.id })
+            .from(directorProfiles)
+            .where(eq(directorProfiles.userId, userId));
+
+          if (directorProfile) {
+            // Store music preferences
+            const [existing] = await db
+              .select()
+              .from(directorMusicPreferences)
+              .where(eq(directorMusicPreferences.directorId, directorProfile.id));
+
+            const musicData = {
+              directorId: directorProfile.id,
+              spotifyConnected: true,
+              spotifyUserId: spotifyProfile.id,
+              genres: topData.genres,
+              artists: topData.topArtists.map(a => a.name),
+              tracks: topData.topTracks.map(t => t.name),
+              shareMusicProfile: true,
+              allowDataCollection: true,
+              lastUpdated: new Date()
+            };
+
+            if (existing) {
+              await db
+                .update(directorMusicPreferences)
+                .set(musicData)
+                .where(eq(directorMusicPreferences.id, existing.id));
+            } else {
+              await db
+                .insert(directorMusicPreferences)
+                .values(musicData);
+            }
+
+            console.log(`✅ Stored Spotify data: ${topData.genres.length} genres, ${topData.topArtists.length} artists, ${topData.topTracks.length} tracks`);
+          }
+        } catch (error) {
+          console.error('Error fetching/storing Spotify top data:', error);
+          // Continue anyway - user is still connected
+        }
       }
 
       // Redirect back to dashboard with success

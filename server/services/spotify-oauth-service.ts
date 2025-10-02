@@ -183,6 +183,66 @@ export class SpotifyOAuthService {
     return profile.spotifyAccessToken;
   }
 
+  /**
+   * Fetch user's top artists and tracks using OAuth token
+   */
+  async fetchUserTopData(accessToken: string): Promise<{
+    topArtists: any[];
+    topTracks: any[];
+    genres: string[];
+  }> {
+    try {
+      // Fetch top artists (medium term = ~6 months)
+      const artistsResponse = await fetch(
+        'https://api.spotify.com/v1/me/top/artists?time_range=medium_term&limit=50',
+        {
+          headers: { 'Authorization': `Bearer ${accessToken}` }
+        }
+      );
+
+      // Fetch top tracks (medium term = ~6 months)
+      const tracksResponse = await fetch(
+        'https://api.spotify.com/v1/me/top/tracks?time_range=medium_term&limit=50',
+        {
+          headers: { 'Authorization': `Bearer ${accessToken}` }
+        }
+      );
+
+      if (!artistsResponse.ok || !tracksResponse.ok) {
+        throw new Error('Failed to fetch Spotify top data');
+      }
+
+      const artistsData = await artistsResponse.json() as { items: any[] };
+      const tracksData = await tracksResponse.json() as { items: any[] };
+
+      // Extract unique genres from artists
+      const genresSet = new Set<string>();
+      artistsData.items.forEach(artist => {
+        artist.genres?.forEach((genre: string) => genresSet.add(genre));
+      });
+
+      return {
+        topArtists: artistsData.items.map(artist => ({
+          id: artist.id,
+          name: artist.name,
+          genres: artist.genres,
+          popularity: artist.popularity
+        })),
+        topTracks: tracksData.items.map(track => ({
+          id: track.id,
+          name: track.name,
+          artist: track.artists[0]?.name,
+          album: track.album?.name,
+          popularity: track.popularity
+        })),
+        genres: Array.from(genresSet).slice(0, 30) // Limit to top 30 genres
+      };
+    } catch (error) {
+      console.error('Error fetching Spotify top data:', error);
+      throw error;
+    }
+  }
+
   // In-memory storage for code verifiers (replace with Redis in production)
   private verifiers = new Map<string, { codeVerifier: string; timestamp: number }>();
 
