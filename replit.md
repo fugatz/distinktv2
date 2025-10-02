@@ -55,6 +55,7 @@ The platform utilizes a multi-role architecture with standardized processes and 
 - **Admin Dashboard**: Management interface with bulk operations, analytics, and monitoring.
 - **Tag Extraction System**: AI-powered tag detection and creation.
 - **TikTok Integration**: Complete TikTok Display API integration with OAuth authentication, content fetching, and portfolio import functionality.
+- **Spotify Music Personality Matching**: OAuth-based integration that automatically fetches directors' top 50 artists and tracks after authorization. Features unified GPT-4o analysis generating Big Five personality traits, creative working style insights, musical dimensions, and project recommendations. Stores comprehensive personality data including creativity scores, energy levels, mood analysis, and tailored project matching suggestions.
 
 ## External Dependencies
 - **OpenAI API**: For AI matching, brief analysis, and content processing.
@@ -63,6 +64,7 @@ The platform utilizes a multi-role architecture with standardized processes and 
 - **Google Workspace Email**: For professional email delivery.
 - **PostgreSQL**: Primary database.
 - **TikTok API**: For OAuth authentication, user profile/stats fetching, and video content import using Display API endpoints.
+- **Spotify API**: For OAuth authentication, fetching user's top artists/tracks, and music-based personality analysis.
 - **react-phone-number-input**: For international phone number input.
 - **@dnd-kit/core & @dnd-kit/sortable**: For drag-and-drop functionality.
 - **pdf-parse**: For PDF text extraction.
