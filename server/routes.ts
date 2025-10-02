@@ -57,7 +57,7 @@ import { sql } from 'drizzle-orm';
 import * as sitemapController from './controllers/sitemap.js';
 import * as musicPersonalityController from './controllers/music-personality-controller.js';
 import * as bcrypt from 'bcrypt';
-import { directorProfiles, UserRole } from '@shared/schema';
+import { directorProfiles, photographerProfiles, UserRole } from '@shared/schema';
 import { db } from './db.js';
 import { oneSignalUserSync } from './services/onesignal-user-sync.js';
 import { sendEmailVerification } from './services/emailVerification.js';
