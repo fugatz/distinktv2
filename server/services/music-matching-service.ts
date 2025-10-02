@@ -195,57 +195,55 @@ export class MusicMatchingService {
         messages: [
           {
             role: "system",
-            content: "You are an expert in music psychology and creative personality analysis. You analyze music preferences to determine Big Five personality traits, creative working style, and musical dimensions that help match creative talent with commercial projects."
+            content: "You are an expert in music psychology, personality theory, and commercial creativity. Your task is to interpret a creative professional's Spotify music preferences to infer their Big Five personality traits, emotional patterns, working style, and creative suitability for branded content, advertising, and storytelling projects. You translate musical inputs (genres, artists, and track metadata) into creative personality insights—backed by research on music and personality, but tailored for use in creative project matching. You return your analysis as a structured JSON object with clear, confident insights."
           },
           {
             role: "user",
-            content: `Analyze these music preferences from a creative professional to generate a comprehensive personality and creative profile:
+            content: `Using the following Spotify data from a creative professional:
 
 Genres: ${musicData.genres?.slice(0, 20).join(', ') || 'Various'}
-Artists: ${musicData.artists?.slice(0, 20).join(', ') || 'Various'}  
+Artists: ${musicData.artists?.slice(0, 20).join(', ') || 'Various'}
 Tracks: ${musicData.tracks?.slice(0, 20).map((t: any) => `${t.name} by ${t.artist}`).join(', ') || 'Various'}
 
-Return a JSON object with:
+Analyze the data to generate a comprehensive creative personality profile.
+
+Return a JSON object with the following structure:
 {
-  "openness": number 0-1 (creative openness, experimentation),
-  "conscientiousness": number 0-1 (structure, planning, attention to detail),
-  "extraversion": number 0-1 (social energy, collaboration preference),
-  "agreeableness": number 0-1 (teamwork, empathy, client relations),
-  "neuroticism": number 0-1 (emotional sensitivity, artistic depth),
-  "musicalDimensions": string[] (3-5 key musical characteristics),
-  "avgTempo": number (estimated average BPM),
-  "avgEnergy": number 0-1,
-  "avgValence": number 0-1 (positivity/negativity),
-  "avgAcousticness": number 0-1,
-  "lyricalThemes": string[] (3-5 common themes),
-  "confidenceScore": number 0-1,
+  "bigFive": {
+    "openness": 0-1,
+    "conscientiousness": 0-1,
+    "extraversion": 0-1,
+    "agreeableness": 0-1,
+    "neuroticism": 0-1
+  },
+  "musicalDimensions": string[], // 3-5 characteristics e.g., "dreamy synths", "gritty textures", "complex rhythms"
+  "avgTempo": number, // estimated BPM
+  "avgEnergy": 0-1,
+  "avgValence": 0-1,
+  "avgAcousticness": 0-1,
+  "lyricalThemes": string[], // e.g., "isolation", "empowerment", "nostalgia"
+  "confidenceScore": 0-1, // confidence in the interpretation based on genre/track diversity
   "personalityAnalysis": {
     "creativity": {
-      "score": number 1-10,
-      "traits": string[] (3-4 creative traits),
-      "description": string (2 sentences)
+      "score": 1-10,
+      "traits": string[], // e.g., ["introspective", "experimental", "bold"]
+      "description": string // 2 sentences
     },
     "energy": {
-      "score": number 1-10,
-      "description": string (1 sentence on work energy)
+      "score": 1-10,
+      "description": string // 1 sentence describing how they show up on set or in collaboration
     },
     "mood": {
-      "primary": string (e.g., "Optimistic", "Reflective"),
+      "primary": string, // e.g., "Playful", "Melancholic", "Driven"
       "secondary": string,
-      "description": string (1 sentence)
+      "description": string // 1 sentence connecting emotional tone to creative voice
     },
     "workingStyle": {
-      "type": string (e.g., "Collaborative Creative", "Independent Visionary"),
-      "description": string (2 sentences),
-      "recommendations": string[] (3 project types they'd excel at)
+      "type": string, // e.g., "Collaborative Visionary", "Solo Storyteller", "Conceptual Builder"
+      "description": string, // 2-3 sentences about how they generate and develop ideas
+      "recommendations": string[] // 3 types of projects where they're likely to thrive
     },
-    "summary": string (3-4 sentences on their creative personality for matching)
-  },
-  "workingStyle": {
-    "type": string,
-    "description": string,
-    "recommendations": string[],
-    "creativeSummary": string
+    "summary": string // 3-4 sentence overview for matching team/brand/client
   }
 }
 
@@ -258,23 +256,26 @@ Focus on insights that help match this creative professional with appropriate co
 
       const result = JSON.parse(response.choices[0].message.content || '{}');
       
+      // Extract Big Five traits from new grouped structure
+      const bigFive = result.bigFive || {};
+      
       // Store the comprehensive personality analysis
       return {
         analysis: {
-          openness: String(result.openness || 0.5),
-          conscientiousness: String(result.conscientiousness || 0.5),
-          extraversion: String(result.extraversion || 0.5),
-          agreeableness: String(result.agreeableness || 0.5),
-          neuroticism: String(result.neuroticism || 0.5),
+          openness: String(bigFive.openness || 0.5),
+          conscientiousness: String(bigFive.conscientiousness || 0.5),
+          extraversion: String(bigFive.extraversion || 0.5),
+          agreeableness: String(bigFive.agreeableness || 0.5),
+          neuroticism: String(bigFive.neuroticism || 0.5),
           musicalDimensions: result.musicalDimensions || [],
           avgTempo: String(result.avgTempo || 120),
           avgEnergy: String(result.avgEnergy || 0.5),
           avgValence: String(result.avgValence || 0.5),
           avgAcousticness: String(result.avgAcousticness || 0.5),
           lyricalThemes: result.lyricalThemes || [],
-          workingStyle: result.workingStyle || null,
+          workingStyle: result.personalityAnalysis?.workingStyle || null,
           confidenceScore: String(result.confidenceScore || 0.7),
-          analysisVersion: "2.0",
+          analysisVersion: "2.1",
         },
         personalityAnalysis: result.personalityAnalysis || null,
       };
