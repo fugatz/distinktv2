@@ -351,7 +351,13 @@ export default function PhotographerRegistration() {
                 <FormItem>
                   <FormLabel>Personal Website (Optional)</FormLabel>
                   <FormControl>
-                    <Input placeholder="https://yourwebsite.com" {...field} autoComplete="off" />
+                    <Input 
+                      placeholder="https://yourwebsite.com" 
+                      value={field.value}
+                      onChange={field.onChange}
+                      onBlur={field.onBlur}
+                      autoComplete="url" 
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -365,7 +371,13 @@ export default function PhotographerRegistration() {
                 <FormItem>
                   <FormLabel>Portfolio Website (Optional)</FormLabel>
                   <FormControl>
-                    <Input placeholder="https://yourportfolio.com" {...field} autoComplete="off" />
+                    <Input 
+                      placeholder="https://yourportfolio.com" 
+                      value={field.value}
+                      onChange={field.onChange}
+                      onBlur={field.onBlur}
+                      autoComplete="url" 
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

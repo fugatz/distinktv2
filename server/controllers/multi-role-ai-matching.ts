@@ -76,7 +76,10 @@ function transformDirectorProfile(director: any): multiRoleAI.DirectorProfileMat
     contactInfo: director.contactInfo || "",
     questionnaireResponses: director.questionnaireResponses || {},
     geographicProfile: {
-      baseLocation: director.location || "",
+      baseLocation: director.location || 
+                    (director.homeBaseCity && director.homeBaseCountry 
+                      ? `${director.homeBaseCity}, ${director.homeBaseCountry}` 
+                      : ""),
       territories: Array.isArray(director.territories) ? director.territories : 
                    (director.territories && typeof director.territories === 'string') ? director.territories.split(',') : [],
       availableRegions: Array.isArray(director.availableRegions) ? director.availableRegions : [director.location || ""],
@@ -187,7 +190,10 @@ function transformPhotographerProfile(photographer: any): multiRoleAI.Photograph
     
     // Enhanced geographic profile
     geographicProfile: {
-      baseLocation: photographer.location || "",
+      baseLocation: photographer.location || 
+                    (photographer.homeBaseCity && photographer.homeBaseCountry 
+                      ? `${photographer.homeBaseCity}, ${photographer.homeBaseCountry}` 
+                      : ""),
       territories: Array.isArray(photographer.territories) ? photographer.territories : [],
       travelWillingness: photographer.travelWillingness || "moderate",
       remoteCapable: photographer.remoteCapable || false,
@@ -279,7 +285,10 @@ function transformEditorProfile(editor: any): multiRoleAI.EditorProfileMatchingD
     
     // Enhanced geographic profile
     geographicProfile: {
-      baseLocation: editor.location || "",
+      baseLocation: editor.location || 
+                    (editor.homeBaseCity && editor.homeBaseCountry 
+                      ? `${editor.homeBaseCity}, ${editor.homeBaseCountry}` 
+                      : ""),
       territories: Array.isArray(editor.territories) ? editor.territories : [],
       travelWillingness: editor.travelWillingness || "low",
       remoteCapable: editor.remoteCapable || true,
@@ -384,7 +393,10 @@ function transformCreatorProfile(creator: any): multiRoleAI.CreatorProfileMatchi
     
     // Enhanced geographic profile
     geographicProfile: {
-      baseLocation: creator.location || "",
+      baseLocation: creator.location || 
+                    (creator.homeBaseCity && creator.homeBaseCountry 
+                      ? `${creator.homeBaseCity}, ${creator.homeBaseCountry}` 
+                      : ""),
       territories: Array.isArray(creator.territories) ? creator.territories : [],
       travelWillingness: creator.travelWillingness || "moderate",
       remoteCapable: creator.remoteCapable || true,

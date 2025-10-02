@@ -37,7 +37,7 @@ const photographerEditSchema = z.object({
   name: z.string().min(1, "Name is required"),
   email: z.string().email("Invalid email address"),
   bio: z.string().optional(),
-  location: z.string().min(1, "Location is required"),
+  location: z.string().optional(), // Deprecated - using homeBaseCity/homeBaseCountry instead
   specialty: z.union([z.string(), z.array(z.string())]).optional(),
   experienceLevel: z.string().optional(),
   website: z.string().url().optional().or(z.literal("")),
@@ -301,28 +301,6 @@ export default function PhotographerProfileEdit() {
                       )}
                     />
                   </div>
-
-                  {/* Location */}
-                  <FormField
-                    control={form.control}
-                    name="location"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="flex items-center">
-                          <MapPin className="w-4 h-4 mr-2" />
-                          Location
-                        </FormLabel>
-                        <FormControl>
-                          <Input 
-                            placeholder="City, State/Country" 
-                            {...field}
-                            className="border-gray-300 focus:border-[#6A8D8D]"
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
 
                   {/* Bio */}
                   <FormField
