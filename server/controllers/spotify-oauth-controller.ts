@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
 import { spotifyOAuthService } from '../services/spotify-oauth-service';
 import { db } from '../db';
-import { directorProfiles, directorMusicPreferences } from '@shared/schema';
+import { directorProfiles, musicProfiles, users } from '@shared/schema';
 import { eq } from 'drizzle-orm';
 
 /**
@@ -91,26 +91,27 @@ export async function handleSpotifyCallback(req: Request, res: Response) {
         try {
           const topData = await spotifyOAuthService.fetchUserTopData(tokenData.access_token);
           
-          // Get director profile ID
-          const [directorProfile] = await db
-            .select({ id: directorProfiles.id })
-            .from(directorProfiles)
-            .where(eq(directorProfiles.userId, userId));
+          // Get user role
+          const [user] = await db
+            .select({ role: users.role })
+            .from(users)
+            .where(eq(users.id, userId));
 
-          if (directorProfile) {
-            // Store music preferences
+          if (user) {
+            // Store music preferences in unified table
             const [existing] = await db
               .select()
-              .from(directorMusicPreferences)
-              .where(eq(directorMusicPreferences.directorId, directorProfile.id));
+              .from(musicProfiles)
+              .where(eq(musicProfiles.userId, userId));
 
             const musicData = {
-              directorId: directorProfile.id,
+              userId,
+              role: user.role,
               spotifyConnected: true,
               spotifyUserId: spotifyProfile.id,
               genres: topData.genres,
-              artists: topData.topArtists.map(a => a.name),
-              tracks: topData.topTracks.map(t => t.name),
+              artists: topData.topArtists,
+              tracks: topData.topTracks,
               shareMusicProfile: true,
               allowDataCollection: true,
               lastUpdated: new Date()
@@ -118,12 +119,12 @@ export async function handleSpotifyCallback(req: Request, res: Response) {
 
             if (existing) {
               await db
-                .update(directorMusicPreferences)
+                .update(musicProfiles)
                 .set(musicData)
-                .where(eq(directorMusicPreferences.id, existing.id));
+                .where(eq(musicProfiles.id, existing.id));
             } else {
               await db
-                .insert(directorMusicPreferences)
+                .insert(musicProfiles)
                 .values(musicData);
             }
 
@@ -175,25 +176,14 @@ export async function checkSpotifyConnectionStatus(req: Request, res: Response) 
     const isTokenValid = profile.spotifyTokenExpiry && 
       new Date() < new Date(profile.spotifyTokenExpiry.getTime() - 5 * 60 * 1000);
 
-    // Get the director profile to access the ID
-    const [directorProfile] = await db
-      .select()
-      .from(directorProfiles)
-      .where(eq(directorProfiles.userId, userId))
-      .limit(1);
-
-    if (!directorProfile) {
-      return res.status(404).json({ message: "Director profile not found" });
-    }
-
-    // Check if we have stored music preferences (from director_music_preferences table)
+    // Check if we have stored music preferences in unified table
     const [musicPrefs] = await db
       .select()
-      .from(directorMusicPreferences)
-      .where(eq(directorMusicPreferences.directorId, directorProfile.id))
+      .from(musicProfiles)
+      .where(eq(musicProfiles.userId, userId))
       .limit(1);
 
-    const hasStoredProfile = !!(musicPrefs?.genres && musicPrefs.genres.length > 0);
+    const hasStoredProfile = !!(musicPrefs?.genres && Array.isArray(musicPrefs.genres) && musicPrefs.genres.length > 0);
     
     // Determine connection status based on policy:
     // - "connected" = active token for fresh data
