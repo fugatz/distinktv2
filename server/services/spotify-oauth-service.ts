@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 import { db } from '../db';
-import { directorProfiles } from '@shared/schema';
+import { musicProfiles, users, type UserRole } from '@shared/schema';
 import { eq } from 'drizzle-orm';
 
 export class SpotifyOAuthService {
@@ -36,14 +36,13 @@ export class SpotifyOAuthService {
   /**
    * Generate authorization URL for Spotify OAuth
    */
-  generateAuthUrl(directorId: number): string {
+  generateAuthUrl(userId: number): string {
     const state = crypto.randomBytes(16).toString('hex');
     const codeVerifier = crypto.randomBytes(32).toString('base64url');
     const codeChallenge = crypto.createHash('sha256').update(codeVerifier).digest('base64url');
     
-    // Store state and code verifier for this director (in production, use Redis or similar)
-    // For now, we'll store in memory - this should be replaced with proper storage
-    this.storeVerifier(directorId, codeVerifier, state);
+    // Store state and code verifier for this user
+    this.storeVerifier(userId, codeVerifier, state);
 
     const scopes = [
       'playlist-read-private',
@@ -58,7 +57,7 @@ export class SpotifyOAuthService {
       client_id: this.clientId,
       scope: scopes,
       redirect_uri: this.redirectUri,
-      state: `${directorId}:${state}`,
+      state: `${userId}:${state}`,
       code_challenge_method: 'S256',
       code_challenge: codeChallenge
     });
@@ -69,8 +68,8 @@ export class SpotifyOAuthService {
   /**
    * Exchange authorization code for access token
    */
-  async exchangeCodeForToken(code: string, directorId: number, state: string): Promise<any> {
-    const { codeVerifier } = this.getVerifier(directorId, state);
+  async exchangeCodeForToken(code: string, userId: number, state: string): Promise<any> {
+    const { codeVerifier } = this.getVerifier(userId, state);
     
     if (!codeVerifier) {
       throw new Error('Invalid state or code verifier not found');
@@ -98,7 +97,7 @@ export class SpotifyOAuthService {
     const tokenData = await response.json();
     
     // Store access token and refresh token in database
-    await this.storeTokens(directorId, tokenData);
+    await this.storeTokens(userId, tokenData);
     
     return tokenData;
   }
@@ -106,13 +105,13 @@ export class SpotifyOAuthService {
   /**
    * Refresh access token using refresh token
    */
-  async refreshAccessToken(directorId: number): Promise<string> {
+  async refreshAccessToken(userId: number): Promise<string> {
     const [profile] = await db
       .select({
-        spotifyRefreshToken: directorProfiles.spotifyRefreshToken
+        spotifyRefreshToken: musicProfiles.spotifyRefreshToken
       })
-      .from(directorProfiles)
-      .where(eq(directorProfiles.userId, directorId));
+      .from(musicProfiles)
+      .where(eq(musicProfiles.userId, userId));
 
     if (!profile?.spotifyRefreshToken) {
       throw new Error('No refresh token found for user');
@@ -137,50 +136,42 @@ export class SpotifyOAuthService {
 
     const tokenData = await response.json();
     
-    // Update access token in database
+    // Update tokens in musicProfiles
     await db
-      .update(directorProfiles)
+      .update(musicProfiles)
       .set({
-        spotifyAccessToken: tokenData.access_token,
-        spotifyTokenExpiry: new Date(Date.now() + tokenData.expires_in * 1000),
-        spotifyConnected: true
+        spotifyRefreshToken: tokenData.refresh_token || profile.spotifyRefreshToken,
+        spotifyConnected: true,
+        lastUpdated: new Date()
       })
-      .where(eq(directorProfiles.userId, directorId));
+      .where(eq(musicProfiles.userId, userId));
 
     return tokenData.access_token;
   }
 
   /**
-   * Get valid access token (refresh if needed)
+   * Get valid access token (using refresh token)
+   * Note: Spotify doesn't return token expiry anymore, so we always refresh when needed
    */
-  async getValidAccessToken(directorId: number): Promise<string | null> {
+  async getValidAccessToken(userId: number): Promise<string | null> {
     const [profile] = await db
       .select({
-        spotifyAccessToken: directorProfiles.spotifyAccessToken,
-        spotifyTokenExpiry: directorProfiles.spotifyTokenExpiry
+        spotifyRefreshToken: musicProfiles.spotifyRefreshToken
       })
-      .from(directorProfiles)
-      .where(eq(directorProfiles.userId, directorId));
+      .from(musicProfiles)
+      .where(eq(musicProfiles.userId, userId));
 
-    if (!profile?.spotifyAccessToken) {
+    if (!profile?.spotifyRefreshToken) {
       return null;
     }
 
-    // Check if token is expired (with 5 minute buffer)
-    const now = new Date();
-    const expiry = profile.spotifyTokenExpiry;
-    
-    if (expiry && now >= new Date(expiry.getTime() - 5 * 60 * 1000)) {
-      // Token is expired or will expire soon, refresh it
-      try {
-        return await this.refreshAccessToken(directorId);
-      } catch (error) {
-        console.error('Failed to refresh Spotify token:', error);
-        return null;
-      }
+    // Always refresh to get a fresh token
+    try {
+      return await this.refreshAccessToken(userId);
+    } catch (error) {
+      console.error('Failed to refresh Spotify token:', error);
+      return null;
     }
-
-    return profile.spotifyAccessToken;
   }
 
   /**
@@ -246,8 +237,8 @@ export class SpotifyOAuthService {
   // In-memory storage for code verifiers (replace with Redis in production)
   private verifiers = new Map<string, { codeVerifier: string; timestamp: number }>();
 
-  private storeVerifier(directorId: number, codeVerifier: string, state: string) {
-    this.verifiers.set(`${directorId}:${state}`, {
+  private storeVerifier(userId: number, codeVerifier: string, state: string) {
+    this.verifiers.set(`${userId}:${state}`, {
       codeVerifier,
       timestamp: Date.now()
     });
@@ -260,27 +251,64 @@ export class SpotifyOAuthService {
     }
   }
 
-  private getVerifier(directorId: number, state: string): { codeVerifier: string | null } {
-    const stored = this.verifiers.get(`${directorId}:${state}`);
+  private getVerifier(userId: number, state: string): { codeVerifier: string | null } {
+    const stored = this.verifiers.get(`${userId}:${state}`);
     if (stored && Date.now() - stored.timestamp < 10 * 60 * 1000) {
-      this.verifiers.delete(`${directorId}:${state}`); // Use once
+      this.verifiers.delete(`${userId}:${state}`); // Use once
       return { codeVerifier: stored.codeVerifier };
     }
     return { codeVerifier: null };
   }
 
-  private async storeTokens(directorId: number, tokenData: any) {
-    const expiryDate = new Date(Date.now() + tokenData.expires_in * 1000);
+  private async storeTokens(userId: number, tokenData: any) {
+    // Get user's role
+    const [user] = await db
+      .select({ role: users.role })
+      .from(users)
+      .where(eq(users.id, userId));
     
-    await db
-      .update(directorProfiles)
-      .set({
-        spotifyAccessToken: tokenData.access_token,
-        spotifyRefreshToken: tokenData.refresh_token,
-        spotifyTokenExpiry: expiryDate,
-        spotifyConnected: true
-      })
-      .where(eq(directorProfiles.userId, directorId));
+    if (!user) {
+      throw new Error('User not found');
+    }
+    
+    // Get Spotify user ID
+    const spotifyUserResponse = await fetch('https://api.spotify.com/v1/me', {
+      headers: { 'Authorization': `Bearer ${tokenData.access_token}` }
+    });
+    
+    const spotifyUser = await spotifyUserResponse.json();
+    
+    // Check if music profile exists
+    const [existingProfile] = await db
+      .select()
+      .from(musicProfiles)
+      .where(eq(musicProfiles.userId, userId));
+    
+    if (existingProfile) {
+      // Update existing profile
+      await db
+        .update(musicProfiles)
+        .set({
+          spotifyConnected: true,
+          spotifyUserId: spotifyUser.id,
+          spotifyRefreshToken: tokenData.refresh_token,
+          lastUpdated: new Date()
+        })
+        .where(eq(musicProfiles.userId, userId));
+    } else {
+      // Create new profile
+      await db
+        .insert(musicProfiles)
+        .values({
+          userId,
+          role: user.role as UserRole,
+          spotifyConnected: true,
+          spotifyUserId: spotifyUser.id,
+          spotifyRefreshToken: tokenData.refresh_token,
+          allowDataCollection: true,
+          shareMusicProfile: false
+        });
+    }
   }
 }
 
