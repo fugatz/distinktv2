@@ -11,13 +11,14 @@ Preferred communication style: Simple, everyday language.
 The platform utilizes a multi-role architecture with standardized processes and AI matching across all talent types, offering role-specific experiences. It emphasizes comprehensive profile schemas, questionnaire-driven data collection, and AI-powered analysis for multi-dimensional compatibility scoring.
 
 ### Email System Architecture
-**CRITICAL: Email delivery uses OneSignal API, NOT Gmail SMTP**
-- All transactional emails (password resets, confirmations, notifications) MUST use OneSignal email API
-- Contact form uses OneSignal email API (working correctly)
-- Password reset system uses OneSignal email API via `server/services/onesignal-email.ts`
-- DO NOT configure or use Gmail SMTP credentials (GMAIL_USER, GMAIL_APP_PASSWORD) - they are deprecated
-- OneSignal handles email delivery reliably using `opportunities@distinkt.co` and `support@distinkt.co` sender addresses
-- Required environment variables: `ONESIGNAL_APP_ID`, `ONESIGNAL_REST_API_KEY`
+**Email Delivery Strategy:**
+- **Google Workspace**: Used for transactional/system emails (password resets, confirmations, verification emails)
+  - Configured via `server/services/email-services.ts` using nodemailer
+  - Environment variables: `GOOGLE_EMAIL_ADDRESS`, `GOOGLE_APP_PASSWORD`
+  - Supports `GMAIL_USER`, `GMAIL_APP_PASSWORD` as fallback for backward compatibility
+- **OneSignal Email API**: Used for marketing campaigns, email newsletters, and availability check sequences
+  - Configured for bulk email delivery and user engagement
+  - Environment variables: `ONESIGNAL_APP_ID`, `ONESIGNAL_REST_API_KEY`
 
 ### Frontend Architecture
 - **Framework**: React 18 with TypeScript, using Vite as a build tool.

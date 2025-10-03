@@ -2,7 +2,7 @@ import { Request, Response } from "express";
 import { z, ZodError } from "zod";
 import { fromZodError } from "zod-validation-error";
 import { storage } from "../storage.js";
-import { oneSignalEmailService } from "../services/onesignal-email.js";
+import { emailService } from "../services/email-services.js";
 import crypto from "crypto";
 import bcrypt from "bcrypt";
 
@@ -82,16 +82,84 @@ export async function handleForgotPassword(req: Request, res: Response) {
       const baseUrl = process.env.FRONTEND_URL || process.env.REPLIT_DOMAINS || `${req.get('x-forwarded-proto') || req.protocol || 'https'}://${req.get('host')}`;
       const resetUrl = `${baseUrl}/reset-password?token=${resetToken}`;
       
-      // Send password reset email via OneSignal (not Gmail SMTP)
-      const emailResult = await oneSignalEmailService.sendPasswordResetEmail({
-        email,
-        resetUrl
+      // Send password reset email from support@distinkt.co via Google Workspace
+      const emailSent = await emailService.sendEmail({
+        to: email,
+        subject: "Reset your Distinkt.co password",
+        replyTo: "support@distinkt.co",
+        html: `
+          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+            <div style="background-color: #1a1a1a; color: white; padding: 20px; text-align: center;">
+              <h1 style="margin: 0; font-size: 24px;">DISTINKT.CO</h1>
+            </div>
+            
+            <div style="padding: 40px 20px; background-color: #f9f9f9;">
+              <h2 style="color: #333; margin-bottom: 20px;">Reset Your Password</h2>
+              
+              <p style="color: #666; line-height: 1.6; margin-bottom: 20px;">
+                We received a request to reset the password for your Distinkt.co account associated with <strong>${email}</strong>.
+              </p>
+              
+              <p style="color: #666; line-height: 1.6; margin-bottom: 30px;">
+                Click the button below to create a new password. This link will expire in 1 hour for security purposes.
+              </p>
+              
+              <div style="text-align: center; margin: 30px 0;">
+                <a href="${resetUrl}" 
+                   style="background-color: #007bff; color: white; padding: 12px 30px; text-decoration: none; border-radius: 5px; display: inline-block; font-weight: bold;">
+                  Reset Your Password
+                </a>
+              </div>
+              
+              <p style="color: #666; line-height: 1.6; margin-bottom: 20px;">
+                If the button doesn't work, you can copy and paste this link into your browser:
+              </p>
+              
+              <p style="background-color: #e9ecef; padding: 10px; border-radius: 5px; word-break: break-all; font-family: monospace; font-size: 14px;">
+                ${resetUrl}
+              </p>
+              
+              <p style="color: #999; font-size: 14px; margin-top: 30px;">
+                If you didn't request this password reset, you can safely ignore this email. Your password will remain unchanged.
+              </p>
+              
+              <p style="color: #999; font-size: 14px; margin-top: 20px;">
+                Questions? Contact us at <a href="mailto:support@distinkt.co" style="color: #007bff;">support@distinkt.co</a>
+              </p>
+            </div>
+            
+            <div style="background-color: #333; color: #999; padding: 20px; text-align: center; font-size: 12px;">
+              <p style="margin: 0;">© 2025 Distinkt.co. All rights reserved.</p>
+              <p style="margin: 5px 0 0 0;">Connecting Creative Talent with clients through intelligent project matching.</p>
+            </div>
+          </div>
+        `,
+        text: `
+Reset Your Distinkt.co Password
+
+We received a request to reset the password for your account associated with ${email}.
+
+To reset your password, visit this link: ${resetUrl}
+
+This link will expire in 1 hour for security purposes.
+
+If you didn't request this password reset, you can safely ignore this email.
+
+Questions? Contact us at support@distinkt.co
+
+© 2025 Distinkt.co. All rights reserved.
+        `,
+        metadata: {
+          type: 'password_reset',
+          userId: user.id,
+          resetToken: resetToken
+        }
       });
       
-      if (emailResult.success) {
-        console.log(`✅ Password reset email sent via OneSignal to: ${email}`);
+      if (emailSent) {
+        console.log(`✅ Password reset email sent via Google Workspace to: ${email}`);
       } else {
-        console.error(`❌ Failed to send password reset email to: ${email}:`, emailResult.error);
+        console.error(`❌ Failed to send password reset email to: ${email}`);
       }
     } else {
       console.log(`⚠️ Password reset requested for non-existent or inactive user: ${email}`);
@@ -202,15 +270,78 @@ export async function handleResetPassword(req: Request, res: Response) {
       action: 'password_reset_completed'
     });
     
-    // Send confirmation email via OneSignal (not Gmail SMTP)
-    const confirmationResult = await oneSignalEmailService.sendPasswordChangedEmail({
-      email: user.email
+    // Send confirmation email via Google Workspace
+    const confirmationEmailSent = await emailService.sendEmail({
+      to: user.email,
+      subject: "Password changed successfully - Distinkt.co",
+      replyTo: "support@distinkt.co",
+      html: `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+          <div style="background-color: #1a1a1a; color: white; padding: 20px; text-align: center;">
+            <h1 style="margin: 0; font-size: 24px;">DISTINKT.CO</h1>
+          </div>
+          
+          <div style="padding: 40px 20px; background-color: #f9f9f9;">
+            <h2 style="color: #333; margin-bottom: 20px;">Password Changed Successfully</h2>
+            
+            <p style="color: #666; line-height: 1.6; margin-bottom: 20px;">
+              Your password for <strong>${user.email}</strong> was successfully changed.
+            </p>
+            
+            <div style="background-color: #d4edda; border: 1px solid #c3e6cb; color: #155724; padding: 15px; border-radius: 5px; margin: 20px 0;">
+              <strong>✓ Password updated</strong><br>
+              Changed on: ${new Date().toLocaleString('en-US', { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric', 
+                hour: '2-digit', 
+                minute: '2-digit',
+                timeZoneName: 'short'
+              })}
+            </div>
+            
+            <p style="color: #666; line-height: 1.6; margin-bottom: 20px;">
+              If this wasn't you, please contact our support team immediately to secure your account.
+            </p>
+            
+            <div style="text-align: center; margin: 30px 0;">
+              <a href="mailto:support@distinkt.co" 
+                 style="background-color: #dc3545; color: white; padding: 12px 30px; text-decoration: none; border-radius: 5px; display: inline-block; font-weight: bold;">
+                Report Unauthorized Change
+              </a>
+            </div>
+            
+            <p style="color: #999; font-size: 14px; margin-top: 30px;">
+              Questions? Contact us at <a href="mailto:support@distinkt.co" style="color: #007bff;">support@distinkt.co</a>
+            </p>
+          </div>
+          
+          <div style="background-color: #333; color: #999; padding: 20px; text-align: center; font-size: 12px;">
+            <p style="margin: 0;">© 2025 Distinkt.co. All rights reserved.</p>
+            <p style="margin: 5px 0 0 0;">Connecting Creative Talent with clients through intelligent project matching.</p>
+          </div>
+        </div>
+      `,
+      text: `
+Password Changed Successfully - Distinkt.co
+
+Your password for ${user.email} was successfully changed.
+
+Changed on: ${new Date().toLocaleString()}
+
+If this wasn't you, please contact our support team immediately: support@distinkt.co
+
+© 2025 Distinkt.co. All rights reserved.
+      `,
+      metadata: {
+        type: 'password_changed_confirmation',
+        userId: user.id
+      }
     });
     
-    if (confirmationResult.success) {
-      console.log(`✅ Password change confirmation email sent via OneSignal to: ${user.email}`);
-    } else {
-      console.error(`❌ Failed to send password change confirmation to: ${user.email}:`, confirmationResult.error);
+    if (confirmationEmailSent) {
+      console.log(`✅ Password change confirmation email sent via Google Workspace to: ${user.email}`);
     }
     
     return res.status(200).json({ 
