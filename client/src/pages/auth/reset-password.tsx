@@ -136,7 +136,7 @@ export default function ResetPassword() {
       <Card className="w-full max-w-md">
         <CardHeader className="space-y-3">
           <div className="flex justify-center mb-2">
-            <DistinktWordmark width={180} height={45} />
+            <DistinktWordmark />
           </div>
           <CardTitle className="text-2xl font-bold text-center">Set new password</CardTitle>
           <CardDescription className="text-center">
