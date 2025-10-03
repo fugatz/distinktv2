@@ -850,6 +850,25 @@ export type CreatorProfile = typeof creatorProfiles.$inferSelect;
 
 // OneSignal Availability Check Tables
 
+// Define enums for availability check system
+export const availabilityStatusEnum = ["pending", "available", "unavailable", "expired"] as const;
+export type AvailabilityStatus = typeof availabilityStatusEnum[number];
+
+export const interestLevelEnum = ["no_response", "interested", "not_interested"] as const;
+export type InterestLevel = typeof interestLevelEnum[number];
+
+export const notificationSequenceStatusEnum = ["pending", "active", "completed", "failed", "expired", "cancelled"] as const;
+export type NotificationSequenceStatus = typeof notificationSequenceStatusEnum[number];
+
+export const declineReasonEnum = ["location", "rate", "timing", "legal", "availability", "project_fit", "other"] as const;
+export type DeclineReason = typeof declineReasonEnum[number];
+
+export const notificationTypeEnum = ["email", "push", "sms"] as const;
+export type NotificationType = typeof notificationTypeEnum[number];
+
+export const notificationLogStatusEnum = ["pending", "sent", "delivered", "opened", "clicked", "failed", "bounced"] as const;
+export type NotificationLogStatus = typeof notificationLogStatusEnum[number];
+
 // OneSignal automation sequences table
 export const availabilityCheckSequences = pgTable("availability_check_sequences", {
   id: serial("id").primaryKey(),
@@ -894,8 +913,8 @@ export const availabilityNotificationLogs = pgTable("availability_notification_l
   availabilityCheckId: integer("availability_check_id").notNull().references(() => availabilityChecks.id),
   sequenceStepId: integer("sequence_step_id").references(() => availabilityCheckSequenceSteps.id),
   onesignalId: text("onesignal_id"),
-  notificationType: text("notification_type").notNull(),
-  status: text("status").default("pending"),
+  notificationType: text("notification_type").$type<NotificationType>().notNull(),
+  status: text("status").$type<NotificationLogStatus>().notNull().default("pending"),
   sentAt: timestamp("sent_at"),
   deliveredAt: timestamp("delivered_at"),
   openedAt: timestamp("opened_at"),
@@ -903,7 +922,13 @@ export const availabilityNotificationLogs = pgTable("availability_notification_l
   errorMessage: text("error_message"),
   metadata: jsonb("metadata"),
   createdAt: timestamp("created_at").defaultNow(),
-});
+}, (table) => [
+  // Indexes for querying notification logs efficiently
+  index("idx_notification_logs_availability_check").on(table.availabilityCheckId),
+  index("idx_notification_logs_onesignal_id").on(table.onesignalId),
+  index("idx_notification_logs_status").on(table.status),
+  index("idx_notification_logs_created_at").on(table.createdAt),
+]);
 
 // Additional availability check supporting tables (PRD implementation)
 
@@ -2252,8 +2277,8 @@ export const availabilityChecks = pgTable("availability_checks", {
   id: serial("id").primaryKey(),
   projectId: integer("project_id").references(() => projects.id).notNull(),
   directorId: integer("director_id").references(() => directorProfiles.id).notNull(),
-  role: text("role").notNull().default("director"), // director, editor, photographer
-  status: text("status").notNull().default("pending"), // pending, available, unavailable, no_response
+  role: text("role").notNull().default("director"), // director, editor, photographer, creator
+  status: text("status").$type<AvailabilityStatus>().notNull().default("pending"),
   requestSentAt: timestamp("request_sent_at"),
   responseReceivedAt: timestamp("response_received_at"),
   message: text("message"), // Custom message sent to director
@@ -2269,8 +2294,8 @@ export const availabilityChecks = pgTable("availability_checks", {
   lastReminderSent: timestamp("last_reminder_sent"),
   // Enhanced Availability Check fields (Phase 2)
   // Interest tracking
-  interestLevel: text("interest_level"), // interested, not_interested, no_response
-  declineReason: text("decline_reason"), // location, rate, timing, legal, availability, project_fit, other
+  interestLevel: text("interest_level").$type<InterestLevel>().notNull().default("no_response"),
+  declineReason: text("decline_reason").$type<DeclineReason | null>(),
   declineReasonDetails: text("decline_reason_details"),
   // Work location details
   workLocationPreference: text("work_location_preference").default("on_location"), // on_location, remote, hybrid, flexible
@@ -2394,11 +2419,20 @@ export const availabilityChecks = pgTable("availability_checks", {
   finalOutcome: text("final_outcome"),
   onesignalNotificationId: text("onesignal_notification_id"),
   onesignalEmailId: text("onesignal_email_id"),
-  notificationSequenceStatus: text("notification_sequence_status"),
+  notificationSequenceStatus: text("notification_sequence_status").$type<NotificationSequenceStatus>().notNull().default("pending"),
   lastNotificationSentAt: timestamp("last_notification_sent_at"),
-  notificationOpens: integer("notification_opens"),
-  notificationClicks: integer("notification_clicks")
-});
+  notificationOpens: integer("notification_opens").default(0),
+  notificationClicks: integer("notification_clicks").default(0)
+}, (table) => [
+  // Indexes for performance optimization
+  index("idx_availability_checks_project_id").on(table.projectId),
+  index("idx_availability_checks_director_id").on(table.directorId),
+  index("idx_availability_checks_status").on(table.status),
+  index("idx_availability_checks_interest_level").on(table.interestLevel),
+  index("idx_availability_checks_notification_status").on(table.notificationSequenceStatus),
+  index("idx_availability_checks_onesignal_id").on(table.onesignalNotificationId),
+  index("idx_availability_checks_response_deadline").on(table.responseDeadline),
+]);
 
 // Availability check types
 export type AvailabilityCheck = typeof availabilityChecks.$inferSelect;
@@ -3416,9 +3450,9 @@ export const insertCreativeAvailabilityCheckSchema = createInsertSchema(creative
 export type InsertCreativeAvailabilityCheck = z.infer<typeof insertCreativeAvailabilityCheckSchema>;
 export type CreativeAvailabilityCheck = typeof creativeAvailabilityChecks.$inferSelect;
 
-// Director Interest/Availability Status types
+// Legacy status types - kept for backward compatibility
 export const availabilityStatuses = ["available", "unavailable", "tentative"] as const;
-export type AvailabilityStatus = typeof availabilityStatuses[number];
+export type LegacyAvailabilityStatus = typeof availabilityStatuses[number];
 
 export const interestStatuses = ["interested", "not_interested", "no_response"] as const;
 export type InterestStatus = typeof interestStatuses[number];
@@ -3428,7 +3462,7 @@ export const directorProjectInterests = pgTable("director_project_interests", {
   id: serial("id").primaryKey(),
   projectId: integer("project_id").notNull().references(() => projects.id),
   directorId: integer("director_id").notNull().references(() => directorProfiles.id),
-  availabilityStatus: text("availability_status").$type<AvailabilityStatus>().default("tentative"),
+  availabilityStatus: text("availability_status").$type<LegacyAvailabilityStatus>().default("tentative"),
   interestStatus: text("interest_status").$type<InterestStatus>().default("no_response"),
   responseDate: timestamp("response_date"),
   invitationSentDate: timestamp("invitation_sent_date"),
