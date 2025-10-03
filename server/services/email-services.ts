@@ -121,7 +121,7 @@ export class EmailService {
       provider: (process.env.EMAIL_PROVIDER as any) || 'gmail',
       from: {
         name: process.env.EMAIL_FROM_NAME || 'Distinkt.co',
-        email: process.env.EMAIL_FROM_ADDRESS || process.env.GMAIL_USER || 'noreply@distinkt.co'
+        email: process.env.EMAIL_FROM_ADDRESS || process.env.GOOGLE_EMAIL_ADDRESS || process.env.GMAIL_USER || 'admin@distinkt.co'
       },
       ...config
     };
@@ -870,12 +870,12 @@ export class EmailService {
   }
 }
 
-// Export singleton instance
+// Export singleton instance - use GOOGLE_EMAIL_ADDRESS so FROM matches authenticated account
 export const emailService = new EmailService({
   provider: 'gmail',
   from: {
-    name: 'Distinkt.co',
-    email: 'support@distinkt.co'
+    name: process.env.EMAIL_FROM_NAME || 'Distinkt.co',
+    email: process.env.EMAIL_FROM_ADDRESS || process.env.GOOGLE_EMAIL_ADDRESS || process.env.GMAIL_USER || 'admin@distinkt.co'
   },
   replyTo: 'support@distinkt.co',
   rateLimit: {
