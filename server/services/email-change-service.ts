@@ -1,7 +1,7 @@
 import bcrypt from 'bcrypt';
 import crypto from 'crypto';
 import { storage } from '../storage.js';
-import { EmailService } from './email-service.js';
+import { emailService } from './email-services.js';
 import { emailChangeRequests, users } from '../../shared/schema.js';
 import { eq, and, sql } from 'drizzle-orm';
 
@@ -18,14 +18,9 @@ export interface EmailChangeServiceResult {
 }
 
 export class EmailChangeService {
-  private emailService: EmailService;
   private readonly TOKEN_EXPIRY_HOURS = 24;
   private readonly RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000; // 1 hour
   private readonly MAX_REQUESTS_PER_WINDOW = 5;
-
-  constructor() {
-    this.emailService = new EmailService();
-  }
 
   /**
    * Generate a secure random token and return both the token and its hash
@@ -241,7 +236,7 @@ export class EmailChangeService {
       </html>
     `;
 
-    return this.emailService.sendEmail({
+    return emailService.sendEmail({
       to: oldEmail,
       subject: '⚠️ Email Change Request - Action May Be Required',
       html,
@@ -317,7 +312,7 @@ export class EmailChangeService {
       </html>
     `;
 
-    return this.emailService.sendEmail({
+    return emailService.sendEmail({
       to: newEmail,
       subject: 'Verify Your New Email Address - Distinkt.co',
       html,
