@@ -1,6 +1,7 @@
 import { useState, useMemo } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
+import AdminLayout from "@/components/admin/layout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -247,18 +248,21 @@ export default function AdminNotificationsManagement() {
 
   if (isLoading) {
     return (
-      <div className="container mx-auto p-6">
-        <Skeleton className="h-10 w-64 mb-6" />
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-          {[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-24" />)}
+      <AdminLayout title="Notification Management">
+        <div className="container mx-auto p-6">
+          <Skeleton className="h-10 w-64 mb-6" />
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+            {[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-24" />)}
+          </div>
+          <Skeleton className="h-96" />
         </div>
-        <Skeleton className="h-96" />
-      </div>
+      </AdminLayout>
     );
   }
 
   return (
-    <div className="container mx-auto p-6">
+    <AdminLayout title="Notification Management">
+      <div className="container mx-auto p-6">
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2">
@@ -492,5 +496,6 @@ export default function AdminNotificationsManagement() {
         </CardContent>
       </Card>
     </div>
+    </AdminLayout>
   );
 }
