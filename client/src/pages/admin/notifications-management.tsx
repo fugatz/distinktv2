@@ -263,7 +263,7 @@ export default function AdminNotificationsManagement() {
   return (
     <AdminLayout title="Notification Management">
       <div className="container mx-auto p-6">
-      <div className="flex items-center justify-between mb-6">
+        <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2">
             <Bell className="h-8 w-8" />
@@ -305,10 +305,10 @@ export default function AdminNotificationsManagement() {
             Export CSV
           </Button>
         </div>
-      </div>
+        </div>
 
-      {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+        {/* Stats Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">Total Notifications</CardTitle>
@@ -494,8 +494,8 @@ export default function AdminNotificationsManagement() {
             </Table>
           </div>
         </CardContent>
-      </Card>
-    </div>
+        </Card>
+      </div>
     </AdminLayout>
   );
 }
