@@ -2277,6 +2277,22 @@ export async function saveEditorProfessionalLinks(req: Request, res: Response) {
 
     console.log(`✅ Professional links data saved for editor ${editorId}`);
     
+    // Sync website to profile for consistency (handles both updates and deliberate clears)
+    try {
+      const websiteValue = req.body.website?.trim() || null;
+      await storage.db
+        .update(editorProfiles)
+        .set({
+          website: websiteValue,
+          updatedAt: new Date()
+        })
+        .where(eq(editorProfiles.id, editorId));
+      console.log(`✅ Synced website to editor profile: ${websiteValue ? websiteValue : '(cleared)'}`);
+    } catch (syncError) {
+      console.error("⚠️ Error syncing website to editor profile:", syncError);
+      // Don't fail - professional links were saved successfully
+    }
+    
     // Automatically update completion percentage
     await updateEditorCompletionStatus(editorId);
 
