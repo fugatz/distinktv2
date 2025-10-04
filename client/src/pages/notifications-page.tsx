@@ -1,9 +1,12 @@
 import React, { useState, useMemo, useCallback } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { queryClient, apiRequest } from "@/lib/queryClient";
 import DirectorLayout from "@/components/director/layout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -26,117 +29,81 @@ import {
   Check,
   Trash2,
   Eye,
-  EyeOff
+  EyeOff,
+  Loader2
 } from "lucide-react";
 
-// Constants
-const NOTIFICATION_TYPES = {
+// Constants  
+const NOTIFICATION_CATEGORIES = {
   ALL: 'all',
-  PROJECT_INVITATIONS: 'project_invitations',
-  MESSAGES: 'messages',
-  UPDATES: 'updates',
-  SYSTEM: 'system'
-} as const;
-
-const NOTIFICATION_PRIORITY = {
-  LOW: 'low',
-  MEDIUM: 'medium',
-  HIGH: 'high',
-  URGENT: 'urgent'
-} as const;
-
-const NOTIFICATION_STATUS = {
-  UNREAD: 'unread',
-  READ: 'read',
-  ARCHIVED: 'archived'
+  PROJECT_INVITATION: 'project_invitation',
+  AVAILABILITY_REQUEST: 'availability_request',
+  NEW_MESSAGE: 'new_message',
+  PROJECT_AWARD: 'project_award',
+  SYSTEM_MAINTENANCE: 'system_maintenance'
 } as const;
 
 // Types
-type NotificationType = typeof NOTIFICATION_TYPES[keyof typeof NOTIFICATION_TYPES];
-type NotificationPriority = typeof NOTIFICATION_PRIORITY[keyof typeof NOTIFICATION_PRIORITY];
-type NotificationStatus = typeof NOTIFICATION_STATUS[keyof typeof NOTIFICATION_STATUS];
+type NotificationCategory = typeof NOTIFICATION_CATEGORIES[keyof typeof NOTIFICATION_CATEGORIES];
 
-interface Notification {
-  id: string;
-  type: NotificationType;
+interface BackendNotification {
+  id: number;
+  userId: number;
   title: string;
   message: string;
-  priority: NotificationPriority;
-  status: NotificationStatus;
+  category: string;
+  priority: string;
+  channel: string;
+  status: string;
+  read: boolean;
+  readAt: string | null;
+  clicked: boolean;
+  clickedAt: string | null;
+  data: any;
   createdAt: string;
-  readAt?: string;
-  actionUrl?: string;
-  actionLabel?: string;
-  metadata?: {
-    projectId?: string;
-    senderId?: string;
-    senderName?: string;
-    [key: string]: any;
+  deliveredAt: string | null;
+  userName: string | null;
+  userEmail: string | null;
+}
+
+interface NotificationResponse {
+  notifications: BackendNotification[];
+  pagination: {
+    total: number;
+    limit: number;
+    offset: number;
+    hasMore: boolean;
   };
+  unreadCount: number;
 }
 
 interface NotificationStats {
   total: number;
   unread: number;
-  byType: Record<NotificationType, number>;
+  byType: Record<NotificationCategory, number>;
 }
 
-// Mock data for demonstration (remove when implementing real API)
-const MOCK_NOTIFICATIONS: Notification[] = [
-  // Uncomment to see the component with data:
-  /*
-  {
-    id: "1",
-    type: NOTIFICATION_TYPES.PROJECT_INVITATIONS,
-    title: "New Project Invitation",
-    message: "You've been invited to direct 'Summer Campaign 2024' by Acme Productions",
-    priority: NOTIFICATION_PRIORITY.HIGH,
-    status: NOTIFICATION_STATUS.UNREAD,
-    createdAt: new Date(Date.now() - 1000 * 60 * 30).toISOString(), // 30 minutes ago
-    actionUrl: "/projects/123",
-    actionLabel: "View Project",
-    metadata: {
-      projectId: "123",
-      senderId: "456",
-      senderName: "Acme Productions"
-    }
-  },
-  {
-    id: "2",
-    type: NOTIFICATION_TYPES.MESSAGES,
-    title: "New Message",
-    message: "Sarah Johnson sent you a message about your portfolio",
-    priority: NOTIFICATION_PRIORITY.MEDIUM,
-    status: NOTIFICATION_STATUS.UNREAD,
-    createdAt: new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString(), // 2 hours ago
-    metadata: {
-      senderId: "789",
-      senderName: "Sarah Johnson"
-    }
-  }
-  */
-];
-
 // Utility functions
-const getNotificationIcon = (type: NotificationType) => {
-  const icons = {
-    [NOTIFICATION_TYPES.PROJECT_INVITATIONS]: Calendar,
-    [NOTIFICATION_TYPES.MESSAGES]: Mail,
-    [NOTIFICATION_TYPES.UPDATES]: FileText,
-    [NOTIFICATION_TYPES.SYSTEM]: AlertTriangle,
-    [NOTIFICATION_TYPES.ALL]: Bell
+const getNotificationIcon = (category: string) => {
+  const icons: Record<string, any> = {
+    project_invitation: Calendar,
+    availability_request: Calendar,
+    new_message: Mail,
+    project_award: FileText,
+    system_maintenance: AlertTriangle,
+    all: Bell
   };
-  return icons[type] || Bell;
+  return icons[category] || Bell;
 };
 
-const getPriorityColor = (priority: NotificationPriority) => {
-  const colors = {
-    [NOTIFICATION_PRIORITY.LOW]: 'bg-gray-100 text-gray-800',
-    [NOTIFICATION_PRIORITY.MEDIUM]: 'bg-blue-100 text-blue-800',
-    [NOTIFICATION_PRIORITY.HIGH]: 'bg-orange-100 text-orange-800',
-    [NOTIFICATION_PRIORITY.URGENT]: 'bg-red-100 text-red-800'
+const getPriorityColor = (priority: string) => {
+  const colors: Record<string, string> = {
+    low: 'bg-gray-100 text-gray-800',
+    medium: 'bg-blue-100 text-blue-800',
+    high: 'bg-orange-100 text-orange-800',
+    urgent: 'bg-red-100 text-red-800'
   };
-  return colors[priority];
+  return colors[priority] || 'bg-gray-100 text-gray-800';
 };
 
 const formatTimeAgo = (dateString: string): string => {
@@ -152,35 +119,34 @@ const formatTimeAgo = (dateString: string): string => {
   return date.toLocaleDateString();
 };
 
-const getTypeDisplayName = (type: NotificationType): string => {
-  const names = {
-    [NOTIFICATION_TYPES.ALL]: 'All',
-    [NOTIFICATION_TYPES.PROJECT_INVITATIONS]: 'Project Invitations',
-    [NOTIFICATION_TYPES.MESSAGES]: 'Messages',
-    [NOTIFICATION_TYPES.UPDATES]: 'Updates',
-    [NOTIFICATION_TYPES.SYSTEM]: 'System'
+const getCategoryDisplayName = (category: string): string => {
+  const names: Record<string, string> = {
+    all: 'All',
+    project_invitation: 'Project Invitations',
+    availability_request: 'Availability Requests',
+    new_message: 'Messages',
+    project_award: 'Awards',
+    system_maintenance: 'System'
   };
-  return names[type] || 'Unknown';
+  return names[category] || 'Unknown';
 };
 
 // Sub-components
 interface NotificationItemProps {
-  notification: Notification;
-  onMarkAsRead: (id: string) => void;
-  onMarkAsUnread: (id: string) => void;
-  onDelete: (id: string) => void;
-  onAction?: (notification: Notification) => void;
+  notification: BackendNotification;
+  onMarkAsRead: (id: number) => void;
+  onMarkAsUnread: (id: number) => void;
+  onDelete: (id: number) => void;
 }
 
 const NotificationItem = React.memo<NotificationItemProps>(({
   notification,
   onMarkAsRead,
   onMarkAsUnread,
-  onDelete,
-  onAction
+  onDelete
 }) => {
-  const Icon = getNotificationIcon(notification.type);
-  const isUnread = notification.status === NOTIFICATION_STATUS.UNREAD;
+  const Icon = getNotificationIcon(notification.category);
+  const isUnread = !notification.read;
 
   return (
     <div className={`p-4 border rounded-lg transition-all hover:bg-accent/50 ${
@@ -216,15 +182,20 @@ const NotificationItem = React.memo<NotificationItemProps>(({
                   <Clock className="h-3 w-3" />
                   {formatTimeAgo(notification.createdAt)}
                 </span>
-                {notification.metadata?.senderName && (
-                  <span>From: {notification.metadata.senderName}</span>
+                {notification.userName && (
+                  <span>From: {notification.userName}</span>
                 )}
               </div>
             </div>
 
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-8 w-8">
+                <Button 
+                  variant="ghost" 
+                  size="icon" 
+                  className="h-8 w-8"
+                  data-testid={`button-actions-${notification.id}`}
+                >
                   <MoreVertical className="h-4 w-4" />
                 </Button>
               </DropdownMenuTrigger>
@@ -232,12 +203,18 @@ const NotificationItem = React.memo<NotificationItemProps>(({
                 <DropdownMenuLabel>Actions</DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 {isUnread ? (
-                  <DropdownMenuItem onClick={() => onMarkAsRead(notification.id)}>
+                  <DropdownMenuItem 
+                    onClick={() => onMarkAsRead(notification.id)}
+                    data-testid={`menu-mark-read-${notification.id}`}
+                  >
                     <Check className="h-4 w-4 mr-2" />
                     Mark as read
                   </DropdownMenuItem>
                 ) : (
-                  <DropdownMenuItem onClick={() => onMarkAsUnread(notification.id)}>
+                  <DropdownMenuItem 
+                    onClick={() => onMarkAsUnread(notification.id)}
+                    data-testid={`menu-mark-unread-${notification.id}`}
+                  >
                     <EyeOff className="h-4 w-4 mr-2" />
                     Mark as unread
                   </DropdownMenuItem>
@@ -245,6 +222,7 @@ const NotificationItem = React.memo<NotificationItemProps>(({
                 <DropdownMenuItem 
                   onClick={() => onDelete(notification.id)}
                   className="text-destructive"
+                  data-testid={`menu-delete-${notification.id}`}
                 >
                   <Trash2 className="h-4 w-4 mr-2" />
                   Delete
@@ -253,14 +231,15 @@ const NotificationItem = React.memo<NotificationItemProps>(({
             </DropdownMenu>
           </div>
 
-          {notification.actionUrl && notification.actionLabel && (
+          {notification.data?.actionUrl && (
             <div className="mt-3">
               <Button 
                 size="sm" 
                 variant="outline"
-                onClick={() => onAction?.(notification)}
+                onClick={() => window.location.href = notification.data.actionUrl}
+                data-testid={`button-action-${notification.id}`}
               >
-                {notification.actionLabel}
+                View Details
               </Button>
             </div>
           )}
@@ -273,31 +252,31 @@ const NotificationItem = React.memo<NotificationItemProps>(({
 NotificationItem.displayName = 'NotificationItem';
 
 interface EmptyStateProps {
-  type: NotificationType;
+  category: string;
 }
 
-const EmptyState = React.memo<EmptyStateProps>(({ type }) => {
+const EmptyState = React.memo<EmptyStateProps>(({ category }) => {
   const getEmptyStateContent = () => {
-    switch (type) {
-      case NOTIFICATION_TYPES.PROJECT_INVITATIONS:
+    switch (category) {
+      case 'project_invitation':
         return {
           icon: Calendar,
           title: "No project invitations",
           description: "When you receive project invitations, they'll appear here."
         };
-      case NOTIFICATION_TYPES.MESSAGES:
+      case 'new_message':
         return {
           icon: Mail,
           title: "No messages",
           description: "Direct messages from clients and collaborators will show up here."
         };
-      case NOTIFICATION_TYPES.UPDATES:
+      case 'project_award':
         return {
           icon: FileText,
-          title: "No updates",
-          description: "Project updates and status changes will appear here."
+          title: "No awards",
+          description: "Project awards and confirmations will appear here."
         };
-      case NOTIFICATION_TYPES.SYSTEM:
+      case 'system_maintenance':
         return {
           icon: AlertTriangle,
           title: "No system notifications",
@@ -353,12 +332,20 @@ const NotificationHeader = React.memo<NotificationHeaderProps>(({
     
     <div className="flex items-center gap-2">
       {stats.unread > 0 && (
-        <Button variant="outline" onClick={onMarkAllAsRead}>
+        <Button 
+          variant="outline" 
+          onClick={onMarkAllAsRead}
+          data-testid="button-mark-all-read"
+        >
           <Check className="h-4 w-4 mr-2" />
           Mark all as read
         </Button>
       )}
-      <Button variant="outline" onClick={onOpenSettings}>
+      <Button 
+        variant="outline" 
+        onClick={onOpenSettings}
+        data-testid="button-settings"
+      >
         <Settings className="h-4 w-4 mr-2" />
         Settings
       </Button>
@@ -371,80 +358,122 @@ NotificationHeader.displayName = 'NotificationHeader';
 // Main component
 export default function NotificationsPage() {
   // State management
-  const [notifications, setNotifications] = useState<Notification[]>(MOCK_NOTIFICATIONS);
-  const [activeTab, setActiveTab] = useState<NotificationType>(NOTIFICATION_TYPES.ALL);
+  const [activeTab, setActiveTab] = useState<string>('all');
+
+  // Fetch notifications from backend
+  const { data, isLoading, refetch } = useQuery<NotificationResponse>({
+    queryKey: ['/api/notifications', activeTab !== 'all' ? { category: activeTab } : {}],
+    enabled: true
+  });
+
+  // Mutations
+  const markAsReadMutation = useMutation({
+    mutationFn: async (id: number) => {
+      const res = await fetch(`/api/notifications/${id}/read`, { method: 'PUT', credentials: 'include' });
+      if (!res.ok) throw new Error('Failed to mark as read');
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/notifications'] });
+    }
+  });
+
+  const markAsUnreadMutation = useMutation({
+    mutationFn: async (id: number) => {
+      const res = await fetch(`/api/notifications/${id}/unread`, { method: 'PUT', credentials: 'include' });
+      if (!res.ok) throw new Error('Failed to mark as unread');
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/notifications'] });
+    }
+  });
+
+  const markAllAsReadMutation = useMutation({
+    mutationFn: async () => {
+      const res = await fetch('/api/notifications/mark-all-read', { method: 'PUT', credentials: 'include' });
+      if (!res.ok) throw new Error('Failed to mark all as read');
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/notifications'] });
+    }
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: async (id: number) => {
+      const res = await fetch(`/api/notifications/${id}`, { method: 'DELETE', credentials: 'include' });
+      if (!res.ok) throw new Error('Failed to delete notification');
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/notifications'] });
+    }
+  });
 
   // Computed values
   const stats = useMemo((): NotificationStats => {
-    const total = notifications.length;
-    const unread = notifications.filter(n => n.status === NOTIFICATION_STATUS.UNREAD).length;
+    const total = data?.notifications.length || 0;
+    const unread = data?.unreadCount || 0;
     
-    const byType = Object.values(NOTIFICATION_TYPES).reduce((acc, type) => {
-      if (type === NOTIFICATION_TYPES.ALL) {
-        acc[type] = total;
+    const byType = Object.values(NOTIFICATION_CATEGORIES).reduce((acc, category) => {
+      if (category === 'all') {
+        acc[category] = total;
       } else {
-        acc[type] = notifications.filter(n => n.type === type).length;
+        acc[category] = data?.notifications.filter(n => n.category === category).length || 0;
       }
       return acc;
-    }, {} as Record<NotificationType, number>);
+    }, {} as Record<NotificationCategory, number>);
 
     return { total, unread, byType };
-  }, [notifications]);
+  }, [data]);
 
   const filteredNotifications = useMemo(() => {
-    if (activeTab === NOTIFICATION_TYPES.ALL) {
-      return notifications;
+    if (!data) return [];
+    if (activeTab === 'all') {
+      return data.notifications;
     }
-    return notifications.filter(n => n.type === activeTab);
-  }, [notifications, activeTab]);
+    return data.notifications.filter(n => n.category === activeTab);
+  }, [data, activeTab]);
 
   // Event handlers
-  const handleMarkAsRead = useCallback((id: string) => {
-    setNotifications(prev => 
-      prev.map(n => 
-        n.id === id 
-          ? { ...n, status: NOTIFICATION_STATUS.READ, readAt: new Date().toISOString() }
-          : n
-      )
-    );
-  }, []);
+  const handleMarkAsRead = useCallback((id: number) => {
+    markAsReadMutation.mutate(id);
+  }, [markAsReadMutation]);
 
-  const handleMarkAsUnread = useCallback((id: string) => {
-    setNotifications(prev => 
-      prev.map(n => 
-        n.id === id 
-          ? { ...n, status: NOTIFICATION_STATUS.UNREAD, readAt: undefined }
-          : n
-      )
-    );
-  }, []);
+  const handleMarkAsUnread = useCallback((id: number) => {
+    markAsUnreadMutation.mutate(id);
+  }, [markAsUnreadMutation]);
 
-  const handleDelete = useCallback((id: string) => {
-    setNotifications(prev => prev.filter(n => n.id !== id));
-  }, []);
+  const handleDelete = useCallback((id: number) => {
+    deleteMutation.mutate(id);
+  }, [deleteMutation]);
 
   const handleMarkAllAsRead = useCallback(() => {
-    const now = new Date().toISOString();
-    setNotifications(prev => 
-      prev.map(n => 
-        n.status === NOTIFICATION_STATUS.UNREAD
-          ? { ...n, status: NOTIFICATION_STATUS.READ, readAt: now }
-          : n
-      )
-    );
-  }, []);
+    markAllAsReadMutation.mutate();
+  }, [markAllAsReadMutation]);
 
   const handleOpenSettings = useCallback(() => {
-    // TODO: Implement notification settings modal
-    console.log('Open notification settings');
+    window.location.href = '/settings/notifications';
   }, []);
 
-  const handleNotificationAction = useCallback((notification: Notification) => {
-    if (notification.actionUrl) {
-      // TODO: Navigate to the URL
-      console.log('Navigate to:', notification.actionUrl);
-    }
-  }, []);
+  if (isLoading) {
+    return (
+      <DirectorLayout title="Notifications">
+        <div className="container mx-auto p-6">
+          <div className="flex items-center justify-between mb-6">
+            <Skeleton className="h-10 w-64" />
+            <Skeleton className="h-10 w-48" />
+          </div>
+          <div className="space-y-4">
+            {[1, 2, 3].map((i) => (
+              <Skeleton key={i} className="h-24 w-full" />
+            ))}
+          </div>
+        </div>
+      </DirectorLayout>
+    );
+  }
 
   return (
     <DirectorLayout title="Notifications">
@@ -455,30 +484,31 @@ export default function NotificationsPage() {
           onOpenSettings={handleOpenSettings}
         />
 
-        <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as NotificationType)}>
+        <Tabs value={activeTab} onValueChange={setActiveTab}>
           <TabsList className="grid w-full grid-cols-5">
-            {Object.values(NOTIFICATION_TYPES).map((type) => (
+            {Object.values(NOTIFICATION_CATEGORIES).map((category) => (
               <TabsTrigger 
-                key={type} 
-                value={type}
+                key={category} 
+                value={category}
                 className="flex items-center gap-2"
+                data-testid={`tab-${category}`}
               >
-                {getTypeDisplayName(type)}
-                {stats.byType[type] > 0 && (
+                {getCategoryDisplayName(category)}
+                {stats.byType[category] > 0 && (
                   <Badge variant="secondary" className="text-xs">
-                    {stats.byType[type]}
+                    {stats.byType[category]}
                   </Badge>
                 )}
               </TabsTrigger>
             ))}
           </TabsList>
 
-          {Object.values(NOTIFICATION_TYPES).map((type) => (
-            <TabsContent key={type} value={type} className="mt-6">
+          {Object.values(NOTIFICATION_CATEGORIES).map((category) => (
+            <TabsContent key={category} value={category} className="mt-6">
               {filteredNotifications.length === 0 ? (
                 <Card>
                   <CardContent className="pt-6">
-                    <EmptyState type={type} />
+                    <EmptyState category={category} />
                   </CardContent>
                 </Card>
               ) : (
@@ -490,7 +520,6 @@ export default function NotificationsPage() {
                       onMarkAsRead={handleMarkAsRead}
                       onMarkAsUnread={handleMarkAsUnread}
                       onDelete={handleDelete}
-                      onAction={handleNotificationAction}
                     />
                   ))}
                 </div>

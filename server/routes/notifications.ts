@@ -3,10 +3,302 @@ import { requireAuth } from '../middleware/auth';
 import { oneSignalService } from '../services/onesignal-fixed';
 import { availabilityNotificationService } from '../services/availability-notifications-fixed';
 import { db } from '../db';
-import { users, notificationPreferences } from '../../shared/schema';
-import { eq, sql } from 'drizzle-orm';
+import { users, notificationPreferences, notificationHistory } from '../../shared/schema';
+import { eq, sql, desc, and, or } from 'drizzle-orm';
 
 const router = Router();
+
+/**
+ * Get notification history for current user (or all users if admin)
+ */
+router.get('/', requireAuth, async (req, res) => {
+  try {
+    const userId = req.session?.userId!;
+    const [currentUser] = await db.select({ role: users.role }).from(users).where(eq(users.id, userId));
+    const isAdmin = currentUser?.role === 'admin';
+
+    // Parse query parameters
+    const limit = parseInt(req.query.limit as string) || 50;
+    const offset = parseInt(req.query.offset as string) || 0;
+    const category = req.query.category as string;
+    const status = req.query.status as string;
+    const filterUserId = req.query.userId ? parseInt(req.query.userId as string) : null;
+    const unreadOnly = req.query.unreadOnly === 'true';
+
+    // Build where conditions
+    const conditions = [];
+    
+    // Non-admin users can only see their own notifications
+    if (!isAdmin) {
+      conditions.push(eq(notificationHistory.userId, userId));
+    } else if (filterUserId) {
+      // Admin can filter by specific user
+      conditions.push(eq(notificationHistory.userId, filterUserId));
+    }
+
+    if (category) {
+      conditions.push(sql`${notificationHistory.category} = ${category}`);
+    }
+
+    if (status) {
+      conditions.push(eq(notificationHistory.status, status));
+    }
+
+    if (unreadOnly) {
+      conditions.push(eq(notificationHistory.read, false));
+    }
+
+    // Fetch notifications with user info
+    const notifications = await db
+      .select({
+        id: notificationHistory.id,
+        userId: notificationHistory.userId,
+        queueId: notificationHistory.queueId,
+        title: notificationHistory.title,
+        message: notificationHistory.message,
+        category: notificationHistory.category,
+        priority: notificationHistory.priority,
+        channel: notificationHistory.channel,
+        onesignalNotificationId: notificationHistory.onesignalNotificationId,
+        status: notificationHistory.status,
+        read: notificationHistory.read,
+        readAt: notificationHistory.readAt,
+        clicked: notificationHistory.clicked,
+        clickedAt: notificationHistory.clickedAt,
+        data: notificationHistory.data,
+        createdAt: notificationHistory.createdAt,
+        deliveredAt: notificationHistory.deliveredAt,
+        userName: users.name,
+        userEmail: users.email,
+      })
+      .from(notificationHistory)
+      .leftJoin(users, eq(notificationHistory.userId, users.id))
+      .where(conditions.length > 0 ? and(...conditions) : undefined)
+      .orderBy(desc(notificationHistory.createdAt))
+      .limit(limit)
+      .offset(offset);
+
+    // Get total count for pagination
+    const countResult = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(notificationHistory)
+      .where(conditions.length > 0 ? and(...conditions) : undefined);
+
+    const total = Number(countResult[0]?.count || 0);
+
+    // Get unread count (respecting filters for admins)
+    const unreadConditions = [eq(notificationHistory.read, false)];
+    
+    if (!isAdmin) {
+      // Non-admin users: only count their own unread
+      unreadConditions.push(eq(notificationHistory.userId, userId));
+    } else {
+      // Admin: apply all filters to unread count
+      if (filterUserId) {
+        unreadConditions.push(eq(notificationHistory.userId, filterUserId));
+      }
+      if (category) {
+        unreadConditions.push(sql`${notificationHistory.category} = ${category}`);
+      }
+      if (status) {
+        unreadConditions.push(eq(notificationHistory.status, status));
+      }
+    }
+
+    const unreadResult = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(notificationHistory)
+      .where(and(...unreadConditions));
+
+    const unreadCount = Number(unreadResult[0]?.count || 0);
+
+    res.json({
+      notifications,
+      pagination: {
+        total,
+        limit,
+        offset,
+        hasMore: offset + limit < total
+      },
+      unreadCount
+    });
+
+  } catch (error) {
+    console.error('Get notifications failed:', error);
+    res.status(500).json({
+      error: 'Failed to get notifications',
+      details: error instanceof Error ? error.message : 'Unknown error'
+    });
+  }
+});
+
+/**
+ * Mark notification as read
+ */
+router.put('/:id/read', requireAuth, async (req, res) => {
+  try {
+    const userId = req.session?.userId!;
+    const notificationId = parseInt(req.params.id);
+    const [currentUser] = await db.select({ role: users.role }).from(users).where(eq(users.id, userId));
+    const isAdmin = currentUser?.role === 'admin';
+
+    // Verify ownership (unless admin)
+    if (!isAdmin) {
+      const [notification] = await db
+        .select()
+        .from(notificationHistory)
+        .where(
+          and(
+            eq(notificationHistory.id, notificationId),
+            eq(notificationHistory.userId, userId)
+          )
+        );
+
+      if (!notification) {
+        return res.status(404).json({ error: 'Notification not found' });
+      }
+    }
+
+    // Update notification
+    await db
+      .update(notificationHistory)
+      .set({ 
+        read: true, 
+        readAt: new Date() 
+      })
+      .where(eq(notificationHistory.id, notificationId));
+
+    res.json({ success: true, message: 'Notification marked as read' });
+
+  } catch (error) {
+    console.error('Mark as read failed:', error);
+    res.status(500).json({
+      error: 'Failed to mark notification as read',
+      details: error instanceof Error ? error.message : 'Unknown error'
+    });
+  }
+});
+
+/**
+ * Mark notification as unread
+ */
+router.put('/:id/unread', requireAuth, async (req, res) => {
+  try {
+    const userId = req.session?.userId!;
+    const notificationId = parseInt(req.params.id);
+    const [currentUser] = await db.select({ role: users.role }).from(users).where(eq(users.id, userId));
+    const isAdmin = currentUser?.role === 'admin';
+
+    // Verify ownership (unless admin)
+    if (!isAdmin) {
+      const [notification] = await db
+        .select()
+        .from(notificationHistory)
+        .where(
+          and(
+            eq(notificationHistory.id, notificationId),
+            eq(notificationHistory.userId, userId)
+          )
+        );
+
+      if (!notification) {
+        return res.status(404).json({ error: 'Notification not found' });
+      }
+    }
+
+    // Update notification
+    await db
+      .update(notificationHistory)
+      .set({ 
+        read: false, 
+        readAt: null 
+      })
+      .where(eq(notificationHistory.id, notificationId));
+
+    res.json({ success: true, message: 'Notification marked as unread' });
+
+  } catch (error) {
+    console.error('Mark as unread failed:', error);
+    res.status(500).json({
+      error: 'Failed to mark notification as unread',
+      details: error instanceof Error ? error.message : 'Unknown error'
+    });
+  }
+});
+
+/**
+ * Mark all notifications as read
+ */
+router.put('/mark-all-read', requireAuth, async (req, res) => {
+  try {
+    const userId = req.session?.userId!;
+
+    await db
+      .update(notificationHistory)
+      .set({ 
+        read: true, 
+        readAt: new Date() 
+      })
+      .where(
+        and(
+          eq(notificationHistory.userId, userId),
+          eq(notificationHistory.read, false)
+        )
+      );
+
+    res.json({ success: true, message: 'All notifications marked as read' });
+
+  } catch (error) {
+    console.error('Mark all as read failed:', error);
+    res.status(500).json({
+      error: 'Failed to mark all notifications as read',
+      details: error instanceof Error ? error.message : 'Unknown error'
+    });
+  }
+});
+
+/**
+ * Delete notification
+ */
+router.delete('/:id', requireAuth, async (req, res) => {
+  try {
+    const userId = req.session?.userId!;
+    const notificationId = parseInt(req.params.id);
+    const [currentUser] = await db.select({ role: users.role }).from(users).where(eq(users.id, userId));
+    const isAdmin = currentUser?.role === 'admin';
+
+    // Verify ownership (unless admin)
+    if (!isAdmin) {
+      const [notification] = await db
+        .select()
+        .from(notificationHistory)
+        .where(
+          and(
+            eq(notificationHistory.id, notificationId),
+            eq(notificationHistory.userId, userId)
+          )
+        );
+
+      if (!notification) {
+        return res.status(404).json({ error: 'Notification not found' });
+      }
+    }
+
+    // Delete notification
+    await db
+      .delete(notificationHistory)
+      .where(eq(notificationHistory.id, notificationId));
+
+    res.json({ success: true, message: 'Notification deleted' });
+
+  } catch (error) {
+    console.error('Delete notification failed:', error);
+    res.status(500).json({
+      error: 'Failed to delete notification',
+      details: error instanceof Error ? error.message : 'Unknown error'
+    });
+  }
+});
 
 /**
  * Send a test notification to the current user
