@@ -57,7 +57,7 @@ import { sql } from 'drizzle-orm';
 import * as sitemapController from './controllers/sitemap.js';
 import * as musicPersonalityController from './controllers/music-personality-controller.js';
 import * as bcrypt from 'bcrypt';
-import { directorProfiles, photographerProfiles, UserRole } from '@shared/schema';
+import { directorProfiles, photographerProfiles, editorProfiles, UserRole } from '@shared/schema';
 import { db } from './db.js';
 import { oneSignalUserSync } from './services/onesignal-user-sync.js';
 import { sendEmailVerification } from './services/emailVerification.js';
@@ -2665,7 +2665,7 @@ export async function registerRoutes(app: Express): Promise<any> {
             location: '',
             website: '',
             primaryPlatform: 'tiktok',
-            experienceLevel: 'intermediate',
+            experienceLevel: 'mid-level',
             contentNiches: [],
             isActive: true,
             createdAt: new Date(),
@@ -2674,8 +2674,122 @@ export async function registerRoutes(app: Express): Promise<any> {
         }
       } else if (user.role === 'photographer') {
         profile = await storage.getPhotographerProfileByUserId(userId);
+        if (!profile) {
+          // Create new photographer profile
+          profile = await db.insert(photographerProfiles).values({
+            userId,
+            bio: '',
+            location: '',
+            experienceLevel: 'mid-level',
+            website: null,
+            portfolioWebsite: null,
+            availableForWork: true,
+            specialty: [],
+            dayRate: null,
+            portfolioUrls: [],
+            photoUrl: null,
+            languages: ['English'],
+            equipmentList: {},
+            studioAccess: false,
+            studioLocation: null,
+            publicationCredits: [],
+            shootingStyle: null,
+            postProductionCapable: true,
+            gender: null,
+            nationality: null,
+            territories: null,
+            passports: [],
+            instagramUrl: null,
+            snapchatUrl: null,
+            phoneNumber: null,
+            immigrationStatus: null,
+            agreementAccepted: false,
+            agreementAcceptedDate: null,
+            agreementAcceptedByAdmin: false,
+            agreementVersion: null,
+            signatureRequestId: null,
+            signatureUrl: null,
+            signatureStatus: null,
+            signatureCompletedAt: null,
+            questionnaireCompleted: false,
+            questionnaireCompletedAt: null,
+            pressContent: null,
+            extendedBio: null,
+            contactInfo: null,
+            visaDetails: null,
+            workRestrictions: null,
+            locationStrategy: null,
+            preferredCountries: null,
+            excludedCountries: null,
+            homeBaseCountry: null,
+            homeBaseCity: null,
+            homeBaseLat: null,
+            homeBaseLng: null,
+            maxTravelDistance: null,
+            remoteWorkAvailable: null,
+            locationNotes: null,
+          }).returning().then(rows => rows[0]);
+        }
       } else if (user.role === 'editor') {
         profile = await storage.getEditorProfileByUserId(userId);
+        if (!profile) {
+          // Create new editor profile
+          profile = await db.insert(editorProfiles).values({
+            userId,
+            bio: '',
+            location: '',
+            experienceLevel: 'mid-level',
+            website: null,
+            vimeo: null,
+            dayRate: null,
+            softwareSkills: [],
+            specializations: [],
+            reelUrl: null,
+            photoUrl: null,
+            languages: ['English'],
+            equipmentList: {},
+            homeStudio: false,
+            studioLocation: null,
+            publicationCredits: [],
+            editingStyle: null,
+            colorGrading: true,
+            soundDesign: false,
+            vfxCapable: false,
+            gender: null,
+            nationality: null,
+            territories: null,
+            passports: [],
+            instagramUrl: null,
+            linkedinUrl: null,
+            phoneNumber: null,
+            immigrationStatus: null,
+            agreementAccepted: false,
+            agreementAcceptedDate: null,
+            agreementAcceptedByAdmin: false,
+            agreementVersion: null,
+            signatureRequestId: null,
+            signatureUrl: null,
+            signatureStatus: null,
+            signatureCompletedAt: null,
+            questionnaireCompleted: false,
+            questionnaireCompletedAt: null,
+            pressContent: null,
+            extendedBio: null,
+            contactInfo: null,
+            visaDetails: null,
+            workRestrictions: null,
+            locationStrategy: null,
+            preferredCountries: null,
+            excludedCountries: null,
+            homeBaseCountry: null,
+            homeBaseCity: null,
+            homeBaseLat: null,
+            homeBaseLng: null,
+            maxTravelDistance: null,
+            remoteWorkAvailable: null,
+            locationNotes: null,
+          }).returning().then(rows => rows[0]);
+        }
       }
       
       res.json({
