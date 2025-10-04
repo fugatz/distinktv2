@@ -4380,9 +4380,28 @@ export class DBStorage {
   async saveCreatorProfessionalLinks(creatorId: number, data: any): Promise<any> {
     try {
       console.log(`🔍 Saving creator professional links for creator ${creatorId}`);
-      return await this.updateCreatorQuestionnaire(creatorId, {
+      
+      // Save to creator_questionnaires JSONB field
+      const result = await this.updateCreatorQuestionnaire(creatorId, {
         professionalLinksData: data
       });
+      
+      // Sync website to profile for consistency (handles both updates and deliberate clears)
+      try {
+        const websiteValue = data.website?.trim() || null;
+        await db.update(creatorProfiles)
+          .set({
+            website: websiteValue,
+            updatedAt: new Date()
+          })
+          .where(eq(creatorProfiles.id, creatorId));
+        console.log(`✅ Synced website to creator profile: ${websiteValue ? websiteValue : '(cleared)'}`);
+      } catch (syncError) {
+        console.error("⚠️ Error syncing website to creator profile:", syncError);
+        // Don't fail - professional links were saved successfully
+      }
+      
+      return result;
     } catch (error) {
       console.error("Error saving creator professional links:", error);
       throw error;
