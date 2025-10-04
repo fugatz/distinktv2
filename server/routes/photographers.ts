@@ -1117,6 +1117,21 @@ router.post('/questionnaire/professional-links', requireAuth, async (req, res) =
 
     console.log('✅ Professional links saved successfully:', updatedQuestionnaire);
 
+    // Sync website to profile for consistency (handles both updates and deliberate clears)
+    try {
+      const websiteValue = req.body.website?.trim() || null;
+      await db.update(photographerProfiles)
+        .set({
+          website: websiteValue,
+          updatedAt: new Date()
+        })
+        .where(eq(photographerProfiles.id, photographerId));
+      console.log(`✅ Synced website to photographer profile: ${websiteValue ? websiteValue : '(cleared)'}`);
+    } catch (syncError) {
+      console.error("⚠️ Error syncing website to photographer profile:", syncError);
+      // Don't fail - professional links were saved successfully
+    }
+
     res.json({
       success: true,
       message: 'Professional links saved successfully',
@@ -1304,6 +1319,21 @@ router.post('/:photographerId/questionnaire/professional-links', requireAuth, as
     });
 
     console.log('✅ Professional links saved successfully:', updatedQuestionnaire);
+
+    // Sync website to profile for consistency (handles both updates and deliberate clears)
+    try {
+      const websiteValue = req.body.website?.trim() || null;
+      await db.update(photographerProfiles)
+        .set({
+          website: websiteValue,
+          updatedAt: new Date()
+        })
+        .where(eq(photographerProfiles.id, photographerId));
+      console.log(`✅ Synced website to photographer profile: ${websiteValue ? websiteValue : '(cleared)'}`);
+    } catch (syncError) {
+      console.error("⚠️ Error syncing website to photographer profile:", syncError);
+      // Don't fail - professional links were saved successfully
+    }
 
     res.json({
       success: true,
