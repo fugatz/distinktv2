@@ -2575,6 +2575,9 @@ export const tags = pgTable("tags", {
   name: text("name").notNull().unique(),
   category: text("category").notNull(),
   type: text("type").notNull(), // "self" or "curator"
+  weight: numeric("weight").default("1.0"), // Weight for AI matching (curator tags typically weighted higher)
+  confidence: numeric("confidence").default("1.0"), // Confidence score (0.0-1.0)
+  source: text("source"), // Source of tag (e.g., "admin_verified", "ai_extracted", "user_selected")
   visibilityRoles: jsonb("visibility_roles").$type<string[]>().default(["client", "admin", "director", "photographer", "editor", "creator"]),
 });
 
@@ -2582,6 +2585,9 @@ export const insertTagSchema = createInsertSchema(tags).pick({
   name: true,
   category: true,
   type: true,
+  weight: true,
+  confidence: true,
+  source: true,
   visibilityRoles: true,
 });
 

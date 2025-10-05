@@ -16,6 +16,13 @@ MATCHING CRITERIA (Weighted Scoring):
 - Practical Compatibility (20%): Location, availability, budget alignment
 - Personal Compatibility (10%): Working style, communication preferences, values
 
+TAG WEIGHTING GUIDANCE:
+- ✓ Verified Skills (Admin-curated/System tags): Weight these HEAVILY - they represent admin-verified expertise and core capabilities
+- ↗ Self-identified tags (User-selected): Use for personalization and creative style matching, but weight less than verified skills
+- Project Tags (AI-extracted from brief): These define hard requirements - prioritize matches with these skills
+- Tag matching should contribute significantly to Technical Compatibility score
+- When tags conflict, prefer system-curated over self-identified tags
+
 SCORING SCALE: 1-100 points per category
 RESPONSE FORMAT: Always provide structured JSON with scores and detailed reasoning`,
 
@@ -869,11 +876,33 @@ async function generateEnhancedCreativeMatches<T>(
   }
 }
 
-// Enhanced project brief description function
+// Enhanced project brief description function with tag integration
 function createEnhancedProjectBriefDescription(projectBrief: ProjectBriefMatchingData): string {
   const location = typeof projectBrief.location === 'string' 
     ? projectBrief.location 
     : projectBrief.location?.primary || 'Not specified';
+  
+  // Format project tags with metadata if available
+  const formatProjectTags = () => {
+    if (!projectBrief.projectTags || projectBrief.projectTags.length === 0) {
+      return projectBrief.tags?.join(', ') || 'None';
+    }
+    
+    // Group tags by source/type for clarity
+    const aiExtracted = projectBrief.projectTags.filter(t => t.source === 'ai_extracted' || t.type === 'curator');
+    const otherTags = projectBrief.projectTags.filter(t => t.source !== 'ai_extracted' && t.type !== 'curator');
+    
+    let tagDescription = '';
+    
+    if (aiExtracted.length > 0) {
+      tagDescription += `\n      AI-Extracted Requirements: ${aiExtracted.map(t => t.name).join(', ')}`;
+    }
+    if (otherTags.length > 0) {
+      tagDescription += `\n      Additional Tags: ${otherTags.map(t => t.name).join(', ')}`;
+    }
+    
+    return tagDescription || 'None';
+  };
     
   return `
     ENHANCED PROJECT BRIEF:
@@ -890,18 +919,44 @@ function createEnhancedProjectBriefDescription(projectBrief: ProjectBriefMatchin
     Client Preferences: ${projectBrief.clientPreferences || 'Not specified'}
     Additional Details: ${projectBrief.additionalDetails || 'Not specified'}
     
+    PROJECT TAGS (from brief extraction):${formatProjectTags()}
+    
     ENHANCED REQUIREMENTS:
     Creative Requirements: ${JSON.stringify(projectBrief.creativeRequirements || {}, null, 2)}
     Technical Requirements: ${JSON.stringify(projectBrief.technicalRequirements || {}, null, 2)}
-    Tags: ${projectBrief.tags?.join(', ') || 'Not specified'}
   `;
 }
 
-// Simplified profile description function to reduce token usage
+// Simplified profile description function with tag integration
 function createEnhancedProfileDescription(profile: any, role: string): string {
   // Truncate long text to prevent token overflow
   const truncate = (text: string, max: number) => 
     text && text.length > max ? text.substring(0, max) + '...' : (text || 'Not provided');
+  
+  // Format tags with categorization (user-selected vs system-curated)
+  const formatTags = () => {
+    if (profile.tags) {
+      // New categorized tag format
+      if (profile.tags.userSelectedTags || profile.tags.systemCuratedTags) {
+        const userTags = profile.tags.userSelectedTags?.slice(0, 5).map((t: any) => t.name).join(', ') || '';
+        const systemTags = profile.tags.systemCuratedTags?.slice(0, 5).map((t: any) => t.name).join(', ') || '';
+        
+        let tagStr = '';
+        if (systemTags) {
+          tagStr += `\n      ✓ Verified Skills (Admin-curated): ${systemTags}`;
+        }
+        if (userTags) {
+          tagStr += `\n      ↗ Self-identified: ${userTags}`;
+        }
+        return tagStr || 'None';
+      }
+      // Legacy tag format (array of strings)
+      if (Array.isArray(profile.tags)) {
+        return `\n      ${profile.tags.slice(0, 5).join(', ')}`;
+      }
+    }
+    return 'None';
+  };
   
   const baseInfo = `
     ID: ${profile.id}
@@ -910,7 +965,7 @@ function createEnhancedProfileDescription(profile: any, role: string): string {
     Location: ${profile.location || 'Not specified'}
     Experience: ${profile.experienceLevel || 'Not specified'}
     Travel: ${profile.locationPreferences?.locationStrategy || 'anywhere'}
-    Tags: ${profile.tags?.slice(0, 5)?.join(', ') || 'None'}
+    Tags:${formatTags()}
   `;
 
   // Add minimal role-specific information to save tokens

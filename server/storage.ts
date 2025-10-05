@@ -5338,6 +5338,86 @@ export class DBStorage {
       throw error;
     }
   }
+
+  // ========================================
+  // AI MATCHING WITH TAG INTEGRATION
+  // ========================================
+  
+  /**
+   * Get profile data with categorized tags for AI matching
+   * Includes user-selected and system-curated tags
+   */
+  async getProfileWithTagsForMatching(
+    role: string,
+    profileId: number
+  ): Promise<any> {
+    const { loadDirectorTags, loadPhotographerTags, loadEditorTags, loadCreatorTags } = await import('./services/tag-loader.js');
+    
+    let profile;
+    let tags;
+    
+    switch (role) {
+      case 'director':
+        profile = await this.getDirectorProfile(profileId);
+        if (profile) {
+          tags = await loadDirectorTags(profileId);
+        }
+        break;
+      case 'photographer':
+        profile = await this.getPhotographerProfile(profileId);
+        if (profile) {
+          tags = await loadPhotographerTags(profileId);
+        }
+        break;
+      case 'editor':
+        profile = await this.getEditorProfile(profileId);
+        if (profile) {
+          tags = await loadEditorTags(profileId);
+        }
+        break;
+      case 'creator':
+        profile = await this.getCreatorProfile(profileId);
+        if (profile) {
+          tags = await loadCreatorTags(profileId);
+        }
+        break;
+      default:
+        return null;
+    }
+    
+    if (!profile) {
+      return null;
+    }
+    
+    return {
+      ...profile,
+      tags: tags || { userSelectedTags: [], systemCuratedTags: [], allTags: [] }
+    };
+  }
+  
+  /**
+   * Get project data with tags for AI matching
+   */
+  async getProjectWithTagsForMatching(projectId: number): Promise<any> {
+    const { loadProjectTags } = await import('./services/tag-loader.js');
+    
+    const [project] = await db
+      .select()
+      .from(projects)
+      .where(eq(projects.id, projectId));
+    
+    if (!project) {
+      return null;
+    }
+    
+    const projectTagsData = await loadProjectTags(projectId);
+    
+    return {
+      ...project,
+      projectTags: projectTagsData.projectTags,
+      projectTagNames: projectTagsData.tagNames
+    };
+  }
 }
 
 export const storage = new DBStorage();
