@@ -460,7 +460,7 @@ function Router() {
       <ProtectedRoute path="/admin/bulk-upload" component={() => <AdminBulkUpload />} adminOnly={true} />
       <ProtectedRoute path="/admin/music-analysis" component={() => <AdminMusicAnalysis />} adminOnly={true} />
       <ProtectedRoute path="/admin/availability-checks" component={() => <AdminAvailabilityChecks />} adminOnly={true} />
-      <ProtectedRoute path="/admin/notifications-management" component={() => <AdminNotificationsManagement />} adminOnly={true} />
+      <ProtectedRoute path="/admin/notifications" component={() => <AdminNotificationsManagement />} adminOnly={true} />
       <ProtectedRoute path="/admin/music-personality" component={() => <AdminMusicPersonality />} adminOnly={true} />
       <ProtectedRoute path={ROUTES.ADMIN_DIRECTOR_AGREEMENTS} component={() => <DirectorAgreementsPage />} adminOnly={true} />
       <ProtectedRoute path={ROUTES.ADMIN_AGREEMENTS} component={() => <AgreementsPage />} adminOnly={true} />
