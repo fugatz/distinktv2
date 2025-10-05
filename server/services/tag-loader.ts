@@ -33,6 +33,7 @@ export interface CategorizedTags {
   userSelectedTags: TagWithMetadata[]; // type: "self"
   systemCuratedTags: TagWithMetadata[]; // type: "curator"
   allTags: TagWithMetadata[];
+  tagNames: string[]; // Flat array of all tag names for backward compatibility
 }
 
 export interface ProjectTagsData {
@@ -208,18 +209,21 @@ function categorizeTags(tagRecords: any[]): CategorizedTags {
 
   console.log(`🏷️ Tag Loader: Categorized ${tagRecords.length} tags (User: ${userSelectedTags.length}, System: ${systemCuratedTags.length})`);
 
+  const allTags = tagRecords.map(t => ({
+    id: t.id,
+    name: t.name,
+    category: t.category,
+    type: t.type,
+    weight: t.weight || '1.0',
+    confidence: t.confidence || '1.0',
+    source: t.source
+  }));
+
   return {
     userSelectedTags,
     systemCuratedTags,
-    allTags: tagRecords.map(t => ({
-      id: t.id,
-      name: t.name,
-      category: t.category,
-      type: t.type,
-      weight: t.weight || '1.0',
-      confidence: t.confidence || '1.0',
-      source: t.source
-    }))
+    allTags,
+    tagNames: allTags.map(t => t.name) // Flat array for backward compatibility
   };
 }
 

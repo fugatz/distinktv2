@@ -109,6 +109,12 @@ export interface DirectorProfileMatchingData {
   uniqueQualities?: string;
   problemSolvingExample?: string;
   tags?: string[];
+  categorizedTags?: {
+    userSelectedTags: any[];
+    systemCuratedTags: any[];
+    allTags: any[];
+    tagNames: string[];
+  };
 }
 
 export interface PhotographerProfileMatchingData {
@@ -195,6 +201,12 @@ export interface PhotographerProfileMatchingData {
   };
   
   tags: string[];
+  categorizedTags?: {
+    userSelectedTags: any[];
+    systemCuratedTags: any[];
+    allTags: any[];
+    tagNames: string[];
+  };
 }
 
 export interface EditorProfileMatchingData {
@@ -276,6 +288,12 @@ export interface EditorProfileMatchingData {
   };
   
   tags: string[];
+  categorizedTags?: {
+    userSelectedTags: any[];
+    systemCuratedTags: any[];
+    allTags: any[];
+    tagNames: string[];
+  };
 }
 
 export interface CreatorProfileMatchingData {
@@ -357,6 +375,12 @@ export interface CreatorProfileMatchingData {
   };
   
   tags: string[];
+  categorizedTags?: {
+    userSelectedTags: any[];
+    systemCuratedTags: any[];
+    allTags: any[];
+    tagNames: string[];
+  };
 }
 
 export interface ProjectBriefMatchingData {
@@ -425,6 +449,14 @@ export interface ProjectBriefMatchingData {
   };
   
   tags?: string[];
+  projectTags?: Array<{
+    id: number;
+    name: string;
+    type: string;
+    source?: string;
+    weight?: number;
+    confidence?: number;
+  }>;
   
   priorityFactors?: {
     creativeFit?: number;
@@ -935,25 +967,23 @@ function createEnhancedProfileDescription(profile: any, role: string): string {
   
   // Format tags with categorization (user-selected vs system-curated)
   const formatTags = () => {
-    if (profile.tags) {
-      // New categorized tag format
-      if (profile.tags.userSelectedTags || profile.tags.systemCuratedTags) {
-        const userTags = profile.tags.userSelectedTags?.slice(0, 5).map((t: any) => t.name).join(', ') || '';
-        const systemTags = profile.tags.systemCuratedTags?.slice(0, 5).map((t: any) => t.name).join(', ') || '';
-        
-        let tagStr = '';
-        if (systemTags) {
-          tagStr += `\n      ✓ Verified Skills (Admin-curated): ${systemTags}`;
-        }
-        if (userTags) {
-          tagStr += `\n      ↗ Self-identified: ${userTags}`;
-        }
-        return tagStr || 'None';
+    // Check for new categorizedTags field first
+    if (profile.categorizedTags) {
+      const userTags = profile.categorizedTags.userSelectedTags?.slice(0, 5).map((t: any) => t.name).join(', ') || '';
+      const systemTags = profile.categorizedTags.systemCuratedTags?.slice(0, 5).map((t: any) => t.name).join(', ') || '';
+      
+      let tagStr = '';
+      if (systemTags) {
+        tagStr += `\n      ✓ Verified Skills (Admin-curated): ${systemTags}`;
       }
-      // Legacy tag format (array of strings)
-      if (Array.isArray(profile.tags)) {
-        return `\n      ${profile.tags.slice(0, 5).join(', ')}`;
+      if (userTags) {
+        tagStr += `\n      ↗ Self-identified: ${userTags}`;
       }
+      return tagStr || 'None';
+    }
+    // Legacy tag format (array of strings)
+    if (profile.tags && Array.isArray(profile.tags)) {
+      return `\n      ${profile.tags.slice(0, 5).join(', ')}`;
     }
     return 'None';
   };

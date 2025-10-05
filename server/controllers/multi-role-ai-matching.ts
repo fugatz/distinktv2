@@ -123,8 +123,11 @@ function transformDirectorProfile(director: any): multiRoleAI.DirectorProfileMat
   if (director.uniqueQualities) transformed.uniqueQualities = director.uniqueQualities;
   if (director.problemSolvingExample) transformed.problemSolvingExample = director.problemSolvingExample;
   
-  // Add tags if available
+  // Add tags if available (legacy string array)
   if (director.tags) transformed.tags = director.tags;
+  
+  // Add categorized tags if available (new enhanced format for AI matching)
+  if (director.categorizedTags) transformed.categorizedTags = director.categorizedTags;
   
   return transformed;
 }
@@ -454,13 +457,13 @@ export async function generateEnhancedMultiRoleMatches(req: Request, res: Respon
     
     console.log('📋 Using role requirements:', JSON.stringify(roleRequirements, null, 2));
 
-    // Get project details
-    const project = await storage.getProject(parseInt(projectId));
+    // Get project details with tags for AI matching
+    const project = await storage.getProjectWithTagsForMatching(parseInt(projectId));
     if (!project) {
       return res.status(404).json({ message: "Project not found" });
     }
 
-    // Enhanced project brief transformation
+    // Enhanced project brief transformation with project tags
     const projectBrief: multiRoleAI.ProjectBriefMatchingData = {
       id: project.id,
       title: project.title,
@@ -482,7 +485,8 @@ export async function generateEnhancedMultiRoleMatches(req: Request, res: Respon
       preferredApproach: '',
       clientPreferences: '',
       additionalDetails: project.description,
-      tags: []
+      tags: project.projectTagNames || [],
+      projectTags: project.projectTags || []
     };
 
     // Enhanced talent pool retrieval with comprehensive data

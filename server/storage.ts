@@ -4939,7 +4939,22 @@ export class DBStorage {
         query = query.where(eq(directorProfiles.experienceLevel, filters.experienceLevel));
       }
       
-      return await query.limit(20);
+      const directors = await query.limit(20);
+      
+      // Load tags for each director using the tag-loader service
+      const { loadDirectorTags } = await import('./services/tag-loader');
+      const directorsWithTags = await Promise.all(
+        directors.map(async (director) => {
+          const categorizedTags = await loadDirectorTags(director.id);
+          return {
+            ...director,
+            tags: categorizedTags.tagNames, // Legacy string array for backward compatibility
+            categorizedTags // Full categorized data for new AI matching
+          };
+        })
+      );
+      
+      return directorsWithTags;
     } catch (error) {
       console.error("Error getting directors for matching:", error);
       return [];
@@ -5014,7 +5029,22 @@ export class DBStorage {
         query = query.where(eq(photographerProfiles.specialty, filters.specialty));
       }
       
-      return await query.limit(20);
+      const photographers = await query.limit(20);
+      
+      // Load tags for each photographer using the tag-loader service
+      const { loadPhotographerTags } = await import('./services/tag-loader');
+      const photographersWithTags = await Promise.all(
+        photographers.map(async (photographer) => {
+          const categorizedTags = await loadPhotographerTags(photographer.id);
+          return {
+            ...photographer,
+            tags: categorizedTags.tagNames, // Legacy string array for backward compatibility
+            categorizedTags // Full categorized data for new AI matching
+          };
+        })
+      );
+      
+      return photographersWithTags;
     } catch (error) {
       console.error("Error getting photographers for matching:", error);
       return [];
@@ -5033,7 +5063,22 @@ export class DBStorage {
         query = query.where(eq(editorProfiles.remoteCapable, filters.remoteCapable));
       }
       
-      return await query.limit(20);
+      const editors = await query.limit(20);
+      
+      // Load tags for each editor using the tag-loader service
+      const { loadEditorTags } = await import('./services/tag-loader');
+      const editorsWithTags = await Promise.all(
+        editors.map(async (editor) => {
+          const categorizedTags = await loadEditorTags(editor.id);
+          return {
+            ...editor,
+            tags: categorizedTags.tagNames, // Legacy string array for backward compatibility
+            categorizedTags // Full categorized data for new AI matching
+          };
+        })
+      );
+      
+      return editorsWithTags;
     } catch (error) {
       console.error("Error getting editors for matching:", error);
       return [];
@@ -5052,7 +5097,22 @@ export class DBStorage {
         query = query.where(like(creatorProfiles.contentNiche, `%${filters.contentNiche}%`));
       }
       
-      return await query.limit(20);
+      const creators = await query.limit(20);
+      
+      // Load tags for each creator using the tag-loader service
+      const { loadCreatorTags } = await import('./services/tag-loader');
+      const creatorsWithTags = await Promise.all(
+        creators.map(async (creator) => {
+          const categorizedTags = await loadCreatorTags(creator.id);
+          return {
+            ...creator,
+            tags: categorizedTags.tagNames, // Legacy string array for backward compatibility
+            categorizedTags // Full categorized data for new AI matching
+          };
+        })
+      );
+      
+      return creatorsWithTags;
     } catch (error) {
       console.error("Error getting creators for matching:", error);
       return [];
