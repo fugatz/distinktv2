@@ -117,7 +117,7 @@ export default function AdminNotificationsManagement() {
   }
 
   // Fetch notifications
-  const { data, isLoading, refetch } = useQuery<NotificationResponse>({
+  const { data, isLoading, isError, error, refetch } = useQuery<NotificationResponse>({
     queryKey: ['/api/notifications', queryParams],
     enabled: true
   });
@@ -255,6 +255,32 @@ export default function AdminNotificationsManagement() {
             {[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-24" />)}
           </div>
           <Skeleton className="h-96" />
+        </div>
+      </AdminLayout>
+    );
+  }
+
+  if (isError) {
+    return (
+      <AdminLayout title="Notification Management">
+        <div className="container mx-auto p-6">
+          <Card className="border-red-200 bg-red-50">
+            <CardHeader>
+              <CardTitle className="text-red-800 flex items-center gap-2">
+                <XCircle className="h-6 w-6" />
+                Error Loading Notifications
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-red-700 mb-4">
+                {error instanceof Error ? error.message : 'Failed to load notifications. Please try again.'}
+              </p>
+              <Button onClick={() => refetch()} variant="outline" data-testid="button-retry">
+                <RefreshCw className="h-4 w-4 mr-2" />
+                Retry
+              </Button>
+            </CardContent>
+          </Card>
         </div>
       </AdminLayout>
     );
