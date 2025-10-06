@@ -181,7 +181,8 @@ export default function CreatorProfileEdit() {
         remoteWorkAvailable: profile.remoteWorkAvailable ?? false,
         locationNotes: profile.locationNotes || "",
       });
-      setProfilePhotoUrl(profile.photoUrl || null);
+      // Creator profiles don't have photoUrl, they use user's profileImageUrl
+      // setProfilePhotoUrl will be updated via photo upload
     }
   }, [profile, form]);
 
@@ -462,11 +463,23 @@ export default function CreatorProfileEdit() {
                     />
                   </div>
 
-                  <MultiSelectFormField
+                  <FormField
                     control={form.control}
                     name="contentNiche"
-                    label="Content Niche"
-                    options={contentNiches.map(n => ({ value: n, label: n }))}
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Content Niche</FormLabel>
+                        <FormControl>
+                          <MultiSelectFormField
+                            options={contentNiches}
+                            value={field.value}
+                            onChange={field.onChange}
+                            placeholder="Select content niches..."
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
                   />
 
                   <FormField
