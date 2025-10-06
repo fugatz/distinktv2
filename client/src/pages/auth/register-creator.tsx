@@ -313,6 +313,8 @@ export default function RegisterCreator() {
                   <Input
                     id="email"
                     type="email"
+                    name="email"
+                    autoComplete="email"
                     value={formData.email}
                     onChange={(e) => handleInputChange("email", e.target.value)}
                     required
@@ -374,6 +376,9 @@ export default function RegisterCreator() {
                     <Label htmlFor="location">Location</Label>
                     <Input
                       id="location"
+                      name="location"
+                      type="text"
+                      autoComplete="address-level2"
                       value={formData.location}
                       onChange={(e) => handleInputChange("location", e.target.value)}
                       placeholder="City, Country"
