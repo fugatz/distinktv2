@@ -201,25 +201,6 @@ export default function MatchingProjectsPage() {
   return (
     <AdminLayout>
       <div className="space-y-6">
-        {/* AI Matching Action Button - Added to the correct page! */}
-        <Card className="border-2 border-green-200 bg-green-50 mb-6">
-          <CardContent className="pt-6">
-            <div className="text-center space-y-4">
-              <h3 className="text-lg font-semibold text-green-900">✓ FOUND THE CORRECT PAGE! ✓</h3>
-              <p className="text-sm text-green-700">
-                This is the general admin matching page that shows all projects. You wanted the button here!
-              </p>
-              <Button 
-                className="w-full max-w-md bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-6"
-                size="lg"
-              >
-                <Users className="h-5 w-5 mr-2" />
-                AI Matching Button (On Correct Page)
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-
         <PageHeader
           heading="AI Director Matching"
           description="Manage and generate AI-powered director matches for client projects"
@@ -323,40 +304,40 @@ export default function MatchingProjectsPage() {
                     </TableCell>
                     <TableCell className="text-right">
                       <div className="flex justify-end gap-2">
-                        {!project.matchingStatus?.totalDirectorsMatched && (
-                          <div className="flex">
-                            {(() => {
-                              const isProcessing = generateMatchesMutation.isPending && processingProjectId === project.id;
-                              return (
-                                <>
-                                  <Button
-                                    variant="default"
-                                    size="sm"
-                                    className="rounded-r-none"
-                                    onClick={() => handleGenerateMatches(project.id)}
-                                    disabled={generateMatchesMutation.isPending}
-                                  >
-                                    <Zap className="h-4 w-4 mr-2" />
-                                    {isProcessing ? "Processing..." : "Run AI Match"}
-                                  </Button>
-                                  <Button
-                                    variant="default"
-                                    size="sm"
-                                    className="rounded-l-none border-l border-l-primary-foreground/20"
-                                    disabled={generateMatchesMutation.isPending}
-                                    onClick={() => {
-                                      // Run tag-based matching
-                                      handleGenerateMatches(project.id, "tags");
-                                    }}
-                                    title="Use tag-based matching algorithm"
-                                  >
-                                    <Tags className="h-4 w-4" />
-                                  </Button>
-                                </>
-                              );
-                            })()}
-                          </div>
-                        )}
+                        <div className="flex">
+                          {(() => {
+                            const isProcessing = generateMatchesMutation.isPending && processingProjectId === project.id;
+                            const hasMatches = project.matchingStatus?.totalDirectorsMatched;
+                            return (
+                              <>
+                                <Button
+                                  variant={hasMatches ? "outline" : "default"}
+                                  size="sm"
+                                  className="rounded-r-none"
+                                  onClick={() => handleGenerateMatches(project.id)}
+                                  disabled={generateMatchesMutation.isPending}
+                                  data-testid={`button-run-ai-match-${project.id}`}
+                                >
+                                  <Zap className="h-4 w-4 mr-2" />
+                                  {isProcessing ? "Processing..." : hasMatches ? "Rerun AI Match" : "Run AI Match"}
+                                </Button>
+                                <Button
+                                  variant={hasMatches ? "outline" : "default"}
+                                  size="sm"
+                                  className="rounded-l-none border-l"
+                                  disabled={generateMatchesMutation.isPending}
+                                  onClick={() => {
+                                    handleGenerateMatches(project.id, "tags");
+                                  }}
+                                  title="Use tag-based matching algorithm"
+                                  data-testid={`button-run-tag-match-${project.id}`}
+                                >
+                                  <Tags className="h-4 w-4" />
+                                </Button>
+                              </>
+                            );
+                          })()}
+                        </div>
                         <Button
                           variant="outline"
                           size="sm"
@@ -365,8 +346,10 @@ export default function MatchingProjectsPage() {
                               navigate(`/admin/projects/${project.id}/matching`);
                             }, 200);
                           }}
+                          data-testid={`button-manage-matches-${project.id}`}
                         >
-                          Manage Matches
+                          <Eye className="h-4 w-4 mr-2" />
+                          View Matches
                         </Button>
                       </div>
                     </TableCell>
