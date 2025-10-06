@@ -1669,7 +1669,11 @@ export async function registerRoutes(app: Express): Promise<any> {
       // Check if user has access to this project - simplified access check
       if (req.user?.role !== 'admin') {
         // For non-admin users, check if they own this project via client profile
-        const clientProfile = await storage.getClientProfileByUserId(req.user?.id || 0);
+        if (!req.user?.id) {
+          return sendError(res, 401, "Authentication required");
+        }
+        
+        const clientProfile = await storage.getClientProfileByUserId(req.user.id);
         if (!clientProfile || project.clientId !== clientProfile.id) {
           return sendError(res, 403, "Not authorized to access this project");
         }
@@ -1734,7 +1738,11 @@ export async function registerRoutes(app: Express): Promise<any> {
 
       // Check authorization - get client profile the same way as suggest endpoint
       if (req.user?.role !== 'admin') {
-        const clientProfile = await storage.getClientProfileByUserId(req.user?.id || 0);
+        if (!req.user?.id) {
+          return sendError(res, 401, "Authentication required");
+        }
+        
+        const clientProfile = await storage.getClientProfileByUserId(req.user.id);
         if (!clientProfile || project.clientId !== clientProfile.id) {
           return sendError(res, 403, "Not authorized to access this project");
         }

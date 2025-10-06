@@ -1733,6 +1733,11 @@ Rules:
           
           // Save document to database only if we have a valid projectId (edit mode)
           if (projectIdNum && projectIdNum > 0) {
+            // Require authentication for document uploads
+            if (!req.user?.id) {
+              throw new Error('Authentication required for document upload');
+            }
+            
             await storage.createProjectDocument({
               projectId: projectIdNum,
               fileName: file.originalname,
@@ -1741,7 +1746,7 @@ Rules:
               fileType: detectedMimeType,
               documentType: classifyDocument(file.originalname),
               description: `Uploaded via AI Brief Analysis - ${classifyDocument(file.originalname)}`,
-              uploadedBy: req.user?.id || 160,
+              uploadedBy: req.user.id,
               textContent: null,
             });
             console.log(`💾 Saved document to database: ${file.originalname} -> ${documentUrl}`);

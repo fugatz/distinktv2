@@ -47,6 +47,11 @@ export async function processUploadedDocuments(req: Request, res: Response) {
         }
         
         // Create document record in database
+        // Require authentication for document uploads
+        if (!req.user?.id) {
+          throw new Error('Authentication required for document upload');
+        }
+        
         const documentData = {
           projectId: parseInt(projectId, 10),
           fileName: fileInfo.fileName || fileInfo.originalname || 'Unknown file',
@@ -55,7 +60,7 @@ export async function processUploadedDocuments(req: Request, res: Response) {
           fileType: fileInfo.fileType || fileInfo.mimetype || 'application/octet-stream',
           documentType: fileInfo.documentType || 'reference',
           description: fileInfo.description || `Uploaded via AI Brief Analysis`,
-          uploadedBy: req.user?.id || 160,
+          uploadedBy: req.user.id,
           textContent: fileInfo.textContent || null,
         };
         

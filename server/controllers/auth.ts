@@ -129,7 +129,88 @@ export async function register(req: Request, res: Response) {
           lastNotificationSentAt: existingUser.lastNotificationSentAt,
         });
         
-        // Set user session and use Passport login for consistency
+        // ATOMIC PROFILE CREATION FOR REACTIVATION: Create role-specific profile BEFORE login
+        // If profile creation fails, re-archive the user and fail the reactivation
+        try {
+          if (updatedUser.role === "client") {
+            console.log(`Checking client profile for reactivated user ${updatedUser.id}`);
+            const clientProfile = await storage.getClientProfileByUserId(updatedUser.id);
+            
+            if (!clientProfile) {
+              console.log(`Creating missing client profile for reactivated user ${updatedUser.id}`);
+              
+              await storage.createClientProfile({
+                userId: updatedUser.id,
+                companyName: userData.company || 'Unknown Company',
+                bio: null,
+                jobTitle: userData.jobTitle || null,
+                projectDescription: userData.projectDescription || null,
+                industry: null,
+                website: null,
+                companySize: null,
+                companyId: null,
+                useCompanyResources: false,
+                signatureRequestId: null,
+                signatureUrl: null,
+                signatureCompletedAt: null,
+                signatureStatus: null,
+                agreementAccepted: false,
+                agreementAcceptedDate: null,
+                cellPhone: null,
+                businessPhone: null,
+                phoneNumber: null,
+                emailNotifications: true,
+                pushNotifications: true,
+                smsNotifications: false,
+                projectUpdates: true,
+                marketingEmails: false,
+              });
+              
+              console.log(`✅ Client profile created for reactivated user ${updatedUser.id}`);
+            }
+          } else if (updatedUser.role === "director") {
+            const profileReq = { params: { directorId: updatedUser.id.toString() } } as unknown as Request;
+            const profileRes = {
+              status: () => ({ 
+                json: (data: any) => {
+                  console.log(`Director profile created or found for reactivated user`);
+                } 
+              })
+            } as unknown as Response;
+            
+            await initDirectorProfile(profileReq, profileRes);
+            console.log(`Director profile initialization complete for reactivated user`);
+          } else if (updatedUser.role === "editor") {
+            const profileReq = { params: { editorId: updatedUser.id.toString() } } as unknown as Request;
+            const profileRes = {
+              status: () => ({ 
+                json: (data: any) => {
+                  console.log(`Editor profile created or found for reactivated user`);
+                } 
+              })
+            } as unknown as Response;
+            
+            await initEditorProfile(profileReq, profileRes);
+            console.log(`Editor profile initialization complete for reactivated user`);
+          }
+        } catch (profileError) {
+          // CRITICAL: Profile creation failed - re-archive the user and fail reactivation
+          console.error(`❌ REACTIVATION FAILED - Profile creation error for user ${updatedUser.id}:`, profileError);
+          
+          try {
+            await storage.updateUser(updatedUser.id, { status: 'archived' });
+            console.log(`✅ Re-archived user ${updatedUser.id} due to profile creation failure`);
+          } catch (archiveError) {
+            console.error(`❌ Failed to re-archive user ${updatedUser.id}:`, archiveError);
+          }
+          
+          return res.status(500).json({ 
+            message: "Registration failed - unable to create user profile. Please try again or contact support.",
+            error: profileError instanceof Error ? profileError.message : String(profileError)
+          });
+        }
+        
+        // Profile created successfully - now proceed with login
         req.login(updatedUser as any, (loginErr) => {
           if (loginErr) {
             console.error("❌ Login error for reactivated user: [ERROR_DETAILS_REDACTED]");
@@ -147,50 +228,6 @@ export async function register(req: Request, res: Response) {
             }
             
             console.log("✅ Session saved successfully for reactivated user");
-            
-            // If the user is a director, ensure they have a director profile
-            if (updatedUser.role === "director") {
-              try {
-                // Create a fake request and response to use the initDirectorProfile function
-                const profileReq = { params: { directorId: updatedUser.id.toString() } } as unknown as Request;
-                const profileRes = {
-                  status: () => ({ 
-                    json: (data: any) => {
-                      console.log(`Director profile created or found for reactivated user: [USER_DATA_REDACTED]`);
-                    } 
-                  })
-                } as unknown as Response;
-                
-                // Initialize the director profile
-                await initDirectorProfile(profileReq, profileRes);
-                console.log(`Director profile initialization complete for reactivated user`);
-              } catch (profileError) {
-                console.error(`Failed to create director profile for reactivated user: [ERROR_DETAILS_REDACTED]`);
-                // We don't fail the reactivation if profile creation fails, just log it
-              }
-            }
-            
-            // If the user is an editor, ensure they have an editor profile
-            if (updatedUser.role === "editor") {
-              try {
-                // Create a fake request and response to use the initEditorProfile function
-                const profileReq = { params: { editorId: updatedUser.id.toString() } } as unknown as Request;
-                const profileRes = {
-                  status: () => ({ 
-                    json: (data: any) => {
-                      console.log(`Editor profile created or found for reactivated user: [USER_DATA_REDACTED]`);
-                    } 
-                  })
-                } as unknown as Response;
-                
-                // Initialize the editor profile
-                await initEditorProfile(profileReq, profileRes);
-                console.log(`Editor profile initialization complete for reactivated user`);
-              } catch (profileError) {
-                console.error(`Failed to create editor profile for reactivated user: [ERROR_DETAILS_REDACTED]`);
-                // We don't fail the reactivation if profile creation fails, just log it
-              }
-            }
             
             // Send back user without password
             const { password, ...userWithoutPassword } = updatedUser;
@@ -241,7 +278,90 @@ export async function register(req: Request, res: Response) {
       welcomeEventSentAt: null,
     });
     
-    // Use Passport login for consistent authentication handling
+    // ATOMIC PROFILE CREATION: Create role-specific profile BEFORE login
+    // If profile creation fails, delete the user and fail the registration
+    try {
+      if (user.role === "client") {
+        console.log(`Creating client profile for user ${user.id}`);
+        
+        // Create client profile with form data
+        const clientProfileData = {
+          userId: user.id,
+          companyName: userData.company || 'Unknown Company',
+          bio: null,
+          jobTitle: userData.jobTitle || null,
+          projectDescription: userData.projectDescription || null,
+          industry: null,
+          website: null,
+          companySize: null,
+          companyId: null,
+          useCompanyResources: false,
+          signatureRequestId: null,
+          signatureUrl: null,
+          signatureCompletedAt: null,
+          signatureStatus: null,
+          agreementAccepted: false,
+          agreementAcceptedDate: null,
+          cellPhone: null,
+          businessPhone: null,
+          phoneNumber: null,
+          // Set default notification preferences
+          emailNotifications: true,
+          pushNotifications: true,
+          smsNotifications: false,
+          projectUpdates: true,
+          marketingEmails: false,
+        };
+        
+        await storage.createClientProfile(clientProfileData);
+        console.log(`✅ Client profile created successfully for user ${user.id}`);
+      } else if (user.role === "director") {
+        // Create a fake request and response to use the initDirectorProfile function
+        const profileReq = { params: { directorId: user.id.toString() } } as unknown as Request;
+        const profileRes = {
+          status: () => ({ 
+            json: (data: any) => {
+              console.log(`Director profile created or found for user ${user.id}:`, data);
+            } 
+          })
+        } as unknown as Response;
+        
+        // Initialize the director profile
+        await initDirectorProfile(profileReq, profileRes);
+        console.log(`Director profile initialization complete for user ${user.id}`);
+      } else if (user.role === "editor") {
+        // Create a fake request and response to use the initEditorProfile function
+        const profileReq = { params: { editorId: user.id.toString() } } as unknown as Request;
+        const profileRes = {
+          status: () => ({ 
+            json: (data: any) => {
+              console.log(`Editor profile created or found for user ${user.id}:`, data);
+            } 
+          })
+        } as unknown as Response;
+        
+        // Initialize the editor profile
+        await initEditorProfile(profileReq, profileRes);
+        console.log(`Editor profile initialization complete for user ${user.id}`);
+      }
+    } catch (profileError) {
+      // CRITICAL: Profile creation failed - rollback user creation by archiving
+      console.error(`❌ REGISTRATION FAILED - Profile creation error for user ${user.id}:`, profileError);
+      
+      try {
+        await storage.updateUser(user.id, { status: 'archived' });
+        console.log(`✅ Rolled back user ${user.id} (archived) due to profile creation failure`);
+      } catch (archiveError) {
+        console.error(`❌ Failed to rollback user ${user.id}:`, archiveError);
+      }
+      
+      return res.status(500).json({ 
+        message: "Registration failed - unable to create user profile. Please try again or contact support.",
+        error: profileError instanceof Error ? profileError.message : String(profileError)
+      });
+    }
+    
+    // Profile created successfully - now proceed with login
     req.login(user as any, (loginErr) => {
       if (loginErr) {
         console.error("❌ Login error for new user:", loginErr);
@@ -268,94 +388,6 @@ export async function register(req: Request, res: Response) {
         } catch (verificationError) {
           console.error(`Email verification failed for user ${user.id}:`, verificationError);
           // Don't fail registration if verification email fails
-        }
-        
-        // If the user is a director, create a director profile
-        if (user.role === "director") {
-          try {
-            // Create a fake request and response to use the initDirectorProfile function
-            const profileReq = { params: { directorId: user.id.toString() } } as unknown as Request;
-            const profileRes = {
-              status: () => ({ 
-                json: (data: any) => {
-                  console.log(`Director profile created or found for user ${user.id}:`, data);
-                } 
-              })
-            } as unknown as Response;
-            
-            // Initialize the director profile
-            await initDirectorProfile(profileReq, profileRes);
-            console.log(`Director profile initialization complete for user ${user.id}`);
-          } catch (profileError) {
-            console.error(`Failed to create director profile for user ${user.id}:`, profileError);
-            // We don't fail the registration if profile creation fails, just log it
-          }
-        }
-        
-        // If the user is an editor, create an editor profile
-        if (user.role === "editor") {
-          try {
-            // Create a fake request and response to use the initEditorProfile function
-            const profileReq = { params: { editorId: user.id.toString() } } as unknown as Request;
-            const profileRes = {
-              status: () => ({ 
-                json: (data: any) => {
-                  console.log(`Editor profile created or found for user ${user.id}:`, data);
-                } 
-              })
-            } as unknown as Response;
-            
-            // Initialize the editor profile
-            await initEditorProfile(profileReq, profileRes);
-            console.log(`Editor profile initialization complete for user ${user.id}`);
-          } catch (profileError) {
-            console.error(`Failed to create editor profile for user ${user.id}:`, profileError);
-            // We don't fail the registration if profile creation fails, just log it
-          }
-        }
-        
-        // If the user is a client, create a client profile
-        if (user.role === "client") {
-          try {
-            console.log(`Creating client profile for user ${user.id}`);
-            console.log(`Registration userData:`, userData);
-            
-            // Create client profile with form data
-            const clientProfileData = {
-              userId: user.id,
-              companyName: userData.company || 'Unknown Company',
-              jobTitle: userData.jobTitle || null,
-              projectDescription: userData.projectDescription || null,
-              industry: null,
-              website: null,
-              companySize: null,
-              companyId: null,
-              useCompanyResources: false,
-              signatureRequestId: null,
-              signatureUrl: null,
-              signatureCompletedAt: null,
-              signatureStatus: null,
-              agreementAccepted: false,
-              agreementAcceptedDate: null,
-              cellPhone: null,
-              businessPhone: null,
-              phoneNumber: null,
-              // Set default notification preferences
-              emailNotifications: true,
-              pushNotifications: true,
-              smsNotifications: false,
-              projectUpdates: true,
-              marketingEmails: false,
-            };
-            
-            console.log(`Client profile data being created:`, clientProfileData);
-            await storage.createClientProfile(clientProfileData);
-            
-            console.log(`✅ Client profile created successfully for user ${user.id}`);
-          } catch (profileError) {
-            console.error(`Failed to create client profile for user ${user.id}:`, profileError);
-            // We don't fail the registration if profile creation fails, just log it
-          }
         }
         
         // Send back user without password
@@ -441,13 +473,57 @@ export async function login(req: Request, res: Response) {
       });
       
       // Force session save for PostgreSQL store reliability
-      req.session.save((saveErr) => {
+      req.session.save(async (saveErr) => {
         if (saveErr) {
           console.error("❌ Session save error:", saveErr);
           return res.status(500).json({ message: "Session save failed" });
         }
         
         console.log("✅ Session saved successfully to PostgreSQL");
+        
+        // INTEGRITY CHECK: Auto-repair missing client profiles on login
+        if (user.role === 'client') {
+          try {
+            const clientProfile = await storage.getClientProfileByUserId(user.id);
+            
+            if (!clientProfile) {
+              console.log(`⚠️ LOGIN INTEGRITY CHECK: User ${user.id} (${user.email}) has no client profile - creating now`);
+              
+              // Create missing client profile with default values
+              await storage.createClientProfile({
+                userId: user.id,
+                companyName: 'Unknown Company',
+                bio: null,
+                jobTitle: null,
+                projectDescription: null,
+                industry: null,
+                website: null,
+                companySize: null,
+                companyId: null,
+                useCompanyResources: false,
+                signatureRequestId: null,
+                signatureUrl: null,
+                signatureCompletedAt: null,
+                signatureStatus: null,
+                agreementAccepted: false,
+                agreementAcceptedDate: null,
+                cellPhone: null,
+                businessPhone: null,
+                phoneNumber: null,
+                emailNotifications: true,
+                pushNotifications: true,
+                smsNotifications: false,
+                projectUpdates: true,
+                marketingEmails: false,
+              });
+              
+              console.log(`✅ LOGIN INTEGRITY CHECK: Created missing client profile for user ${user.id}`);
+            }
+          } catch (integrityError) {
+            console.error(`❌ LOGIN INTEGRITY CHECK FAILED for user ${user.id}:`, integrityError);
+            // Don't fail login if integrity check fails - just log the error
+          }
+        }
         
         // HARDENED: Consistent response contract
         const { password, ...userWithoutPassword } = user;
