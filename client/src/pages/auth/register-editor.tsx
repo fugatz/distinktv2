@@ -27,7 +27,6 @@ const editorRegisterSchema = z.object({
   password: z.string().min(8, "Password must be at least 8 characters"),
   confirmPassword: z.string(),
   bio: z.string().min(10, "Bio must be at least 10 characters").max(500, "Bio cannot exceed 500 characters"),
-  location: z.string().min(2, "Location must be at least 2 characters"),
   experienceLevel: z.string().min(1, "Please select your experience level"),
   website: z.string().url("Please enter a valid URL").or(z.string().length(0)),
   editingStyle: z.string().optional(),
@@ -111,7 +110,6 @@ export default function EditorRegistration() {
       password: "",
       confirmPassword: "",
       bio: "",
-      location: "",
       experienceLevel: "",
       website: "",
       editingStyle: "",
@@ -184,7 +182,7 @@ export default function EditorRegistration() {
   };
 
   const canContinueStep1 = form.watch("name") && form.watch("email") && form.watch("password") && form.watch("confirmPassword");
-  const canContinueStep2 = form.watch("bio") && form.watch("location") && form.watch("experienceLevel");
+  const canContinueStep2 = form.watch("bio") && form.watch("experienceLevel");
 
 
   const renderStep = () => {
@@ -310,28 +308,6 @@ export default function EditorRegistration() {
                       className="min-h-[120px]"
                       autoComplete="off"
                       {...field} 
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="location"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Location</FormLabel>
-                  <FormControl>
-                    <Input 
-                      placeholder="Los Angeles, USA" 
-                      value={field.value || ""} 
-                      onChange={field.onChange}
-                      onBlur={field.onBlur}
-                      autoComplete="address-level2"
-                      name="location"
-                      type="text"
                     />
                   </FormControl>
                   <FormMessage />
