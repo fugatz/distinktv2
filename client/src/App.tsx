@@ -129,6 +129,11 @@ import ProjectMatchingPage from "@/pages/admin/projects/[id]/matching";
 import AdminProjectReviewPage from "@/pages/admin/projects/review";
 import AdminPendingProjectsPage from "@/pages/admin/projects/pending-review";
 import AdminMatchingProjectsPage from "@/pages/admin/projects/matching";
+import AdminCurationProjectsPage from "@/pages/admin/projects/curation";
+import AdminProspectsProjectsPage from "@/pages/admin/projects/prospects";
+import AdminClientSelectionProjectsPage from "@/pages/admin/projects/client-selection";
+import AdminShortlistProjectsPage from "@/pages/admin/projects/shortlist";
+import AdminFinalSelectionProjectsPage from "@/pages/admin/projects/final-selection";
 import AdminMessagesPage from "@/pages/admin/messages";
 import AdminSimpleMessagesPage from "@/pages/admin/simple-messages";
 const OneSignalAnalyticsPage = React.lazy(() => import("@/pages/admin/onesignal-analytics-minimal"));
@@ -467,12 +472,17 @@ function Router() {
       {/* E-signature debug page removed */}
       <ProtectedRoute path="/admin/projects/review" component={() => <AdminProjectReviewPage />} adminOnly={true} />
       <ProtectedRoute path="/admin/projects/pending" component={() => <AdminPendingProjectsPage />} adminOnly={true} />
+      <ProtectedRoute path="/admin/projects/matching" component={() => <AdminMatchingProjectsPage />} adminOnly={true} />
+      <ProtectedRoute path="/admin/projects/curation" component={() => <AdminCurationProjectsPage />} adminOnly={true} />
       <ProtectedRoute path="/admin/projects/availability" component={() => <AdminAvailabilityCheckPage />} adminOnly={true} />
+      <ProtectedRoute path="/admin/projects/prospects" component={() => <AdminProspectsProjectsPage />} adminOnly={true} />
+      <ProtectedRoute path="/admin/projects/client-selection" component={() => <AdminClientSelectionProjectsPage />} adminOnly={true} />
+      <ProtectedRoute path="/admin/projects/shortlist" component={() => <AdminShortlistProjectsPage />} adminOnly={true} />
+      <ProtectedRoute path="/admin/projects/final-selection" component={() => <AdminFinalSelectionProjectsPage />} adminOnly={true} />
       <ProtectedRoute path="/admin/projects/new" component={() => <ProjectEditPage />} adminOnly={true} />
       <ProtectedRoute path="/admin/projects/:id/availability" component={() => <AdminProjectAvailabilityPage />} adminOnly={true} />
       <ProtectedRoute path="/admin/projects/:id/match-add-all" component={() => <ProjectMatchAddAllPage />} adminOnly={true} />
       <ProtectedRoute path="/admin/projects/:id/matching" component={() => <ProjectMatchingPage />} adminOnly={true} />
-      <ProtectedRoute path="/admin/projects/matching" component={() => <AdminMatchingProjectsPage />} adminOnly={true} />
       <ProtectedRoute path="/admin/projects/:id/curation" component={() => <ProjectCurationPage />} adminOnly={true} />
       <ProtectedRoute path="/admin/projects/:id/prospects" component={() => <AdminProjectProspectsPage />} adminOnly={true} />
       <ProtectedRoute path="/admin/projects/:id/client-selection" component={() => <AdminClientSelectionPage />} adminOnly={true} />

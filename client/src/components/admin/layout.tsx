@@ -21,6 +21,12 @@ import {
   AlertCircle,
   Mail,
   TestTube,
+  UserCheck,
+  Star,
+  Trophy,
+  FilePenLine,
+  Target,
+  ClipboardCheck,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useQuery } from "@tanstack/react-query";
@@ -101,20 +107,45 @@ export default function AdminLayout({ children, title }: AdminLayoutProps) {
           icon: <FileText className="h-5 w-5" />,
           subItems: [
             {
-              title: "Project Reviews",
+              title: "1. Project Reviews",
               href: "/admin/projects/review",
               icon: <FileCheck className="h-5 w-5" />,
               badge: PendingBadge,
             },
             {
-              title: "AI Matching",
+              title: "2. AI Matching",
               href: "/admin/projects/matching",
               icon: <Brain className="h-5 w-5" />,
             },
             {
-              title: "Availability Check",
+              title: "3. Admin Curation",
+              href: "/admin/projects/curation",
+              icon: <Target className="h-5 w-5" />,
+            },
+            {
+              title: "4. Availability Check",
               href: "/admin/projects/availability",
               icon: <Clock className="h-5 w-5" />,
+            },
+            {
+              title: "5. Prospects",
+              href: "/admin/projects/prospects",
+              icon: <MessageSquare className="h-5 w-5" />,
+            },
+            {
+              title: "6. Client Selection",
+              href: "/admin/projects/client-selection",
+              icon: <UserCheck className="h-5 w-5" />,
+            },
+            {
+              title: "7. Shortlist",
+              href: "/admin/projects/shortlist",
+              icon: <Star className="h-5 w-5" />,
+            },
+            {
+              title: "8. Final Selection",
+              href: "/admin/projects/final-selection",
+              icon: <Trophy className="h-5 w-5" />,
             },
           ]
         },
