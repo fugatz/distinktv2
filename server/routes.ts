@@ -6388,12 +6388,43 @@ export async function registerRoutes(app: Express): Promise<any> {
             console.log(`No tags for project ${project.id}`);
           }
           
-          // Get project metrics (optional - may not exist)
-          let metrics = null;
+          // Count actual matches from database instead of using potentially stale metrics
+          let totalMatches = 0;
+          let aiMatchingDate = null;
+          
           try {
-            metrics = await storage.getProjectMetrics(project.id);
+            // Count director matches
+            const directorMatches = await storage.getProjectDirectorMatches(project.id);
+            totalMatches += directorMatches?.length || 0;
+            if (directorMatches && directorMatches.length > 0) {
+              aiMatchingDate = directorMatches[0].matchedAt;
+            }
           } catch (err) {
-            console.log(`No metrics for project ${project.id}`);
+            console.log(`No director matches for project ${project.id}`);
+          }
+          
+          try {
+            // Count photographer matches
+            const photographerMatches = await storage.getProjectPhotographerMatches(project.id);
+            totalMatches += photographerMatches?.length || 0;
+          } catch (err) {
+            console.log(`No photographer matches for project ${project.id}`);
+          }
+          
+          try {
+            // Count editor matches
+            const editorMatches = await storage.getProjectEditorMatches(project.id);
+            totalMatches += editorMatches?.length || 0;
+          } catch (err) {
+            console.log(`No editor matches for project ${project.id}`);
+          }
+          
+          try {
+            // Count creator matches
+            const creatorMatches = await storage.getProjectCreatorMatches(project.id);
+            totalMatches += creatorMatches?.length || 0;
+          } catch (err) {
+            console.log(`No creator matches for project ${project.id}`);
           }
           
           // Get shortlist count (optional - may not exist)
@@ -6407,8 +6438,8 @@ export async function registerRoutes(app: Express): Promise<any> {
           
           // Format the data for the frontend
           const matchingStatus = {
-            totalDirectorsMatched: metrics?.totalDirectorsMatched || 0,
-            aiMatchingDate: metrics?.aiMatchingDate || null,
+            totalDirectorsMatched: totalMatches,
+            aiMatchingDate: aiMatchingDate,
             shortlistCount: shortlistCount
           };
           
