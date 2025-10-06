@@ -338,19 +338,35 @@ export default function MatchingProjectsPage() {
                             );
                           })()}
                         </div>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => {
-                            setTimeout(() => {
-                              navigate(`/admin/projects/${project.id}/matching`);
-                            }, 200);
-                          }}
-                          data-testid={`button-manage-matches-${project.id}`}
-                        >
-                          <Eye className="h-4 w-4 mr-2" />
-                          View Matches
-                        </Button>
+                        {project.matchingStatus?.totalDirectorsMatched ? (
+                          <Button
+                            variant="default"
+                            size="sm"
+                            onClick={() => {
+                              setTimeout(() => {
+                                navigate(`/admin/projects/${project.id}/matching`);
+                              }, 200);
+                            }}
+                            data-testid={`button-manage-matches-${project.id}`}
+                          >
+                            <Eye className="h-4 w-4 mr-2" />
+                            View {project.matchingStatus.totalDirectorsMatched} Saved Matches
+                          </Button>
+                        ) : (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => {
+                              setTimeout(() => {
+                                navigate(`/admin/projects/${project.id}/matching`);
+                              }, 200);
+                            }}
+                            data-testid={`button-manage-matches-${project.id}`}
+                          >
+                            <Eye className="h-4 w-4 mr-2" />
+                            View Project
+                          </Button>
+                        )}
                       </div>
                     </TableCell>
                   </TableRow>
