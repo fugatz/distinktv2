@@ -265,6 +265,12 @@ You're receiving this email because an email change was requested for your accou
       subject: '⚠️ Email Change Request - Action May Be Required',
       text,
       html,
+      headers: {
+        'X-Auto-Response-Suppress': 'All',
+        'X-Entity-Type': 'transactional',
+        'X-Priority': '1',
+        'Precedence': 'bulk'
+      }
     });
   }
 
@@ -363,6 +369,12 @@ You're receiving this email to verify your new email address for Distinkt.co.
       subject: 'Verify Your New Email Address - Distinkt.co',
       text,
       html,
+      headers: {
+        'X-Auto-Response-Suppress': 'All',
+        'X-Entity-Type': 'transactional',
+        'X-Priority': '1',
+        'Precedence': 'bulk'
+      }
     });
   }
 
