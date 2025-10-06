@@ -235,7 +235,13 @@ export default function EditorRegistration() {
                 <FormItem>
                   <FormLabel>Email Address</FormLabel>
                   <FormControl>
-                    <Input placeholder="your@email.com" type="email" autoComplete="email" {...field} />
+                    <Input 
+                      placeholder="your@email.com" 
+                      type="email" 
+                      {...field}
+                      autoComplete="email"
+                      name="email"
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -320,8 +326,12 @@ export default function EditorRegistration() {
                   <FormControl>
                     <Input 
                       placeholder="Los Angeles, USA" 
-                      {...field}
+                      value={field.value || ""} 
+                      onChange={field.onChange}
+                      onBlur={field.onBlur}
                       autoComplete="address-level2"
+                      name="location"
+                      type="text"
                     />
                   </FormControl>
                   <FormMessage />
