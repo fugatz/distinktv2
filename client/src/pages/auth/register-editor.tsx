@@ -221,7 +221,7 @@ export default function EditorRegistration() {
                 <FormItem>
                   <FormLabel>Full Name</FormLabel>
                   <FormControl>
-                    <Input placeholder="Your full name" autoComplete="new-password" {...field} />
+                    <Input placeholder="Your full name" autoComplete="name" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -235,7 +235,7 @@ export default function EditorRegistration() {
                 <FormItem>
                   <FormLabel>Email Address</FormLabel>
                   <FormControl>
-                    <Input placeholder="your@email.com" type="email" autoComplete="new-password" {...field} />
+                    <Input placeholder="your@email.com" type="email" autoComplete="email" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -320,12 +320,8 @@ export default function EditorRegistration() {
                   <FormControl>
                     <Input 
                       placeholder="Los Angeles, USA" 
-                      value={field.value || ""} 
-                      onChange={field.onChange}
-                      onBlur={field.onBlur}
-                      autoComplete="off"
-                      name="location"
-                      type="text"
+                      {...field}
+                      autoComplete="address-level2"
                     />
                   </FormControl>
                   <FormMessage />
