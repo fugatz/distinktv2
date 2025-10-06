@@ -62,13 +62,13 @@ export default function Home() {
   return (
     <>
       <Helmet>
-        <title>Creative Talent Marketplace | Hire Commercial Directors Online | Distinkt.co</title>
-        <meta name="description" content="The leading creative talent marketplace to hire commercial directors online. Connect with top directors, photographers, editors & content creators for your brand campaigns through AI-powered matching." />
-        <meta name="keywords" content="creative talent marketplace, hire commercial directors online, commercial director for advertising, tv commercial director services, hire advertising photographer, hire video editor for commercial" />
+        <title>The Fastest Way to Hire Proven Creative Talent for Brands and Agencies | Distinkt.co</title>
+        <meta name="description" content="The fastest way to hire proven creative talent for brands and agencies. Connect with top commercial directors, photographers, video editors, and content creators through AI-powered matching and expert curation." />
+        <meta name="keywords" content="hire creative talent, creative talent marketplace, hire commercial directors, hire photographers, hire video editors, hire content creators, brand creative services, agency creative talent, AI talent matching" />
         
         {/* Open Graph tags */}
-        <meta property="og:title" content="Creative Talent Marketplace | Hire Commercial Directors Online" />
-        <meta property="og:description" content="The leading creative talent marketplace to hire commercial directors online. Connect with top creative talent through AI-powered matching." />
+        <meta property="og:title" content="The Fastest Way to Hire Proven Creative Talent for Brands and Agencies" />
+        <meta property="og:description" content="Connect with top commercial directors, photographers, video editors, and content creators through AI-powered matching and expert curation. Trusted by leading brands and agencies." />
         <meta property="og:type" content="website" />
       </Helmet>
       <div className="min-h-screen bg-[#6a8d8d]">
