@@ -138,10 +138,10 @@ export class EmailChangeService {
         })
         .returning();
 
-      // 9. Send emails
-      const frontendUrl = process.env.FRONTEND_URL || process.env.REPLIT_DEV_DOMAIN 
-        ? `https://${process.env.REPLIT_DEV_DOMAIN}` 
-        : 'http://localhost:5000';
+      // 9. Send emails - use branded domain for better deliverability
+      const frontendUrl = process.env.PUBLIC_BASE_URL || 
+        process.env.FRONTEND_URL || 
+        (process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : 'http://localhost:5000');
 
       // Send notification to old email
       await this.sendOldEmailNotification(user.email, rollbackToken, params.newEmail, frontendUrl);
@@ -172,8 +172,32 @@ export class EmailChangeService {
     newEmail: string,
     frontendUrl: string
   ): Promise<boolean> {
-    const rollbackUrl = `${frontendUrl}/account/email-change/rollback?token=${rollbackToken}`;
+    const rollbackUrl = `${frontendUrl}/account/email-change/rollback?token=${encodeURIComponent(rollbackToken)}`;
     const maskedNewEmail = this.maskEmail(newEmail);
+
+    // Plain-text version (required for email standards)
+    const text = `
+⚠️ EMAIL CHANGE REQUEST - Distinkt.co
+
+Security Alert: A request has been made to change your email address.
+
+New email address: ${maskedNewEmail}
+
+If you initiated this change, you can ignore this email. The change will be completed once you verify the new email address.
+
+If you did NOT request this change: Click the link below immediately to cancel this request and secure your account.
+
+Cancel Email Change:
+${rollbackUrl}
+
+This link will expire in ${this.TOKEN_EXPIRY_HOURS} hours. After verification of the new email, your login credentials will be updated.
+
+Best regards,
+The Distinkt.co Security Team
+
+© ${new Date().getFullYear()} Distinkt.co. All rights reserved.
+You're receiving this email because an email change was requested for your account.
+    `.trim();
 
     const html = `
       <!DOCTYPE html>
@@ -239,6 +263,7 @@ export class EmailChangeService {
     return emailService.sendEmail({
       to: oldEmail,
       subject: '⚠️ Email Change Request - Action May Be Required',
+      text,
       html,
     });
   }
@@ -251,7 +276,28 @@ export class EmailChangeService {
     confirmToken: string,
     frontendUrl: string
   ): Promise<boolean> {
-    const confirmUrl = `${frontendUrl}/account/email-change/confirm?token=${confirmToken}`;
+    const confirmUrl = `${frontendUrl}/account/email-change/confirm?token=${encodeURIComponent(confirmToken)}`;
+
+    // Plain-text version (required for email standards)
+    const text = `
+VERIFY YOUR NEW EMAIL ADDRESS - Distinkt.co
+
+You're almost done! To complete your email address change, please verify this email address by opening the link below:
+
+${confirmUrl}
+
+Important: Once verified, this email address will become your new login credential for Distinkt.co. You may be asked to log in again on your devices.
+
+This verification link will expire in ${this.TOKEN_EXPIRY_HOURS} hours for your security.
+
+If you didn't request this change, you can safely ignore this email.
+
+Best regards,
+The Distinkt.co Team
+
+© ${new Date().getFullYear()} Distinkt.co. All rights reserved.
+You're receiving this email to verify your new email address for Distinkt.co.
+    `.trim();
 
     const html = `
       <!DOCTYPE html>
@@ -315,6 +361,7 @@ export class EmailChangeService {
     return emailService.sendEmail({
       to: newEmail,
       subject: 'Verify Your New Email Address - Distinkt.co',
+      text,
       html,
     });
   }
