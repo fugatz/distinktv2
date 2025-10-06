@@ -38,7 +38,6 @@ const photographerEditSchema = z.object({
   name: z.string().min(1, "Name is required"),
   email: z.string().email("Invalid email address"),
   bio: z.string().optional(),
-  location: z.string().optional(), // Deprecated - using homeBaseCity/homeBaseCountry instead
   specialty: z.union([z.string(), z.array(z.string())]).optional(),
   experienceLevel: z.string().optional(),
   website: z.string().url().optional().or(z.literal("")),
@@ -97,7 +96,6 @@ export default function PhotographerProfileEdit() {
       name: "",
       email: "",
       bio: "",
-      location: "",
       specialty: "",
       experienceLevel: "",
       website: "",
@@ -126,7 +124,6 @@ export default function PhotographerProfileEdit() {
         name: user.name || "",
         email: user.email || "",
         bio: photographerProfile.bio || "",
-        location: photographerProfile.location || "",
         specialty: Array.isArray(photographerProfile.specialty) ? (photographerProfile.specialty.length > 0 ? photographerProfile.specialty[0] : "") : (photographerProfile.specialty || ""),
         experienceLevel: photographerProfile.experienceLevel || "",
         website: photographerProfile.website || "",
