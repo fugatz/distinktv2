@@ -13,6 +13,7 @@ interface ProtectedRouteProps {
   photographerOnly?: boolean;
   editorOnly?: boolean;
   creatorOnly?: boolean;
+  clientOnly?: boolean;
   requiresClientProfile?: boolean;
 }
 
@@ -24,6 +25,7 @@ export function ProtectedRoute({
   photographerOnly = false,
   editorOnly = false,
   creatorOnly = false,
+  clientOnly = false,
   requiresClientProfile = false,
 }: ProtectedRouteProps) {
   const { user, isLoading } = useAuth();
@@ -162,6 +164,21 @@ export function ProtectedRoute({
 
   // If creator-only route and user is not a creator, redirect to dashboard
   if (creatorOnly && user.role !== "creator") {
+    return (
+      <Route path={path}>
+        {() => (
+          <div className="flex flex-col items-center justify-center min-h-screen">
+            <h1 className="text-2xl font-bold mb-4">Access Denied</h1>
+            <p className="mb-6">You do not have permission to access this page.</p>
+            <Redirect to={ROUTES.HOME} />
+          </div>
+        )}
+      </Route>
+    );
+  }
+
+  // If client-only route and user is not a client, redirect to dashboard
+  if (clientOnly && user.role !== "client") {
     return (
       <Route path={path}>
         {() => (

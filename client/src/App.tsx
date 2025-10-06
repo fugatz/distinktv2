@@ -386,9 +386,9 @@ function Router() {
       <Route path={ROUTES.DASHBOARD}>
         <RoleBasedRedirect />
       </Route>
-      <ProtectedRoute path={ROUTES.CLIENT_DASHBOARD} component={() => <ClientDashboard />} />
-      <ProtectedRoute path="/client" component={() => <ClientDashboard />} />
-      <ProtectedRoute path="/client/settings" component={() => <ClientSettings />} />
+      <ProtectedRoute path={ROUTES.CLIENT_DASHBOARD} component={() => <ClientDashboard />} clientOnly={true} />
+      <ProtectedRoute path="/client" component={() => <ClientDashboard />} clientOnly={true} />
+      <ProtectedRoute path="/client/settings" component={() => <ClientSettings />} clientOnly={true} />
       <ProtectedRoute path={ROUTES.DIRECTOR_DASHBOARD} component={() => <DirectorDashboardMain />} />
       <ProtectedRoute path="/director/dashboard" component={() => <DirectorDashboardMain />} />
       <ProtectedRoute path="/director/projects" component={() => <DirectorProjects />} directorOnly={true} />
