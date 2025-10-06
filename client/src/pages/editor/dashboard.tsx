@@ -74,9 +74,9 @@ const EditorDashboard: React.FC = () => {
       
       // Check if basic profile fields are complete (simplified completion check)
       const hasLocation = !!(profile.homeBaseCity || profile.homeBaseCountry || profile.location);
-      const hasBasicInfo = profile.bio && hasLocation && profile.experience_level;
-      const hasPortfolio = profile.portfolio_urls && profile.portfolio_urls.length > 0;
-      const hasSkills = profile.software_proficiency && Object.keys(profile.software_proficiency).length > 0;
+      const hasBasicInfo = profile.bio && hasLocation && profile.experienceLevel;
+      const hasPortfolio = profile.portfolioUrls && profile.portfolioUrls.length > 0;
+      const hasSkills = profile.softwareProficiency && Object.keys(profile.softwareProficiency).length > 0;
       
       if (hasBasicInfo && (hasPortfolio || hasSkills)) {
         console.log('Editor profile sufficiently complete, auto-completing questionnaire...');
@@ -154,18 +154,18 @@ const EditorDashboard: React.FC = () => {
     const coreFields = [
       'bio',
       'location', 
-      'experience_level',
-      'editing_style',
-      'available_for_work' // Boolean, should always be set
+      'experienceLevel',
+      'editingStyle',
+      'availableForWork' // Boolean, should always be set
     ];
     
     // Optional but important fields shown in UI
     const optionalFields = [
       'website',
-      'day_rate',
-      'software_proficiency', // Object/JSON field
-      'hardware_setup',
-      'remote_capable' // Boolean
+      'dayRate',
+      'softwareProficiency', // Object/JSON field
+      'hardwareSetup',
+      'remoteCapable' // Boolean
     ];
     
     let completedCount = 0;
@@ -174,7 +174,7 @@ const EditorDashboard: React.FC = () => {
     // Check core fields
     coreFields.forEach(field => {
       const value = profile[field];
-      if (field === 'available_for_work') {
+      if (field === 'availableForWork') {
         // Boolean field - should always be set (true or false)
         if (typeof value === 'boolean') completedCount++;
       } else {
@@ -186,15 +186,15 @@ const EditorDashboard: React.FC = () => {
     // Check optional fields  
     optionalFields.forEach(field => {
       const value = profile[field];
-      if (field === 'software_proficiency') {
+      if (field === 'softwareProficiency') {
         // Object field - check if it has any keys
         if (value && typeof value === 'object' && Object.keys(value).length > 0) {
           completedCount++;
         }
-      } else if (field === 'remote_capable') {
+      } else if (field === 'remoteCapable') {
         // Boolean field - always count as complete since it has default value
         if (typeof value === 'boolean') completedCount++;
-      } else if (field === 'day_rate') {
+      } else if (field === 'dayRate') {
         // Numeric field
         if (value && (typeof value === 'number' || !isNaN(parseInt(value)))) {
           completedCount++;
@@ -205,10 +205,10 @@ const EditorDashboard: React.FC = () => {
       }
     });
     
-    // FIXED: Check capabilities as a group - complete if ANY 1+ capability is true
-    const hasAnyCapability = profile.color_grading_capable || 
-                            profile.motion_graphics_capable || 
-                            profile.sound_design_capable;
+    // Check capabilities as a group - complete if ANY 1+ capability is true
+    const hasAnyCapability = profile.colorGradingCapable || 
+                            profile.motionGraphicsCapable || 
+                            profile.soundDesignCapable;
     if (hasAnyCapability) completedCount++;
     
     return Math.round((completedCount / totalCount) * 100);
@@ -223,18 +223,18 @@ const EditorDashboard: React.FC = () => {
     fields: editorProfile ? {
       bio: !!editorProfile.bio,
       location: !!editorProfile.location,
-      experienceLevel: !!editorProfile.experience_level,
+      experienceLevel: !!editorProfile.experienceLevel,
       // specialties debug removed - field not used
-      editingStyle: !!editorProfile.editing_style,
-      availableForWork: typeof editorProfile.available_for_work,
+      editingStyle: !!editorProfile.editingStyle,
+      availableForWork: typeof editorProfile.availableForWork,
       website: !!editorProfile.website,
-      dayRate: !!editorProfile.day_rate,
-      softwareProficiency: editorProfile.software_proficiency ? Object.keys(editorProfile.software_proficiency).length : 'null',
-      colorGradingCapable: typeof editorProfile.color_grading_capable,
-      motionGraphicsCapable: typeof editorProfile.motion_graphics_capable,
-      soundDesignCapable: typeof editorProfile.sound_design_capable,
-      hardwareSetup: !!editorProfile.hardware_setup,
-      remoteCapable: typeof editorProfile.remote_capable,
+      dayRate: !!editorProfile.dayRate,
+      softwareProficiency: editorProfile.softwareProficiency ? Object.keys(editorProfile.softwareProficiency).length : 'null',
+      colorGradingCapable: typeof editorProfile.colorGradingCapable,
+      motionGraphicsCapable: typeof editorProfile.motionGraphicsCapable,
+      soundDesignCapable: typeof editorProfile.soundDesignCapable,
+      hardwareSetup: !!editorProfile.hardwareSetup,
+      remoteCapable: typeof editorProfile.remoteCapable,
     } : null
   });
 
@@ -253,9 +253,9 @@ const EditorDashboard: React.FC = () => {
     editorProfileId: editorProfile?.id
   });
   
-  // FIXED: Use snake_case field names (actual database structure) and structured location fields
+  // Use camelCase field names (as returned by Drizzle ORM) and structured location fields
   const hasLocation = !!(safeProfile.homeBaseCity || safeProfile.homeBaseCountry || safeProfile.location);
-  const profileComplete = safeProfile.bio && hasLocation && safeProfile.experience_level && safeProfile.day_rate;
+  const profileComplete = safeProfile.bio && hasLocation && safeProfile.experienceLevel && safeProfile.dayRate;
   const portfolioComplete = safePortfolio.length >= 3;
   const agreementComplete = safeProfile.agreementAccepted;
   
@@ -267,8 +267,8 @@ const EditorDashboard: React.FC = () => {
     profileData: {
       bio: !!safeProfile.bio,
       location: !!safeProfile.location,
-      experience_level: !!safeProfile.experience_level, // FIXED: snake_case (database format)
-      day_rate: !!safeProfile.day_rate // FIXED: snake_case (database format)
+      experienceLevel: !!safeProfile.experienceLevel, // camelCase (as returned by Drizzle)
+      dayRate: !!safeProfile.dayRate // camelCase (as returned by Drizzle)
     }
   });
 
@@ -407,7 +407,7 @@ const EditorDashboard: React.FC = () => {
                     <div className="flex items-center justify-between">
                       <span className="text-sm font-medium text-gray-700">Experience</span>
                       <span className="text-sm text-[#6A8D8D] font-medium capitalize">
-                        {editorProfile?.experience_level || 'Not specified'}
+                        {editorProfile?.experienceLevel || 'Not specified'}
                       </span>
                     </div>
                     
