@@ -213,6 +213,15 @@ export default function ProjectMatchingPage() {
     throwOnError: false,
     enabled: !!projectId,
   });
+
+  // Fetch availability responses for overview
+  const {
+    data: availabilityResponses = [],
+  } = useQuery<any[]>({
+    queryKey: [`/api/projects/${projectId}/availability-responses`],
+    throwOnError: false,
+    enabled: !!projectId,
+  });
   
   // Extract creator matches from multi-role response
   const creatorMatches = useMemo(() => {
@@ -868,6 +877,87 @@ export default function ProjectMatchingPage() {
 
           {/* OVERVIEW TAB */}
           <TabsContent value="overview" className="space-y-6">
+            {/* Summary Cards - All Talent Types */}
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+              <Card>
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-sm font-medium text-gray-600">Directors</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-3xl font-bold">{directorsWithShortlistStatus?.length || 0}</div>
+                  <p className="text-xs text-gray-500 mt-1">AI Matched</p>
+                </CardContent>
+              </Card>
+              
+              <Card>
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-sm font-medium text-gray-600">Photographers</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-3xl font-bold">{photographerMatches?.length || 0}</div>
+                  <p className="text-xs text-gray-500 mt-1">AI Matched</p>
+                </CardContent>
+              </Card>
+              
+              <Card>
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-sm font-medium text-gray-600">Editors</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-3xl font-bold">{editorMatches?.length || 0}</div>
+                  <p className="text-xs text-gray-500 mt-1">AI Matched</p>
+                </CardContent>
+              </Card>
+              
+              <Card>
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-sm font-medium text-gray-600">Creators</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-3xl font-bold">{creatorMatches?.length || 0}</div>
+                  <p className="text-xs text-gray-500 mt-1">AI Matched</p>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Availability Check Status */}
+            {availabilityResponses?.length > 0 && (
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-lg">Availability Check Status</CardTitle>
+                  <CardDescription>Track responses from talent</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div className="text-center">
+                      <div className="text-2xl font-bold text-green-600">
+                        {availabilityResponses.filter((r: any) => r.status === 'available').length}
+                      </div>
+                      <p className="text-xs text-gray-500 mt-1">Available</p>
+                    </div>
+                    <div className="text-center">
+                      <div className="text-2xl font-bold text-red-600">
+                        {availabilityResponses.filter((r: any) => r.status === 'unavailable').length}
+                      </div>
+                      <p className="text-xs text-gray-500 mt-1">Unavailable</p>
+                    </div>
+                    <div className="text-center">
+                      <div className="text-2xl font-bold text-yellow-600">
+                        {availabilityResponses.filter((r: any) => r.status === 'pending').length}
+                      </div>
+                      <p className="text-xs text-gray-500 mt-1">Pending</p>
+                    </div>
+                    <div className="text-center">
+                      <div className="text-2xl font-bold text-gray-600">
+                        {availabilityResponses.filter((r: any) => r.status === 'no_response').length}
+                      </div>
+                      <p className="text-xs text-gray-500 mt-1">No Response</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <Card className="md:col-span-2">
                 <CardHeader>
@@ -897,44 +987,47 @@ export default function ProjectMatchingPage() {
 
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-xl">Matching Metrics</CardTitle>
+                  <CardTitle className="text-xl">Workflow Actions</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div className="space-y-2">
                     <div className="flex justify-between">
-                      <span className="text-sm font-medium">Talent Matched:</span>
-                      <span className="font-semibold">{directorsWithShortlistStatus?.length || 0}</span>
+                      <span className="text-sm font-medium">Total Matched:</span>
+                      <span className="font-semibold">
+                        {(directorsWithShortlistStatus?.length || 0) + 
+                         (photographerMatches?.length || 0) + 
+                         (editorMatches?.length || 0) + 
+                         (creatorMatches?.length || 0)}
+                      </span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-sm font-medium">Shortlisted:</span>
                       <span className="font-semibold">{shortlistedDirectors?.length || 0}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-sm font-medium">Last AI Match:</span>
-                      <span className="text-sm text-gray-600">Never</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-sm font-medium">Match Quality:</span>
-                      <span className="text-sm text-gray-600">Rule-based</span>
+                      <span className="text-sm font-medium">Project Status:</span>
+                      <Badge variant="outline">{project?.status || 'draft'}</Badge>
                     </div>
                   </div>
                   
                   <div className="pt-4 space-y-2">
                     <Button 
                       className="w-full bg-slate-900 hover:bg-slate-800 text-white" 
-                      onClick={() => generateMatchesMutation.mutate()}
-                      disabled={generateMatchesMutation.isPending}
+                      onClick={() => navigate(`/admin/projects/${projectId}/availability`)}
+                      disabled={!directorsWithShortlistStatus?.length && !photographerMatches?.length && !editorMatches?.length && !creatorMatches?.length}
+                      data-testid="button-proceed-availability"
                     >
-                      <Target className="mr-2 h-4 w-4" />
-                      {generateMatchesMutation.isPending ? "Generating..." : "Generate Director Matches"}
+                      <Clock className="mr-2 h-4 w-4" />
+                      Proceed to Availability Checks
                     </Button>
                     <Button 
                       variant="outline" 
                       className="w-full"
-                      disabled
+                      onClick={() => navigate(`/admin/projects/${projectId}/curation`)}
+                      data-testid="button-admin-curation"
                     >
-                      <UserCheck className="mr-2 h-4 w-4" />
-                      Auto-Generate Shortlist
+                      <Users className="mr-2 h-4 w-4" />
+                      Admin Curation
                     </Button>
                   </div>
                 </CardContent>

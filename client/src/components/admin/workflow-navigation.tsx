@@ -53,7 +53,7 @@ export function WorkflowNavigation({
     {
       id: "curation",
       title: "Curation", 
-      path: `/admin/projects/${projectId}/matching`,
+      path: `/admin/projects/${projectId}/curation`,
       icon: Users,
       status: getStepStatus("curation", projectStatus, currentStep),
       description: "Review and curate director list"
@@ -61,7 +61,7 @@ export function WorkflowNavigation({
     {
       id: "availability",
       title: "Availability",
-      path: `/admin/projects/${projectId}/matching`,
+      path: `/admin/projects/${projectId}/availability`,
       icon: Clock,
       status: getStepStatus("availability", projectStatus, currentStep),
       description: "Check director availability"
@@ -69,7 +69,7 @@ export function WorkflowNavigation({
     {
       id: "prospects",
       title: "Prospects",
-      path: `/admin/projects/${projectId}/matching`,
+      path: `/admin/projects/${projectId}/prospects`,
       icon: MessageSquare,
       status: getStepStatus("prospects", projectStatus, currentStep),
       description: "Manage prospect communications"
@@ -77,7 +77,7 @@ export function WorkflowNavigation({
     {
       id: "client_selection",
       title: "Client Selection",
-      path: `/admin/projects/${projectId}/matching`,
+      path: `/admin/projects/${projectId}/view`,
       icon: UserCheck,
       status: getStepStatus("client_selection", projectStatus, currentStep),
       description: "Client reviews and selects directors"
@@ -85,7 +85,7 @@ export function WorkflowNavigation({
     {
       id: "manage_shortlist",
       title: "Shortlist",
-      path: `/admin/projects/${projectId}/matching`,
+      path: `/admin/projects/${projectId}/view`,
       icon: Star,
       status: getStepStatus("manage_shortlist", projectStatus, currentStep),
       description: "Manage final shortlist"
@@ -93,7 +93,7 @@ export function WorkflowNavigation({
     {
       id: "final_selection",
       title: "Final Selection",
-      path: `/admin/projects/${projectId}/matching`,
+      path: `/admin/projects/${projectId}/view`,
       icon: Trophy,
       status: getStepStatus("final_selection", projectStatus, currentStep),
       description: "Make final director selection"
