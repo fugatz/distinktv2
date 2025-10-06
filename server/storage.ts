@@ -3960,7 +3960,7 @@ export class DBStorage {
       const editorId = editorProfile.id;
       console.log(`🔍 Backend - Getting questionnaire data for editor ${editorId}`);
 
-      const [questionnaire, basicInfo, creativeStyle] = await Promise.all([
+      const [questionnaire, basicInfo, creativeStyle, user] = await Promise.all([
         db.select({
           id: editorQuestionnaires.id,
           editorId: editorQuestionnaires.editorId,
@@ -3984,6 +3984,7 @@ export class DBStorage {
         }).from(editorQuestionnaires).where(eq(editorQuestionnaires.editorId, editorId)).limit(1),
         db.select().from(editorBasicInfo).where(eq(editorBasicInfo.editorId, editorId)).limit(1),
         this.getEditorCreativeStyle(editorId).then(result => result || null),
+        this.getUserById(userId),
       ]);
 
       let mappedBasicInfo = null;
@@ -4001,6 +4002,21 @@ export class DBStorage {
           currentlyRepresented: basicInfo[0].currentlyRepresented,
           representationDetails: basicInfo[0].representationDetails,
           unionAffiliations: basicInfo[0].unionAffiliations
+        };
+      } else if (user || editorProfile) {
+        mappedBasicInfo = {
+          fullName: user?.name || "",
+          email: user?.email || "",
+          phone: editorProfile?.phoneNumber || "",
+          city: editorProfile?.homeBaseCity || "",
+          country: editorProfile?.homeBaseCountry || "",
+          yearsExperience: editorProfile?.experienceLevel || "",
+          profilePhoto: editorProfile?.photoUrl || null,
+          eligibleUS: undefined,
+          eligibilityDetails: "",
+          currentlyRepresented: undefined,
+          representationDetails: "",
+          unionAffiliations: ""
         };
       }
 
