@@ -112,7 +112,7 @@ export default function Home() {
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
           <div className="mx-auto max-w-4xl">
             <h2 className="text-4xl font-bold text-[#6a8d8d] mb-8">
-              Hire Commercial Directors Online & Find Top Creative Talent
+              The Fastest Way to Hire Proven Creative Talent for Brands and Agencies
             </h2>
             <p className="text-xl text-white leading-relaxed">
               The leading creative talent marketplace to hire commercial directors online, advertising photographers, video editors, and content creators. Our AI-powered platform matches brands with the perfect creative talent based on your campaign goals, visual style, and budget. Whether you need a commercial director for advertising or want to hire video editors for commercial projects, we connect you with vetted professionals ready to bring your vision to life.
