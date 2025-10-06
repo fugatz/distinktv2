@@ -1,38 +1,35 @@
-import React, { useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useAuth } from '@/lib/auth';
 import { useQuery, useMutation } from '@tanstack/react-query';
-import { useRoute, useLocation } from 'wouter';
+import { useLocation } from 'wouter';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { motion } from 'framer-motion';
 import { 
   Camera, 
-  ArrowLeft, 
   Save, 
   User, 
-  MapPin, 
   Globe, 
   DollarSign,
-  Star,
-  Briefcase,
-  Tags,
-  ExternalLink
+  Upload,
+  Loader2
 } from 'lucide-react';
 import PhotographerLayout from '@/components/photographer/layout';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Separator } from '@/components/ui/separator';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
 import { apiRequest, queryClient } from '@/lib/queryClient';
 import { LocationPreferenceSelector } from '@/components/location/LocationPreferenceSelector';
+import { SpotifyOAuthForm } from '@/components/questionnaire/spotify-oauth-form';
 import { ChangeEmailForm } from '@/components/auth/change-email-form';
 import { ChangePasswordForm } from '@/components/auth/change-password-form';
-import { ProfileImageUpload } from '@/components/profile/ProfileImageUpload';
 
 const photographerEditSchema = z.object({
   name: z.string().min(1, "Name is required"),
@@ -41,9 +38,13 @@ const photographerEditSchema = z.object({
   specialty: z.union([z.string(), z.array(z.string())]).optional(),
   experienceLevel: z.string().optional(),
   website: z.string().url().optional().or(z.literal("")),
-  portfolioWebsite: z.string().url().optional().or(z.literal("")), // Deprecated - keeping for backward compatibility
+  portfolioWebsite: z.string().url().optional().or(z.literal("")),
   dayRate: z.string().optional(),
   availableForWork: z.boolean(),
+  nationality: z.string().optional(),
+  phoneNumber: z.string().optional(),
+  gender: z.string().optional(),
+  immigrationStatus: z.string().optional(),
   // Location preference fields
   locationStrategy: z.enum(["anywhere", "inclusive", "exclusive", "home_base_only"]).optional(),
   preferredCountries: z.array(z.string()).optional(),
@@ -83,8 +84,11 @@ export default function PhotographerProfileEdit() {
   const { user } = useAuth();
   const [, navigate] = useLocation();
   const { toast } = useToast();
+  const [activeTab, setActiveTab] = useState("basic");
+  const [profilePhotoUrl, setProfilePhotoUrl] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
 
-  // Fetch current photographer profile (like directors do)
+  // Fetch current photographer profile
   const { data: photographerProfile, isLoading } = useQuery<any>({
     queryKey: [`/api/photographer/profile/current`],
     enabled: !!user && user.role === 'photographer',
@@ -102,6 +106,10 @@ export default function PhotographerProfileEdit() {
       portfolioWebsite: "",
       dayRate: "",
       availableForWork: true,
+      nationality: "",
+      phoneNumber: "",
+      gender: "",
+      immigrationStatus: "",
       // Location preference fields
       locationStrategy: "anywhere" as const,
       preferredCountries: [],
@@ -119,7 +127,6 @@ export default function PhotographerProfileEdit() {
   // Update form when data loads
   useEffect(() => {
     if (photographerProfile && user) {
-      console.log('🔍 Populating form with photographer profile:', photographerProfile);
       form.reset({
         name: user.name || "",
         email: user.email || "",
@@ -130,6 +137,10 @@ export default function PhotographerProfileEdit() {
         portfolioWebsite: photographerProfile.portfolioWebsite || "",
         dayRate: photographerProfile.dayRate?.toString() || "",
         availableForWork: photographerProfile.availableForWork ?? true,
+        nationality: photographerProfile.nationality || "",
+        phoneNumber: photographerProfile.phoneNumber || "",
+        gender: photographerProfile.gender || "",
+        immigrationStatus: photographerProfile.immigrationStatus || "",
         // Location preference fields
         locationStrategy: photographerProfile.locationStrategy || "anywhere",
         preferredCountries: photographerProfile.preferredCountries || [],
@@ -142,21 +153,17 @@ export default function PhotographerProfileEdit() {
         remoteWorkAvailable: photographerProfile.remoteWorkAvailable || false,
         locationNotes: photographerProfile.locationNotes || "",
       });
+      setProfilePhotoUrl(photographerProfile.photoUrl || null);
     }
   }, [photographerProfile, user, form]);
 
   const updateMutation = useMutation({
     mutationFn: async (data: PhotographerEditForm) => {
-      console.log('🔍 Making API request with data:', {
-        ...data,
-        dayRate: data.dayRate ? parseFloat(data.dayRate) : null,
-      });
       const response = await apiRequest("PATCH", `/api/photographer/profile/current`, {
         ...data,
         dayRate: data.dayRate ? parseFloat(data.dayRate) : null,
       });
-      console.log('🔍 API response:', response);
-      return response; // apiRequest now returns parsed JSON directly
+      return response;
     },
     onSuccess: () => {
       toast({
@@ -165,7 +172,6 @@ export default function PhotographerProfileEdit() {
       });
       queryClient.invalidateQueries({ queryKey: [`/api/photographer/profile/current`] });
       queryClient.invalidateQueries({ queryKey: [`/api/photographers/profile/${user?.id}`] });
-      navigate(`/photographer/dashboard`);
     },
     onError: (error: Error) => {
       toast({
@@ -176,21 +182,51 @@ export default function PhotographerProfileEdit() {
     },
   });
 
+  const handleProfilePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !photographerProfile?.id) return;
+
+    setUploading(true);
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('category', 'photographer_photo');
+
+    try {
+      const response = await fetch(`/api/photographers/${photographerProfile.id}/photo`, {
+        method: 'POST',
+        body: formData,
+        credentials: 'include',
+      });
+
+      if (!response.ok) throw new Error('Upload failed');
+
+      const data = await response.json();
+      setProfilePhotoUrl(data.photoUrl);
+      queryClient.invalidateQueries({ queryKey: [`/api/photographer/profile/current`] });
+      toast({
+        title: "Success",
+        description: "Profile photo updated successfully",
+      });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to upload photo",
+        variant: "destructive",
+      });
+    } finally {
+      setUploading(false);
+    }
+  };
+
   const onSubmit = (data: PhotographerEditForm) => {
-    console.log('🔍 Form submitted with data:', data);
-    console.log('🔍 Current user:', user);
-    console.log('🔍 Mutation starting...');
     updateMutation.mutate(data);
   };
 
   if (isLoading) {
     return (
       <PhotographerLayout title="Edit Profile">
-        <div className="flex items-center justify-center">
-          <div className="text-center">
-            <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-gray-900 mx-auto"></div>
-            <p className="mt-4 text-gray-600 font-medium">Loading profile...</p>
-          </div>
+        <div className="flex justify-center py-12">
+          <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
         </div>
       </PhotographerLayout>
     );
@@ -212,126 +248,85 @@ export default function PhotographerProfileEdit() {
 
   return (
     <PhotographerLayout title="Edit Profile">
-      <div className="space-y-6">
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-8"
-        >
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-3xl font-bold text-gray-900 mb-2">
-                Edit Profile
-              </h1>
-              <p className="text-gray-600 text-lg">
-                Update your photography profile information
-              </p>
-            </div>
-            <Button 
-              variant="outline"
-              onClick={() => navigate("/photographer/dashboard")}
-            >
-              <ArrowLeft className="h-4 w-4 mr-2" />
-              Back to Dashboard
-            </Button>
-          </div>
-        </motion.div>
+      <div className="container mx-auto px-4 py-8 max-w-4xl">
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold">Edit Profile</h1>
+          <p className="text-muted-foreground mt-2">
+            Update your profile information, location preferences, and account settings.
+          </p>
+        </div>
 
-        {/* Profile Image Upload */}
-        {photographerProfile && photographerProfile.id && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-          >
-            <ProfileImageUpload
-              talentType="photographer"
-              talentId={photographerProfile.id}
-              talentName={user?.name || 'Photographer'}
-              currentImageUrl={photographerProfile.photoUrl}
-              onImageUpdated={(newUrl) => {
-                queryClient.invalidateQueries({ queryKey: ["/api/photographer/profile"] });
-                queryClient.invalidateQueries({ queryKey: ["/api/photographer/profile/current"] });
-                queryClient.invalidateQueries({ queryKey: ["/api/me"] });
-              }}
-            />
-          </motion.div>
-        )}
+        <Tabs value={activeTab} onValueChange={setActiveTab}>
+          <TabsList className="mb-6">
+            <TabsTrigger value="basic">Basic Information</TabsTrigger>
+            <TabsTrigger value="location">Location Preferences</TabsTrigger>
+            <TabsTrigger value="spotify">Spotify</TabsTrigger>
+            <TabsTrigger value="security">Security</TabsTrigger>
+          </TabsList>
 
-        {/* Edit Form */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-        >
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center text-[#2C5530]">
-                <User className="w-5 h-5 mr-2" />
-                Basic Information
-              </CardTitle>
-              <CardDescription>
-                Update your professional photography profile details
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                  {/* Basic Information */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <FormField
-                      control={form.control}
-                      name="name"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="flex items-center">
-                            <User className="w-4 h-4 mr-2" />
-                            Full Name
-                          </FormLabel>
-                          <FormControl>
-                            <Input 
-                              placeholder="Your full name" 
-                              {...field}
-                              className="border-gray-300 focus:border-[#6A8D8D]"
+          <Form {...form}>
+            <TabsContent value="basic">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Basic Information</CardTitle>
+                  <CardDescription>
+                    Update your basic profile information.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  {/* Profile Photo Upload */}
+                  <div className="mb-6">
+                    <h3 className="text-lg font-medium mb-4">Profile Photo</h3>
+                    <div className="flex items-center space-x-6">
+                      <div className="flex-shrink-0">
+                        {profilePhotoUrl ? (
+                          <div className="relative">
+                            <img 
+                              src={profilePhotoUrl} 
+                              alt="Profile photo" 
+                              className="w-24 h-24 rounded-full object-cover"
                             />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-
-                    <FormField
-                      control={form.control}
-                      name="email"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Email Address</FormLabel>
-                          <FormControl>
-                            <Input 
-                              placeholder="your@email.com" 
-                              type="email"
-                              {...field}
-                              className="border-gray-300 focus:border-[#6A8D8D]"
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
+                          </div>
+                        ) : (
+                          <div className="w-24 h-24 bg-gray-200 rounded-full flex items-center justify-center">
+                            <User className="h-8 w-8 text-gray-400" />
+                          </div>
+                        )}
+                      </div>
+                      <div className="flex-1">
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={handleProfilePhotoUpload}
+                          className="hidden"
+                          id="photo-upload"
+                        />
+                        <label
+                          htmlFor="photo-upload"
+                          className={`cursor-pointer inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 ${uploading ? 'opacity-50 cursor-not-allowed' : ''}`}
+                        >
+                          {uploading ? (
+                            <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                          ) : (
+                            <Upload className="w-4 h-4 mr-2" />
+                          )}
+                          {uploading ? 'Uploading...' : 'Upload Photo'}
+                        </label>
+                      </div>
+                    </div>
                   </div>
+                  <Separator className="my-6" />
 
-                  {/* Bio */}
                   <FormField
                     control={form.control}
                     name="bio"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Professional Bio</FormLabel>
+                        <FormLabel>Biography</FormLabel>
                         <FormControl>
-                          <Textarea 
-                            placeholder="Tell us about your photography style, experience, and what makes you unique..."
-                            className="min-h-[120px] border-gray-300 focus:border-[#6A8D8D]"
+                          <Textarea
+                            placeholder="Tell clients about your photography style and experience..."
+                            className="min-h-32"
                             {...field}
                           />
                         </FormControl>
@@ -340,32 +335,58 @@ export default function PhotographerProfileEdit() {
                     )}
                   />
 
-                  {/* Professional Details */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <FormField
                       control={form.control}
-                      name="specialty"
+                      name="nationality"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="flex items-center">
-                            <Star className="w-4 h-4 mr-2" />
-                            Specialty
-                          </FormLabel>
-                          <Select 
-                            onValueChange={field.onChange} 
-                            value={Array.isArray(field.value) ? field.value[0] : (field.value || "")}
+                          <FormLabel>Nationality</FormLabel>
+                          <FormControl>
+                            <Input placeholder="e.g. Portuguese" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="phoneNumber"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Phone Number</FormLabel>
+                          <FormControl>
+                            <Input placeholder="e.g. +44 7860 914 909" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <FormField
+                      control={form.control}
+                      name="gender"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Gender</FormLabel>
+                          <Select
+                            onValueChange={field.onChange}
+                            defaultValue={field.value}
+                            value={field.value}
                           >
                             <FormControl>
-                              <SelectTrigger className="border-gray-300 focus:border-[#6A8D8D]">
-                                <SelectValue placeholder="Select your specialty" />
+                              <SelectTrigger>
+                                <SelectValue placeholder="Select gender" />
                               </SelectTrigger>
                             </FormControl>
                             <SelectContent>
-                              {SPECIALTIES.map((specialty) => (
-                                <SelectItem key={specialty.value} value={specialty.value}>
-                                  {specialty.label}
-                                </SelectItem>
-                              ))}
+                              <SelectItem value="male">Male</SelectItem>
+                              <SelectItem value="female">Female</SelectItem>
+                              <SelectItem value="non-binary">Non-binary</SelectItem>
+                              <SelectItem value="prefer-not-to-say">Prefer not to say</SelectItem>
                             </SelectContent>
                           </Select>
                           <FormMessage />
@@ -378,18 +399,15 @@ export default function PhotographerProfileEdit() {
                       name="experienceLevel"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="flex items-center">
-                            <Briefcase className="w-4 h-4 mr-2" />
-                            Experience Level
-                          </FormLabel>
+                          <FormLabel>Experience Level</FormLabel>
                           <Select onValueChange={field.onChange} value={field.value}>
                             <FormControl>
-                              <SelectTrigger className="border-gray-300 focus:border-[#6A8D8D]">
+                              <SelectTrigger>
                                 <SelectValue placeholder="Select experience level" />
                               </SelectTrigger>
                             </FormControl>
                             <SelectContent>
-                              {EXPERIENCE_LEVELS.map((level) => (
+                              {EXPERIENCE_LEVELS.map(level => (
                                 <SelectItem key={level.value} value={level.value}>
                                   {level.label}
                                 </SelectItem>
@@ -402,7 +420,50 @@ export default function PhotographerProfileEdit() {
                     />
                   </div>
 
-                  {/* Website and Day Rate */}
+                  <FormField
+                    control={form.control}
+                    name="immigrationStatus"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Immigration Status</FormLabel>
+                        <FormControl>
+                          <Input placeholder="e.g. US Citizen, EU Work Permit" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <Separator className="my-6" />
+
+                  <FormField
+                    control={form.control}
+                    name="specialty"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Photography Specialty</FormLabel>
+                        <Select 
+                          onValueChange={field.onChange} 
+                          value={typeof field.value === 'string' ? field.value : ''}
+                        >
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select specialty" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            {SPECIALTIES.map(specialty => (
+                              <SelectItem key={specialty.value} value={specialty.value}>
+                                {specialty.label}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <FormField
                       control={form.control}
@@ -411,13 +472,13 @@ export default function PhotographerProfileEdit() {
                         <FormItem>
                           <FormLabel className="flex items-center">
                             <Globe className="w-4 h-4 mr-2" />
-                            Website
+                            Website/Portfolio
                           </FormLabel>
                           <FormControl>
                             <Input 
                               placeholder="https://yourwebsite.com" 
+                              type="url"
                               {...field}
-                              className="border-gray-300 focus:border-[#6A8D8D]"
                             />
                           </FormControl>
                           <FormMessage />
@@ -436,10 +497,9 @@ export default function PhotographerProfileEdit() {
                           </FormLabel>
                           <FormControl>
                             <Input 
-                              placeholder="1500" 
+                              placeholder="1200" 
                               type="number"
                               {...field}
-                              className="border-gray-300 focus:border-[#6A8D8D]"
                             />
                           </FormControl>
                           <FormMessage />
@@ -448,124 +508,132 @@ export default function PhotographerProfileEdit() {
                     />
                   </div>
 
-                  {/* Availability */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <FormField
-                      control={form.control}
-                      name="availableForWork"
-                      render={({ field }) => (
-                        <FormItem className="flex flex-row items-center justify-between rounded-lg border border-gray-300 p-4">
-                          <div className="space-y-0.5">
-                            <FormLabel className="text-base">
-                              Available for Work
-                            </FormLabel>
-                            <div className="text-sm text-muted-foreground">
-                              Show your profile to potential clients
-                            </div>
-                          </div>
-                          <FormControl>
-                            <Switch
-                              checked={field.value}
-                              onCheckedChange={field.onChange}
-                            />
-                          </FormControl>
-                        </FormItem>
-                      )}
-                    />
-                  </div>
+                  <FormField
+                    control={form.control}
+                    name="availableForWork"
+                    render={({ field }) => (
+                      <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                        <div className="space-y-0.5">
+                          <FormLabel className="text-base">
+                            Available for Work
+                          </FormLabel>
+                        </div>
+                        <FormControl>
+                          <Switch
+                            checked={field.value}
+                            onCheckedChange={field.onChange}
+                          />
+                        </FormControl>
+                      </FormItem>
+                    )}
+                  />
+                </CardContent>
+                <CardFooter className="flex justify-end">
+                  <Button
+                    type="submit"
+                    onClick={form.handleSubmit(onSubmit)}
+                    disabled={updateMutation.isPending}
+                  >
+                    {updateMutation.isPending ? (
+                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    ) : (
+                      <Save className="h-4 w-4 mr-2" />
+                    )}
+                    Save Changes
+                  </Button>
+                </CardFooter>
+              </Card>
+            </TabsContent>
 
-                  {/* Location Preferences */}
-                  <div className="space-y-4">
-                    <h3 className="text-lg font-semibold text-[#2C5530]">Location Preferences</h3>
-                    <LocationPreferenceSelector
-                      strategy={form.watch("locationStrategy") || "anywhere"}
-                      preferredCountries={form.watch("preferredCountries") || []}
-                      excludedCountries={form.watch("excludedCountries") || []}
-                      homeBaseCountry={form.watch("homeBaseCountry") || ""}
-                      homeBaseCity={form.watch("homeBaseCity") || ""}
-                      maxTravelDistance={form.watch("maxTravelDistance") || 500}
-                      remoteWorkAvailable={form.watch("remoteWorkAvailable") || false}
-                      onStrategyChange={(strategy) => form.setValue("locationStrategy", strategy as any)}
-                      onCountriesChange={(preferred, excluded) => {
-                        form.setValue("preferredCountries", preferred);
-                        form.setValue("excludedCountries", excluded);
-                      }}
-                      onHomeBaseChange={(country, city) => {
-                        form.setValue("homeBaseCountry", country);
-                        form.setValue("homeBaseCity", city);
-                      }}
-                      onMaxTravelDistanceChange={(distance) => form.setValue("maxTravelDistance", distance)}
-                      onRemoteWorkChange={(available) => form.setValue("remoteWorkAvailable", available)}
-                      talentType="photographer"
-                    />
-                  </div>
+            <TabsContent value="location">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Location Preferences</CardTitle>
+                  <CardDescription>
+                    Configure where you're available to work and your travel preferences.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  <LocationPreferenceSelector
+                    strategy={form.watch("locationStrategy") || "anywhere"}
+                    preferredCountries={form.watch("preferredCountries") || []}
+                    excludedCountries={form.watch("excludedCountries") || []}
+                    homeBaseCountry={form.watch("homeBaseCountry") || ""}
+                    homeBaseCity={form.watch("homeBaseCity") || ""}
+                    maxTravelDistance={form.watch("maxTravelDistance") || 500}
+                    remoteWorkAvailable={form.watch("remoteWorkAvailable") || false}
+                    onStrategyChange={(strategy) => form.setValue("locationStrategy", strategy as any)}
+                    onCountriesChange={(preferred, excluded) => {
+                      form.setValue("preferredCountries", preferred);
+                      form.setValue("excludedCountries", excluded);
+                    }}
+                    onHomeBaseChange={(country, city) => {
+                      form.setValue("homeBaseCountry", country);
+                      form.setValue("homeBaseCity", city);
+                    }}
+                    onMaxTravelDistanceChange={(distance) => form.setValue("maxTravelDistance", distance)}
+                    onRemoteWorkChange={(available) => form.setValue("remoteWorkAvailable", available)}
+                    talentType="photographer"
+                  />
+                </CardContent>
+                <CardFooter className="flex justify-end">
+                  <Button
+                    type="submit"
+                    onClick={form.handleSubmit(onSubmit)}
+                    disabled={updateMutation.isPending}
+                  >
+                    {updateMutation.isPending ? (
+                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    ) : (
+                      <Save className="h-4 w-4 mr-2" />
+                    )}
+                    Save Changes
+                  </Button>
+                </CardFooter>
+              </Card>
+            </TabsContent>
 
-                  {/* Tags Information Card */}
-                  <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
-                    <div className="flex items-start space-x-3">
-                      <Tags className="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0" />
-                      <div className="flex-1">
-                        <h3 className="text-sm font-medium text-blue-900 mb-1">
-                          Looking for Tags & Specialties?
-                        </h3>
-                        <p className="text-sm text-blue-700 mb-2">
-                          Tags help our AI system match you with the right projects. They're managed separately from your profile.
-                        </p>
-                        <button
-                          type="button"
-                          onClick={() => navigate("/photographer/tags")}
-                          className="inline-flex items-center text-sm font-medium text-blue-600 hover:text-blue-500"
-                        >
-                          Manage Tags & Specialties
-                          <ExternalLink className="w-4 h-4 ml-1" />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
+            <TabsContent value="spotify">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Spotify Integration</CardTitle>
+                  <CardDescription>
+                    Connect your Spotify account for music-based project matching.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  <SpotifyOAuthForm 
+                    talentId={photographerProfile?.id || 0}
+                    talentType="photographer"
+                    initialData={null}
+                    onSubmit={() => {}}
+                  />
+                </CardContent>
+                <CardFooter className="flex justify-end">
+                  <Button
+                    type="submit"
+                    onClick={form.handleSubmit(onSubmit)}
+                    disabled={updateMutation.isPending}
+                  >
+                    {updateMutation.isPending ? (
+                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    ) : (
+                      <Save className="h-4 w-4 mr-2" />
+                    )}
+                    Save Changes
+                  </Button>
+                </CardFooter>
+              </Card>
+            </TabsContent>
+          </Form>
 
-                  {/* Submit Button */}
-                  <div className="flex justify-end space-x-4 pt-6">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => navigate("/photographer/dashboard")}
-                      className="border-gray-300 text-gray-700 hover:bg-gray-50"
-                    >
-                      Cancel
-                    </Button>
-                    <Button 
-                      type="submit" 
-                      disabled={updateMutation.isPending}
-                      className="bg-[#6A8D8D] hover:bg-[#5A7D7D] text-white"
-                    >
-                      {updateMutation.isPending ? (
-                        <>
-                          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                          Saving...
-                        </>
-                      ) : (
-                        <>
-                          <Save className="h-4 w-4 mr-2" />
-                          Save Changes
-                        </>
-                      )}
-                    </Button>
-                  </div>
-                </form>
-              </Form>
-            </CardContent>
-          </Card>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            className="mt-6"
-          >
+          <TabsContent value="security">
             <Card>
               <CardHeader>
                 <CardTitle>Security Settings</CardTitle>
-                <CardDescription>Manage your account security, email, and password</CardDescription>
+                <CardDescription>
+                  Manage your account security, email, and password
+                </CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="grid md:grid-cols-2 gap-6">
@@ -574,8 +642,8 @@ export default function PhotographerProfileEdit() {
                 </div>
               </CardContent>
             </Card>
-          </motion.div>
-        </motion.div>
+          </TabsContent>
+        </Tabs>
       </div>
     </PhotographerLayout>
   );

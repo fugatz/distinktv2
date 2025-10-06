@@ -1,11 +1,10 @@
-import React, { useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useAuth } from '@/lib/auth';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { useRoute, useLocation } from 'wouter';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { motion } from 'framer-motion';
 import { 
   Scissors, 
   ArrowLeft, 
@@ -15,19 +14,26 @@ import {
   Globe, 
   DollarSign,
   Monitor,
-  Briefcase
+  Briefcase,
+  Upload,
+  Loader2
 } from 'lucide-react';
 import EditorLayout from '@/components/editor/layout';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Separator } from '@/components/ui/separator';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
 import { apiRequest, queryClient } from '@/lib/queryClient';
 import { LocationPreferenceSelector } from '@/components/location/LocationPreferenceSelector';
+import { SpotifyOAuthForm } from '@/components/questionnaire/spotify-oauth-form';
+import { ChangePasswordForm } from '@/components/auth/change-password-form';
+import { ChangeEmailForm } from '@/components/auth/change-email-form';
 
 const editorEditSchema = z.object({
   name: z.string().min(1, "Name is required"),
@@ -38,6 +44,10 @@ const editorEditSchema = z.object({
   website: z.string().url().optional().or(z.literal("")),
   dayRate: z.string().optional(),
   availableForWork: z.boolean(),
+  nationality: z.string().optional(),
+  phoneNumber: z.string().optional(),
+  gender: z.string().optional(),
+  immigrationStatus: z.string().optional(),
   // Editor-specific fields
   editingStyle: z.string().optional(),
   softwareProficiency: z.object({}).optional(),
@@ -93,6 +103,9 @@ export default function EditorProfileEdit() {
   const [, params] = useRoute("/editor/profile/:id/edit");
   const [, navigate] = useLocation();
   const { toast } = useToast();
+  const [activeTab, setActiveTab] = useState("basic");
+  const [profilePhotoUrl, setProfilePhotoUrl] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
   const editorId = params?.id || "";
   
   if (!editorId) {
@@ -126,6 +139,10 @@ export default function EditorProfileEdit() {
       website: "",
       dayRate: "",
       availableForWork: true,
+      nationality: "",
+      phoneNumber: "",
+      gender: "",
+      immigrationStatus: "",
       editingStyle: "",
       softwareProficiency: {},
       colorGradingCapable: false,
@@ -159,6 +176,10 @@ export default function EditorProfileEdit() {
         website: editorProfile.website || "",
         dayRate: editorProfile.dayRate?.toString() || "",
         availableForWork: editorProfile.availableForWork ?? true,
+        nationality: editorProfile.nationality || "",
+        phoneNumber: editorProfile.phoneNumber || "",
+        gender: editorProfile.gender || "",
+        immigrationStatus: editorProfile.immigrationStatus || "",
         editingStyle: editorProfile.editingStyle || "",
         softwareProficiency: editorProfile.softwareProficiency || {},
         colorGradingCapable: editorProfile.colorGradingCapable || false,
@@ -178,6 +199,7 @@ export default function EditorProfileEdit() {
         remoteWorkAvailable: editorProfile.remoteWorkAvailable || false,
         locationNotes: editorProfile.locationNotes || "",
       });
+      setProfilePhotoUrl(editorProfile.photoUrl || null);
     }
   }, [editorProfile, form]);
 
@@ -198,7 +220,6 @@ export default function EditorProfileEdit() {
       queryClient.invalidateQueries({ queryKey: [`/api/editors/${editorId}`] });
       queryClient.invalidateQueries({ queryKey: [`/api/editors/user/${user?.id}`] });
       queryClient.invalidateQueries({ queryKey: ['/api/me'] });
-      navigate(`/editor/dashboard`);
     },
     onError: (error: Error) => {
       toast({
@@ -209,138 +230,151 @@ export default function EditorProfileEdit() {
     },
   });
 
+  const handleProfilePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploading(true);
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('category', 'editor_photo');
+
+    try {
+      const response = await fetch(`/api/editors/${editorId}/photo`, {
+        method: 'POST',
+        body: formData,
+        credentials: 'include',
+      });
+
+      if (!response.ok) throw new Error('Upload failed');
+
+      const data = await response.json();
+      setProfilePhotoUrl(data.photoUrl);
+      queryClient.invalidateQueries({ queryKey: [`/api/editors/${editorId}`] });
+      toast({
+        title: "Success",
+        description: "Profile photo updated successfully",
+      });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to upload photo",
+        variant: "destructive",
+      });
+    } finally {
+      setUploading(false);
+    }
+  };
+
   const onSubmit = (data: EditorEditForm) => {
-    console.log('🔍 Form submission data:', data);
-    console.log('🔍 Form errors:', form.formState.errors);
     updateMutation.mutate(data);
   };
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-[#E8F4F8] to-[#D1E7DD] flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-[#6A8D8D] mx-auto"></div>
-          <p className="mt-4 text-[#6A8D8D] font-medium">Loading profile...</p>
+      <EditorLayout title="Edit Profile">
+        <div className="flex justify-center py-12">
+          <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
         </div>
-      </div>
+      </EditorLayout>
     );
   }
 
   if (!editorProfile) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-[#E8F4F8] to-[#D1E7DD] flex items-center justify-center">
+      <EditorLayout title="Edit Profile">
         <div className="text-center">
-          <h2 className="text-2xl font-bold mb-2 text-[#2C5530]">Profile Not Found</h2>
-          <p className="text-[#6A8D8D] mb-4">The profile you're trying to edit doesn't exist.</p>
+          <h2 className="text-2xl font-bold mb-2 text-gray-900">Profile Not Found</h2>
+          <p className="text-gray-600 mb-4">The profile you're trying to edit doesn't exist.</p>
           <Button onClick={() => navigate("/editor/dashboard")}>
             Back to Dashboard
           </Button>
         </div>
-      </div>
+      </EditorLayout>
     );
   }
 
   return (
     <EditorLayout title="Edit Profile">
-      <div className="space-y-6">
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mb-8"
-        >
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-3xl font-bold text-gray-900 mb-2">
-                Edit Profile
-              </h1>
-              <p className="text-gray-600 text-lg">
-                Update your editor profile information
-              </p>
-            </div>
-            <Button 
-              variant="outline"
-              onClick={() => navigate("/editor/dashboard")}
-            >
-              <ArrowLeft className="h-4 w-4 mr-2" />
-              Back to Dashboard
-            </Button>
-          </div>
-        </motion.div>
+      <div className="container mx-auto px-4 py-8 max-w-4xl">
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold">Edit Profile</h1>
+          <p className="text-muted-foreground mt-2">
+            Update your profile information, location preferences, and account settings.
+          </p>
+        </div>
 
-        {/* Edit Form */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-        >
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center text-[#2C5530]">
-                <Scissors className="w-5 h-5 mr-2" />
-                Profile Information
-              </CardTitle>
-              <CardDescription>
-                Update your professional editor profile details
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                  {/* Basic Information */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <FormField
-                      control={form.control}
-                      name="name"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="flex items-center">
-                            <User className="w-4 h-4 mr-2" />
-                            Full Name
-                          </FormLabel>
-                          <FormControl>
-                            <Input 
-                              placeholder="Your full name" 
-                              {...field}
-                              className="border-gray-300 focus:border-[#6A8D8D]"
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
+        <Tabs value={activeTab} onValueChange={setActiveTab}>
+          <TabsList className="mb-6">
+            <TabsTrigger value="basic">Basic Information</TabsTrigger>
+            <TabsTrigger value="location">Location Preferences</TabsTrigger>
+            <TabsTrigger value="spotify">Spotify</TabsTrigger>
+            <TabsTrigger value="security">Security</TabsTrigger>
+          </TabsList>
 
-                    <FormField
-                      control={form.control}
-                      name="email"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Email Address</FormLabel>
-                          <FormControl>
-                            <Input 
-                              placeholder="your@email.com" 
-                              type="email"
-                              {...field}
-                              className="border-gray-300 focus:border-[#6A8D8D]"
+          <Form {...form}>
+            <TabsContent value="basic">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Basic Information</CardTitle>
+                  <CardDescription>
+                    Update your basic profile information.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  {/* Profile Photo Upload */}
+                  <div className="mb-6">
+                    <h3 className="text-lg font-medium mb-4">Profile Photo</h3>
+                    <div className="flex items-center space-x-6">
+                      <div className="flex-shrink-0">
+                        {profilePhotoUrl ? (
+                          <div className="relative">
+                            <img 
+                              src={profilePhotoUrl} 
+                              alt="Profile photo" 
+                              className="w-24 h-24 rounded-full object-cover"
                             />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
+                          </div>
+                        ) : (
+                          <div className="w-24 h-24 bg-gray-200 rounded-full flex items-center justify-center">
+                            <User className="h-8 w-8 text-gray-400" />
+                          </div>
+                        )}
+                      </div>
+                      <div className="flex-1">
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={handleProfilePhotoUpload}
+                          className="hidden"
+                          id="photo-upload"
+                        />
+                        <label
+                          htmlFor="photo-upload"
+                          className={`cursor-pointer inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 ${uploading ? 'opacity-50 cursor-not-allowed' : ''}`}
+                        >
+                          {uploading ? (
+                            <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                          ) : (
+                            <Upload className="w-4 h-4 mr-2" />
+                          )}
+                          {uploading ? 'Uploading...' : 'Upload Photo'}
+                        </label>
+                      </div>
+                    </div>
                   </div>
+                  <Separator className="my-6" />
 
-                  {/* Bio */}
                   <FormField
                     control={form.control}
                     name="bio"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Bio</FormLabel>
+                        <FormLabel>Biography</FormLabel>
                         <FormControl>
-                          <Textarea 
-                            placeholder="Tell us about your editing experience and style..." 
-                            className="min-h-[120px] border-gray-300 focus:border-[#6A8D8D]"
+                          <Textarea
+                            placeholder="Tell us about your editing experience and style..."
+                            className="min-h-32"
                             {...field}
                           />
                         </FormControl>
@@ -349,8 +383,65 @@ export default function EditorProfileEdit() {
                     )}
                   />
 
-                  {/* Professional Details */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <FormField
+                      control={form.control}
+                      name="nationality"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Nationality</FormLabel>
+                          <FormControl>
+                            <Input placeholder="e.g. Portuguese" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="phoneNumber"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Phone Number</FormLabel>
+                          <FormControl>
+                            <Input placeholder="e.g. +44 7860 914 909" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <FormField
+                      control={form.control}
+                      name="gender"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Gender</FormLabel>
+                          <Select
+                            onValueChange={field.onChange}
+                            defaultValue={field.value}
+                            value={field.value}
+                          >
+                            <FormControl>
+                              <SelectTrigger>
+                                <SelectValue placeholder="Select gender" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              <SelectItem value="male">Male</SelectItem>
+                              <SelectItem value="female">Female</SelectItem>
+                              <SelectItem value="non-binary">Non-binary</SelectItem>
+                              <SelectItem value="prefer-not-to-say">Prefer not to say</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
                     <FormField
                       control={form.control}
                       name="experienceLevel"
@@ -359,7 +450,7 @@ export default function EditorProfileEdit() {
                           <FormLabel>Experience Level</FormLabel>
                           <Select onValueChange={field.onChange} value={field.value}>
                             <FormControl>
-                              <SelectTrigger className="border-gray-300">
+                              <SelectTrigger>
                                 <SelectValue placeholder="Select experience level" />
                               </SelectTrigger>
                             </FormControl>
@@ -375,42 +466,58 @@ export default function EditorProfileEdit() {
                         </FormItem>
                       )}
                     />
-
-                    <FormField
-                      control={form.control}
-                      name="editingStyle"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Editing Style</FormLabel>
-                          <Select onValueChange={field.onChange} value={field.value}>
-                            <FormControl>
-                              <SelectTrigger className="border-gray-300">
-                                <SelectValue placeholder="Select editing style" />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              {EDITING_STYLES.map(style => (
-                                <SelectItem key={style.value} value={style.value}>
-                                  {style.label}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
                   </div>
+
+                  <FormField
+                    control={form.control}
+                    name="immigrationStatus"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Immigration Status</FormLabel>
+                        <FormControl>
+                          <Input placeholder="e.g. US Citizen, EU Work Permit" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <Separator className="my-6" />
+
+                  <FormField
+                    control={form.control}
+                    name="editingStyle"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Editing Style</FormLabel>
+                        <Select onValueChange={field.onChange} value={field.value}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select editing style" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            {EDITING_STYLES.map(style => (
+                              <SelectItem key={style.value} value={style.value}>
+                                {style.label}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
                   {/* Capabilities */}
                   <div className="space-y-4">
-                    <h3 className="text-lg font-semibold text-[#2C5530]">Capabilities</h3>
+                    <h3 className="text-lg font-semibold">Capabilities</h3>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                       <FormField
                         control={form.control}
                         name="colorGradingCapable"
                         render={({ field }) => (
-                          <FormItem className="flex flex-row items-center justify-between rounded-lg border border-gray-300 p-4">
+                          <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
                             <div className="space-y-0.5">
                               <FormLabel className="text-base">
                                 Color Grading
@@ -430,7 +537,7 @@ export default function EditorProfileEdit() {
                         control={form.control}
                         name="motionGraphicsCapable"
                         render={({ field }) => (
-                          <FormItem className="flex flex-row items-center justify-between rounded-lg border border-gray-300 p-4">
+                          <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
                             <div className="space-y-0.5">
                               <FormLabel className="text-base">
                                 Motion Graphics
@@ -450,7 +557,7 @@ export default function EditorProfileEdit() {
                         control={form.control}
                         name="soundDesignCapable"
                         render={({ field }) => (
-                          <FormItem className="flex flex-row items-center justify-between rounded-lg border border-gray-300 p-4">
+                          <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
                             <div className="space-y-0.5">
                               <FormLabel className="text-base">
                                 Sound Design
@@ -468,7 +575,6 @@ export default function EditorProfileEdit() {
                     </div>
                   </div>
 
-                  {/* Website and Hardware */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <FormField
                       control={form.control}
@@ -484,7 +590,6 @@ export default function EditorProfileEdit() {
                               placeholder="https://yourwebsite.com" 
                               type="url"
                               {...field}
-                              className="border-gray-300 focus:border-[#6A8D8D]"
                             />
                           </FormControl>
                           <FormMessage />
@@ -505,7 +610,6 @@ export default function EditorProfileEdit() {
                             <Input 
                               placeholder="e.g., Mac Studio M2, Dual 4K displays" 
                               {...field}
-                              className="border-gray-300 focus:border-[#6A8D8D]"
                             />
                           </FormControl>
                           <FormMessage />
@@ -514,7 +618,6 @@ export default function EditorProfileEdit() {
                     />
                   </div>
 
-                  {/* Day Rate and Availability */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <FormField
                       control={form.control}
@@ -530,7 +633,6 @@ export default function EditorProfileEdit() {
                               placeholder="800" 
                               type="number"
                               {...field}
-                              className="border-gray-300 focus:border-[#6A8D8D]"
                             />
                           </FormControl>
                           <FormMessage />
@@ -542,14 +644,11 @@ export default function EditorProfileEdit() {
                       control={form.control}
                       name="availableForWork"
                       render={({ field }) => (
-                        <FormItem className="flex flex-row items-center justify-between rounded-lg border border-gray-300 p-4">
+                        <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
                           <div className="space-y-0.5">
                             <FormLabel className="text-base">
                               Available for Work
                             </FormLabel>
-                            <div className="text-sm text-muted-foreground">
-                              Show your profile to potential clients
-                            </div>
                           </div>
                           <FormControl>
                             <Switch
@@ -562,19 +661,15 @@ export default function EditorProfileEdit() {
                     />
                   </div>
 
-                  {/* Remote Capable */}
                   <FormField
                     control={form.control}
                     name="remoteCapable"
                     render={({ field }) => (
-                      <FormItem className="flex flex-row items-center justify-between rounded-lg border border-gray-300 p-4">
+                      <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
                         <div className="space-y-0.5">
                           <FormLabel className="text-base">
                             Remote Capable
                           </FormLabel>
-                          <div className="text-sm text-muted-foreground">
-                            Can work remotely on projects
-                          </div>
                         </div>
                         <FormControl>
                           <Switch
@@ -585,66 +680,123 @@ export default function EditorProfileEdit() {
                       </FormItem>
                     )}
                   />
+                </CardContent>
+                <CardFooter className="flex justify-end">
+                  <Button
+                    type="submit"
+                    onClick={form.handleSubmit(onSubmit)}
+                    disabled={updateMutation.isPending}
+                  >
+                    {updateMutation.isPending ? (
+                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    ) : (
+                      <Save className="h-4 w-4 mr-2" />
+                    )}
+                    Save Changes
+                  </Button>
+                </CardFooter>
+              </Card>
+            </TabsContent>
 
-                  {/* Location Preferences */}
-                  <div className="space-y-4">
-                    <h3 className="text-lg font-semibold text-[#2C5530]">Location Preferences</h3>
-                    <LocationPreferenceSelector
-                      strategy={form.watch("locationStrategy") || "anywhere"}
-                      preferredCountries={form.watch("preferredCountries") || []}
-                      excludedCountries={form.watch("excludedCountries") || []}
-                      homeBaseCountry={form.watch("homeBaseCountry") || ""}
-                      homeBaseCity={form.watch("homeBaseCity") || ""}
-                      maxTravelDistance={form.watch("maxTravelDistance") || 500}
-                      remoteWorkAvailable={form.watch("remoteCapable") || false}
-                      onStrategyChange={(strategy) => form.setValue("locationStrategy", strategy as any)}
-                      onCountriesChange={(preferred, excluded) => {
-                        form.setValue("preferredCountries", preferred);
-                        form.setValue("excludedCountries", excluded);
-                      }}
-                      onHomeBaseChange={(country, city) => {
-                        form.setValue("homeBaseCountry", country);
-                        form.setValue("homeBaseCity", city);
-                      }}
-                      onMaxTravelDistanceChange={(distance) => form.setValue("maxTravelDistance", distance)}
-                      onRemoteWorkChange={(available) => form.setValue("remoteCapable", available)}
-                      talentType="editor"
-                    />
-                  </div>
+            <TabsContent value="location">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Location Preferences</CardTitle>
+                  <CardDescription>
+                    Configure where you're available to work and your travel preferences.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  <LocationPreferenceSelector
+                    strategy={form.watch("locationStrategy") || "anywhere"}
+                    preferredCountries={form.watch("preferredCountries") || []}
+                    excludedCountries={form.watch("excludedCountries") || []}
+                    homeBaseCountry={form.watch("homeBaseCountry") || ""}
+                    homeBaseCity={form.watch("homeBaseCity") || ""}
+                    maxTravelDistance={form.watch("maxTravelDistance") || 500}
+                    remoteWorkAvailable={form.watch("remoteCapable") || false}
+                    onStrategyChange={(strategy) => form.setValue("locationStrategy", strategy as any)}
+                    onCountriesChange={(preferred, excluded) => {
+                      form.setValue("preferredCountries", preferred);
+                      form.setValue("excludedCountries", excluded);
+                    }}
+                    onHomeBaseChange={(country, city) => {
+                      form.setValue("homeBaseCountry", country);
+                      form.setValue("homeBaseCity", city);
+                    }}
+                    onMaxTravelDistanceChange={(distance) => form.setValue("maxTravelDistance", distance)}
+                    onRemoteWorkChange={(available) => form.setValue("remoteCapable", available)}
+                    talentType="editor"
+                  />
+                </CardContent>
+                <CardFooter className="flex justify-end">
+                  <Button
+                    type="submit"
+                    onClick={form.handleSubmit(onSubmit)}
+                    disabled={updateMutation.isPending}
+                  >
+                    {updateMutation.isPending ? (
+                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    ) : (
+                      <Save className="h-4 w-4 mr-2" />
+                    )}
+                    Save Changes
+                  </Button>
+                </CardFooter>
+              </Card>
+            </TabsContent>
 
-                  {/* Submit Button */}
-                  <div className="flex justify-end space-x-4 pt-6">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => navigate("/editor/dashboard")}
-                      className="border-gray-300 text-gray-700 hover:bg-gray-50"
-                    >
-                      Cancel
-                    </Button>
-                    <Button 
-                      type="submit" 
-                      disabled={updateMutation.isPending}
-                      className="bg-[#6A8D8D] hover:bg-[#5A7D7D] text-white"
-                    >
-                      {updateMutation.isPending ? (
-                        <>
-                          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                          Saving...
-                        </>
-                      ) : (
-                        <>
-                          <Save className="h-4 w-4 mr-2" />
-                          Save Changes
-                        </>
-                      )}
-                    </Button>
-                  </div>
-                </form>
-              </Form>
-            </CardContent>
-          </Card>
-        </motion.div>
+            <TabsContent value="spotify">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Spotify Integration</CardTitle>
+                  <CardDescription>
+                    Connect your Spotify account for music-based project matching.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  <SpotifyOAuthForm 
+                    talentId={parseInt(editorId)}
+                    talentType="editor"
+                    initialData={null}
+                    onSubmit={() => {}}
+                  />
+                </CardContent>
+                <CardFooter className="flex justify-end">
+                  <Button
+                    type="submit"
+                    onClick={form.handleSubmit(onSubmit)}
+                    disabled={updateMutation.isPending}
+                  >
+                    {updateMutation.isPending ? (
+                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    ) : (
+                      <Save className="h-4 w-4 mr-2" />
+                    )}
+                    Save Changes
+                  </Button>
+                </CardFooter>
+              </Card>
+            </TabsContent>
+          </Form>
+
+          <TabsContent value="security">
+            <Card>
+              <CardHeader>
+                <CardTitle>Security Settings</CardTitle>
+                <CardDescription>
+                  Manage your account security, email, and password
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid md:grid-cols-2 gap-6">
+                  <ChangeEmailForm />
+                  <ChangePasswordForm />
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
       </div>
     </EditorLayout>
   );

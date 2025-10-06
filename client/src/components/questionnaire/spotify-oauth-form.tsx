@@ -20,12 +20,13 @@ interface SpotifyConnectionStatus {
 
 // Define props for the form
 interface SpotifyOAuthFormProps {
-  directorId: number;
+  talentId: number;
+  talentType?: 'director' | 'editor' | 'photographer' | 'creator';
   initialData: any | null;
   onSubmit?: () => void;
 }
 
-export const SpotifyOAuthForm = forwardRef<any, SpotifyOAuthFormProps>(({ directorId, initialData, onSubmit }, ref) => {
+export const SpotifyOAuthForm = forwardRef<any, SpotifyOAuthFormProps>(({ talentId, talentType = 'director', initialData, onSubmit }, ref) => {
   const { toast } = useToast();
   const [isConnecting, setIsConnecting] = useState(false);
   const [showSuccessMessage, setShowSuccessMessage] = useState(false);

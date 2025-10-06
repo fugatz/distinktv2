@@ -787,7 +787,8 @@ export default function DirectorProfileEdit() {
                   </div>
 
                   <SpotifyOAuthForm 
-                    directorId={typedDirectorProfile?.id || 0}
+                    talentId={typedDirectorProfile?.id || 0}
+                    talentType="director"
                     initialData={null}
                     onSubmit={() => {}}
                   />
