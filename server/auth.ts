@@ -33,14 +33,13 @@ async function hashPassword(password: string) {
   return `${buf.toString("hex")}.${salt}`;
 }
 
-async function comparePasswords(supplied: string, stored: string) {
+async function comparePasswords(supplied: string, stored: string): Promise<{ match: boolean; method: 'bcrypt' | 'scrypt' | 'plaintext' | 'unknown' }> {
   // Check if the stored password has the expected format
   if (!stored) {
     console.error("Empty stored password provided");
-    return false;
+    return { match: false, method: 'unknown' };
   }
 
-  
   try {
     // Debug logging
     console.log(`Comparing password for stored format: ${stored.substring(0, 10)}...`);
@@ -48,28 +47,41 @@ async function comparePasswords(supplied: string, stored: string) {
     // Check for bcrypt format (starts with $2b$ or $2a$)
     if (stored.startsWith("$2b$") || stored.startsWith("$2a$")) {
       console.log("Using bcrypt comparison");
-      return await bcrypt.compare(supplied, stored);
+      const match = await bcrypt.compare(supplied, stored);
+      return { match, method: 'bcrypt' };
     }
-    // For properly formatted passwords with salt separator
-    else if (stored.includes(".")) {
+    
+    // Try scrypt format (contains dot separator)
+    if (stored.includes(".")) {
       const [hashed, salt] = stored.split(".");
       
-      // Validate that both hashed part and salt exist
-      if (!hashed || !salt) {
-        console.error("Invalid password format, missing hash or salt");
-        return false;
+      // Validate that both hashed part and salt exist and are valid hex
+      if (hashed && salt && /^[0-9a-f]+$/i.test(hashed) && /^[0-9a-f]+$/i.test(salt)) {
+        try {
+          const hashedBuf = Buffer.from(hashed, "hex");
+          const suppliedBuf = (await scryptAsync(supplied, salt, 64)) as Buffer;
+          
+          // Verify buffers are the expected length
+          if (hashedBuf.length === 64 && suppliedBuf.length === 64) {
+            const match = timingSafeEqual(hashedBuf, suppliedBuf);
+            console.log("Using scrypt comparison");
+            return { match, method: 'scrypt' };
+          }
+        } catch (scryptError) {
+          // Scrypt verification failed, will fall through to plaintext check
+          console.log("Scrypt verification failed, trying plaintext comparison");
+        }
       }
-      
-      const hashedBuf = Buffer.from(hashed, "hex");
-      const suppliedBuf = (await scryptAsync(supplied, salt, 64)) as Buffer;
-      return timingSafeEqual(hashedBuf, suppliedBuf);
-    } else {
-      // Legacy password without salt - direct comparison
-      return supplied === stored;
     }
+    
+    // Legacy plaintext password - direct comparison
+    console.log("Using plaintext comparison");
+    const match = supplied === stored;
+    return { match, method: 'plaintext' };
+    
   } catch (error) {
     console.error("Error comparing passwords:", error);
-    return false;
+    return { match: false, method: 'unknown' };
   }
 }
 
@@ -265,33 +277,30 @@ export function setupAuth(app: Express) {
         // Debug password verification
         console.log("🔑 Password verification for", email, "- stored format:", user.password?.substring(0, 10) + "...");
         
-        let passwordMatch = false;
+        // Use unified comparePasswords function for all password types
+        const passwordResult = await comparePasswords(password, user.password);
         
-        // Check if password is bcrypt format (starts with $2b$)
-        if (user.password && user.password.startsWith('$2b$')) {
-          console.log("🔑 Using bcrypt comparison");
-          passwordMatch = await bcrypt.compare(password, user.password);
-          if (passwordMatch) {
-            console.log("🔑 Bcrypt password match successful");
-          } else {
-            console.log("🔑 Bcrypt password match failed");
-          }
-        } else if (user.password && user.password.includes(".")) {
-          console.log("🔑 Using scrypt comparison");
-          passwordMatch = await comparePasswords(password, user.password);
-          if (passwordMatch) {
-            console.log("🔑 Scrypt password match successful");
-          } else {
-            console.log("🔑 Scrypt password match failed");
-          }
-        } else {
-          console.log("🔑 Password format invalid or unsupported:", user.password?.substring(0, 10) + "...");
-          passwordMatch = false;
-        }
-        
-        if (!passwordMatch) {
+        if (!passwordResult.match) {
           console.log("Invalid password for user:", email);
           return done(null, false);
+        }
+        
+        console.log(`🔑 Password verified using method: ${passwordResult.method}`);
+        
+        // AUTO-REHASH legacy plain-text passwords to bcrypt
+        if (passwordResult.method === 'plaintext') {
+          console.log("⚠️ SECURITY REMEDIATION: Legacy plain-text password detected for user:", email);
+          try {
+            const bcryptHash = await bcrypt.hash(password, 10);
+            await storage.updateUser(user.id, { password: bcryptHash });
+            console.log("✅ SECURITY REMEDIATION: Auto-rehashed plain-text password to bcrypt for user:", user.id);
+            
+            // Update user object for this session
+            user.password = bcryptHash;
+          } catch (rehashError) {
+            console.error("❌ SECURITY REMEDIATION FAILED: Could not rehash password for user:", user.id, rehashError);
+            // Continue with login - the password was valid, just couldn't upgrade it
+          }
         }
         
         // Check if user email is verified
