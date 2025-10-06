@@ -220,6 +220,50 @@ export async function getDirectorQuestionnaire(req: Request, res: Response) {
   }
 }
 
+// Get a photographer's full questionnaire
+export async function getPhotographerQuestionnaire(req: Request, res: Response) {
+  try {
+    const photographerProfileId = parseInt(req.params.photographerId);
+    if (isNaN(photographerProfileId)) {
+      return res.status(400).json({ message: "Invalid photographer profile ID" });
+    }
+
+    // Set cache-control headers to prevent browser caching
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+    res.setHeader('Surrogate-Control', 'no-store');
+
+    // Get photographer profile by ID to get the user ID
+    const photographerProfile = await storage.getPhotographerProfileById(photographerProfileId);
+    if (!photographerProfile) {
+      return res.status(200).json({
+        questionnaire: null,
+        basicInfo: null,
+        creativeStyle: null,
+        projectPreference: null,
+        workingStyle: null,
+        careerFocus: null,
+        openEndedResponses: null,
+        photographerId: null
+      });
+    }
+
+    const questionnaire = await storage.getCompletePhotographerQuestionnaireData(photographerProfile.userId);
+    
+    // Include the photographer profile ID in the response for frontend navigation
+    const responseData = {
+      ...questionnaire,
+      photographerId: photographerProfile.id
+    };
+    
+    return res.status(200).json(responseData);
+  } catch (error) {
+    console.error("Error fetching photographer questionnaire:", error);
+    return res.status(500).json({ message: "Failed to fetch questionnaire data" });
+  }
+}
+
 // Save or update creative style section
 // Save director creative style using director ID parameter  
 export async function saveDirectorCreativeStyle(req: Request, res: Response) {
