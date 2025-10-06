@@ -4004,13 +4004,19 @@ export class DBStorage {
           unionAffiliations: basicInfo[0].unionAffiliations
         };
       } else if (user || editorProfile) {
+        // Map experience level from profile format to questionnaire format
+        let mappedExperience = editorProfile?.experienceLevel || "";
+        if (mappedExperience === "mid-level") {
+          mappedExperience = "developing";
+        }
+        
         mappedBasicInfo = {
           fullName: user?.name || "",
           email: user?.email || "",
-          phone: editorProfile?.phoneNumber || "",
+          phone: editorProfile?.phoneNumber || user?.phone || "",
           city: editorProfile?.homeBaseCity || "",
           country: editorProfile?.homeBaseCountry || "",
-          yearsExperience: editorProfile?.experienceLevel || "",
+          yearsExperience: mappedExperience,
           profilePhoto: editorProfile?.photoUrl || null,
           eligibleUS: undefined,
           eligibilityDetails: "",
