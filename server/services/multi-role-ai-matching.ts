@@ -726,7 +726,7 @@ export async function generateEnhancedCreatorMatches(
   );
 }
 
-// Core enhanced matching function
+// Core enhanced matching function with batching support
 async function generateEnhancedCreativeMatches<T>(
   role: string,
   projectBrief: ProjectBriefMatchingData,
@@ -742,6 +742,60 @@ async function generateEnhancedCreativeMatches<T>(
       return [];
     }
 
+    // Token and batching guardrails
+    const MAX_PROFILES_PER_BATCH = 80; // Hard limit per batch
+    const MAX_INPUT_TOKENS = 40000; // Conservative limit (GPT-4 supports 128k)
+    
+    // Enforce profile limit - batch if needed
+    if (profiles.length > MAX_PROFILES_PER_BATCH) {
+      console.warn(`⚠️ Profile count (${profiles.length}) exceeds batch limit (${MAX_PROFILES_PER_BATCH})`);
+      console.log(`🔄 Batching ${role} matching into multiple requests...`);
+      
+      const batches: T[][] = [];
+      for (let i = 0; i < profiles.length; i += MAX_PROFILES_PER_BATCH) {
+        batches.push(profiles.slice(i, i + MAX_PROFILES_PER_BATCH));
+      }
+      
+      console.log(`📦 Created ${batches.length} batches for ${role} matching`);
+      
+      // Process batches sequentially with delays
+      const allMatches: CreativeMatchResult[] = [];
+      for (let i = 0; i < batches.length; i++) {
+        console.log(`🔄 Processing batch ${i + 1}/${batches.length} (${batches[i].length} profiles)...`);
+        const batchMatches = await processMatchingBatch(
+          role, projectBrief, batches[i], topN, createSystemPrompt
+        );
+        allMatches.push(...batchMatches);
+        
+        // Delay between batches to avoid rate limits
+        if (i < batches.length - 1) {
+          await new Promise(resolve => setTimeout(resolve, 3000)); // 3s between batches
+        }
+      }
+      
+      // Return top N from combined results
+      return allMatches
+        .sort((a, b) => parseFloat(b.matchScore) - parseFloat(a.matchScore))
+        .slice(0, topN);
+    }
+
+    // Single batch processing
+    return await processMatchingBatch(role, projectBrief, profiles, topN, createSystemPrompt);
+  } catch (error: any) {
+    console.error(`❌ Enhanced ${role} matching failed:`, error);
+    return [];
+  }
+}
+
+// Helper function to process a single batch of profiles
+async function processMatchingBatch<T>(
+  role: string,
+  projectBrief: ProjectBriefMatchingData,
+  profiles: T[],
+  topN: number,
+  createSystemPrompt: (topN: number) => string
+): Promise<CreativeMatchResult[]> {
+  try {
     // Create enhanced project brief description
     const projectDescription = createEnhancedProjectBriefDescription(projectBrief);
     
@@ -752,6 +806,19 @@ async function generateEnhancedCreativeMatches<T>(
 
     const systemPrompt = createSystemPrompt(topN);
     const userPrompt = `${projectDescription}\n\nAVAILABLE ${role.toUpperCase()} PROFILES:\n\n${profileDescriptions}`;
+
+    // Token usage monitoring (rough estimate: 4 chars ≈ 1 token)
+    const estimatedTokens = Math.ceil((systemPrompt.length + userPrompt.length) / 4);
+    console.log(`📊 Token usage estimate for ${role}: ~${estimatedTokens} input tokens (${profiles.length} profiles)`);
+    
+    // Hard token limit enforcement
+    const MAX_INPUT_TOKENS = 40000;
+    if (estimatedTokens > MAX_INPUT_TOKENS) {
+      throw new Error(
+        `Token limit exceeded: ${estimatedTokens} > ${MAX_INPUT_TOKENS}. ` +
+        `Reduce profile count (current: ${profiles.length}) or increase truncation.`
+      );
+    }
 
     console.log(`📝 Sending enhanced ${role} matching request to OpenAI...`);
     

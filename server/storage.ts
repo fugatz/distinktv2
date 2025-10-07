@@ -4952,17 +4952,12 @@ export class DBStorage {
   // AI Matching Functions
   async getDirectorsForMatching(filters?: any): Promise<any[]> {
     try {
-      let query = db.select().from(directorProfiles).where(eq(directorProfiles.availableForWork, true));
-      
-      if (filters?.location) {
-        query = query.where(like(directorProfiles.location, `%${filters.location}%`));
-      }
-      
-      if (filters?.experienceLevel) {
-        query = query.where(eq(directorProfiles.experienceLevel, filters.experienceLevel));
-      }
-      
-      const directors = await query.limit(20);
+      // Fetch all available directors for AI matching - let AI handle all filtering logic
+      const directors = await db
+        .select()
+        .from(directorProfiles)
+        .where(eq(directorProfiles.availableForWork, true))
+        .limit(100); // Reasonable limit for token/performance while allowing AI full visibility
       
       // Load tags for each director using the tag-loader service
       const { loadDirectorTags } = await import('./services/tag-loader');
@@ -5042,17 +5037,12 @@ export class DBStorage {
 
   async getPhotographersForMatching(filters?: any): Promise<any[]> {
     try {
-      let query = db.select().from(photographerProfiles).where(eq(photographerProfiles.availableForWork, true));
-      
-      if (filters?.location) {
-        query = query.where(like(photographerProfiles.location, `%${filters.location}%`));
-      }
-      
-      if (filters?.specialty) {
-        query = query.where(eq(photographerProfiles.specialty, filters.specialty));
-      }
-      
-      const photographers = await query.limit(20);
+      // Fetch all available photographers for AI matching - let AI handle all filtering logic
+      const photographers = await db
+        .select()
+        .from(photographerProfiles)
+        .where(eq(photographerProfiles.availableForWork, true))
+        .limit(100); // Reasonable limit for token/performance while allowing AI full visibility
       
       // Load tags for each photographer using the tag-loader service
       const { loadPhotographerTags } = await import('./services/tag-loader');
@@ -5076,17 +5066,12 @@ export class DBStorage {
 
   async getEditorsForMatching(filters?: any): Promise<any[]> {
     try {
-      let query = db.select().from(editorProfiles).where(eq(editorProfiles.availableForWork, true));
-      
-      if (filters?.location) {
-        query = query.where(like(editorProfiles.location, `%${filters.location}%`));
-      }
-      
-      if (filters?.remoteCapable !== undefined) {
-        query = query.where(eq(editorProfiles.remoteCapable, filters.remoteCapable));
-      }
-      
-      const editors = await query.limit(20);
+      // Fetch all available editors for AI matching - let AI handle all filtering logic
+      const editors = await db
+        .select()
+        .from(editorProfiles)
+        .where(eq(editorProfiles.availableForWork, true))
+        .limit(100); // Reasonable limit for token/performance while allowing AI full visibility
       
       // Load tags for each editor using the tag-loader service
       const { loadEditorTags } = await import('./services/tag-loader');
@@ -5110,17 +5095,12 @@ export class DBStorage {
 
   async getCreatorsForMatching(filters?: any): Promise<any[]> {
     try {
-      let query = db.select().from(creatorProfiles).where(eq(creatorProfiles.availableForWork, true));
-      
-      if (filters?.location) {
-        query = query.where(like(creatorProfiles.location, `%${filters.location}%`));
-      }
-      
-      if (filters?.contentNiche) {
-        query = query.where(like(creatorProfiles.contentNiche, `%${filters.contentNiche}%`));
-      }
-      
-      const creators = await query.limit(20);
+      // Fetch all available creators for AI matching - let AI handle all filtering logic
+      const creators = await db
+        .select()
+        .from(creatorProfiles)
+        .where(eq(creatorProfiles.availableForWork, true))
+        .limit(100); // Reasonable limit for token/performance while allowing AI full visibility
       
       // Load tags for each creator using the tag-loader service
       const { loadCreatorTags } = await import('./services/tag-loader');
