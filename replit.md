@@ -53,7 +53,7 @@ The platform utilizes a multi-role architecture with standardized processes and 
   - **Profile Photos**: Automatically syncs to both `users.profile_image_url` and talent-specific `photo_url` fields (e.g., `director_profiles.photo_url`) on upload via unified storage methods
 
 ### Key Features and Workflow
-- **AI-Powered Matching**: Unified multi-role AI matching with role-specific prompts, parallel processing, multi-dimensional scoring (Creative, Technical, Practical, Personal), geographic compatibility, intelligent brief analysis, and budget-scope validation.
+- **AI-Powered Matching**: Unified multi-role AI matching with role-specific prompts, parallel processing, multi-dimensional scoring (Creative, Technical, Practical, Personal), geographic compatibility, intelligent brief analysis, and budget-scope validation. **Pre-filtering removed** (Oct 2025): AI now receives full active talent catalog (100 max per role) instead of pre-filtered subsets (20 max), enabling better match quality. Comprehensive token guardrails include automatic batching (80 profiles/batch), hard token limit enforcement (40k max), sequential batch processing with delays, timeout/retry logic, and profile truncation safeguards.
 - **8-Phase Workflow**: Standardized project lifecycle.
 - **Authentication & User Management**: Secure multi-provider authentication, profile completion via questionnaires, and digital agreement management.
 - **Enhanced Document Processing & Brief Extraction System**: AI-powered extraction system for creative agency workflows, achieving high extraction quality from image-heavy documents.
