@@ -936,11 +936,25 @@ function createEnhancedProjectBriefDescription(projectBrief: ProjectBriefMatchin
     return tagDescription || 'None';
   };
     
+  // Format budget safely
+  const formatBudget = () => {
+    if (projectBrief.budget?.min && projectBrief.budget?.max) {
+      return `$${projectBrief.budget.min.toLocaleString()} - $${projectBrief.budget.max.toLocaleString()}`;
+    }
+    if (projectBrief.budget?.min) {
+      return `From $${projectBrief.budget.min.toLocaleString()}`;
+    }
+    if (projectBrief.budget?.max) {
+      return `Up to $${projectBrief.budget.max.toLocaleString()}`;
+    }
+    return 'Not specified';
+  };
+
   return `
     ENHANCED PROJECT BRIEF:
     Title: ${projectBrief.title}
     Description: ${projectBrief.description}
-    Budget: $${projectBrief.budget.min.toLocaleString()} - $${projectBrief.budget.max.toLocaleString()}
+    Budget: ${formatBudget()}
     Timeline: ${projectBrief.timeline.start} to ${projectBrief.timeline.end}
     Location: ${location}
     Industry: ${projectBrief.industry || projectBrief.clientProfile?.industry || 'Not specified'}
