@@ -775,7 +775,11 @@ async function generateEnhancedCreativeMatches<T>(
       
       // Return top N from combined results
       return allMatches
-        .sort((a, b) => parseFloat(b.matchScore) - parseFloat(a.matchScore))
+        .sort((a, b) => {
+          const scoreA = typeof a.matchScore === 'string' ? parseFloat(a.matchScore) : a.matchScore;
+          const scoreB = typeof b.matchScore === 'string' ? parseFloat(b.matchScore) : b.matchScore;
+          return scoreB - scoreA;
+        })
         .slice(0, topN);
     }
 
