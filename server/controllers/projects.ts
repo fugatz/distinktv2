@@ -255,14 +255,60 @@ export async function createProject(req: Request, res: Response) {
       console.log(`✅ Project ${project.id} already has ${existingProductionDocs.length} production documents, skipping duplicates`);
     }
     
-    // If tags are provided, add them to the project
+    // Handle tags - support both tag IDs (numbers) and tag names (strings from brief extraction)
     if (req.body.tags && Array.isArray(req.body.tags) && req.body.tags.length > 0) {
-      console.log(`Adding ${req.body.tags.length} tags to project ${project.id}:`, req.body.tags);
-      for (const tagId of req.body.tags) {
+      console.log(`Processing ${req.body.tags.length} tags for project ${project.id}:`, req.body.tags);
+      
+      for (const tag of req.body.tags) {
+        let tagId: number;
+        
+        if (typeof tag === 'number') {
+          // Tag is already an ID - use directly
+          tagId = tag;
+        } else if (typeof tag === 'string') {
+          // Tag is a name from brief extraction - find or create it
+          const existingTag = await storage.getTagByName(tag);
+          if (existingTag) {
+            tagId = existingTag.id;
+            console.log(`Found existing tag: "${tag}" (ID: ${tagId})`);
+          } else {
+            // Create new tag with AI-extracted source
+            const newTag = await storage.createTag(tag);
+            tagId = newTag.id;
+            console.log(`Created new AI-extracted tag: "${tag}" (ID: ${tagId})`);
+          }
+        } else {
+          console.warn(`Skipping invalid tag type:`, tag);
+          continue;
+        }
+        
         await storage.addProjectTag(project.id, tagId);
       }
+      console.log(`Successfully added tags to project ${project.id}`);
     } else {
       console.log(`No tags provided for project ${project.id}`);
+    }
+    
+    // Also handle canonicalTags from brief extraction (if provided separately)
+    if (req.body.canonicalTags && Array.isArray(req.body.canonicalTags) && req.body.canonicalTags.length > 0) {
+      console.log(`Processing ${req.body.canonicalTags.length} canonical tags from brief extraction`);
+      
+      for (const tagName of req.body.canonicalTags) {
+        if (typeof tagName === 'string') {
+          const existingTag = await storage.getTagByName(tagName);
+          let tagId: number;
+          
+          if (existingTag) {
+            tagId = existingTag.id;
+          } else {
+            const newTag = await storage.createTag(tagName);
+            tagId = newTag.id;
+            console.log(`Created canonical tag: "${tagName}" (ID: ${tagId})`);
+          }
+          
+          await storage.addProjectTag(project.id, tagId);
+        }
+      }
     }
     
     return res.status(201).json(project);
