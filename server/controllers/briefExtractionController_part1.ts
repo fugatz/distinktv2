@@ -984,6 +984,7 @@ Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cin
     // Log what the AI returns for document mode debugging
     console.log("📄 AI RAW RESPONSE documentMode:", extractedData.documentMode);
     console.log("🔍 AI RAW BUDGET RESPONSE:", extractedData.fields?.budget);
+    console.log("🔗 AI RAW CREATIVE LINKS RESPONSE:", extractedData.fields?.creativeLinks);
 
     // === SECOND AI PASS: INTELLIGENT FIELD EXPANSION ===
     // Use extracted text to make educated guesses for missing or empty fields
