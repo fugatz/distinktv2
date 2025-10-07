@@ -266,16 +266,19 @@ export async function createProject(req: Request, res: Response) {
           // Tag is already an ID - use directly
           tagId = tag;
         } else if (typeof tag === 'string') {
-          // Tag is a name from brief extraction - find or create it
-          const existingTag = await storage.getTagByName(tag);
+          // Tag is a name from brief extraction - normalize and find or create it
+          const normalizedTagName = tag.trim().toLowerCase();
+          if (!normalizedTagName) continue; // Skip empty tags
+          
+          const existingTag = await storage.getTagByName(normalizedTagName);
           if (existingTag) {
             tagId = existingTag.id;
-            console.log(`Found existing tag: "${tag}" (ID: ${tagId})`);
+            console.log(`Found existing tag: "${normalizedTagName}" (ID: ${tagId})`);
           } else {
             // Create new tag with AI-extracted source
-            const newTag = await storage.createTag(tag);
+            const newTag = await storage.createTag(normalizedTagName);
             tagId = newTag.id;
-            console.log(`Created new AI-extracted tag: "${tag}" (ID: ${tagId})`);
+            console.log(`Created new AI-extracted tag: "${normalizedTagName}" (ID: ${tagId})`);
           }
         } else {
           console.warn(`Skipping invalid tag type:`, tag);
@@ -295,15 +298,18 @@ export async function createProject(req: Request, res: Response) {
       
       for (const tagName of req.body.canonicalTags) {
         if (typeof tagName === 'string') {
-          const existingTag = await storage.getTagByName(tagName);
+          const normalizedTagName = tagName.trim().toLowerCase();
+          if (!normalizedTagName) continue; // Skip empty tags
+          
+          const existingTag = await storage.getTagByName(normalizedTagName);
           let tagId: number;
           
           if (existingTag) {
             tagId = existingTag.id;
           } else {
-            const newTag = await storage.createTag(tagName);
+            const newTag = await storage.createTag(normalizedTagName);
             tagId = newTag.id;
-            console.log(`Created canonical tag: "${tagName}" (ID: ${tagId})`);
+            console.log(`Created canonical tag: "${normalizedTagName}" (ID: ${tagId})`);
           }
           
           await storage.addProjectTag(project.id, tagId);

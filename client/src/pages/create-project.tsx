@@ -1678,6 +1678,31 @@ const CreateProjectPage: React.FC = () => {
         ...projectData
       };
       
+      // Add extracted tags from brief analysis if available
+      if (extractedDataRaw) {
+        const extractedTags: string[] = [];
+        
+        // Collect all extracted tag names (not IDs - backend will convert)
+        if (extractedDataRaw.canonicalTags && Array.isArray(extractedDataRaw.canonicalTags)) {
+          extractedTags.push(...extractedDataRaw.canonicalTags);
+        }
+        if (extractedDataRaw.mapped_tags && Array.isArray(extractedDataRaw.mapped_tags)) {
+          extractedTags.push(...extractedDataRaw.mapped_tags);
+        }
+        
+        // Add to submission if we have extracted tags
+        if (extractedTags.length > 0) {
+          // Normalize (trim + lowercase), deduplicate, and filter empty tags
+          const uniqueTags = Array.from(new Set(
+            extractedTags
+              .map(tag => tag.trim().toLowerCase())
+              .filter(tag => tag.length > 0)
+          ));
+          (submissionData as any).tags = uniqueTags;
+          console.log(`📋 Adding ${uniqueTags.length} AI-extracted tags to project:`, uniqueTags);
+        }
+      }
+      
       console.log('Submitting data:', submissionData);
       
       try {

@@ -4907,7 +4907,8 @@ export class DBStorage {
   // === TAG MANAGEMENT METHODS ===
   async getTagByName(name: string): Promise<Tag | undefined> {
     try {
-      const [tag] = await db.select().from(tags).where(eq(tags.name, name));
+      // Case-insensitive lookup using LOWER() to prevent duplicate tags with different casing
+      const [tag] = await db.select().from(tags).where(sql`LOWER(${tags.name}) = LOWER(${name})`);
       return tag;
     } catch (error) {
       console.error('Error getting tag by name:', error);
