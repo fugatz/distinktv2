@@ -890,7 +890,8 @@ Schema:
     "creativeDirection": { "value": string|null, "confidence": "high"|"medium"|"low", "confidenceScore": number },
     "campaignProposition": { "value": string|null, "confidence": "high"|"medium"|"low", "confidenceScore": number },
     "toneAndManner": { "value": string|null, "confidence": "high"|"medium"|"low", "confidenceScore": number },
-    "notes": { "value": string|null, "confidence": "high"|"medium"|"low", "confidenceScore": number }
+    "notes": { "value": string|null, "confidence": "high"|"medium"|"low", "confidenceScore": number },
+    "creativeLinks": { "value": string[]|null, "confidence": "high"|"medium"|"low", "confidenceScore": number }
   },
   "metadata": {
     "extractionQuality": number,            // 0–100
@@ -926,8 +927,9 @@ Schema:
 - campaignProposition: 1–2 sentence summary of the campaign's core brand message
 - toneAndManner: Specific tone and emotional personality the work should express
 - notes: Catch-all for any additional creative content that doesn't fit other fields, including script examples, spot concepts, creative executions, or unique creative elements
+- creativeLinks: Array of reference URLs/links found in the brief (e.g., MediaSilo links, Vimeo links, f.io short URLs, or any HTTP/HTTPS URLs that point to creative references, previous work, inspiration, or project assets). Extract ALL URLs found in the content.
 
-Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cinematic techniques (e.g., slow-motion, practical effects, VFX), unique hooks, script examples, and spot concepts. Extract any script examples or creative executions into the notes field.`;
+Be alert for creative specifics such as: tone (e.g., comedic, naturalistic), cinematic techniques (e.g., slow-motion, practical effects, VFX), unique hooks, script examples, and spot concepts. Extract any script examples or creative executions into the notes field. Also extract ALL reference URLs into creativeLinks.`;
 
     // Create intelligent user prompt that handles combined content sources
     let userPrompt = `Analyze the following creative brief content and extract project information:\n\n`;
