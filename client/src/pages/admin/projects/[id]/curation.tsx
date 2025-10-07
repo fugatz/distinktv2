@@ -119,6 +119,7 @@ export default function ProjectCurationPage() {
   const [sendingAvailabilityCheck, setSendingAvailabilityCheck] = useState(false);
   const [selectedDirectorForAnalysis, setSelectedDirectorForAnalysis] = useState<Director | null>(null);
   const [showMatchAnalysis, setShowMatchAnalysis] = useState(false);
+  const [talentSearchTerm, setTalentSearchTerm] = useState("");
 
   // Fetch project details
   const {
@@ -184,15 +185,20 @@ export default function ProjectCurationPage() {
     enabled: !!projectId && activeTab === "notes",
   });
 
-  // Fetch searchable talent
+  // Fetch searchable talent with search term
   const {
-    data: allTalent = [],
+    data: searchResults,
     isLoading: isLoadingAllTalent,
-  } = useQuery<Director[]>({
-    queryKey: ['/api/director-search'],
+  } = useQuery<{ directors: Director[], total: number }>({
+    queryKey: ['/api/admin/directors/search', talentSearchTerm],
     throwOnError: false,
     enabled: isAddingTalent,
   });
+
+  const allTalent = searchResults?.directors || [];
+  const filteredTalent = talentSearchTerm 
+    ? allTalent
+    : allTalent;
 
   // Fetch match analysis for selected director
   const {
@@ -360,9 +366,7 @@ export default function ProjectCurationPage() {
         title: "Talent added",
         description: "Talent added to availability check successfully",
       });
-      setIsAddingTalent(false);
-      setSelectedTalent(null);
-      setCurationReason("");
+      handleCloseAddTalentDialog();
       refetchCurationStatus();
       refetchShortlist();
       
@@ -499,6 +503,13 @@ export default function ProjectCurationPage() {
       directorId: selectedTalent.id,
       reason: curationReason
     });
+  };
+
+  const handleCloseAddTalentDialog = () => {
+    setIsAddingTalent(false);
+    setSelectedTalent(null);
+    setCurationReason("");
+    setTalentSearchTerm("");
   };
 
   const handleRemoveTalent = (directorId: number) => {
@@ -646,9 +657,15 @@ export default function ProjectCurationPage() {
               )}
             </CardContent>
             <CardFooter>
-              <Dialog open={isAddingTalent} onOpenChange={setIsAddingTalent}>
+              <Dialog open={isAddingTalent} onOpenChange={(open) => {
+                if (!open) {
+                  handleCloseAddTalentDialog();
+                } else {
+                  setIsAddingTalent(true);
+                }
+              }}>
                 <DialogTrigger asChild>
-                  <Button className="w-full">
+                  <Button className="w-full" data-testid="button-open-add-talent">
                     <UserPlus className="mr-2 h-4 w-4" />
                     Add Talent Manually
                   </Button>
@@ -663,27 +680,75 @@ export default function ProjectCurationPage() {
                   
                   <div className="py-4 space-y-4">
                     <div className="space-y-2">
-                      <label className="text-sm font-medium">Select Talent</label>
-                      {isLoadingAllTalent ? (
-                        <Skeleton className="h-10 w-full" />
-                      ) : (
-                        <select 
-                          className="w-full p-2 border rounded-md"
-                          onChange={(e) => {
-                            const dirId = parseInt(e.target.value);
-                            const dir = allTalent.find(d => d.id === dirId);
-                            setSelectedTalent(dir || null);
-                          }}
-                          value={selectedTalent?.id || ""}
-                        >
-                          <option value="">Select talent</option>
-                          {allTalent.map(director => (
-                            <option key={director.id} value={director.id}>
-                              {director.name}
-                            </option>
-                          ))}
-                        </select>
-                      )}
+                      <label className="text-sm font-medium">Search for Talent</label>
+                      <Input
+                        type="text"
+                        placeholder="Search by name..."
+                        value={talentSearchTerm}
+                        onChange={(e) => setTalentSearchTerm(e.target.value)}
+                        className="w-full"
+                        data-testid="input-search-talent"
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium">
+                        {talentSearchTerm ? `Search Results (${filteredTalent.length})` : 'Available Talent'}
+                      </label>
+                      <div className="border rounded-md max-h-64 overflow-y-auto">
+                        {isLoadingAllTalent ? (
+                          <div className="p-4 space-y-2">
+                            <Skeleton className="h-12 w-full" />
+                            <Skeleton className="h-12 w-full" />
+                            <Skeleton className="h-12 w-full" />
+                          </div>
+                        ) : filteredTalent.length === 0 ? (
+                          <div className="p-4 text-center text-sm text-muted-foreground">
+                            {talentSearchTerm ? 'No talent found matching your search' : 'No talent available'}
+                          </div>
+                        ) : (
+                          <div className="divide-y">
+                            {filteredTalent.map(director => (
+                              <button
+                                key={director.id}
+                                type="button"
+                                onClick={() => setSelectedTalent(director)}
+                                className={`w-full p-3 text-left hover:bg-gray-50 transition-colors ${
+                                  selectedTalent?.id === director.id ? 'bg-blue-50 border-l-2 border-blue-500' : ''
+                                }`}
+                                data-testid={`button-select-talent-${director.id}`}
+                              >
+                                <div className="flex items-center justify-between">
+                                  <div className="flex items-center gap-3">
+                                    {director.profileImageUrl ? (
+                                      <img 
+                                        src={director.profileImageUrl} 
+                                        alt={director.name}
+                                        className="w-10 h-10 rounded-full object-cover"
+                                      />
+                                    ) : (
+                                      <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-500 font-medium">
+                                        {director.name.charAt(0)}
+                                      </div>
+                                    )}
+                                    <div>
+                                      <div className="font-medium">{director.name}</div>
+                                      {director.alreadyInShortlist && (
+                                        <Badge variant="secondary" className="text-xs mt-1">
+                                          Already in shortlist
+                                        </Badge>
+                                      )}
+                                    </div>
+                                  </div>
+                                  {selectedTalent?.id === director.id && (
+                                    <UserCheck className="h-5 w-5 text-blue-500" />
+                                  )}
+                                </div>
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </div>
                     </div>
                     
                     <div className="space-y-2">
@@ -700,17 +765,15 @@ export default function ProjectCurationPage() {
                   <DialogFooter>
                     <Button
                       variant="outline"
-                      onClick={() => {
-                        setIsAddingTalent(false);
-                        setSelectedTalent(null);
-                        setCurationReason("");
-                      }}
+                      onClick={handleCloseAddTalentDialog}
+                      data-testid="button-cancel-add-talent"
                     >
                       Cancel
                     </Button>
                     <Button 
                       onClick={handleAddTalent}
                       disabled={!selectedTalent || !curationReason.trim() || addTalentToCurationMutation.isPending}
+                      data-testid="button-confirm-add-talent"
                     >
                       {addTalentToCurationMutation.isPending ? (
                         "Adding..."
