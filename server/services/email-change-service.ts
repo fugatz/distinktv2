@@ -177,20 +177,27 @@ export class EmailChangeService {
 
     // Plain-text version (required for email standards)
     const text = `
-⚠️ EMAIL CHANGE REQUEST - Distinkt.co
+⚠️ EMAIL CHANGE REQUEST (Step 1 of 2) - Distinkt.co
 
 Security Alert: A request has been made to change your email address.
 
+IMPORTANT: This is a 2-step verification process. Both your current email (this one) and your new email address must be verified before the change takes effect.
+
 New email address: ${maskedNewEmail}
 
-If you initiated this change, you can ignore this email. The change will be completed once you verify the new email address.
+HOW IT WORKS:
+1. You receive this security alert at your current email
+2. A verification link is sent to your new email (${maskedNewEmail})
+3. Once the new email is verified, your login credentials will be updated
+
+If you initiated this change: You can safely ignore this email. The verification link has been sent to ${maskedNewEmail}.
 
 If you did NOT request this change: Click the link below immediately to cancel this request and secure your account.
 
 Cancel Email Change:
 ${rollbackUrl}
 
-This link will expire in ${this.TOKEN_EXPIRY_HOURS} hours. After verification of the new email, your login credentials will be updated.
+This link will expire in ${this.TOKEN_EXPIRY_HOURS} hours for your security.
 
 Best regards,
 The Distinkt.co Security Team
@@ -213,9 +220,12 @@ You're receiving this email because an email change was requested for your accou
           .logo { color: #ffffff; font-size: 24px; font-weight: bold; margin: 0; }
           .content { padding: 40px 30px; }
           .alert { background-color: #fff3cd; border: 1px solid #ffeaa7; border-radius: 6px; padding: 16px; margin: 24px 0; color: #856404; }
+          .info-box { background-color: #e7f3ff; border: 1px solid #b3d9ff; border-radius: 6px; padding: 16px; margin: 24px 0; color: #004085; }
           .button { display: inline-block; background-color: #dc3545; color: #ffffff; text-decoration: none; padding: 16px 32px; border-radius: 6px; font-weight: 600; margin: 24px 0; }
           .button:hover { background-color: #c82333; }
           .footer { background-color: #f8f9fa; padding: 30px; text-align: center; font-size: 14px; color: #666; border-top: 1px solid #e9ecef; }
+          .step-list { margin: 20px 0; padding-left: 20px; }
+          .step-list li { margin: 8px 0; }
         </style>
       </head>
       <body>
@@ -225,17 +235,28 @@ You're receiving this email because an email change was requested for your accou
           </div>
           
           <div class="content">
-            <h2>⚠️ Email Change Request</h2>
+            <h2>⚠️ Email Change Request (Step 1 of 2)</h2>
             
             <div class="alert">
               <strong>Security Alert:</strong> A request has been made to change your email address.
             </div>
             
+            <div class="info-box">
+              <strong>IMPORTANT:</strong> This is a 2-step verification process. Both your current email (this one) and your new email address must be verified before the change takes effect.
+            </div>
+            
             <p><strong>New email address:</strong> ${maskedNewEmail}</p>
             
-            <p>If you initiated this change, you can ignore this email. The change will be completed once you verify the new email address.</p>
+            <p><strong>How it works:</strong></p>
+            <ol class="step-list">
+              <li>You receive this security alert at your current email</li>
+              <li>A verification link is sent to your new email (<strong>${maskedNewEmail}</strong>)</li>
+              <li>Once the new email is verified, your login credentials will be updated</li>
+            </ol>
             
-            <p><strong>If you did NOT request this change:</strong> Click the button below immediately to cancel this request and secure your account.</p>
+            <p>✅ <strong>If you initiated this change:</strong> You can safely ignore this email. The verification link has been sent to ${maskedNewEmail}.</p>
+            
+            <p>❌ <strong>If you did NOT request this change:</strong> Click the button below immediately to cancel this request and secure your account.</p>
             
             <p style="text-align: center;">
               <a href="${rollbackUrl}" class="button">Cancel Email Change</a>
@@ -245,7 +266,7 @@ You're receiving this email because an email change was requested for your accou
             <p style="word-break: break-all; color: #666; font-size: 14px;">${rollbackUrl}</p>
             
             <p style="margin-top: 30px; font-size: 14px; color: #666;">
-              This link will expire in ${this.TOKEN_EXPIRY_HOURS} hours. After verification of the new email, your login credentials will be updated.
+              This link will expire in ${this.TOKEN_EXPIRY_HOURS} hours for your security.
             </p>
             
             <p>Best regards,<br>The Distinkt.co Security Team</p>
@@ -262,14 +283,17 @@ You're receiving this email because an email change was requested for your accou
 
     return emailService.sendEmail({
       to: oldEmail,
-      subject: '⚠️ Email Change Request - Action May Be Required',
+      subject: '⚠️ Email Change Request (Step 1 of 2) - Distinkt.co',
       text,
       html,
       headers: {
         'X-Auto-Response-Suppress': 'All',
         'X-Entity-Type': 'transactional',
         'X-Priority': '1',
-        'Precedence': 'bulk'
+        'Importance': 'high',
+        'X-MSMail-Priority': 'High',
+        'List-Unsubscribe': '<mailto:support@distinkt.co?subject=unsubscribe>',
+        'X-Mailer': 'Distinkt.co Email System'
       }
     });
   }
@@ -286,17 +310,24 @@ You're receiving this email because an email change was requested for your accou
 
     // Plain-text version (required for email standards)
     const text = `
-VERIFY YOUR NEW EMAIL ADDRESS - Distinkt.co
+VERIFY YOUR NEW EMAIL ADDRESS (Step 2 of 2) - Distinkt.co
 
-You're almost done! To complete your email address change, please verify this email address by opening the link below:
+ACTION REQUIRED: Click the link below to complete your email change.
+
+IMPORTANT: This is a 2-step verification process. You must verify this new email address to complete the change. A security notification was also sent to your previous email.
+
+To complete your email change, click the link below:
 
 ${confirmUrl}
 
-Important: Once verified, this email address will become your new login credential for Distinkt.co. You may be asked to log in again on your devices.
+What happens after you verify:
+✓ This email address will become your new login credential for Distinkt.co
+✓ Your previous email will no longer work for logging in
+✓ You may be asked to log in again on your devices
 
 This verification link will expire in ${this.TOKEN_EXPIRY_HOURS} hours for your security.
 
-If you didn't request this change, you can safely ignore this email.
+If you didn't request this change, you can safely ignore this email or contact support.
 
 Best regards,
 The Distinkt.co Team
@@ -321,7 +352,11 @@ You're receiving this email to verify your new email address for Distinkt.co.
           .button { display: inline-block; background-color: #000000; color: #ffffff; text-decoration: none; padding: 16px 32px; border-radius: 6px; font-weight: 600; margin: 24px 0; }
           .button:hover { background-color: #333333; }
           .info { background-color: #d1ecf1; border: 1px solid #bee5eb; border-radius: 6px; padding: 16px; margin: 24px 0; color: #0c5460; }
+          .info-box { background-color: #e7f3ff; border: 1px solid #b3d9ff; border-radius: 6px; padding: 16px; margin: 24px 0; color: #004085; }
           .footer { background-color: #f8f9fa; padding: 30px; text-align: center; font-size: 14px; color: #666; border-top: 1px solid #e9ecef; }
+          .checklist { list-style: none; padding-left: 0; margin: 20px 0; }
+          .checklist li { padding: 8px 0; }
+          .checklist li:before { content: "✓ "; color: #28a745; font-weight: bold; margin-right: 8px; }
         </style>
       </head>
       <body>
@@ -331,9 +366,13 @@ You're receiving this email to verify your new email address for Distinkt.co.
           </div>
           
           <div class="content">
-            <h2>Verify Your New Email Address</h2>
+            <h2>✉️ Verify Your New Email Address (Step 2 of 2)</h2>
             
-            <p>You're almost done! To complete your email address change, please verify this email address by clicking the button below.</p>
+            <div class="info-box">
+              <strong>IMPORTANT:</strong> This is a 2-step verification process. You must verify this new email address to complete the change. A security notification was also sent to your previous email.
+            </div>
+            
+            <p><strong>ACTION REQUIRED:</strong> Click the button below to complete your email change.</p>
             
             <p style="text-align: center;">
               <a href="${confirmUrl}" class="button">Verify Email Address</a>
@@ -343,14 +382,19 @@ You're receiving this email to verify your new email address for Distinkt.co.
             <p style="word-break: break-all; color: #666; font-size: 14px;">${confirmUrl}</p>
             
             <div class="info">
-              <strong>Important:</strong> Once verified, this email address will become your new login credential for Distinkt.co. You may be asked to log in again on your devices.
+              <strong>What happens after you verify:</strong>
+              <ul class="checklist">
+                <li>This email address will become your new login credential for Distinkt.co</li>
+                <li>Your previous email will no longer work for logging in</li>
+                <li>You may be asked to log in again on your devices</li>
+              </ul>
             </div>
             
             <p style="margin-top: 30px; font-size: 14px; color: #666;">
               This verification link will expire in ${this.TOKEN_EXPIRY_HOURS} hours for your security.
             </p>
             
-            <p>If you didn't request this change, you can safely ignore this email.</p>
+            <p>If you didn't request this change, you can safely ignore this email or contact support.</p>
             
             <p>Best regards,<br>The Distinkt.co Team</p>
           </div>
@@ -366,14 +410,17 @@ You're receiving this email to verify your new email address for Distinkt.co.
 
     return emailService.sendEmail({
       to: newEmail,
-      subject: 'Verify Your New Email Address - Distinkt.co',
+      subject: '✉️ Verify Your New Email Address (Step 2 of 2) - Distinkt.co',
       text,
       html,
       headers: {
         'X-Auto-Response-Suppress': 'All',
         'X-Entity-Type': 'transactional',
         'X-Priority': '1',
-        'Precedence': 'bulk'
+        'Importance': 'high',
+        'X-MSMail-Priority': 'High',
+        'List-Unsubscribe': '<mailto:support@distinkt.co?subject=unsubscribe>',
+        'X-Mailer': 'Distinkt.co Email System'
       }
     });
   }
