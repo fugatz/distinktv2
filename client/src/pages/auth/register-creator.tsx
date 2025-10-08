@@ -341,6 +341,7 @@ export default function RegisterCreator() {
                     id="email"
                     type="email"
                     name="email"
+                    inputMode="email"
                     autoComplete="email"
                     value={formData.email}
                     onChange={(e) => handleInputChange("email", e.target.value)}

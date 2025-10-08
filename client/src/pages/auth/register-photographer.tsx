@@ -215,9 +215,15 @@ export default function PhotographerRegistration() {
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Full Name</FormLabel>
+                  <FormLabel htmlFor="name">Full Name</FormLabel>
                   <FormControl>
-                    <Input placeholder="Your full name" {...field} />
+                    <Input 
+                      id="name"
+                      placeholder="Your full name"
+                      value={field.value}
+                      onChange={field.onChange}
+                      onBlur={field.onBlur}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -236,6 +242,7 @@ export default function PhotographerRegistration() {
                       placeholder="your@email.com" 
                       type="email"
                       name="email"
+                      inputMode="email"
                       autoComplete="email"
                       value={field.value}
                       onChange={field.onChange}

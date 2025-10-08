@@ -397,11 +397,14 @@ export default function DirectorRegistration() {
                       name="name"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Full Name</FormLabel>
+                          <FormLabel htmlFor="name">Full Name</FormLabel>
                           <FormControl>
                             <Input 
-                              placeholder="John Doe" 
-                              {...field} 
+                              id="name"
+                              placeholder="John Doe"
+                              value={field.value}
+                              onChange={field.onChange}
+                              onBlur={field.onBlur}
                               className="bg-white border-gray-300 text-gray-900 placeholder:text-gray-500"
                             />
                           </FormControl>
@@ -422,6 +425,7 @@ export default function DirectorRegistration() {
                               placeholder="name@example.com" 
                               type="email" 
                               name="email"
+                              inputMode="email"
                               autoComplete="email"
                               value={field.value}
                               onChange={field.onChange}

@@ -282,9 +282,15 @@ export default function ClientRegistration() {
                   name="name"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Full Name</FormLabel>
+                      <FormLabel htmlFor="name">Full Name</FormLabel>
                       <FormControl>
-                        <Input placeholder="John Doe" {...field} />
+                        <Input 
+                          id="name"
+                          placeholder="John Doe"
+                          value={field.value}
+                          onChange={field.onChange}
+                          onBlur={field.onBlur}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -303,6 +309,7 @@ export default function ClientRegistration() {
                           placeholder="name@company.com" 
                           type="email"
                           name="email"
+                          inputMode="email"
                           autoComplete="email"
                           value={field.value}
                           onChange={field.onChange}
