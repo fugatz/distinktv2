@@ -152,7 +152,7 @@ export default function RoleSelection() {
               speed="3s"
               onClick={() => {
                 setViewMode('client');
-                setSelectedRole('');
+                setSelectedRole('client'); // Auto-select client since it's the only option
               }}
               className={cn(
                 "px-4 py-2 rounded-md text-sm font-medium transition-all duration-200",
