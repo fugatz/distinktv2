@@ -126,32 +126,16 @@ export default function ClientRegistration() {
     },
   });
 
-  // Detect autofill and sync password fields (ChatGPT timing pattern)
-  useEffect(() => {
-    const passwordInput = document.getElementById('password') as HTMLInputElement;
-    const emailInput = document.getElementById('email') as HTMLInputElement;
-    
-    const sync = () => {
-      if (passwordInput?.value && passwordInput.value !== form.getValues('password')) {
-        form.setValue('password', passwordInput.value, { shouldValidate: true });
-        // Only copy to confirm if confirm is empty (don't fight the user)
-        if (!form.getValues('confirmPassword')) {
-          form.setValue('confirmPassword', passwordInput.value, { shouldValidate: true });
-        }
-      }
-      if (emailInput?.value && emailInput.value !== form.getValues('email')) {
-        form.setValue('email', emailInput.value, { shouldValidate: true });
-      }
-    };
+  // Auto-sync confirm password (only if user hasn't typed there)
+  const pwd = form.watch("password");
 
-    const t1 = setTimeout(sync, 50);
-    const t2 = setTimeout(sync, 250);
-    
-    return () => {
-      clearTimeout(t1);
-      clearTimeout(t2);
-    };
-  }, [form]);
+  useEffect(() => {
+    const { isDirty } = form.getFieldState("confirmPassword");
+    const currentConfirm = form.getValues("confirmPassword");
+    if (pwd && !isDirty && !currentConfirm) {
+      form.setValue("confirmPassword", pwd, { shouldValidate: true });
+    }
+  }, [pwd, form]);
 
   // Calculate profile completion percentage based on field completion
   const calculateCompletion = () => {

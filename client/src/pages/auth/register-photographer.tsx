@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -119,6 +119,17 @@ export default function PhotographerRegistration() {
     shouldUnregister: false,
     shouldFocusError: false,
   });
+
+  // Auto-sync confirm password (only if user hasn't typed there)
+  const pwd = form.watch("password");
+
+  useEffect(() => {
+    const { isDirty } = form.getFieldState("confirmPassword");
+    const currentConfirm = form.getValues("confirmPassword");
+    if (pwd && !isDirty && !currentConfirm) {
+      form.setValue("confirmPassword", pwd, { shouldValidate: true });
+    }
+  }, [pwd, form]);
 
   const onSubmit = async (values: PhotographerRegisterFormValues) => {
     setIsLoading(true);
