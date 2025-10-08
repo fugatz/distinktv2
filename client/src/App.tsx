@@ -137,6 +137,7 @@ import AdminFinalSelectionProjectsPage from "@/pages/admin/projects/final-select
 import AdminMessagesPage from "@/pages/admin/messages";
 import AdminSimpleMessagesPage from "@/pages/admin/simple-messages";
 const OneSignalAnalyticsPage = React.lazy(() => import("@/pages/admin/onesignal-analytics-minimal"));
+const VerifyIdentityPage = React.lazy(() => import("@/pages/verify-identity"));
 import AdminEmailManagementPage from "@/pages/admin/email-management";
 import AdminChangePasswordPage from "@/pages/admin/change-password";
 import AdminPhotographersPage from "@/pages/admin/photographers";
@@ -349,6 +350,14 @@ function Router() {
         <React.Suspense fallback={<div>Loading...</div>}>
           {React.createElement(React.lazy(() => import("@/pages/manage-preferences")))}
         </React.Suspense>
+      </Route>
+
+      <Route path="/verify-identity">
+        <ReplitProtectedRoute>
+          <React.Suspense fallback={<div>Loading...</div>}>
+            <VerifyIdentityPage />
+          </React.Suspense>
+        </ReplitProtectedRoute>
       </Route>
 
       <Route path="/demo/talent-matching">

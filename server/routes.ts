@@ -744,6 +744,13 @@ export async function registerRoutes(app: Express): Promise<any> {
   app.post("/api/account/email-change/rollback", emailChangeController.rollbackEmailChange);
   app.get("/api/account/email-change/status", authController.requireAuth, emailChangeController.getEmailChangeStatus);
   
+  // Persona verification routes
+  const personaController = await import('./controllers/persona.js');
+  app.post("/api/persona/create-inquiry", authController.requireAuth, personaController.createInquiry);
+  app.post("/api/persona/complete", authController.requireAuth, personaController.completeVerification);
+  app.get("/api/persona/status", authController.requireAuth, personaController.getVerificationStatus);
+  app.post("/api/persona/webhook", personaController.handleWebhook); // Public webhook endpoint
+  
   // Role-specific registration endpoints
   app.post("/api/editors/register", async (req, res) => {
     try {

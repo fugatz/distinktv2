@@ -306,6 +306,13 @@ export class DBStorage {
     });
   }
 
+  async getUserByPersonaInquiryId(inquiryId: string): Promise<User | undefined> {
+    return this.executeWithRetry(async () => {
+      const [user] = await db.select().from(users).where(eq(users.personaInquiryId, inquiryId));
+      return user;
+    });
+  }
+
   async updateUser(id: number, user: Partial<User>): Promise<User | undefined> {
     return this.executeWithRetry(async () => {
       const [updatedUser] = await db.update(users).set(user).where(eq(users.id, id)).returning();
