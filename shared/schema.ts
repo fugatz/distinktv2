@@ -281,6 +281,13 @@ export const users = pgTable("users", {
   
   // OneSignal Journey tracking
   welcomeEventSentAt: timestamp("welcome_event_sent_at"), // Timestamp when welcome journey was triggered
+  
+  // Persona identity verification fields
+  personaInquiryId: text("persona_inquiry_id"), // Persona inquiry ID for this user
+  personaVerificationStatus: text("persona_verification_status"), // created, pending, completed, approved, declined, expired
+  personaVerified: boolean("persona_verified").default(false), // Whether Persona identity verification is complete and approved
+  personaVerifiedAt: timestamp("persona_verified_at"), // When identity was verified and approved
+  personaReferenceId: text("persona_reference_id"), // Internal reference ID for the inquiry
 });
 
 export const insertUserSchema = createInsertSchema(users).pick({
