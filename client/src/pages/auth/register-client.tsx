@@ -295,7 +295,14 @@ export default function ClientRegistration() {
                           placeholder="••••••••" 
                           type="password"
                           autoComplete="new-password"
-                          {...field} 
+                          {...field}
+                          onInput={(e) => {
+                            field.onChange(e);
+                            const target = e.target as HTMLInputElement;
+                            if (target.value) {
+                              form.setValue('confirmPassword', target.value, { shouldValidate: true });
+                            }
+                          }}
                         />
                       </FormControl>
                       <FormMessage />

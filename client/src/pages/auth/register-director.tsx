@@ -443,7 +443,14 @@ export default function DirectorRegistration() {
                               placeholder="••••••••" 
                               type="password"
                               autoComplete="new-password"
-                              {...field} 
+                              {...field}
+                              onInput={(e) => {
+                                field.onChange(e);
+                                const target = e.target as HTMLInputElement;
+                                if (target.value) {
+                                  form.setValue('confirmPassword', target.value, { shouldValidate: true });
+                                }
+                              }}
                               className="bg-white border-gray-300 text-gray-900 placeholder:text-gray-500"
                             />
                           </FormControl>

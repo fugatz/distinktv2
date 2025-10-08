@@ -255,7 +255,14 @@ export default function PhotographerRegistration() {
                       placeholder="Create a secure password" 
                       type="password"
                       autoComplete="new-password"
-                      {...field} 
+                      {...field}
+                      onInput={(e) => {
+                        field.onChange(e);
+                        const target = e.target as HTMLInputElement;
+                        if (target.value) {
+                          form.setValue('confirmPassword', target.value, { shouldValidate: true });
+                        }
+                      }}
                     />
                   </FormControl>
                   <FormMessage />

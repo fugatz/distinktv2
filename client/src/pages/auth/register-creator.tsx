@@ -330,6 +330,13 @@ export default function RegisterCreator() {
                       autoComplete="new-password"
                       value={formData.password}
                       onChange={(e) => handleInputChange("password", e.target.value)}
+                      onInput={(e) => {
+                        const target = e.target as HTMLInputElement;
+                        handleInputChange("password", target.value);
+                        if (target.value) {
+                          handleInputChange("confirmPassword", target.value);
+                        }
+                      }}
                       required
                     />
                   </div>
