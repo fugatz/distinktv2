@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -125,6 +125,21 @@ export default function ClientRegistration() {
       acknowledgePlatformTerms: false,
     },
   });
+
+  // Detect autofill and sync password fields
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const passwordInput = document.getElementById('password') as HTMLInputElement;
+      const confirmPasswordInput = document.getElementById('confirmPassword') as HTMLInputElement;
+      
+      if (passwordInput?.value && !confirmPasswordInput?.value) {
+        form.setValue('password', passwordInput.value, { shouldValidate: true });
+        form.setValue('confirmPassword', passwordInput.value, { shouldValidate: true });
+      }
+    }, 100);
+
+    return () => clearInterval(interval);
+  }, [form]);
 
   // Calculate profile completion percentage based on field completion
   const calculateCompletion = () => {
