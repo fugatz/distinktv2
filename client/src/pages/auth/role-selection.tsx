@@ -11,13 +11,13 @@ import SpotlightCard from "@/components/ui/spotlight-card";
 const clientRole = {
   id: "client",
   title: "Client",
-  description: "Find and hire top creative talent for your projects",
+  description: "Hire top creative talent for your projects in under 24 hours",
   icon: Building2,
   features: [
-    "Access vetted creative professionals",
-    "AI-powered talent matching",
-    "Streamlined project management",
-    "Secure payment processing"
+    "Get curated talent matches based on your project needs",
+    "Review ready-to-hire pros with portfolios and verified work",
+    "Launch projects fast with built-in briefs and timelines",
+    "Track budgets with transparent pricing and protected payments"
   ],
   route: "/register/client"
 };
