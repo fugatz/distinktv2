@@ -120,17 +120,35 @@ export function setupAuth(app: Express) {
     console.log("⚠️ Using memory session store - sessions won't persist across restarts");
   }
   
-  const isProd = process.env.NODE_ENV === "production";
+  // Detect production: check NODE_ENV OR if running on distinkt.co
+  const isDistinkt = process.env.REPLIT_DOMAINS?.includes("distinkt.co") || 
+                     process.env.REPL_SLUG === "distinkt";
+  const isProd = process.env.NODE_ENV === "production" || isDistinkt;
+  
   const isReplit = process.env.APP_HOST?.endsWith(".replit.dev") || 
-                   process.env.REPLIT_DEV_DOMAIN?.endsWith(".replit.dev") ||
-                   process.env.REPLIT_ENVIRONMENT === "production";
+                   process.env.REPLIT_DEV_DOMAIN?.endsWith(".replit.dev");
   const isLocal = process.env.APP_HOST === "localhost";
 
-  // Environment detection is working correctly - secure cookies enabled for Replit
+  // Always use secure cookies unless explicitly on localhost
+  const useSecureCookies = !isLocal;
+
+  // Log environment detection for debugging
+  console.log("🔧 Environment Detection:", {
+    isProd,
+    isDistinkt,
+    isReplit,
+    isLocal,
+    NODE_ENV: process.env.NODE_ENV,
+    REPL_SLUG: process.env.REPL_SLUG,
+    REPLIT_DOMAINS: process.env.REPLIT_DOMAINS,
+    cookieDomain: isProd ? ".distinkt.co" : "none",
+    cookieSecure: useSecureCookies
+  });
 
   // Trust proxy for proper secure cookie handling
   app.set("trust proxy", 1);
 
+  // Session settings with proper security
   const sessionSettings: session.SessionOptions = {
     name: "sid", // Standardized session cookie name
     secret: process.env.SESSION_SECRET || randomBytes(32).toString('hex'),
@@ -140,8 +158,8 @@ export function setupAuth(app: Express) {
     cookie: {
       httpOnly: true,
       sameSite: "lax", // Standardized for both dev and prod
-      secure: isProd || isReplit, // Only secure cookies for prod/replit HTTPS, not localhost
-      domain: isProd ? ".distinkt.co" : undefined, // never set domain on dev/replit
+      secure: useSecureCookies, // Secure cookies for all HTTPS (prod + replit dev)
+      domain: isProd ? ".distinkt.co" : undefined, // Set domain only for live site
       path: "/",
       maxAge: 24 * 60 * 60 * 1000
     },
