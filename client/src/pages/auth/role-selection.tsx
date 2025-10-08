@@ -153,6 +153,13 @@ export default function RoleSelection() {
               onClick={() => {
                 setViewMode('client');
                 setSelectedRole('client'); // Auto-select client since it's the only option
+                // Scroll to continue button immediately
+                setTimeout(() => {
+                  continueButtonRef.current?.scrollIntoView({ 
+                    behavior: 'smooth', 
+                    block: 'center'
+                  });
+                }, 100);
               }}
               className={cn(
                 "px-4 py-2 rounded-md text-sm font-medium transition-all duration-200",
