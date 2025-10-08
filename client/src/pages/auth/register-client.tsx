@@ -134,7 +134,10 @@ export default function ClientRegistration() {
     const sync = () => {
       if (passwordInput?.value && passwordInput.value !== form.getValues('password')) {
         form.setValue('password', passwordInput.value, { shouldValidate: true });
-        form.setValue('confirmPassword', passwordInput.value, { shouldValidate: true });
+        // Only copy to confirm if confirm is empty (don't fight the user)
+        if (!form.getValues('confirmPassword')) {
+          form.setValue('confirmPassword', passwordInput.value, { shouldValidate: true });
+        }
       }
       if (emailInput?.value && emailInput.value !== form.getValues('email')) {
         form.setValue('email', emailInput.value, { shouldValidate: true });
@@ -293,13 +296,17 @@ export default function ClientRegistration() {
                   name="email"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Work Email</FormLabel>
+                      <FormLabel htmlFor="email">Work Email</FormLabel>
                       <FormControl>
                         <Input 
+                          id="email"
                           placeholder="name@company.com" 
                           type="email"
-                          autoComplete="username"
-                          {...field} 
+                          name="email"
+                          autoComplete="email"
+                          value={field.value}
+                          onChange={field.onChange}
+                          onBlur={field.onBlur}
                         />
                       </FormControl>
                       <FormMessage />
@@ -312,7 +319,7 @@ export default function ClientRegistration() {
                   name="password"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Password</FormLabel>
+                      <FormLabel htmlFor="password">Password</FormLabel>
                       <FormControl>
                         <Input 
                           id="password"
@@ -335,7 +342,7 @@ export default function ClientRegistration() {
                   name="confirmPassword"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Confirm Password</FormLabel>
+                      <FormLabel htmlFor="confirmPassword">Confirm Password</FormLabel>
                       <FormControl>
                         <Input 
                           id="confirmPassword"

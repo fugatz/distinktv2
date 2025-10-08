@@ -69,7 +69,10 @@ export default function RegisterCreator() {
     const sync = () => {
       if (passwordInput?.value && passwordInput.value !== formData.password) {
         handleInputChange('password', passwordInput.value);
-        handleInputChange('confirmPassword', passwordInput.value);
+        // Only copy to confirm if confirm is empty (don't fight the user)
+        if (!formData.confirmPassword) {
+          handleInputChange('confirmPassword', passwordInput.value);
+        }
       }
       if (emailInput?.value && emailInput.value !== formData.email) {
         handleInputChange('email', emailInput.value);
@@ -83,7 +86,7 @@ export default function RegisterCreator() {
       clearTimeout(t1);
       clearTimeout(t2);
     };
-  }, [formData.password, formData.email]);
+  }, [formData.password, formData.email, formData.confirmPassword]);
 
   const handleInputChange = (field: string, value: string | boolean | string[]) => {
     setFormData(prev => ({ ...prev, [field]: value }));
@@ -338,7 +341,7 @@ export default function RegisterCreator() {
                     id="email"
                     type="email"
                     name="email"
-                    autoComplete="username"
+                    autoComplete="email"
                     value={formData.email}
                     onChange={(e) => handleInputChange("email", e.target.value)}
                     required

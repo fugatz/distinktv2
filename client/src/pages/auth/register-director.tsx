@@ -415,14 +415,17 @@ export default function DirectorRegistration() {
                       name="email"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Email</FormLabel>
+                          <FormLabel htmlFor="email">Email</FormLabel>
                           <FormControl>
                             <Input 
+                              id="email"
                               placeholder="name@example.com" 
                               type="email" 
-                              {...field}
-                              autoComplete="username"
                               name="email"
+                              autoComplete="email"
+                              value={field.value}
+                              onChange={field.onChange}
+                              onBlur={field.onBlur}
                               className="bg-white border-gray-300 text-gray-900 placeholder:text-gray-500"
                             />
                           </FormControl>
@@ -436,7 +439,7 @@ export default function DirectorRegistration() {
                       name="password"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Password</FormLabel>
+                          <FormLabel htmlFor="password">Password</FormLabel>
                           <FormControl>
                             <Input 
                               id="password"
@@ -460,7 +463,7 @@ export default function DirectorRegistration() {
                       name="confirmPassword"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Confirm Password</FormLabel>
+                          <FormLabel htmlFor="confirmPassword">Confirm Password</FormLabel>
                           <FormControl>
                             <Input 
                               id="confirmPassword"

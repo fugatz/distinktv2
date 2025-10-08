@@ -231,14 +231,17 @@ export default function EditorRegistration() {
               name="email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Email Address</FormLabel>
+                  <FormLabel htmlFor="email">Email Address</FormLabel>
                   <FormControl>
                     <Input 
+                      id="email"
                       placeholder="your@email.com" 
                       type="email" 
-                      {...field}
-                      autoComplete="username"
                       name="email"
+                      autoComplete="email"
+                      value={field.value}
+                      onChange={field.onChange}
+                      onBlur={field.onBlur}
                     />
                   </FormControl>
                   <FormMessage />
@@ -251,7 +254,7 @@ export default function EditorRegistration() {
               name="password"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Password</FormLabel>
+                  <FormLabel htmlFor="password">Password</FormLabel>
                   <FormControl>
                     <Input 
                       id="password"
@@ -274,7 +277,7 @@ export default function EditorRegistration() {
               name="confirmPassword"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Confirm Password</FormLabel>
+                  <FormLabel htmlFor="confirmPassword">Confirm Password</FormLabel>
                   <FormControl>
                     <Input 
                       id="confirmPassword"
