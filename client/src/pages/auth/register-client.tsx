@@ -273,7 +273,8 @@ export default function ClientRegistration() {
                       <FormControl>
                         <Input 
                           placeholder="name@company.com" 
-                          type="email" 
+                          type="email"
+                          autoComplete="username"
                           {...field} 
                         />
                       </FormControl>

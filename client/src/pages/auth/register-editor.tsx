@@ -237,7 +237,7 @@ export default function EditorRegistration() {
                       placeholder="your@email.com" 
                       type="email" 
                       {...field}
-                      autoComplete="email"
+                      autoComplete="username"
                       name="email"
                     />
                   </FormControl>
@@ -253,7 +253,13 @@ export default function EditorRegistration() {
                 <FormItem>
                   <FormLabel>Password</FormLabel>
                   <FormControl>
-                    <Input placeholder="Create a secure password" type="password" autoComplete="new-password" {...field} />
+                    <Input 
+                      id="password"
+                      placeholder="Create a secure password" 
+                      type="password" 
+                      autoComplete="new-password" 
+                      {...field} 
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -267,7 +273,13 @@ export default function EditorRegistration() {
                 <FormItem>
                   <FormLabel>Confirm Password</FormLabel>
                   <FormControl>
-                    <Input placeholder="Confirm your password" type="password" autoComplete="new-password" {...field} />
+                    <Input 
+                      id="confirmPassword"
+                      placeholder="Confirm your password" 
+                      type="password" 
+                      autoComplete="new-password" 
+                      {...field} 
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

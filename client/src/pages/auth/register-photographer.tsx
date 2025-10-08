@@ -231,7 +231,12 @@ export default function PhotographerRegistration() {
                 <FormItem>
                   <FormLabel>Email Address</FormLabel>
                   <FormControl>
-                    <Input placeholder="your@email.com" type="email" {...field} />
+                    <Input 
+                      placeholder="your@email.com" 
+                      type="email"
+                      autoComplete="username"
+                      {...field} 
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

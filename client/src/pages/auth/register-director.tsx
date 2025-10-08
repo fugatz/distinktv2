@@ -421,7 +421,7 @@ export default function DirectorRegistration() {
                               placeholder="name@example.com" 
                               type="email" 
                               {...field}
-                              autoComplete="email"
+                              autoComplete="username"
                               name="email"
                               className="bg-white border-gray-300 text-gray-900 placeholder:text-gray-500"
                             />
