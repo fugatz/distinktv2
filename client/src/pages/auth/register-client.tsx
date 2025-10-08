@@ -126,19 +126,28 @@ export default function ClientRegistration() {
     },
   });
 
-  // Detect autofill and sync password fields
+  // Detect autofill and sync password fields (ChatGPT timing pattern)
   useEffect(() => {
-    const interval = setInterval(() => {
-      const passwordInput = document.getElementById('new-password') as HTMLInputElement;
-      const confirmPasswordInput = document.getElementById('confirm-password') as HTMLInputElement;
-      
-      if (passwordInput?.value && !confirmPasswordInput?.value) {
+    const passwordInput = document.getElementById('password') as HTMLInputElement;
+    const emailInput = document.getElementById('email') as HTMLInputElement;
+    
+    const sync = () => {
+      if (passwordInput?.value && passwordInput.value !== form.getValues('password')) {
         form.setValue('password', passwordInput.value, { shouldValidate: true });
         form.setValue('confirmPassword', passwordInput.value, { shouldValidate: true });
       }
-    }, 100);
+      if (emailInput?.value && emailInput.value !== form.getValues('email')) {
+        form.setValue('email', emailInput.value, { shouldValidate: true });
+      }
+    };
 
-    return () => clearInterval(interval);
+    const t1 = setTimeout(sync, 50);
+    const t2 = setTimeout(sync, 250);
+    
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+    };
   }, [form]);
 
   // Calculate profile completion percentage based on field completion
@@ -249,7 +258,7 @@ export default function ClientRegistration() {
           </CardHeader>
           <CardContent>
             <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4" autoComplete="on">
                 {/* Third-party authentication options */}
                 <div className="mb-4">
                   <h3 className="text-sm font-medium mb-2">Quick registration:</h3>
@@ -306,10 +315,10 @@ export default function ClientRegistration() {
                       <FormLabel>Password</FormLabel>
                       <FormControl>
                         <Input 
-                          id="new-password"
+                          id="password"
                           placeholder="••••••••" 
                           type="password"
-                          name="new-password"
+                          name="password"
                           autoComplete="new-password"
                           value={field.value}
                           onChange={field.onChange}
@@ -329,11 +338,12 @@ export default function ClientRegistration() {
                       <FormLabel>Confirm Password</FormLabel>
                       <FormControl>
                         <Input 
-                          id="confirm-password"
+                          id="confirmPassword"
                           placeholder="••••••••" 
                           type="password"
-                          name="confirm-password"
+                          name="confirmPassword"
                           autoComplete="new-password"
+                          data-1p-ignore
                           value={field.value}
                           onChange={field.onChange}
                           onBlur={field.onBlur}

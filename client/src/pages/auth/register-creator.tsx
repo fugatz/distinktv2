@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -60,6 +60,30 @@ export default function RegisterCreator() {
     availableForWork: true,
     socialHandles: ""
   });
+
+  // Detect autofill and sync password fields (ChatGPT timing pattern)
+  useEffect(() => {
+    const passwordInput = document.getElementById('password') as HTMLInputElement;
+    const emailInput = document.getElementById('email') as HTMLInputElement;
+    
+    const sync = () => {
+      if (passwordInput?.value && passwordInput.value !== formData.password) {
+        handleInputChange('password', passwordInput.value);
+        handleInputChange('confirmPassword', passwordInput.value);
+      }
+      if (emailInput?.value && emailInput.value !== formData.email) {
+        handleInputChange('email', emailInput.value);
+      }
+    };
+
+    const t1 = setTimeout(sync, 50);
+    const t2 = setTimeout(sync, 250);
+    
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+    };
+  }, [formData.password, formData.email]);
 
   const handleInputChange = (field: string, value: string | boolean | string[]) => {
     setFormData(prev => ({ ...prev, [field]: value }));
@@ -282,7 +306,7 @@ export default function RegisterCreator() {
               </div>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-6">
+            <form onSubmit={handleSubmit} className="space-y-6" autoComplete="on">
               {/* Personal Information */}
               <div className="space-y-4">
                 <h3 className="text-lg font-semibold text-gray-900">Personal Information</h3>
@@ -323,11 +347,11 @@ export default function RegisterCreator() {
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <Label htmlFor="new-password">Password</Label>
+                    <Label htmlFor="password">Password</Label>
                     <Input
-                      id="new-password"
+                      id="password"
                       type="password"
-                      name="new-password"
+                      name="password"
                       autoComplete="new-password"
                       value={formData.password}
                       onChange={(e) => handleInputChange("password", e.target.value)}
@@ -335,12 +359,13 @@ export default function RegisterCreator() {
                     />
                   </div>
                   <div>
-                    <Label htmlFor="confirm-password">Confirm Password</Label>
+                    <Label htmlFor="confirmPassword">Confirm Password</Label>
                     <Input
-                      id="confirm-password"
+                      id="confirmPassword"
                       type="password"
-                      name="confirm-password"
+                      name="confirmPassword"
                       autoComplete="new-password"
+                      data-1p-ignore
                       value={formData.confirmPassword}
                       onChange={(e) => handleInputChange("confirmPassword", e.target.value)}
                       required

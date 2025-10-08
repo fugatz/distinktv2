@@ -439,10 +439,10 @@ export default function DirectorRegistration() {
                           <FormLabel>Password</FormLabel>
                           <FormControl>
                             <Input 
-                              id="new-password"
+                              id="password"
                               placeholder="••••••••" 
                               type="password"
-                              name="new-password"
+                              name="password"
                               autoComplete="new-password"
                               value={field.value}
                               onChange={field.onChange}
@@ -463,11 +463,12 @@ export default function DirectorRegistration() {
                           <FormLabel>Confirm Password</FormLabel>
                           <FormControl>
                             <Input 
-                              id="confirm-password"
+                              id="confirmPassword"
                               placeholder="••••••••" 
                               type="password"
-                              name="confirm-password"
+                              name="confirmPassword"
                               autoComplete="new-password"
+                              data-1p-ignore
                               value={field.value}
                               onChange={field.onChange}
                               onBlur={field.onBlur}

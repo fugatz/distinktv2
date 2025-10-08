@@ -254,10 +254,10 @@ export default function EditorRegistration() {
                   <FormLabel>Password</FormLabel>
                   <FormControl>
                     <Input 
-                      id="new-password"
+                      id="password"
                       placeholder="Create a secure password" 
                       type="password"
-                      name="new-password"
+                      name="password"
                       autoComplete="new-password"
                       value={field.value}
                       onChange={field.onChange}
@@ -277,11 +277,12 @@ export default function EditorRegistration() {
                   <FormLabel>Confirm Password</FormLabel>
                   <FormControl>
                     <Input 
-                      id="confirm-password"
+                      id="confirmPassword"
                       placeholder="Confirm your password" 
                       type="password"
-                      name="confirm-password"
+                      name="confirmPassword"
                       autoComplete="new-password"
+                      data-1p-ignore
                       value={field.value}
                       onChange={field.onChange}
                       onBlur={field.onBlur}
