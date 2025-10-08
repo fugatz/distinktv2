@@ -323,28 +323,23 @@ export default function RegisterCreator() {
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <Label htmlFor="password">Password</Label>
+                    <Label htmlFor="new-password">Password</Label>
                     <Input
-                      id="password"
+                      id="new-password"
                       type="password"
+                      name="new-password"
                       autoComplete="new-password"
                       value={formData.password}
                       onChange={(e) => handleInputChange("password", e.target.value)}
-                      onInput={(e) => {
-                        const target = e.target as HTMLInputElement;
-                        handleInputChange("password", target.value);
-                        if (target.value) {
-                          handleInputChange("confirmPassword", target.value);
-                        }
-                      }}
                       required
                     />
                   </div>
                   <div>
-                    <Label htmlFor="confirmPassword">Confirm Password</Label>
+                    <Label htmlFor="confirm-password">Confirm Password</Label>
                     <Input
-                      id="confirmPassword"
+                      id="confirm-password"
                       type="password"
+                      name="confirm-password"
                       autoComplete="new-password"
                       value={formData.confirmPassword}
                       onChange={(e) => handleInputChange("confirmPassword", e.target.value)}

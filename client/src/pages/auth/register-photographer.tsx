@@ -251,18 +251,14 @@ export default function PhotographerRegistration() {
                   <FormLabel>Password</FormLabel>
                   <FormControl>
                     <Input 
-                      id="password"
+                      id="new-password"
                       placeholder="Create a secure password" 
                       type="password"
+                      name="new-password"
                       autoComplete="new-password"
-                      {...field}
-                      onInput={(e) => {
-                        field.onChange(e);
-                        const target = e.target as HTMLInputElement;
-                        if (target.value) {
-                          form.setValue('confirmPassword', target.value, { shouldValidate: true });
-                        }
-                      }}
+                      value={field.value}
+                      onChange={field.onChange}
+                      onBlur={field.onBlur}
                     />
                   </FormControl>
                   <FormMessage />
@@ -278,11 +274,14 @@ export default function PhotographerRegistration() {
                   <FormLabel>Confirm Password</FormLabel>
                   <FormControl>
                     <Input 
-                      id="confirmPassword"
+                      id="confirm-password"
                       placeholder="Confirm your password" 
                       type="password"
+                      name="confirm-password"
                       autoComplete="new-password"
-                      {...field} 
+                      value={field.value}
+                      onChange={field.onChange}
+                      onBlur={field.onBlur}
                     />
                   </FormControl>
                   <FormMessage />

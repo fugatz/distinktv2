@@ -129,8 +129,8 @@ export default function ClientRegistration() {
   // Detect autofill and sync password fields
   useEffect(() => {
     const interval = setInterval(() => {
-      const passwordInput = document.getElementById('password') as HTMLInputElement;
-      const confirmPasswordInput = document.getElementById('confirmPassword') as HTMLInputElement;
+      const passwordInput = document.getElementById('new-password') as HTMLInputElement;
+      const confirmPasswordInput = document.getElementById('confirm-password') as HTMLInputElement;
       
       if (passwordInput?.value && !confirmPasswordInput?.value) {
         form.setValue('password', passwordInput.value, { shouldValidate: true });
@@ -306,18 +306,14 @@ export default function ClientRegistration() {
                       <FormLabel>Password</FormLabel>
                       <FormControl>
                         <Input 
-                          id="password"
+                          id="new-password"
                           placeholder="••••••••" 
                           type="password"
+                          name="new-password"
                           autoComplete="new-password"
-                          {...field}
-                          onInput={(e) => {
-                            field.onChange(e);
-                            const target = e.target as HTMLInputElement;
-                            if (target.value) {
-                              form.setValue('confirmPassword', target.value, { shouldValidate: true });
-                            }
-                          }}
+                          value={field.value}
+                          onChange={field.onChange}
+                          onBlur={field.onBlur}
                         />
                       </FormControl>
                       <FormMessage />
@@ -333,11 +329,14 @@ export default function ClientRegistration() {
                       <FormLabel>Confirm Password</FormLabel>
                       <FormControl>
                         <Input 
-                          id="confirmPassword"
+                          id="confirm-password"
                           placeholder="••••••••" 
                           type="password"
+                          name="confirm-password"
                           autoComplete="new-password"
-                          {...field} 
+                          value={field.value}
+                          onChange={field.onChange}
+                          onBlur={field.onBlur}
                         />
                       </FormControl>
                       <FormMessage />

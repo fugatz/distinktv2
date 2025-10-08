@@ -439,18 +439,14 @@ export default function DirectorRegistration() {
                           <FormLabel>Password</FormLabel>
                           <FormControl>
                             <Input 
-                              id="password"
+                              id="new-password"
                               placeholder="••••••••" 
                               type="password"
+                              name="new-password"
                               autoComplete="new-password"
-                              {...field}
-                              onInput={(e) => {
-                                field.onChange(e);
-                                const target = e.target as HTMLInputElement;
-                                if (target.value) {
-                                  form.setValue('confirmPassword', target.value, { shouldValidate: true });
-                                }
-                              }}
+                              value={field.value}
+                              onChange={field.onChange}
+                              onBlur={field.onBlur}
                               className="bg-white border-gray-300 text-gray-900 placeholder:text-gray-500"
                             />
                           </FormControl>
@@ -467,11 +463,14 @@ export default function DirectorRegistration() {
                           <FormLabel>Confirm Password</FormLabel>
                           <FormControl>
                             <Input 
-                              id="confirmPassword"
+                              id="confirm-password"
                               placeholder="••••••••" 
                               type="password"
+                              name="confirm-password"
                               autoComplete="new-password"
-                              {...field} 
+                              value={field.value}
+                              onChange={field.onChange}
+                              onBlur={field.onBlur}
                               className="bg-white border-gray-300 text-gray-900 placeholder:text-gray-500"
                             />
                           </FormControl>
