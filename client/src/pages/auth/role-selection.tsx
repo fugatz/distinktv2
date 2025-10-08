@@ -199,26 +199,26 @@ export default function RoleSelection() {
                 onClick={() => handleRoleSelect(role.id)}
               >
                 <Card 
-                  className={`cursor-pointer transition-all duration-200 border-2 h-full flex flex-col ${
+                  className={`cursor-pointer transition-all duration-200 h-full flex flex-col ${
                     isSelected 
-                      ? 'border-sage-500 bg-sage-50 shadow-md' 
-                      : 'border-gray-200'
+                      ? 'border-[3px] border-[#6a8d8d] bg-[#6a8d8d]/10 shadow-2xl ring-4 ring-[#6a8d8d]/30 scale-105' 
+                      : 'border-2 border-gray-200 hover:border-gray-300'
                   }`}
                 >
                   <CardHeader className="text-center pb-2">
                     <div className="relative">
-                      <div className={`mx-auto w-12 h-12 rounded-full flex items-center justify-center mb-3 ${
-                        isSelected ? 'bg-sage-500 text-white' : 'bg-gray-100 text-gray-600'
+                      <div className={`mx-auto w-14 h-14 rounded-full flex items-center justify-center mb-3 transition-all duration-200 ${
+                        isSelected ? 'bg-[#6a8d8d] text-white shadow-lg' : 'bg-gray-100 text-gray-600'
                       }`}>
-                        <IconComponent className="w-6 h-6" />
+                        <IconComponent className={isSelected ? "w-7 h-7" : "w-6 h-6"} />
                       </div>
                       {isSelected && (
-                        <div className="absolute -top-1 -right-1">
-                          <CheckCircle className="w-5 h-5 text-sage-500 bg-white rounded-full" />
+                        <div className="absolute -top-2 -right-2 animate-pulse">
+                          <CheckCircle className="w-7 h-7 text-[#6a8d8d] bg-white rounded-full shadow-md" />
                         </div>
                       )}
                     </div>
-                    <CardTitle className="text-lg mb-1">{role.title}</CardTitle>
+                    <CardTitle className={`text-lg mb-1 ${isSelected ? 'text-[#6a8d8d] font-bold' : ''}`}>{role.title}</CardTitle>
                     <CardDescription className="text-xs">{role.description}</CardDescription>
                   </CardHeader>
                   <CardContent className="pt-0 flex-1 flex flex-col justify-start">
