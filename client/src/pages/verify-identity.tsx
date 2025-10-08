@@ -20,9 +20,9 @@ export default function VerifyIdentityPage() {
 
   const { data: verificationStatus, isLoading } = useQuery<VerificationStatus>({
     queryKey: ['/api/persona/status', refreshKey],
-    refetchInterval: (data) => {
+    refetchInterval: (query) => {
       // If pending, check every 30 seconds for updates
-      return data?.status === 'pending' ? 30000 : false;
+      return query.state.data?.status === 'pending' ? 30000 : false;
     }
   });
 
