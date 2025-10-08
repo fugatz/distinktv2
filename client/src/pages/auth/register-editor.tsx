@@ -212,97 +212,69 @@ export default function EditorRegistration() {
               </div>
             </div>
 
-            <FormField
-              control={form.control}
-              name="name"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel htmlFor="name">Full Name</FormLabel>
-                  <FormControl>
-                    <Input 
-                      id="name"
-                      placeholder="Your full name"
-                      autoComplete="name"
-                      value={field.value}
-                      onChange={field.onChange}
-                      onBlur={field.onBlur}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            <FormItem>
+              <FormLabel htmlFor="name">Full Name</FormLabel>
+              <FormControl>
+                <Input 
+                  id="name"
+                  placeholder="Your full name"
+                  autoComplete="name"
+                  {...form.register("name")}
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
 
-            <FormField
-              control={form.control}
-              name="email"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel htmlFor="email">Email Address</FormLabel>
-                  <FormControl>
-                    <Input 
-                      id="email"
-                      placeholder="your@email.com" 
-                      type="email" 
-                      name="email"
-                      inputMode="email"
-                      autoComplete="email"
-                      value={field.value}
-                      onChange={field.onChange}
-                      onBlur={field.onBlur}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            <FormItem>
+              <FormLabel htmlFor="email">Email Address</FormLabel>
+              <FormControl>
+                <Input 
+                  id="email"
+                  placeholder="your@email.com" 
+                  type="email" 
+                  name="email"
+                  inputMode="email"
+                  autoComplete="email"
+                  {...form.register("email")}
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
 
-            <FormField
-              control={form.control}
-              name="password"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel htmlFor="password">Password</FormLabel>
-                  <FormControl>
-                    <Input 
-                      id="password"
-                      placeholder="Create a secure password" 
-                      type="password"
-                      name="password"
-                      autoComplete="new-password"
-                      value={field.value}
-                      onChange={field.onChange}
-                      onBlur={field.onBlur}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            <FormItem>
+              <FormLabel htmlFor="password">Password</FormLabel>
+              <FormControl>
+                <Input 
+                  id="password"
+                  placeholder="Create a secure password" 
+                  type="password"
+                  name="password"
+                  autoComplete="new-password"
+                  autoCapitalize="off"
+                  autoCorrect="off"
+                  {...form.register("password")}
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
 
-            <FormField
-              control={form.control}
-              name="confirmPassword"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel htmlFor="confirmPassword">Confirm Password</FormLabel>
-                  <FormControl>
-                    <Input 
-                      id="confirmPassword"
-                      placeholder="Confirm your password" 
-                      type="password"
-                      name="confirmPassword"
-                      autoComplete="new-password"
-                      data-1p-ignore
-                      value={field.value}
-                      onChange={field.onChange}
-                      onBlur={field.onBlur}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            <FormItem>
+              <FormLabel htmlFor="confirmPassword">Confirm Password</FormLabel>
+              <FormControl>
+                <Input 
+                  id="confirmPassword"
+                  placeholder="Confirm your password" 
+                  type="password"
+                  name="confirmPassword"
+                  autoComplete="new-password"
+                  autoCapitalize="off"
+                  autoCorrect="off"
+                  data-1p-ignore
+                  {...form.register("confirmPassword")}
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
           </div>
         );
 

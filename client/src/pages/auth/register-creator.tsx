@@ -319,6 +319,8 @@ export default function RegisterCreator() {
                     <Label htmlFor="firstName">First Name</Label>
                     <Input
                       id="firstName"
+                      name="firstName"
+                      autoComplete="given-name"
                       value={formData.firstName}
                       onChange={(e) => handleInputChange("firstName", e.target.value)}
                       required
@@ -328,6 +330,8 @@ export default function RegisterCreator() {
                     <Label htmlFor="lastName">Last Name</Label>
                     <Input
                       id="lastName"
+                      name="lastName"
+                      autoComplete="family-name"
                       value={formData.lastName}
                       onChange={(e) => handleInputChange("lastName", e.target.value)}
                       required
@@ -357,6 +361,8 @@ export default function RegisterCreator() {
                       type="password"
                       name="password"
                       autoComplete="new-password"
+                      autoCapitalize="off"
+                      autoCorrect="off"
                       value={formData.password}
                       onChange={(e) => handleInputChange("password", e.target.value)}
                       required
@@ -369,6 +375,8 @@ export default function RegisterCreator() {
                       type="password"
                       name="confirmPassword"
                       autoComplete="new-password"
+                      autoCapitalize="off"
+                      autoCorrect="off"
                       data-1p-ignore
                       value={formData.confirmPassword}
                       onChange={(e) => handleInputChange("confirmPassword", e.target.value)}
