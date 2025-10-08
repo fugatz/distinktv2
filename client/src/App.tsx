@@ -352,13 +352,11 @@ function Router() {
         </React.Suspense>
       </Route>
 
-      <Route path="/verify-identity">
-        <ReplitProtectedRoute>
-          <React.Suspense fallback={<div>Loading...</div>}>
-            <VerifyIdentityPage />
-          </React.Suspense>
-        </ReplitProtectedRoute>
-      </Route>
+      <ProtectedRoute path="/verify-identity" component={() => (
+        <React.Suspense fallback={<div>Loading...</div>}>
+          <VerifyIdentityPage />
+        </React.Suspense>
+      )} />
 
       <Route path="/demo/talent-matching">
         <PublicLayout>
