@@ -290,8 +290,10 @@ export default function ClientRegistration() {
                       <FormLabel>Password</FormLabel>
                       <FormControl>
                         <Input 
+                          id="password"
                           placeholder="••••••••" 
-                          type="password" 
+                          type="password"
+                          autoComplete="new-password"
                           {...field} 
                         />
                       </FormControl>
@@ -308,8 +310,10 @@ export default function ClientRegistration() {
                       <FormLabel>Confirm Password</FormLabel>
                       <FormControl>
                         <Input 
+                          id="confirmPassword"
                           placeholder="••••••••" 
-                          type="password" 
+                          type="password"
+                          autoComplete="new-password"
                           {...field} 
                         />
                       </FormControl>

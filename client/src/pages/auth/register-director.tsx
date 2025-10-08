@@ -439,8 +439,10 @@ export default function DirectorRegistration() {
                           <FormLabel>Password</FormLabel>
                           <FormControl>
                             <Input 
+                              id="password"
                               placeholder="••••••••" 
-                              type="password" 
+                              type="password"
+                              autoComplete="new-password"
                               {...field} 
                               className="bg-white border-gray-300 text-gray-900 placeholder:text-gray-500"
                             />
@@ -458,8 +460,10 @@ export default function DirectorRegistration() {
                           <FormLabel>Confirm Password</FormLabel>
                           <FormControl>
                             <Input 
+                              id="confirmPassword"
                               placeholder="••••••••" 
-                              type="password" 
+                              type="password"
+                              autoComplete="new-password"
                               {...field} 
                               className="bg-white border-gray-300 text-gray-900 placeholder:text-gray-500"
                             />
