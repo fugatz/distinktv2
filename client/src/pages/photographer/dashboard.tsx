@@ -13,7 +13,8 @@ import {
   MapPin,
   DollarSign,
   Star,
-  Plus
+  Plus,
+  Shield
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -86,6 +87,7 @@ const PhotographerDashboard: React.FC = () => {
   const profileComplete = !!(photographerProfile?.bio && hasLocation && photographerProfile?.experienceLevel);
   const portfolioComplete = safePortfolio.length >= 3;
   const agreementComplete = !!photographerProfile?.agreementAccepted;
+  const identityVerified = photographerProfile?.personaStatus === 'approved';
 
   const StatusCheck = ({ label, complete, description, actionHref, actionText }: { 
     label: string; 
@@ -155,6 +157,13 @@ const PhotographerDashboard: React.FC = () => {
                   description={agreementComplete ? "Legal agreement completed" : "Agreement signature required"}
                   actionHref="#"
                   actionText="Sign Agreement"
+                />
+                <StatusCheck 
+                  label="Identity Verified" 
+                  complete={identityVerified}
+                  description={identityVerified ? "Identity verification approved" : "Verify your identity to build trust"}
+                  actionHref="/verify-identity"
+                  actionText="Verify Identity"
                 />
               </CardContent>
             </Card>

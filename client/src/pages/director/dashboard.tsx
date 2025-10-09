@@ -17,7 +17,8 @@ import {
   X,
   Video,
   Plus,
-  Eye
+  Eye,
+  Shield
 } from "lucide-react";
 import { Link } from "wouter";
 
@@ -51,6 +52,7 @@ export default function DirectorDashboard() {
   const profileComplete = safeProfile.bio && hasLocation && safeProfile.experienceLevel && safeProfile.dayRate;
   const portfolioComplete = safePortfolio.length >= 3;
   const agreementComplete = safeProfile.agreementAccepted;
+  const identityVerified = safeProfile.personaStatus === 'approved';
 
   // Show error state if profile fetch failed
   if (profileError) {
@@ -177,6 +179,13 @@ export default function DirectorDashboard() {
                   description={agreementComplete ? "Legal agreement completed" : "Agreement signature required"}
                   actionHref="#"
                   actionText="Sign Agreement"
+                />
+                <StatusCheck 
+                  label="Identity Verified" 
+                  complete={identityVerified}
+                  description={identityVerified ? "Identity verification approved" : "Verify your identity to build trust"}
+                  actionHref="/verify-identity"
+                  actionText="Verify Identity"
                 />
               </CardContent>
             </Card>

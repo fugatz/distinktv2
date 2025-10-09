@@ -26,7 +26,8 @@ import {
   Check,
   X,
   Eye,
-  Edit
+  Edit,
+  Shield
 } from 'lucide-react';
 import { apiRequest } from '@/lib/queryClient';
 import { formatNumber, formatPrice, formatDate } from '@/lib/utils';
@@ -124,6 +125,7 @@ export function CreatorDashboard() {
   const profileComplete = safeProfile.displayName && safeProfile.bio && hasLocation && safeProfile.website;
   const portfolioComplete = safeProfile.hasPortfolio && topContent?.length >= 3;
   const agreementComplete = safeProfile.agreementAccepted;
+  const identityVerified = safeProfile.personaStatus === 'approved';
 
   const StatusCheck = ({ label, complete, description, actionHref, actionText }: { 
     label: string; 
@@ -219,6 +221,13 @@ export function CreatorDashboard() {
                 description={agreementComplete ? "Legal agreement completed" : "Agreement signature required"}
                 actionHref="#"
                 actionText="Sign Agreement"
+              />
+              <StatusCheck 
+                label="Identity Verified" 
+                complete={identityVerified}
+                description={identityVerified ? "Identity verification approved" : "Verify your identity to build trust"}
+                actionHref="/verify-identity"
+                actionText="Verify Identity"
               />
             </CardContent>
           </Card>

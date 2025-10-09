@@ -19,7 +19,8 @@ import {
   Edit,
   Check,
   X,
-  Plus
+  Plus,
+  Shield
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -258,6 +259,7 @@ const EditorDashboard: React.FC = () => {
   const profileComplete = safeProfile.bio && hasLocation && safeProfile.experienceLevel && safeProfile.dayRate;
   const portfolioComplete = safePortfolio.length >= 3;
   const agreementComplete = safeProfile.agreementAccepted;
+  const identityVerified = safeProfile.personaStatus === 'approved';
   
   // Debug status checks
   console.log('🔍 Status Check Debug:', {
@@ -336,6 +338,13 @@ const EditorDashboard: React.FC = () => {
                   description={agreementComplete ? "Legal agreement completed" : "Agreement signature required"}
                   actionHref="#"
                   actionText="Sign Agreement"
+                />
+                <StatusCheck 
+                  label="Identity Verified" 
+                  complete={identityVerified}
+                  description={identityVerified ? "Identity verification approved" : "Verify your identity to build trust"}
+                  actionHref="/verify-identity"
+                  actionText="Verify Identity"
                 />
               </CardContent>
             </Card>
