@@ -119,24 +119,31 @@ export default function PersonaVerification({ onComplete, onError }: PersonaVeri
       }
 
       const { templateId, environmentId, referenceId } = await configResp.json();
-      if (!templateId || !environmentId) {
-        throw new Error('Missing verification configuration');
+      if (!templateId) {
+        throw new Error('Missing template configuration');
       }
 
-      // Initialize with templateId and environmentId (modal approach - no iframe blocking)
-      clientRef.current = new window.Persona.Client({
+      // Initialize with templateId (environmentId is optional for template-based flows)
+      const clientConfig: any = {
         templateId,
-        environmentId,
-        referenceId, // User-specific reference ID from backend
-        onReady: () => {
-          console.log('Persona client ready');
-          try {
-            clientRef.current?.open();
-          } catch (e) {
-            console.error('Persona open() failed:', e);
-          }
-        },
-        onComplete: async ({ inquiryId, status, fields }) => {
+        referenceId,
+      };
+      
+      // Only add environmentId if provided
+      if (environmentId) {
+        clientConfig.environmentId = environmentId;
+      }
+      
+      clientConfig.onReady = () => {
+        console.log('Persona client ready');
+        try {
+          clientRef.current?.open();
+        } catch (e) {
+          console.error('Persona open() failed:', e);
+        }
+      };
+      
+      clientConfig.onComplete = async ({ inquiryId, status, fields }) => {
           console.log(`Persona complete: ${inquiryId} → ${status}`, fields);
 
           try {
@@ -184,26 +191,30 @@ export default function PersonaVerification({ onComplete, onError }: PersonaVeri
           } finally {
             setIsLoading(false);
           }
-        },
-        onCancel: ({ inquiryId }) => {
-          console.log(`Persona cancelled: ${inquiryId || 'unknown'}`);
-          toast({
-            title: 'Verification Cancelled',
-            description: 'You can finish this anytime from your dashboard.',
-          });
-          setIsLoading(false);
-        },
-        onError: (error) => {
-          console.error('Persona SDK error:', error);
-          toast({
-            title: 'Verification Error',
-            description: error?.message || 'An error occurred during verification.',
-            variant: 'destructive',
-          });
-          setIsLoading(false);
-          onError?.(error);
-        },
-      });
+        };
+      
+      clientConfig.onCancel = ({ inquiryId }) => {
+        console.log(`Persona cancelled: ${inquiryId || 'unknown'}`);
+        toast({
+          title: 'Verification Cancelled',
+          description: 'You can finish this anytime from your dashboard.',
+        });
+        setIsLoading(false);
+      };
+      
+      clientConfig.onError = (error) => {
+        console.error('Persona SDK error:', error);
+        toast({
+          title: 'Verification Error',
+          description: error?.message || 'An error occurred during verification.',
+          variant: 'destructive',
+        });
+        setIsLoading(false);
+        onError?.(error);
+      };
+      
+      // Initialize the Persona Client with the config
+      clientRef.current = new window.Persona.Client(clientConfig);
     } catch (error: any) {
       console.error('startVerification failed:', error);
       toast({

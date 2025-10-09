@@ -21,8 +21,8 @@ export async function getPersonaConfig(req: Request, res: Response) {
     const templateId = process.env.PERSONA_TEMPLATE_ID;
     const environmentId = process.env.PERSONA_ENVIRONMENT_ID;
 
-    if (!templateId || !environmentId) {
-      return res.status(500).json({ error: 'Persona configuration not set up' });
+    if (!templateId) {
+      return res.status(500).json({ error: 'Persona template not configured' });
     }
 
     // Generate a unique reference ID for tracking
@@ -33,9 +33,10 @@ export async function getPersonaConfig(req: Request, res: Response) {
       personaReferenceId: referenceId
     });
 
+    // Return config - environmentId is optional for template-based flows
     return res.json({
       templateId,
-      environmentId,
+      ...(environmentId && { environmentId }), // Only include if set
       referenceId
     });
   } catch (error) {
