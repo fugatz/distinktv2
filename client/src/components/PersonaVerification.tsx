@@ -13,12 +13,10 @@ declare global {
   interface Window {
     Persona?: {
       Client: new (config: {
-        templateId: string;
-        environmentId: string;
-        referenceId?: string;
+        inquiryId: string;
         onReady?: () => void;
         onComplete?: (result: { inquiryId: string; status: string; fields: any }) => void;
-        onCancel?: (result: { inquiryId: string; sessionToken: string }) => void;
+        onCancel?: (result: { inquiryId: string; sessionToken?: string }) => void;
         onError?: (error: Error) => void;
       }) => {
         open: () => void;
@@ -30,77 +28,54 @@ declare global {
 
 export default function PersonaVerification({ onComplete, onError }: PersonaVerificationProps) {
   const [isLoading, setIsLoading] = useState(false);
-  const [scriptLoaded, setScriptLoaded] = useState(false);
-  const [personaConfig, setPersonaConfig] = useState<{ templateId: string; environmentId: string } | null>(null);
+  const [sdkReady, setSdkReady] = useState(false);
   const clientRef = useRef<any>(null);
   const { toast } = useToast();
 
+  // Load Persona SDK once
   useEffect(() => {
-    // Fetch Persona config from backend
-    const fetchConfig = async () => {
-      try {
-        const response = await fetch('/api/persona/config');
-        if (response.ok) {
-          const config = await response.json();
-          setPersonaConfig(config);
-        }
-      } catch (error) {
-        console.error('Failed to fetch Persona config:', error);
+    let cancelled = false;
+
+    const ensureSdk = async () => {
+      if (window.Persona) {
+        setSdkReady(true);
+        return;
       }
-    };
-    
-    fetchConfig();
-    
-    // Load Persona SDK script
-    const script = document.createElement('script');
-    script.src = 'https://cdn.withpersona.com/dist/persona-v5.1.2.js';
-    script.crossOrigin = 'anonymous';
-    script.async = true;
-    
-    script.onload = () => {
-      setScriptLoaded(true);
-    };
-    
-    script.onerror = () => {
-      toast({
-        title: "Error",
-        description: "Failed to load verification system. Please refresh the page.",
-        variant: "destructive"
-      });
-      onError?.({ name: 'ScriptLoadError', message: 'Failed to load Persona SDK' } as Error);
+      const script = document.createElement('script');
+      script.src = 'https://cdn.withpersona.com/dist/persona-v5.1.2.js';
+      script.async = true;
+      script.crossOrigin = 'anonymous';
+
+      script.onload = () => !cancelled && setSdkReady(true);
+      script.onerror = () => {
+        const err = new Error('Failed to load Persona SDK');
+        console.error(err);
+        toast({
+          title: 'Error',
+          description: 'Failed to load verification system. Please refresh.',
+          variant: 'destructive',
+        });
+        onError?.(err);
+      };
+
+      document.body.appendChild(script);
     };
 
-    document.body.appendChild(script);
+    ensureSdk();
 
     return () => {
-      if (document.body.contains(script)) {
-        document.body.removeChild(script);
-      }
-      if (clientRef.current) {
-        try {
-          clientRef.current.close();
-        } catch (err) {
-          // Ignore cleanup errors
-        }
-      }
+      cancelled = true;
+      try {
+        clientRef.current?.close?.();
+      } catch {}
     };
-  }, []);
+  }, [onError, toast]);
 
   const startVerification = async () => {
-    if (!scriptLoaded || !window.Persona) {
+    if (!sdkReady || !window.Persona) {
       toast({
-        title: "Please wait",
-        description: "Verification system is loading...",
-        variant: "default"
-      });
-      return;
-    }
-
-    if (!personaConfig?.templateId || !personaConfig?.environmentId) {
-      toast({
-        title: "Configuration Error",
-        description: "Verification system is not properly configured. Please contact support.",
-        variant: "destructive"
+        title: 'Please wait',
+        description: 'Verification system is loading…',
       });
       return;
     }
@@ -108,78 +83,79 @@ export default function PersonaVerification({ onComplete, onError }: PersonaVeri
     setIsLoading(true);
 
     try {
-      // Create inquiry on backend first to get reference ID
-      const response = await fetch('/api/persona/create-inquiry', {
+      // Create the inquiry on the backend (sandbox or live)
+      const resp = await fetch('/api/persona/create-inquiry', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' }
+        headers: { 'Content-Type': 'application/json' },
       });
 
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.error || 'Failed to initialize verification');
+      if (!resp.ok) {
+        const errorJson = await resp.json().catch(() => ({}));
+        const msg = errorJson?.error || `Failed to create inquiry (HTTP ${resp.status})`;
+        throw new Error(msg);
       }
 
-      const { referenceId } = await response.json();
+      const { inquiryId } = await resp.json();
+      if (!inquiryId) throw new Error('Backend did not return inquiryId');
 
-      // Initialize Persona client
+      // Initialize with inquiryId (most robust)
       clientRef.current = new window.Persona.Client({
-        templateId: personaConfig.templateId,
-        environmentId: personaConfig.environmentId,
-        referenceId,
+        inquiryId,
         onReady: () => {
-          clientRef.current?.open();
+          try {
+            clientRef.current?.open();
+          } catch (e) {
+            console.error('Persona open() failed:', e);
+          }
         },
         onComplete: async ({ inquiryId, status, fields }) => {
-          console.log(`Completed inquiry ${inquiryId} with status ${status}`);
-          
-          // Update backend with completion
+          console.log(`Persona complete: ${inquiryId} → ${status}`, fields);
+
           try {
             await fetch('/api/persona/complete', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ inquiryId, status, fields })
+              body: JSON.stringify({ inquiryId, status, fields }),
             });
-          } catch (err) {
-            console.error('Failed to update verification status:', err);
+          } catch (e) {
+            console.error('POST /api/persona/complete failed:', e);
           }
 
           toast({
-            title: "Verification Complete",
-            description: "Your identity verification has been submitted for review.",
+            title: 'Verification Complete',
+            description: 'Your identity verification has been submitted.',
           });
-          
           setIsLoading(false);
           onComplete?.(inquiryId, status);
         },
         onCancel: ({ inquiryId }) => {
-          console.log(`User cancelled inquiry ${inquiryId}`);
+          console.log(`Persona cancelled: ${inquiryId}`);
           toast({
-            title: "Verification Cancelled",
-            description: "You can complete verification anytime from your dashboard.",
-            variant: "default"
+            title: 'Verification Cancelled',
+            description: 'You can finish this anytime from your dashboard.',
           });
           setIsLoading(false);
         },
         onError: (error) => {
-          console.error('Persona verification error:', error);
+          console.error('Persona SDK error:', error);
           toast({
-            title: "Verification Error",
-            description: "An error occurred during verification. Please try again.",
-            variant: "destructive"
+            title: 'Verification Error',
+            description: error?.message || 'An error occurred during verification.',
+            variant: 'destructive',
           });
           setIsLoading(false);
           onError?.(error);
-        }
+        },
       });
-    } catch (error) {
-      console.error('Failed to start verification:', error);
+    } catch (error: any) {
+      console.error('startVerification failed:', error);
       toast({
-        title: "Error",
-        description: "Failed to start verification. Please try again.",
-        variant: "destructive"
+        title: 'Error',
+        description: error?.message || 'Failed to start verification.',
+        variant: 'destructive',
       });
       setIsLoading(false);
-      onError?.(error as Error);
+      onError?.(error);
     }
   };
 
@@ -216,9 +192,9 @@ export default function PersonaVerification({ onComplete, onError }: PersonaVeri
           </div>
         </div>
 
-        <Button 
+        <Button
           onClick={startVerification}
-          disabled={!scriptLoaded || isLoading}
+          disabled={!sdkReady || isLoading}
           className="w-full bg-sage-600 hover:bg-sage-700"
           size="lg"
           data-testid="button-start-verification"
