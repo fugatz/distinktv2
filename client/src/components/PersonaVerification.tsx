@@ -88,6 +88,7 @@ export default function PersonaVerification({ onComplete, onError }: PersonaVeri
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include', // Include session cookies
+        body: JSON.stringify({}), // Empty body required for edge infrastructure
       });
 
       if (!resp.ok) {
