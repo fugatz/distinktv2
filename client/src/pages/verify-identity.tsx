@@ -151,7 +151,17 @@ export default function VerifyIdentityPage() {
       );
     }
 
-    // Default: Not started or unknown status
+    // Not started, created, or unknown status - show verification component
+    if (status === 'not_started' || status === 'created' || !status) {
+      return (
+        <PersonaVerification
+          onComplete={handleVerificationComplete}
+          onError={handleVerificationError}
+        />
+      );
+    }
+
+    // Fallback for any other status
     return (
       <PersonaVerification
         onComplete={handleVerificationComplete}
