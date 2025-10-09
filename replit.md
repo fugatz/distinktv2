@@ -70,7 +70,8 @@ The platform utilizes a multi-role architecture with standardized processes and 
   - **Database Schema**: `personaInquiryId`, `personaStatus`, `personaVerifiedAt` fields in users table and talent-specific profile tables
   - **Backend Architecture**: Inquiry creation endpoint, webhook handler for status updates, status check endpoint
   - **Frontend Integration**: Embedded Client SDK with production-ready CSP configuration for iframe support
-  - **Security Implementation**: Proper CSP wildcards (`*.video-dns.com`), POST request body handling for edge infrastructure compatibility
+  - **Security Implementation**: Removed X-Frame-Options header to allow Persona iframe embedding (CSP frame-src controls iframe sources). Proper CSP wildcards (`*.video-dns.com`), POST request body handling for edge infrastructure compatibility
+  - **Dashboard Integration**: All talent dashboards display verification status with "Identity Verified" StatusCheck component
   - **Environment Variables**: `PERSONA_API_KEY`, `PERSONA_ENVIRONMENT_ID`, `PERSONA_TEMPLATE_ID`
   - **Verification States**: pending, created, needs-review, approved, declined (synced via webhooks)
   - **Routes**: `/verify-identity` page for all talent roles, backend routes at `/api/persona/*`
