@@ -249,9 +249,10 @@ export default function PersonaVerification({ onComplete, onError }: PersonaVeri
         <Button
           onClick={startVerification}
           disabled={!sdkReady || isLoading}
-          className="w-full bg-sage-600 hover:bg-sage-700"
+          className="w-full bg-sage-600 hover:bg-sage-700 border-4 border-red-500"
           size="lg"
           data-testid="button-start-verification"
+          style={{ minHeight: '48px', backgroundColor: 'rgb(45, 90, 79)' }}
         >
           {isLoading ? (
             <>
@@ -272,9 +273,11 @@ export default function PersonaVerification({ onComplete, onError }: PersonaVeri
         </Button>
         
         {/* Debug info */}
-        <p className="text-xs text-gray-500 text-center">
-          SDK Status: {sdkReady ? '✓ Ready' : '⏳ Loading...'}
-        </p>
+        <div className="text-xs text-gray-500 space-y-1 bg-gray-50 p-2 rounded">
+          <p>SDK Status: {sdkReady ? '✓ Ready' : '⏳ Loading...'}</p>
+          <p>Is Loading: {isLoading ? 'Yes' : 'No'}</p>
+          <p>Button Disabled: {(!sdkReady || isLoading) ? 'Yes' : 'No'}</p>
+        </div>
       </CardContent>
     </Card>
   );
