@@ -83,41 +83,38 @@ export default function PersonaVerification({ onComplete, onError }: PersonaVeri
     setIsLoading(true);
 
     try {
-      // Create the inquiry on the backend (sandbox or live)
-      const resp = await fetch('/api/persona/create-inquiry', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include', // Include session cookies
-        body: JSON.stringify({}), // Empty body required for edge infrastructure
+      // Get template and environment IDs from backend
+      const configResp = await fetch('/api/persona/config', {
+        method: 'GET',
+        credentials: 'include',
       });
 
-      if (!resp.ok) {
-        const errorJson = await resp.json().catch(() => ({}));
-        const msg = errorJson?.error || `Failed to create inquiry (HTTP ${resp.status})`;
-        
-        // Show specific error for authentication issues
-        if (resp.status === 401) {
+      if (!configResp.ok) {
+        if (configResp.status === 401) {
           toast({
             title: 'Authentication Required',
             description: 'Please log in to continue verification.',
             variant: 'destructive',
           });
-          // Redirect to login after a moment
           setTimeout(() => {
             window.location.href = '/login?redirect=/verify-identity';
           }, 2000);
         }
-        
-        throw new Error(msg);
+        throw new Error('Failed to get verification configuration');
       }
 
-      const { inquiryId } = await resp.json();
-      if (!inquiryId) throw new Error('Backend did not return inquiryId');
+      const { templateId, environmentId, referenceId } = await configResp.json();
+      if (!templateId || !environmentId) {
+        throw new Error('Missing verification configuration');
+      }
 
-      // Initialize with inquiryId (most robust)
+      // Initialize with templateId and environmentId (modal approach - no iframe blocking)
       clientRef.current = new window.Persona.Client({
-        inquiryId,
+        templateId,
+        environmentId,
+        referenceId, // User-specific reference ID from backend
         onReady: () => {
+          console.log('Persona client ready');
           try {
             clientRef.current?.open();
           } catch (e) {
@@ -131,6 +128,7 @@ export default function PersonaVerification({ onComplete, onError }: PersonaVeri
             await fetch('/api/persona/complete', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
+              credentials: 'include',
               body: JSON.stringify({ inquiryId, status, fields }),
             });
           } catch (e) {
@@ -145,7 +143,7 @@ export default function PersonaVerification({ onComplete, onError }: PersonaVeri
           onComplete?.(inquiryId, status);
         },
         onCancel: ({ inquiryId }) => {
-          console.log(`Persona cancelled: ${inquiryId}`);
+          console.log(`Persona cancelled: ${inquiryId || 'unknown'}`);
           toast({
             title: 'Verification Cancelled',
             description: 'You can finish this anytime from your dashboard.',

@@ -3,7 +3,52 @@ import { storage } from '../storage.js';
 import { personaService } from '../services/persona-service.js';
 
 /**
- * Create a new Persona inquiry for the authenticated user
+ * Get Persona configuration for direct client initialization (modal approach)
+ */
+export async function getPersonaConfig(req: Request, res: Response) {
+  try {
+    const user = (req as any).user;
+    
+    if (!user) {
+      return res.status(401).json({ error: 'Not authenticated' });
+    }
+
+    // Check if user is talent (not client or admin)
+    if (user.role === 'client' || user.role === 'admin') {
+      return res.status(403).json({ error: 'Verification is only available for talent' });
+    }
+
+    const templateId = process.env.PERSONA_TEMPLATE_ID;
+    const environmentId = process.env.PERSONA_ENVIRONMENT_ID;
+
+    if (!templateId || !environmentId) {
+      return res.status(500).json({ error: 'Persona configuration not set up' });
+    }
+
+    // Generate a unique reference ID for tracking
+    const referenceId = `user_${user.id}_${Date.now()}`;
+
+    // Store reference ID for later tracking
+    await storage.updateUser(user.id, {
+      personaReferenceId: referenceId
+    });
+
+    return res.json({
+      templateId,
+      environmentId,
+      referenceId
+    });
+  } catch (error) {
+    console.error('Error getting Persona config:', error);
+    return res.status(500).json({ 
+      error: 'Failed to get verification configuration',
+      details: error instanceof Error ? error.message : 'Unknown error'
+    });
+  }
+}
+
+/**
+ * Create a new Persona inquiry for the authenticated user (legacy - kept for compatibility)
  */
 export async function createInquiry(req: Request, res: Response) {
   try {
