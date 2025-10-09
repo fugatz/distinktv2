@@ -35,56 +35,25 @@ export default function PersonaVerification({ onComplete, onError }: PersonaVeri
   const clientRef = useRef<any>(null);
   const { toast } = useToast();
 
-  // Debug logging
-  console.log('[PersonaVerification] Render state:', { isLoading, sdkReady });
-
-  // Load Persona SDK once
+  // Check if Persona SDK is ready (loaded via index.html)
   useEffect(() => {
-    let cancelled = false;
-
-    const ensureSdk = async () => {
-      console.log('[PersonaVerification] Checking SDK...');
+    const checkSdk = () => {
       if (window.Persona) {
-        console.log('[PersonaVerification] SDK already loaded');
+        console.log('[PersonaVerification] SDK ready');
         setSdkReady(true);
-        return;
+      } else {
+        console.log('[PersonaVerification] SDK not yet loaded, checking again...');
+        setTimeout(checkSdk, 100);
       }
-      
-      console.log('[PersonaVerification] Loading SDK from CDN...');
-      const script = document.createElement('script');
-      script.src = 'https://cdn.withpersona.com/dist/persona-v5.1.2.js';
-      script.async = true;
-      script.crossOrigin = 'anonymous';
-
-      script.onload = () => {
-        if (!cancelled) {
-          console.log('[PersonaVerification] SDK loaded successfully');
-          setSdkReady(true);
-        }
-      };
-      script.onerror = (e) => {
-        console.error('[PersonaVerification] SDK failed to load:', e);
-        const err = new Error('Failed to load Persona SDK');
-        toast({
-          title: 'Error',
-          description: 'Failed to load verification system. Please refresh.',
-          variant: 'destructive',
-        });
-        onError?.(err);
-      };
-
-      document.body.appendChild(script);
     };
-
-    ensureSdk();
+    checkSdk();
 
     return () => {
-      cancelled = true;
       try {
         clientRef.current?.close?.();
       } catch {}
     };
-  }, [onError, toast]);
+  }, []);
 
   const startVerification = async () => {
     if (!sdkReady || !window.Persona) {
