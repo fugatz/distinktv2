@@ -67,13 +67,15 @@ The platform utilizes a multi-role architecture with standardized processes and 
 - **TikTok Integration**: Complete TikTok Display API integration with OAuth authentication, content fetching, and portfolio import functionality.
 - **Spotify Music Personality Matching**: Cross-role OAuth-based integration that automatically fetches top 50 artists and tracks after authorization for all creative talent types (directors, photographers, editors, creators). Features unified architecture with userId-based lookups using `music_profiles` and `music_analyses` tables. GPT-4o analysis generates Big Five personality traits, creative working style insights, musical dimensions, and project recommendations. Stores comprehensive personality data including creativity scores, energy levels, mood analysis, and tailored project matching suggestions. Includes backward compatibility methods for legacy code.
 - **Persona Identity Verification**: Comprehensive KYC/identity verification integration for all talent types (directors, photographers, editors, creators) using Persona's modal verification flow (Oct 2025 fix: switched from inquiry-first to template-direct approach to avoid X-Frame-Options blocking). Features include:
-  - **Database Schema**: `personaInquiryId`, `personaStatus`, `personaVerifiedAt` fields in users table and talent-specific profile tables
-  - **Backend Architecture**: Config endpoint (provides templateId/environmentId), webhook handler for status updates, status check endpoint. Legacy inquiry creation endpoint kept for compatibility
+  - **Database Schema**: `personaInquiryId`, `personaReferenceId`, `personaStatus`, `personaVerifiedAt` fields in users table and talent-specific profile tables
+  - **Backend Architecture**: Config endpoint (provides templateId/environmentId/referenceId), webhook handler for status updates with referenceId fallback, status check endpoint, save-inquiry endpoint for modal persistence. Legacy inquiry creation endpoint kept for compatibility
   - **Frontend Integration**: Persona Client SDK v5.1.2 with direct template initialization (modal approach - no iframe blocking). Loads from https://cdn.withpersona.com/dist/persona-v5.1.2.js
   - **Security Implementation**: Removed X-Frame-Options header (CSP frame-src controls iframe sources). Proper CSP wildcards (`*.video-dns.com`), POST request body handling for edge infrastructure compatibility
-  - **Modal Flow**: GET /api/persona/config → Initialize Persona.Client with templateId/environmentId → Opens modal overlay (no embedded iframe) → onComplete webhook updates status
+  - **Modal Flow with Persistence**: GET /api/persona/config → Initialize Persona.Client with templateId/environmentId → Opens modal overlay → onComplete: POST /api/persona/save-inquiry (stores inquiryId) → POST /api/persona/complete (validates ownership) → Success only if both persist. Comprehensive error handling aborts flow on failure
+  - **Webhook Reliability**: Dual lookup strategy - finds users by inquiryId (preferred) or referenceId (fallback). Auto-saves inquiryId when found via referenceId
   - **Dashboard Integration**: All talent dashboards display verification status with "Identity Verified" StatusCheck component
-  - **Environment Variables**: `PERSONA_API_KEY`, `PERSONA_ENVIRONMENT_ID`, `PERSONA_TEMPLATE_ID`
+  - **Environment Configuration**: Automatic environment detection (sandbox vs production) based on API key prefix. Supports manual override via `PERSONA_ENVIRONMENT` variable. Validates configuration on startup with mismatch warnings. Full documentation in `docs/PERSONA_ENVIRONMENT_SETUP.md`
+  - **Environment Variables**: `PERSONA_API_KEY`, `PERSONA_ENVIRONMENT_ID`, `PERSONA_TEMPLATE_ID`, `PERSONA_ENVIRONMENT` (optional)
   - **Verification States**: pending, created, needs-review, approved, declined (synced via webhooks)
   - **Routes**: `/verify-identity` page for all talent roles, backend routes at `/api/persona/*`
 

@@ -26,12 +26,47 @@ interface PersonaWebhookPayload {
 
 export class PersonaService {
   private apiKey: string;
-  private baseUrl = 'https://api.withpersona.com/api/v1';
+  private baseUrl: string;
+  private environment: 'production' | 'sandbox';
 
   constructor() {
     this.apiKey = process.env.PERSONA_API_KEY || '';
     if (!this.apiKey) {
-      console.warn('PERSONA_API_KEY not configured');
+      console.warn('⚠️  [PERSONA] PERSONA_API_KEY not configured');
+    }
+
+    // Determine environment: explicit setting or auto-detect from API key
+    const envSetting = process.env.PERSONA_ENVIRONMENT?.toLowerCase();
+    
+    if (envSetting === 'sandbox' || envSetting === 'production') {
+      this.environment = envSetting;
+    } else {
+      // Auto-detect from API key prefix
+      // Sandbox keys typically start with 'persona_sandbox_'
+      // Production keys start with 'persona_production_' or just 'persona_'
+      this.environment = this.apiKey.startsWith('persona_sandbox_') ? 'sandbox' : 'production';
+    }
+
+    // Set appropriate base URL
+    this.baseUrl = this.environment === 'sandbox' 
+      ? 'https://api.withpersona.com/api/v1' // Sandbox uses same URL but different API key
+      : 'https://api.withpersona.com/api/v1';
+
+    // Log environment for debugging
+    console.log(`🔐 [PERSONA] Environment: ${this.environment.toUpperCase()}`);
+    console.log(`🔐 [PERSONA] API URL: ${this.baseUrl}`);
+    
+    if (this.apiKey) {
+      const keyPrefix = this.apiKey.substring(0, 20) + '...';
+      console.log(`🔐 [PERSONA] API Key prefix: ${keyPrefix}`);
+      
+      // Warn if there's a mismatch
+      if (this.environment === 'production' && this.apiKey.includes('sandbox')) {
+        console.warn('⚠️  [PERSONA] WARNING: Production environment selected but API key appears to be sandbox!');
+      }
+      if (this.environment === 'sandbox' && !this.apiKey.includes('sandbox')) {
+        console.warn('⚠️  [PERSONA] WARNING: Sandbox environment selected but API key appears to be production!');
+      }
     }
   }
 
