@@ -746,6 +746,15 @@ export async function registerRoutes(app: Express): Promise<any> {
   
   // Persona verification routes
   const personaController = await import('./controllers/persona.js');
+  
+  // Public config endpoint (template ID and environment ID are public, not secrets)
+  app.get("/api/persona/config", (req, res) => {
+    res.json({
+      templateId: process.env.PERSONA_TEMPLATE_ID || '',
+      environmentId: process.env.PERSONA_ENVIRONMENT_ID || ''
+    });
+  });
+  
   app.post("/api/persona/create-inquiry", authController.requireAuth, personaController.createInquiry);
   app.post("/api/persona/complete", authController.requireAuth, personaController.completeVerification);
   app.get("/api/persona/status", authController.requireAuth, personaController.getVerificationStatus);

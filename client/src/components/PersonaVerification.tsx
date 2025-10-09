@@ -31,10 +31,26 @@ declare global {
 export default function PersonaVerification({ onComplete, onError }: PersonaVerificationProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [scriptLoaded, setScriptLoaded] = useState(false);
+  const [personaConfig, setPersonaConfig] = useState<{ templateId: string; environmentId: string } | null>(null);
   const clientRef = useRef<any>(null);
   const { toast } = useToast();
 
   useEffect(() => {
+    // Fetch Persona config from backend
+    const fetchConfig = async () => {
+      try {
+        const response = await fetch('/api/persona/config');
+        if (response.ok) {
+          const config = await response.json();
+          setPersonaConfig(config);
+        }
+      } catch (error) {
+        console.error('Failed to fetch Persona config:', error);
+      }
+    };
+    
+    fetchConfig();
+    
     // Load Persona SDK script
     const script = document.createElement('script');
     script.src = 'https://cdn.withpersona.com/dist/persona-v5.1.2.js';
@@ -81,6 +97,15 @@ export default function PersonaVerification({ onComplete, onError }: PersonaVeri
       return;
     }
 
+    if (!personaConfig?.templateId || !personaConfig?.environmentId) {
+      toast({
+        title: "Configuration Error",
+        description: "Verification system is not properly configured. Please contact support.",
+        variant: "destructive"
+      });
+      return;
+    }
+
     setIsLoading(true);
 
     try {
@@ -91,15 +116,16 @@ export default function PersonaVerification({ onComplete, onError }: PersonaVeri
       });
 
       if (!response.ok) {
-        throw new Error('Failed to initialize verification');
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to initialize verification');
       }
 
       const { referenceId } = await response.json();
 
       // Initialize Persona client
       clientRef.current = new window.Persona.Client({
-        templateId: import.meta.env.VITE_PERSONA_TEMPLATE_ID || '',
-        environmentId: import.meta.env.VITE_PERSONA_ENVIRONMENT_ID || '',
+        templateId: personaConfig.templateId,
+        environmentId: personaConfig.environmentId,
         referenceId,
         onReady: () => {
           clientRef.current?.open();
