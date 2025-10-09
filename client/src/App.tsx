@@ -138,6 +138,7 @@ import AdminMessagesPage from "@/pages/admin/messages";
 import AdminSimpleMessagesPage from "@/pages/admin/simple-messages";
 const OneSignalAnalyticsPage = React.lazy(() => import("@/pages/admin/onesignal-analytics-minimal"));
 const VerifyIdentityPage = React.lazy(() => import("@/pages/verify-identity"));
+const PersonaDebugPage = React.lazy(() => import("@/pages/persona-debug"));
 import AdminEmailManagementPage from "@/pages/admin/email-management";
 import AdminChangePasswordPage from "@/pages/admin/change-password";
 import AdminPhotographersPage from "@/pages/admin/photographers";
@@ -352,6 +353,11 @@ function Router() {
         </React.Suspense>
       </Route>
 
+      <ProtectedRoute path="/persona-debug" component={() => (
+        <React.Suspense fallback={<div>Loading...</div>}>
+          <PersonaDebugPage />
+        </React.Suspense>
+      )} />
       <ProtectedRoute path="/verify-identity" component={() => (
         <React.Suspense fallback={<div>Loading...</div>}>
           <VerifyIdentityPage />
