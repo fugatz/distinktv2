@@ -13,7 +13,10 @@ declare global {
   interface Window {
     Persona?: {
       Client: new (config: {
-        inquiryId: string;
+        inquiryId?: string;
+        templateId?: string;
+        environmentId?: string;
+        referenceId?: string;
         onReady?: () => void;
         onComplete?: (result: { inquiryId: string; status: string; fields: any }) => void;
         onCancel?: (result: { inquiryId: string; sessionToken?: string }) => void;
@@ -37,19 +40,28 @@ export default function PersonaVerification({ onComplete, onError }: PersonaVeri
     let cancelled = false;
 
     const ensureSdk = async () => {
+      console.log('[PersonaVerification] Checking SDK...');
       if (window.Persona) {
+        console.log('[PersonaVerification] SDK already loaded');
         setSdkReady(true);
         return;
       }
+      
+      console.log('[PersonaVerification] Loading SDK from CDN...');
       const script = document.createElement('script');
       script.src = 'https://cdn.withpersona.com/dist/persona-v5.1.2.js';
       script.async = true;
       script.crossOrigin = 'anonymous';
 
-      script.onload = () => !cancelled && setSdkReady(true);
-      script.onerror = () => {
+      script.onload = () => {
+        if (!cancelled) {
+          console.log('[PersonaVerification] SDK loaded successfully');
+          setSdkReady(true);
+        }
+      };
+      script.onerror = (e) => {
+        console.error('[PersonaVerification] SDK failed to load:', e);
         const err = new Error('Failed to load Persona SDK');
-        console.error(err);
         toast({
           title: 'Error',
           description: 'Failed to load verification system. Please refresh.',
@@ -246,6 +258,11 @@ export default function PersonaVerification({ onComplete, onError }: PersonaVeri
               <Loader2 className="w-4 h-4 mr-2 animate-spin" />
               Verifying...
             </>
+          ) : !sdkReady ? (
+            <>
+              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+              Loading verification system...
+            </>
           ) : (
             <>
               <Shield className="w-4 h-4 mr-2" />
@@ -253,6 +270,11 @@ export default function PersonaVerification({ onComplete, onError }: PersonaVeri
             </>
           )}
         </Button>
+        
+        {/* Debug info */}
+        <p className="text-xs text-gray-500 text-center">
+          SDK Status: {sdkReady ? '✓ Ready' : '⏳ Loading...'}
+        </p>
       </CardContent>
     </Card>
   );
