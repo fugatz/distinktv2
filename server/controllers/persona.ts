@@ -93,6 +93,38 @@ export async function createInquiry(req: Request, res: Response) {
 }
 
 /**
+ * Save inquiry ID after modal completes (stores the inquiryId for later verification)
+ */
+export async function saveInquiryId(req: Request, res: Response) {
+  try {
+    const user = (req as any).user;
+    const { inquiryId } = req.body;
+
+    if (!user) {
+      return res.status(401).json({ error: 'Not authenticated' });
+    }
+
+    if (!inquiryId) {
+      return res.status(400).json({ error: 'inquiryId is required' });
+    }
+
+    // Store the inquiryId
+    await storage.updateUser(user.id, {
+      personaInquiryId: inquiryId,
+      personaVerificationStatus: 'created'
+    });
+
+    return res.json({ success: true });
+  } catch (error) {
+    console.error('Error saving inquiry ID:', error);
+    return res.status(500).json({ 
+      error: 'Failed to save inquiry ID',
+      details: error instanceof Error ? error.message : 'Unknown error'
+    });
+  }
+}
+
+/**
  * Mark verification as complete (called from frontend after Persona flow completes)
  */
 export async function completeVerification(req: Request, res: Response) {
@@ -212,11 +244,23 @@ export async function handleWebhook(req: Request, res: Response) {
 
     console.log('Persona webhook received:', { inquiryId, status, referenceId });
 
-    // Find user by inquiry ID or reference ID
-    const user = await storage.getUserByPersonaInquiryId(inquiryId);
+    // Find user by inquiry ID (preferred) or reference ID (fallback)
+    let user = await storage.getUserByPersonaInquiryId(inquiryId);
+    
+    if (!user && referenceId) {
+      // Fallback to reference ID if inquiry ID lookup fails
+      user = await storage.getUserByPersonaReferenceId(referenceId);
+      
+      // If found via referenceId, save the inquiryId for future lookups
+      if (user) {
+        await storage.updateUser(user.id, {
+          personaInquiryId: inquiryId
+        });
+      }
+    }
     
     if (!user) {
-      console.warn(`No user found for inquiry ${inquiryId}`);
+      console.warn(`No user found for inquiry ${inquiryId} or reference ${referenceId}`);
       return res.status(404).json({ error: 'User not found' });
     }
 

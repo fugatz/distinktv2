@@ -125,22 +125,50 @@ export default function PersonaVerification({ onComplete, onError }: PersonaVeri
           console.log(`Persona complete: ${inquiryId} → ${status}`, fields);
 
           try {
-            await fetch('/api/persona/complete', {
+            // First, save the inquiryId to the user's record
+            const saveResp = await fetch('/api/persona/save-inquiry', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              credentials: 'include',
+              body: JSON.stringify({ inquiryId }),
+            });
+
+            if (!saveResp.ok) {
+              const errorText = await saveResp.text();
+              console.error('Failed to save inquiryId:', errorText);
+              throw new Error(`Failed to save verification: ${errorText}`);
+            }
+
+            // Then complete the verification
+            const completeResp = await fetch('/api/persona/complete', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               credentials: 'include',
               body: JSON.stringify({ inquiryId, status, fields }),
             });
-          } catch (e) {
-            console.error('POST /api/persona/complete failed:', e);
-          }
 
-          toast({
-            title: 'Verification Complete',
-            description: 'Your identity verification has been submitted.',
-          });
-          setIsLoading(false);
-          onComplete?.(inquiryId, status);
+            if (!completeResp.ok) {
+              const errorText = await completeResp.text();
+              console.error('Failed to complete verification:', errorText);
+              throw new Error(`Failed to complete verification: ${errorText}`);
+            }
+
+            // Success - show toast and trigger callback
+            toast({
+              title: 'Verification Complete',
+              description: 'Your identity verification has been submitted.',
+            });
+            onComplete?.(inquiryId, status);
+          } catch (e) {
+            console.error('Verification completion error:', e);
+            toast({
+              title: 'Verification Error',
+              description: e instanceof Error ? e.message : 'Failed to save verification. Please try again.',
+              variant: 'destructive',
+            });
+          } finally {
+            setIsLoading(false);
+          }
         },
         onCancel: ({ inquiryId }) => {
           console.log(`Persona cancelled: ${inquiryId || 'unknown'}`);

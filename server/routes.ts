@@ -750,6 +750,7 @@ export async function registerRoutes(app: Express): Promise<any> {
   // Persona config endpoint (requires auth, generates referenceId)
   app.get("/api/persona/config", authController.requireAuth, personaController.getPersonaConfig);
   
+  app.post("/api/persona/save-inquiry", authController.requireAuth, personaController.saveInquiryId);
   app.post("/api/persona/create-inquiry", authController.requireAuth, personaController.createInquiry);
   app.post("/api/persona/complete", authController.requireAuth, personaController.completeVerification);
   app.get("/api/persona/status", authController.requireAuth, personaController.getVerificationStatus);
