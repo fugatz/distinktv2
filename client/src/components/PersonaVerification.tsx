@@ -87,11 +87,26 @@ export default function PersonaVerification({ onComplete, onError }: PersonaVeri
       const resp = await fetch('/api/persona/create-inquiry', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'include', // Include session cookies
       });
 
       if (!resp.ok) {
         const errorJson = await resp.json().catch(() => ({}));
         const msg = errorJson?.error || `Failed to create inquiry (HTTP ${resp.status})`;
+        
+        // Show specific error for authentication issues
+        if (resp.status === 401) {
+          toast({
+            title: 'Authentication Required',
+            description: 'Please log in to continue verification.',
+            variant: 'destructive',
+          });
+          // Redirect to login after a moment
+          setTimeout(() => {
+            window.location.href = '/login?redirect=/verify-identity';
+          }, 2000);
+        }
+        
         throw new Error(msg);
       }
 
