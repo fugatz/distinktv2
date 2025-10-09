@@ -35,6 +35,9 @@ export default function PersonaVerification({ onComplete, onError }: PersonaVeri
   const clientRef = useRef<any>(null);
   const { toast } = useToast();
 
+  // Debug logging
+  console.log('[PersonaVerification] Render state:', { isLoading, sdkReady });
+
   // Load Persona SDK once
   useEffect(() => {
     let cancelled = false;
@@ -249,26 +252,31 @@ export default function PersonaVerification({ onComplete, onError }: PersonaVeri
         <Button
           onClick={startVerification}
           disabled={!sdkReady || isLoading}
-          className="w-full bg-sage-600 hover:bg-sage-700 border-4 border-red-500"
+          className="w-full bg-sage-600 hover:bg-sage-700 border-4 border-red-500 text-white font-bold"
           size="lg"
           data-testid="button-start-verification"
-          style={{ minHeight: '48px', backgroundColor: 'rgb(45, 90, 79)' }}
+          style={{ 
+            minHeight: '48px', 
+            backgroundColor: 'rgb(45, 90, 79)',
+            color: 'white !important',
+            opacity: (!sdkReady || isLoading) ? '0.7' : '1'
+          }}
         >
           {isLoading ? (
-            <>
-              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-              Verifying...
-            </>
+            <span style={{ color: 'white' }}>
+              <Loader2 className="w-4 h-4 mr-2 animate-spin inline" />
+              Verifying... (isLoading={String(isLoading)})
+            </span>
           ) : !sdkReady ? (
-            <>
-              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+            <span style={{ color: 'white' }}>
+              <Loader2 className="w-4 h-4 mr-2 animate-spin inline" />
               Loading verification system...
-            </>
+            </span>
           ) : (
-            <>
-              <Shield className="w-4 h-4 mr-2" />
+            <span style={{ color: 'white' }}>
+              <Shield className="w-4 h-4 mr-2 inline" />
               Start Verification
-            </>
+            </span>
           )}
         </Button>
         
