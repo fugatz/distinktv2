@@ -66,6 +66,14 @@ The platform utilizes a multi-role architecture with standardized processes and 
 - **Tag Extraction System**: AI-powered tag detection and creation.
 - **TikTok Integration**: Complete TikTok Display API integration with OAuth authentication, content fetching, and portfolio import functionality.
 - **Spotify Music Personality Matching**: Cross-role OAuth-based integration that automatically fetches top 50 artists and tracks after authorization for all creative talent types (directors, photographers, editors, creators). Features unified architecture with userId-based lookups using `music_profiles` and `music_analyses` tables. GPT-4o analysis generates Big Five personality traits, creative working style insights, musical dimensions, and project recommendations. Stores comprehensive personality data including creativity scores, energy levels, mood analysis, and tailored project matching suggestions. Includes backward compatibility methods for legacy code.
+- **Persona Identity Verification**: Comprehensive KYC/identity verification integration for all talent types (directors, photographers, editors, creators) using Persona's embedded verification flow. Features include:
+  - **Database Schema**: `personaInquiryId`, `personaStatus`, `personaVerifiedAt` fields in users table and talent-specific profile tables
+  - **Backend Architecture**: Inquiry creation endpoint, webhook handler for status updates, status check endpoint
+  - **Frontend Integration**: Embedded Client SDK with production-ready CSP configuration for iframe support
+  - **Security Implementation**: Proper CSP wildcards (`*.video-dns.com`), POST request body handling for edge infrastructure compatibility
+  - **Environment Variables**: `PERSONA_API_KEY`, `PERSONA_ENVIRONMENT_ID`, `PERSONA_TEMPLATE_ID`
+  - **Verification States**: pending, created, needs-review, approved, declined (synced via webhooks)
+  - **Routes**: `/verify-identity` page for all talent roles, backend routes at `/api/persona/*`
 
 ## External Dependencies
 - **OpenAI API**: For AI matching, brief analysis, and content processing.
@@ -75,6 +83,7 @@ The platform utilizes a multi-role architecture with standardized processes and 
 - **PostgreSQL**: Primary database.
 - **TikTok API**: For OAuth authentication, user profile/stats fetching, and video content import using Display API endpoints.
 - **Spotify API**: For OAuth authentication, fetching user's top artists/tracks, and music-based personality analysis.
+- **Persona API**: For identity verification and KYC compliance with embedded verification flows and webhook status updates.
 - **react-phone-number-input**: For international phone number input.
 - **@dnd-kit/core & @dnd-kit/sortable**: For drag-and-drop functionality.
 - **pdf-parse**: For PDF text extraction.
