@@ -158,17 +158,17 @@ export class PersonaService {
       headers: {
         'Authorization': `Bearer ${this.apiKey}`,
         'Content-Type': 'application/json',
-        'Accept': 'application/vnd.api+json'
+        'Persona-Version': '2023-01-05'
       },
       body: JSON.stringify({
         data: {
-          type: 'inquiry',
           attributes: {
             'inquiry-template-id': templateId,
-            'environment': this.environment,
             'reference-id': referenceId,
-            'fields': {
-              'email': user.email
+            fields: {
+              'name-first': user.name?.split(' ')[0] || user.name || '',
+              'name-last': user.name?.split(' ').slice(1).join(' ') || '',
+              'email-address': user.email
             }
           }
         }
