@@ -25,8 +25,8 @@ export async function getPersonaConfig(req: Request, res: Response) {
       return res.status(500).json({ error: 'Persona template not configured' });
     }
 
-    // Generate a unique reference ID for tracking
-    const referenceId = `user_${user.id}_${Date.now()}`;
+    // Generate stable reference ID for account consolidation
+    const referenceId = `user_${user.id}`;
 
     // Store reference ID for later tracking
     await storage.updateUser(user.id, {
@@ -72,7 +72,19 @@ export async function createInquiry(req: Request, res: Response) {
     // Create inquiry with Persona
     const { inquiryId, referenceId } = await personaService.createInquiry(user);
 
-    // Update user with inquiry details
+    const templateId = process.env.PERSONA_TEMPLATE_ID || '';
+
+    // Create inquiry record in history table
+    await storage.createPersonaInquiry({
+      userId: user.id,
+      inquiryId,
+      referenceId,
+      status: 'created',
+      templateId,
+      environment: process.env.PERSONA_API_KEY?.includes('sandbox') ? 'sandbox' : 'production'
+    });
+
+    // Update user with inquiry details for backward compatibility
     await storage.updateUser(user.id, {
       personaInquiryId: inquiryId,
       personaReferenceId: referenceId,
@@ -109,10 +121,24 @@ export async function saveInquiryId(req: Request, res: Response) {
       return res.status(400).json({ error: 'inquiryId is required' });
     }
 
-    // Store the inquiryId
+    const templateId = process.env.PERSONA_TEMPLATE_ID || '';
+    const referenceId = `user_${user.id}`; // Stable reference ID
+
+    // Create inquiry record in history table
+    await storage.createPersonaInquiry({
+      userId: user.id,
+      inquiryId,
+      referenceId,
+      status: 'created',
+      templateId,
+      environment: process.env.PERSONA_API_KEY?.includes('sandbox') ? 'sandbox' : 'production'
+    });
+
+    // Also update user table for backward compatibility
     await storage.updateUser(user.id, {
       personaInquiryId: inquiryId,
-      personaVerificationStatus: 'created'
+      personaVerificationStatus: 'created',
+      personaReferenceId: referenceId
     });
 
     return res.json({ success: true });
@@ -265,7 +291,40 @@ export async function handleWebhook(req: Request, res: Response) {
       return res.status(404).json({ error: 'User not found' });
     }
 
-    // Update user verification status
+    // Update inquiry record in history table (or create if missing for legacy data)
+    const existingInquiry = await storage.getPersonaInquiryByInquiryId(inquiryId);
+    
+    if (!existingInquiry) {
+      // Backfill missing inquiry record (for legacy data)
+      const templateId = process.env.PERSONA_TEMPLATE_ID || '';
+      await storage.createPersonaInquiry({
+        userId: user.id,
+        inquiryId,
+        referenceId,
+        status,
+        templateId,
+        environment: process.env.PERSONA_API_KEY?.includes('sandbox') ? 'sandbox' : 'production',
+        ...(status === 'approved' && { approvedAt: completedAt ? new Date(completedAt) : new Date() }),
+        ...(completedAt && { completedAt: new Date(completedAt) })
+      });
+    } else {
+      // Update existing inquiry
+      const inquiryUpdates: any = {
+        status
+      };
+
+      if (status === 'approved') {
+        inquiryUpdates.approvedAt = completedAt ? new Date(completedAt) : new Date();
+      }
+      
+      if (completedAt) {
+        inquiryUpdates.completedAt = new Date(completedAt);
+      }
+
+      await storage.updatePersonaInquiry(inquiryId, inquiryUpdates);
+    }
+
+    // Update user verification status for backward compatibility
     const updateData: any = {
       personaVerificationStatus: status
     };

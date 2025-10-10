@@ -79,7 +79,8 @@ export class PersonaService {
       throw new Error('PERSONA_TEMPLATE_ID not configured');
     }
 
-    const referenceId = `user_${user.id}_${Date.now()}`;
+    // Use stable reference ID for account consolidation
+    const referenceId = `user_${user.id}`;
 
     const response = await fetch(`${this.baseUrl}/inquiries`, {
       method: 'POST',

@@ -88,7 +88,9 @@ import {
   photographerQuestionnaireResponses,
   userEngagementEvents,
   // AI Field Enhancement tables
-  briefFieldHistory
+  briefFieldHistory,
+  // Persona verification tables
+  personaInquiries
 } from '../shared/schema';
 
 import type {
@@ -196,7 +198,10 @@ import type {
   SourceSpan,
   FieldAIMeta,
   BriefFieldHistory,
-  InsertBriefFieldHistory
+  InsertBriefFieldHistory,
+  // Persona verification types
+  PersonaInquiry,
+  InsertPersonaInquiry
 } from '../shared/schema';
 
 // Temporary interfaces replaced with permanent schema-generated types
@@ -317,6 +322,53 @@ export class DBStorage {
     return this.executeWithRetry(async () => {
       const [user] = await db.select().from(users).where(eq(users.personaReferenceId, referenceId));
       return user;
+    });
+  }
+
+  // Persona Inquiry methods
+  async createPersonaInquiry(inquiry: InsertPersonaInquiry): Promise<PersonaInquiry> {
+    return this.executeWithRetry(async () => {
+      const [newInquiry] = await db.insert(personaInquiries).values(inquiry).returning();
+      return newInquiry;
+    });
+  }
+
+  async updatePersonaInquiry(inquiryId: string, updates: Partial<PersonaInquiry>): Promise<PersonaInquiry | undefined> {
+    return this.executeWithRetry(async () => {
+      const [updated] = await db.update(personaInquiries)
+        .set(updates)
+        .where(eq(personaInquiries.inquiryId, inquiryId))
+        .returning();
+      return updated;
+    });
+  }
+
+  async getPersonaInquiriesByUserId(userId: number): Promise<PersonaInquiry[]> {
+    return this.executeWithRetry(async () => {
+      return await db.select()
+        .from(personaInquiries)
+        .where(eq(personaInquiries.userId, userId))
+        .orderBy(desc(personaInquiries.createdAt));
+    });
+  }
+
+  async getPersonaInquiryByInquiryId(inquiryId: string): Promise<PersonaInquiry | undefined> {
+    return this.executeWithRetry(async () => {
+      const [inquiry] = await db.select()
+        .from(personaInquiries)
+        .where(eq(personaInquiries.inquiryId, inquiryId));
+      return inquiry;
+    });
+  }
+
+  async getLatestPersonaInquiry(userId: number): Promise<PersonaInquiry | undefined> {
+    return this.executeWithRetry(async () => {
+      const [inquiry] = await db.select()
+        .from(personaInquiries)
+        .where(eq(personaInquiries.userId, userId))
+        .orderBy(desc(personaInquiries.createdAt))
+        .limit(1);
+      return inquiry;
     });
   }
 

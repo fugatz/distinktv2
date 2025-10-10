@@ -312,6 +312,29 @@ export const insertUserSchema = createInsertSchema(users).pick({
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 
+// Persona Inquiries table - tracks all verification attempts
+export const personaInquiries = pgTable("persona_inquiries", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  inquiryId: text("inquiry_id").notNull().unique(), // Persona inquiry ID
+  referenceId: text("reference_id").notNull(), // Stable reference ID: user_${userId}
+  accountId: text("account_id"), // Persona Account ID (if available)
+  status: text("status").notNull(), // Inquiry status: created, pending, needs-review, approved, declined, expired
+  templateId: text("template_id").notNull(), // Template used for this inquiry
+  environment: text("environment").notNull().default("production"), // sandbox or production
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  completedAt: timestamp("completed_at"), // When inquiry was completed/finalized
+  approvedAt: timestamp("approved_at"), // When inquiry was approved
+  metadata: jsonb("metadata"), // Additional data from Persona
+}, (table) => [
+  index("idx_persona_inquiry_user_id").on(table.userId),
+  index("idx_persona_inquiry_reference_id").on(table.referenceId),
+  index("idx_persona_inquiry_status").on(table.status),
+]);
+
+export type PersonaInquiry = typeof personaInquiries.$inferSelect;
+export type InsertPersonaInquiry = typeof personaInquiries.$inferInsert;
+
 // Director profile table
 export const directorProfiles = pgTable("director_profiles", {
   id: serial("id").primaryKey(),
