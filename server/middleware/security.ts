@@ -29,6 +29,10 @@ export const securityHeaders = (req: Request, res: Response, next: NextFunction)
   // res.setHeader('X-Frame-Options', 'SAMEORIGIN');
   res.setHeader('X-XSS-Protection', '1; mode=block');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  
+  // Permissions-Policy for Persona camera access (required for Government ID and Selfie verification)
+  // See: https://docs.withpersona.com/docs/embedding-persona-iframe#permissions-policy-header
+  res.setHeader('Permissions-Policy', 'camera=(self "https://*.withpersona.com")');
 
   next();
 };
