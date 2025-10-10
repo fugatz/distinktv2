@@ -8,6 +8,7 @@ interface PersonaInquiryResponse {
       status: string;
       'reference-id': string;
       'created-at': string;
+      'session-token'?: string;
     };
     relationships?: {
       account?: {
@@ -130,6 +131,66 @@ export class PersonaService {
     
     return {
       inquiryId: data.data.id,
+      referenceId: data.data.attributes['reference-id'],
+      accountId: data.data.relationships?.account?.data?.id
+    };
+  }
+
+  /**
+   * Create a new Persona inquiry with session token (for modal flow)
+   */
+  async createInquiryWithSession(user: User): Promise<{ 
+    inquiryId: string; 
+    sessionToken: string; 
+    referenceId: string; 
+    accountId?: string;
+  }> {
+    const templateId = process.env.PERSONA_TEMPLATE_ID;
+    if (!templateId) {
+      throw new Error('PERSONA_TEMPLATE_ID not configured');
+    }
+
+    // Use stable reference ID for account consolidation
+    const referenceId = `user_${user.id}`;
+
+    const response = await fetch(`${this.baseUrl}/inquiries`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${this.apiKey}`,
+        'Content-Type': 'application/json',
+        'Accept': 'application/vnd.api+json'
+      },
+      body: JSON.stringify({
+        data: {
+          type: 'inquiry',
+          attributes: {
+            'inquiry-template-id': templateId,
+            'environment': this.environment,
+            'reference-id': referenceId,
+            'fields': {
+              'email': user.email
+            }
+          }
+        }
+      })
+    });
+
+    if (!response.ok) {
+      const error = await response.text();
+      console.error('Persona API error:', error);
+      throw new Error(`Failed to create Persona inquiry: ${response.statusText}`);
+    }
+
+    const data: PersonaInquiryResponse = await response.json();
+    const sessionToken = data.data.attributes['session-token'];
+    
+    if (!sessionToken) {
+      throw new Error('No session token returned from Persona');
+    }
+    
+    return {
+      inquiryId: data.data.id,
+      sessionToken,
       referenceId: data.data.attributes['reference-id'],
       accountId: data.data.relationships?.account?.data?.id
     };

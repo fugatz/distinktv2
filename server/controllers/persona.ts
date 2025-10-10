@@ -3,6 +3,59 @@ import { storage } from '../storage.js';
 import { personaService } from '../services/persona-service.js';
 
 /**
+ * Create inquiry with session token (new recommended approach)
+ */
+export async function createInquiryWithSession(req: Request, res: Response) {
+  try {
+    const user = (req as any).user;
+    
+    if (!user) {
+      return res.status(401).json({ error: 'Not authenticated' });
+    }
+
+    // Check if user is talent (not client or admin)
+    if (user.role === 'client' || user.role === 'admin') {
+      return res.status(403).json({ error: 'Verification is only available for talent' });
+    }
+
+    // Create inquiry and get session token from Persona
+    const { inquiryId, sessionToken, referenceId, accountId } = await personaService.createInquiryWithSession(user);
+
+    const templateId = process.env.PERSONA_TEMPLATE_ID || '';
+
+    // Store inquiry in database
+    await storage.createPersonaInquiry({
+      userId: user.id,
+      inquiryId,
+      referenceId,
+      accountId,
+      status: 'created',
+      templateId,
+      environment: process.env.PERSONA_API_KEY?.includes('sandbox') ? 'sandbox' : 'production'
+    });
+
+    // Update user with inquiry details for backward compatibility
+    await storage.updateUser(user.id, {
+      personaInquiryId: inquiryId,
+      personaReferenceId: referenceId,
+      personaVerificationStatus: 'created'
+    });
+
+    return res.json({
+      inquiryId,
+      sessionToken,
+      referenceId
+    });
+  } catch (error) {
+    console.error('Error creating Persona inquiry with session:', error);
+    return res.status(500).json({ 
+      error: 'Failed to create verification inquiry',
+      details: error instanceof Error ? error.message : 'Unknown error'
+    });
+  }
+}
+
+/**
  * Get Persona configuration for direct client initialization (modal approach)
  */
 export async function getPersonaConfig(req: Request, res: Response) {
