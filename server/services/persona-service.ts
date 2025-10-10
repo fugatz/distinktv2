@@ -122,9 +122,23 @@ export class PersonaService {
     });
 
     if (!response.ok) {
-      const error = await response.text();
-      console.error('Persona API error:', error);
-      throw new Error(`Failed to create Persona inquiry: ${response.statusText}`);
+      const errorText = await response.text();
+      console.error('❌ [PERSONA] API Error (createInquiry):', {
+        status: response.status,
+        statusText: response.statusText,
+        body: errorText
+      });
+      
+      // Try to parse error details
+      let errorDetails = errorText;
+      try {
+        const errorJson = JSON.parse(errorText);
+        errorDetails = JSON.stringify(errorJson, null, 2);
+      } catch (e) {
+        // Keep as text if not JSON
+      }
+      
+      throw new Error(`Failed to create Persona inquiry: ${response.status} - ${errorDetails}`);
     }
 
     const data: PersonaInquiryResponse = await response.json();
@@ -176,9 +190,28 @@ export class PersonaService {
     });
 
     if (!response.ok) {
-      const error = await response.text();
-      console.error('Persona API error:', error);
-      throw new Error(`Failed to create Persona inquiry: ${response.statusText}`);
+      const errorText = await response.text();
+      console.error('❌ [PERSONA] API Error (createInquiryWithSession):', {
+        status: response.status,
+        statusText: response.statusText,
+        url: `${this.baseUrl}/inquiries`,
+        headers: {
+          hasAuth: !!this.apiKey,
+          apiKeyPrefix: this.apiKey.substring(0, 20) + '...'
+        },
+        body: errorText
+      });
+      
+      // Try to parse error details
+      let errorDetails = errorText;
+      try {
+        const errorJson = JSON.parse(errorText);
+        errorDetails = JSON.stringify(errorJson, null, 2);
+      } catch (e) {
+        // Keep as text if not JSON
+      }
+      
+      throw new Error(`Failed to create Persona inquiry: ${response.status} - ${errorDetails}`);
     }
 
     const data: PersonaInquiryResponse = await response.json();
