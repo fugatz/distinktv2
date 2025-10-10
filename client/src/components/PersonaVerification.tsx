@@ -64,15 +64,18 @@ export default function PersonaVerification({ onComplete, onError }: PersonaVeri
       return;
     }
 
+    console.log('[PersonaVerification] Starting verification...');
     setIsLoading(true);
 
     try {
       // Get template and environment IDs from backend
+      console.log('[PersonaVerification] Fetching config from /api/persona/config');
       const configResp = await fetch('/api/persona/config', {
         method: 'GET',
         credentials: 'include',
       });
 
+      console.log('[PersonaVerification] Config response:', configResp.status);
       if (!configResp.ok) {
         if (configResp.status === 401) {
           toast({
@@ -88,11 +91,14 @@ export default function PersonaVerification({ onComplete, onError }: PersonaVeri
       }
 
       const { templateId, environmentId, referenceId } = await configResp.json();
+      console.log('[PersonaVerification] Config received:', { templateId, environmentId: environmentId ? 'set' : 'not set', referenceId });
+      
       if (!templateId) {
         throw new Error('Missing template configuration');
       }
 
       // Initialize with templateId (environmentId is optional for template-based flows)
+      console.log('[PersonaVerification] Building Persona client config...');
       const clientConfig: any = {
         templateId,
         referenceId,
@@ -183,7 +189,9 @@ export default function PersonaVerification({ onComplete, onError }: PersonaVeri
       };
       
       // Initialize the Persona Client with the config
+      console.log('[PersonaVerification] Initializing Persona.Client with config:', { templateId, hasReferenceId: !!referenceId, hasEnvironmentId: !!environmentId });
       clientRef.current = new window.Persona.Client(clientConfig);
+      console.log('[PersonaVerification] Persona.Client initialized successfully');
     } catch (error: any) {
       console.error('startVerification failed:', error);
       toast({
