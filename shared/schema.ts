@@ -734,6 +734,12 @@ export const creatorProfiles = pgTable("creator_profiles", {
   website: text("website"),
   availableForWork: boolean("available_for_work").default(true),
   
+  // Personal details
+  gender: text("gender"),
+  nationality: text("nationality"),
+  phoneNumber: text("phone_number"),
+  immigrationStatus: text("immigration_status"),
+  
   // Creator classification
   experienceLevel: text("experience_level").$type<"emerging" | "mid-level" | "established" | "veteran">().default("emerging"),
   creatorType: text("creator_type").$type<"content_creator" | "influencer" | "hybrid">().default("content_creator"),
@@ -828,6 +834,10 @@ export const insertCreatorProfileSchema = createInsertSchema(creatorProfiles).pi
   location: true,
   website: true,
   availableForWork: true,
+  gender: true,
+  nationality: true,
+  phoneNumber: true,
+  immigrationStatus: true,
   experienceLevel: true,
   creatorType: true,
   primaryPlatform: true,

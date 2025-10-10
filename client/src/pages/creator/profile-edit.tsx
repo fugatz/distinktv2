@@ -45,6 +45,10 @@ const creatorProfileSchema = z.object({
   location: z.string().optional(),
   website: z.string().url().optional().or(z.literal("")),
   availableForWork: z.boolean(),
+  nationality: z.string().optional(),
+  phoneNumber: z.string().optional(),
+  gender: z.string().optional(),
+  immigrationStatus: z.string().optional(),
   experienceLevel: z.enum(["emerging", "mid-level", "established", "veteran"]),
   creatorType: z.enum(["content_creator", "influencer", "hybrid"]),
   primaryPlatform: z.enum(["tiktok", "youtube", "instagram", "multi_platform"]),
@@ -115,6 +119,10 @@ export default function CreatorProfileEdit() {
       location: "",
       website: "",
       availableForWork: true,
+      nationality: "",
+      phoneNumber: "",
+      gender: "",
+      immigrationStatus: "",
       experienceLevel: "emerging",
       creatorType: "content_creator",
       primaryPlatform: "multi_platform",
@@ -152,6 +160,10 @@ export default function CreatorProfileEdit() {
         location: profile.location || "",
         website: profile.website || "",
         availableForWork: profile.availableForWork ?? true,
+        nationality: profile.nationality || "",
+        phoneNumber: profile.phoneNumber || "",
+        gender: profile.gender || "",
+        immigrationStatus: profile.immigrationStatus || "",
         experienceLevel: profile.experienceLevel || "emerging",
         creatorType: profile.creatorType || "content_creator",
         primaryPlatform: profile.primaryPlatform || "multi_platform",
@@ -410,6 +422,64 @@ export default function CreatorProfileEdit() {
                       </FormItem>
                     )}
                   />
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <FormField
+                      control={form.control}
+                      name="nationality"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Nationality</FormLabel>
+                          <FormControl>
+                            <Input {...field} placeholder="e.g., American, British" />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="phoneNumber"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Phone Number</FormLabel>
+                          <FormControl>
+                            <Input {...field} placeholder="+1 234 567 8900" />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="gender"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Gender</FormLabel>
+                          <FormControl>
+                            <Input {...field} placeholder="e.g., Male, Female, Non-binary" />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="immigrationStatus"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Immigration Status</FormLabel>
+                          <FormControl>
+                            <Input {...field} placeholder="e.g., Citizen, Permanent Resident, Work Visa" />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
 
                   <Separator className="my-6" />
 
