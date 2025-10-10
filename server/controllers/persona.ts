@@ -70,7 +70,7 @@ export async function createInquiry(req: Request, res: Response) {
     }
 
     // Create inquiry with Persona
-    const { inquiryId, referenceId } = await personaService.createInquiry(user);
+    const { inquiryId, referenceId, accountId } = await personaService.createInquiry(user);
 
     const templateId = process.env.PERSONA_TEMPLATE_ID || '';
 
@@ -79,6 +79,7 @@ export async function createInquiry(req: Request, res: Response) {
       userId: user.id,
       inquiryId,
       referenceId,
+      accountId,
       status: 'created',
       templateId,
       environment: process.env.PERSONA_API_KEY?.includes('sandbox') ? 'sandbox' : 'production'
@@ -254,6 +255,41 @@ export async function getVerificationStatus(req: Request, res: Response) {
 }
 
 /**
+ * Get inquiry history for the authenticated user
+ */
+export async function getInquiryHistory(req: Request, res: Response) {
+  try {
+    const user = (req as any).user;
+
+    if (!user) {
+      return res.status(401).json({ error: 'Not authenticated' });
+    }
+
+    // Fetch all inquiries for this user
+    const inquiries = await storage.getPersonaInquiriesByUserId(user.id);
+
+    return res.json({
+      inquiries: inquiries.map(inquiry => ({
+        id: inquiry.id,
+        inquiryId: inquiry.inquiryId,
+        status: inquiry.status,
+        accountId: inquiry.accountId,
+        environment: inquiry.environment,
+        createdAt: inquiry.createdAt,
+        completedAt: inquiry.completedAt,
+        approvedAt: inquiry.approvedAt
+      }))
+    });
+  } catch (error) {
+    console.error('Error getting inquiry history:', error);
+    return res.status(500).json({ 
+      error: 'Failed to get inquiry history',
+      details: error instanceof Error ? error.message : 'Unknown error'
+    });
+  }
+}
+
+/**
  * Webhook handler for Persona events
  */
 export async function handleWebhook(req: Request, res: Response) {
@@ -267,9 +303,9 @@ export async function handleWebhook(req: Request, res: Response) {
     }
 
     const payload = req.body;
-    const { inquiryId, status, referenceId, completedAt } = personaService.parseWebhookPayload(payload);
+    const { inquiryId, status, referenceId, completedAt, accountId } = personaService.parseWebhookPayload(payload);
 
-    console.log('Persona webhook received:', { inquiryId, status, referenceId });
+    console.log('Persona webhook received:', { inquiryId, status, referenceId, accountId });
 
     // Find user by inquiry ID (preferred) or reference ID (fallback)
     let user = await storage.getUserByPersonaInquiryId(inquiryId);
@@ -301,6 +337,7 @@ export async function handleWebhook(req: Request, res: Response) {
         userId: user.id,
         inquiryId,
         referenceId,
+        accountId,
         status,
         templateId,
         environment: process.env.PERSONA_API_KEY?.includes('sandbox') ? 'sandbox' : 'production',
@@ -312,6 +349,11 @@ export async function handleWebhook(req: Request, res: Response) {
       const inquiryUpdates: any = {
         status
       };
+
+      // Update account ID if provided (may not be available initially)
+      if (accountId && !existingInquiry.accountId) {
+        inquiryUpdates.accountId = accountId;
+      }
 
       if (status === 'approved') {
         inquiryUpdates.approvedAt = completedAt ? new Date(completedAt) : new Date();

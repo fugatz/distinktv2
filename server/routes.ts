@@ -754,6 +754,7 @@ export async function registerRoutes(app: Express): Promise<any> {
   app.post("/api/persona/create-inquiry", authController.requireAuth, personaController.createInquiry);
   app.post("/api/persona/complete", authController.requireAuth, personaController.completeVerification);
   app.get("/api/persona/status", authController.requireAuth, personaController.getVerificationStatus);
+  app.get("/api/persona/inquiries", authController.requireAuth, personaController.getInquiryHistory);
   app.post("/api/persona/webhook", personaController.handleWebhook); // Public webhook endpoint
   
   // Role-specific registration endpoints

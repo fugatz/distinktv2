@@ -9,6 +9,14 @@ interface PersonaInquiryResponse {
       'reference-id': string;
       'created-at': string;
     };
+    relationships?: {
+      account?: {
+        data?: {
+          id: string;
+          type: string;
+        };
+      };
+    };
   };
 }
 
@@ -20,6 +28,14 @@ interface PersonaWebhookPayload {
       status: string;
       'reference-id': string;
       'completed-at'?: string;
+    };
+    relationships?: {
+      account?: {
+        data?: {
+          id: string;
+          type: string;
+        };
+      };
     };
   };
 }
@@ -73,7 +89,7 @@ export class PersonaService {
   /**
    * Create a new Persona inquiry for a user
    */
-  async createInquiry(user: User): Promise<{ inquiryId: string; referenceId: string }> {
+  async createInquiry(user: User): Promise<{ inquiryId: string; referenceId: string; accountId?: string }> {
     const templateId = process.env.PERSONA_TEMPLATE_ID;
     if (!templateId) {
       throw new Error('PERSONA_TEMPLATE_ID not configured');
@@ -114,7 +130,8 @@ export class PersonaService {
     
     return {
       inquiryId: data.data.id,
-      referenceId: data.data.attributes['reference-id']
+      referenceId: data.data.attributes['reference-id'],
+      accountId: data.data.relationships?.account?.data?.id
     };
   }
 
@@ -165,12 +182,14 @@ export class PersonaService {
     status: string;
     referenceId: string;
     completedAt?: string;
+    accountId?: string;
   } {
     return {
       inquiryId: payload.data.id,
       status: payload.data.attributes.status,
       referenceId: payload.data.attributes['reference-id'],
-      completedAt: payload.data.attributes['completed-at']
+      completedAt: payload.data.attributes['completed-at'],
+      accountId: payload.data.relationships?.account?.data?.id
     };
   }
 }
