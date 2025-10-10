@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'wouter';
 import { useQuery } from '@tanstack/react-query';
-import PersonaVerification from '@/components/PersonaVerification';
+import PersonaVerificationMinimal from '@/components/PersonaVerificationMinimal';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Shield, CheckCircle, Clock, XCircle, ArrowLeft } from 'lucide-react';
@@ -26,16 +26,12 @@ export default function VerifyIdentityPage() {
     }
   });
 
-  const handleVerificationComplete = (inquiryId: string, status: string) => {
-    console.log('Verification completed:', { inquiryId, status });
+  const handleVerificationComplete = (inquiryId: string) => {
+    console.log('Verification completed:', { inquiryId });
     // Refresh status after completion
     setTimeout(() => {
       setRefreshKey(prev => prev + 1);
     }, 2000);
-  };
-
-  const handleVerificationError = (error: Error) => {
-    console.error('Verification error:', error);
   };
 
   const getStatusDisplay = () => {
@@ -142,9 +138,8 @@ export default function VerifyIdentityPage() {
                 Please contact our support team if you believe this was an error, or try again with different documents.
               </p>
             </div>
-            <PersonaVerification
+            <PersonaVerificationMinimal
               onComplete={handleVerificationComplete}
-              onError={handleVerificationError}
             />
           </CardContent>
         </Card>
@@ -154,18 +149,16 @@ export default function VerifyIdentityPage() {
     // Not started, created, or unknown status - show verification component
     if (status === 'not_started' || status === 'created' || !status) {
       return (
-        <PersonaVerification
+        <PersonaVerificationMinimal
           onComplete={handleVerificationComplete}
-          onError={handleVerificationError}
         />
       );
     }
 
     // Fallback for any other status
     return (
-      <PersonaVerification
+      <PersonaVerificationMinimal
         onComplete={handleVerificationComplete}
-        onError={handleVerificationError}
       />
     );
   };
