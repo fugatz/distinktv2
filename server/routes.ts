@@ -5349,6 +5349,15 @@ export async function registerRoutes(app: Express): Promise<any> {
   app.patch('/api/editors/:id', authController.requireAuth, async (req, res) => {
     try {
       const editorId = parseInt(req.params.id);
+      console.log('📝 PATCH /api/editors/:id - Request received:', {
+        editorId,
+        userId: req.user?.id,
+        bodyKeys: Object.keys(req.body),
+        nationality: req.body.nationality,
+        phoneNumber: req.body.phoneNumber,
+        gender: req.body.gender,
+        immigrationStatus: req.body.immigrationStatus
+      });
       
       if (!editorId) {
         return sendError(res, 400, "Invalid editor ID");
@@ -5367,6 +5376,14 @@ export async function registerRoutes(app: Express): Promise<any> {
 
       // Extract user fields from body
       const { name, email, ...editorFields } = req.body;
+      
+      console.log('📝 Editor fields to update:', {
+        editorFields,
+        hasNationality: 'nationality' in editorFields,
+        hasPhoneNumber: 'phoneNumber' in editorFields,
+        hasGender: 'gender' in editorFields,
+        hasImmigrationStatus: 'immigrationStatus' in editorFields
+      });
 
       // Update user fields if provided
       if (name || email) {
@@ -5378,6 +5395,14 @@ export async function registerRoutes(app: Express): Promise<any> {
 
       // Update editor profile fields (includes nationality, phoneNumber, gender, immigrationStatus)
       const updatedEditor = await storage.updateEditorProfile(editorId, editorFields);
+      
+      console.log('✅ Editor profile updated:', {
+        id: updatedEditor?.id,
+        nationality: updatedEditor?.nationality,
+        phoneNumber: updatedEditor?.phoneNumber,
+        gender: updatedEditor?.gender,
+        immigrationStatus: updatedEditor?.immigrationStatus
+      });
 
       // Get user data for enriched response
       const user = await storage.getUserById(editor.userId);
