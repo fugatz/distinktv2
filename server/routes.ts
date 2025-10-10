@@ -428,6 +428,113 @@ export async function registerRoutes(app: Express): Promise<any> {
     }
   });
 
+  // Gmail test endpoint - test the actual email service used for email changes
+  app.post('/api/test/gmail-send', async (req, res) => {
+    try {
+      const { emailAddresses } = req.body;
+      
+      if (!emailAddresses || !Array.isArray(emailAddresses)) {
+        return res.status(400).json({
+          success: false,
+          message: 'emailAddresses array is required'
+        });
+      }
+
+      console.log(`🧪 Testing Gmail service to addresses:`, emailAddresses);
+      
+      // Import Gmail email service
+      const { emailService } = await import('./services/email-services.js');
+      
+      const results = [];
+      
+      for (const email of emailAddresses) {
+        const html = `
+          <!DOCTYPE html>
+          <html>
+          <head>
+            <meta charset="utf-8">
+            <title>Email Test - Distinkt.co</title>
+          </head>
+          <body style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+            <div style="background: #000000; color: white; padding: 30px; text-align: center;">
+              <h1>🧪 Gmail Service Test</h1>
+              <p>Testing Email Delivery</p>
+            </div>
+            <div style="padding: 30px; background: white;">
+              <h2>Email Delivery Test Successful!</h2>
+              <p>This test email was sent to: <strong>${email}</strong></p>
+              <p>Timestamp: ${new Date().toISOString()}</p>
+              <p>If you received this email, the Gmail email service is working correctly.</p>
+              <hr style="margin: 20px 0;">
+              <p style="color: #666; font-size: 12px;">
+                Sent from Distinkt.co Gmail email testing system<br>
+                Service: Google Workspace Email via nodemailer
+              </p>
+            </div>
+          </body>
+          </html>
+        `;
+
+        const text = `
+🧪 Gmail Service Test - Distinkt.co
+
+Email Delivery Test Successful!
+
+This test email was sent to: ${email}
+Timestamp: ${new Date().toISOString()}
+
+If you received this email, the Gmail email service is working correctly.
+
+Sent from Distinkt.co Gmail email testing system
+Service: Google Workspace Email via nodemailer
+        `.trim();
+
+        try {
+          const result = await emailService.sendEmail({
+            to: email,
+            subject: '🧪 Email Delivery Test - Distinkt.co',
+            text,
+            html,
+            headers: {
+              'X-Auto-Response-Suppress': 'All',
+              'X-Entity-Type': 'test',
+            }
+          });
+
+          console.log(`✅ Email sent successfully to ${email}:`, result);
+          
+          results.push({
+            email,
+            success: true,
+            messageId: result.messageId,
+            response: result.response
+          });
+        } catch (emailError) {
+          console.error(`❌ Failed to send email to ${email}:`, emailError);
+          results.push({
+            email,
+            success: false,
+            error: emailError instanceof Error ? emailError.message : 'Unknown error'
+          });
+        }
+      }
+
+      return res.json({
+        success: true,
+        message: 'Test emails sent',
+        results
+      });
+
+    } catch (error) {
+      console.error('❌ Error in Gmail test endpoint:', error);
+      return res.status(500).json({
+        success: false,
+        message: 'Internal server error during Gmail test',
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
   // Test availability notification endpoint
   app.post('/api/test/availability-notification', async (req, res) => {
     try {
