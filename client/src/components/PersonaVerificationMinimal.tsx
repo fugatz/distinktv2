@@ -66,6 +66,15 @@ export default function PersonaVerificationMinimal({ onComplete }: PersonaVerifi
     const clientConfig: any = {
       templateId: config.templateId,
       referenceId: config.referenceId,
+      // Add frameAncestors for Replit's nested iframe environment
+      // Persona requires specific origins (no wildcards)
+      // Includes: replit.com (for dev banner script), replit.dev (webview), and current origin
+      frameAncestors: [
+        'https://replit.com',
+        'https://replit.dev', 
+        'https://www.replit.com',
+        window.location.origin // Current page origin (e.g., distinkt.co or *.picard.replit.dev)
+      ],
       onLoad: () => {
         console.log('[Persona] onLoad');
         setStatus('loaded');
