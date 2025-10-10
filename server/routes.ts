@@ -5345,6 +5345,57 @@ export async function registerRoutes(app: Express): Promise<any> {
     }
   });
 
+  // PATCH endpoint for editor profile updates
+  app.patch('/api/editors/:id', authController.requireAuth, async (req, res) => {
+    try {
+      const editorId = parseInt(req.params.id);
+      
+      if (!editorId) {
+        return sendError(res, 400, "Invalid editor ID");
+      }
+
+      const editor = await storage.getEditorProfile(editorId);
+      
+      if (!editor) {
+        return sendError(res, 404, "Editor profile not found");
+      }
+
+      // Verify user owns this profile or is admin
+      if (req.user!.id !== editor.userId && req.user!.role !== 'admin') {
+        return sendError(res, 403, "Access denied");
+      }
+
+      // Extract user fields from body
+      const { name, email, ...editorFields } = req.body;
+
+      // Update user fields if provided
+      if (name || email) {
+        await storage.updateUser(editor.userId, {
+          ...(name && { name }),
+          ...(email && { email })
+        });
+      }
+
+      // Update editor profile fields (includes nationality, phoneNumber, gender, immigrationStatus)
+      const updatedEditor = await storage.updateEditorProfile(editorId, editorFields);
+
+      // Get user data for enriched response
+      const user = await storage.getUserById(editor.userId);
+
+      // Build enriched response
+      const enrichedEditor = {
+        ...updatedEditor,
+        name: user?.name || '',
+        email: user?.email || ''
+      };
+
+      res.json(enrichedEditor);
+    } catch (error) {
+      console.error('Error updating editor profile:', error);
+      sendError(res, 500, "Internal server error");
+    }
+  });
+
   // Editor user profile endpoint for dashboard
   app.get("/api/editors/user/:userId", authController.requireAuth, async (req, res) => {
     try {
