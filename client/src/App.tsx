@@ -14,6 +14,8 @@ import ReplitAuthLanding from "@/pages/replit-auth-landing";
 import SelectRole from "@/pages/auth/select-role";
 import ForgotPassword from "@/pages/auth/forgot-password";
 import ResetPassword from "@/pages/auth/reset-password";
+import EmailChangeConfirm from "@/pages/account/email-change-confirm";
+import EmailChangeRollback from "@/pages/account/email-change-rollback";
 import { ReplitProtectedRoute } from "@/components/replit-protected-route";
 
 import NotFound from "@/pages/not-found";
@@ -234,6 +236,12 @@ function Router() {
         <PublicLayout>
           <ResetPassword />
         </PublicLayout>
+      </Route>
+      <Route path="/account/email-change/confirm">
+        <EmailChangeConfirm />
+      </Route>
+      <Route path="/account/email-change/rollback">
+        <EmailChangeRollback />
       </Route>
       <Route path={ROUTES.ROLE_SELECTION}>
         <PublicLayout>
