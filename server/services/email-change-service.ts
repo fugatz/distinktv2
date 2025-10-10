@@ -138,10 +138,11 @@ export class EmailChangeService {
         })
         .returning();
 
-      // 9. Send emails - use branded domain for better deliverability
-      const frontendUrl = process.env.PUBLIC_BASE_URL || 
-        process.env.FRONTEND_URL || 
-        (process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : 'http://localhost:5000');
+      // 9. Send emails - use correct frontend URL
+      // In development/Replit, use REPLIT_DEV_DOMAIN; in production use PUBLIC_BASE_URL
+      const frontendUrl = process.env.REPLIT_DEV_DOMAIN 
+        ? `https://${process.env.REPLIT_DEV_DOMAIN}`
+        : (process.env.PUBLIC_BASE_URL || process.env.FRONTEND_URL || 'http://localhost:5000');
 
       // Send notification to old email
       await this.sendOldEmailNotification(user.email, rollbackToken, params.newEmail, frontendUrl);
