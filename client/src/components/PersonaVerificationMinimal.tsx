@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import Persona from 'persona';
+import { Client } from 'persona';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Shield } from 'lucide-react';
@@ -142,7 +142,7 @@ export default function PersonaVerificationMinimal({ onComplete }: PersonaVerifi
       clientConfig.environmentId = config.environmentId;
     }
 
-    const client = new Persona.Client(clientConfig);
+    const client = new Client(clientConfig);
     clientRef.current = client;
     
     // Open immediately
