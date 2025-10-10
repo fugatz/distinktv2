@@ -65,7 +65,6 @@ export default function PersonaVerificationMinimal({ userId, email, onComplete }
       // 2) Open modal immediately (don't wait for onReady)
       const client = window.Persona.Client({
         inquirySessionToken: sessionToken,
-        environment: import.meta.env.PROD ? 'production' : 'sandbox',
         onComplete: async ({ inquiryId: completedInquiryId, status }: any) => {
           console.log('[Persona] Verification complete:', completedInquiryId, status);
           
