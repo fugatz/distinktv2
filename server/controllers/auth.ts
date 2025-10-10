@@ -276,6 +276,12 @@ export async function register(req: Request, res: Response) {
       jobAlertsOptIn: false,
       // Journey tracking
       welcomeEventSentAt: null,
+      // Persona verification fields
+      personaInquiryId: null,
+      personaVerificationStatus: null,
+      personaVerified: false,
+      personaVerifiedAt: null,
+      personaReferenceId: null,
     });
     
     // ATOMIC PROFILE CREATION: Create role-specific profile BEFORE login
