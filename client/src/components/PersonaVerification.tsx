@@ -192,6 +192,16 @@ export default function PersonaVerification({ onComplete, onError }: PersonaVeri
       console.log('[PersonaVerification] Initializing Persona.Client with config:', { templateId, hasReferenceId: !!referenceId, hasEnvironmentId: !!environmentId });
       clientRef.current = new window.Persona.Client(clientConfig);
       console.log('[PersonaVerification] Persona.Client initialized successfully');
+      
+      // Template-based flows may not trigger onReady - open immediately
+      console.log('[PersonaVerification] Opening Persona modal...');
+      try {
+        clientRef.current.open();
+        console.log('[PersonaVerification] Modal opened successfully');
+      } catch (e) {
+        console.error('[PersonaVerification] Failed to open modal:', e);
+        throw e;
+      }
     } catch (error: any) {
       console.error('startVerification failed:', error);
       toast({
