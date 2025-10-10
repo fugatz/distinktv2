@@ -1,225 +1,153 @@
-import { useEffect, useRef, useState } from 'react';
-import { Client } from 'persona';
-import { useToast } from '@/hooks/use-toast';
+import { useCallback, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { useToast } from '@/hooks/use-toast';
 import { Shield } from 'lucide-react';
 
+declare global {
+  interface Window { Persona?: any }
+}
+
 interface PersonaVerificationMinimalProps {
+  userId?: string;
+  email?: string;
   onComplete?: (inquiryId: string) => void;
 }
 
-export default function PersonaVerificationMinimal({ onComplete }: PersonaVerificationMinimalProps) {
+export default function PersonaVerificationMinimal({ userId, email, onComplete }: PersonaVerificationMinimalProps) {
   const { toast } = useToast();
-  const clientRef = useRef<any>(null);
-  const [status, setStatus] = useState<'uninitialized' | 'loading' | 'loaded' | 'ready' | 'closed'>('uninitialized');
-  const [config, setConfig] = useState<any>(null);
+  const opening = useRef(false);
+  const [busy, setBusy] = useState(false);
 
-  useEffect(() => {
-    // Fetch config from backend
-    fetch('/api/persona/config', { credentials: 'include' })
-      .then(res => res.json())
-      .then(data => {
-        console.log('[Persona] Config loaded:', data);
-        setConfig(data);
-      })
-      .catch(err => {
-        console.error('[Persona] Config error:', err);
-        toast({
-          title: 'Configuration Error',
-          description: 'Failed to load verification settings.',
-          variant: 'destructive',
-        });
-      });
-
-    return () => {
-      if (clientRef.current) {
-        clientRef.current.destroy();
+  const waitForSDK = useCallback(() => new Promise<void>((resolve, reject) => {
+    if (window.Persona) return resolve();
+    const start = Date.now();
+    const interval = setInterval(() => {
+      if (window.Persona) { 
+        clearInterval(interval); 
+        resolve(); 
       }
-    };
-  }, []);
+      if (Date.now() - start > 4000) { 
+        clearInterval(interval); 
+        reject(new Error('Persona SDK not loaded')); 
+      }
+    }, 50);
+  }), []);
 
-  const createClient = () => {
-    if (!config) {
-      toast({
-        title: 'Not Ready',
-        description: 'Configuration not loaded yet.',
-        variant: 'destructive',
-      });
-      return;
-    }
-
-    // Destroy existing client
-    if (clientRef.current) {
-      clientRef.current.destroy();
-      clientRef.current = null;
-    }
-
-    setStatus('loading');
-
-    console.log('[Persona] Creating client with:', {
-      templateId: config.templateId,
-      environmentId: config.environmentId,
-      referenceId: config.referenceId
-    });
-
-    // Create Persona client - based on their exact pattern
-    const clientConfig: any = {
-      templateId: config.templateId,
-      referenceId: config.referenceId,
-      // Add frameAncestors for Replit's nested iframe environment
-      // Persona requires specific origins (no wildcards)
-      // Includes: replit.com (for dev banner script), replit.dev (webview), and current origin
-      frameAncestors: [
-        'https://replit.com',
-        'https://replit.dev', 
-        'https://www.replit.com',
-        window.location.origin // Current page origin (e.g., distinkt.co or *.picard.replit.dev)
-      ],
-      onLoad: () => {
-        console.log('[Persona] onLoad');
-        setStatus('loaded');
-      },
-      onReady: () => {
-        console.log('[Persona] onReady');
-        setStatus('ready');
-        // Open client when ready (their pattern)
-        clientRef.current?.open();
-      },
-      onComplete: async ({ inquiryId, status }: any) => {
-        console.log('[Persona] onComplete:', inquiryId, status);
-        
-        try {
-          // Save inquiry
-          const saveResponse = await fetch('/api/persona/save-inquiry', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            credentials: 'include',
-            body: JSON.stringify({ inquiryId }),
-          });
-
-          if (!saveResponse.ok) {
-            const errorText = await saveResponse.text();
-            console.error('[Persona] Save inquiry failed:', errorText);
-            throw new Error(`Failed to save inquiry: ${errorText}`);
-          }
-
-          // Complete verification
-          const completeResponse = await fetch('/api/persona/complete', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            credentials: 'include',
-            body: JSON.stringify({ inquiryId, status }),
-          });
-
-          if (!completeResponse.ok) {
-            const errorText = await completeResponse.text();
-            console.error('[Persona] Complete verification failed:', errorText);
-            throw new Error(`Failed to complete verification: ${errorText}`);
-          }
-
-          toast({
-            title: 'Verification Complete',
-            description: 'Your identity has been verified.',
-          });
-
-          onComplete?.(inquiryId);
-        } catch (error) {
-          console.error('[Persona] Save error:', error);
-          const errorMessage = error instanceof Error ? error.message : 'Failed to save verification.';
-          toast({
-            title: 'Error',
-            description: errorMessage,
-            variant: 'destructive',
-          });
-        }
-      },
-      onError: (error: any) => {
-        console.error('[Persona] onError:', error);
-        toast({
-          title: 'Verification Error',
-          description: error?.message || 'An error occurred.',
-          variant: 'destructive',
-        });
-      },
-      onEvent: (name: string, meta: any) => {
-        console.log('[Persona] Event:', name, meta);
-      },
-    };
-
-    // Add environmentId if provided (optional for verification templates)
-    if (config.environmentId) {
-      clientConfig.environmentId = config.environmentId;
-    }
-
-    const client = new Client(clientConfig);
-    clientRef.current = client;
+  const start = useCallback(async () => {
+    if (opening.current) return;
+    opening.current = true;
+    setBusy(true);
     
-    // Open immediately
-    client.open();
-  };
+    try {
+      await waitForSDK();
 
-  if (!config) {
-    return (
-      <div className="text-center p-8">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-sage-600 mx-auto"></div>
-        <p className="mt-4 text-gray-600">Loading configuration...</p>
-      </div>
-    );
-  }
+      // 1) Create inquiry on server (uses inquiry template under the hood)
+      const resp = await fetch('/api/persona/create-inquiry', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ userId, email })
+      });
+
+      if (!resp.ok) {
+        const errorText = await resp.text();
+        throw new Error(`create-inquiry failed ${resp.status}: ${errorText}`);
+      }
+
+      const { sessionToken, inquiryId } = await resp.json();
+      
+      if (!sessionToken) {
+        throw new Error('No sessionToken returned');
+      }
+
+      console.log('[Persona] Created inquiry:', inquiryId);
+
+      // 2) Open modal immediately (don't wait for onReady)
+      const client = window.Persona.Client({
+        inquirySessionToken: sessionToken,
+        environment: import.meta.env.PROD ? 'production' : 'sandbox',
+        onComplete: async ({ inquiryId: completedInquiryId, status }: any) => {
+          console.log('[Persona] Verification complete:', completedInquiryId, status);
+          
+          try {
+            // Complete verification on backend
+            const completeResp = await fetch('/api/persona/complete', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              credentials: 'include',
+              body: JSON.stringify({ inquiryId: completedInquiryId, status })
+            });
+
+            if (!completeResp.ok) {
+              console.error('[Persona] Complete failed:', await completeResp.text());
+            }
+
+            toast({ 
+              title: 'Verification complete', 
+              description: status === 'completed' ? 'Your identity has been verified.' : `Status: ${status}` 
+            });
+            
+            onComplete?.(completedInquiryId);
+          } catch (e) {
+            console.error('[Persona] completion error', e);
+            toast({
+              title: 'Error',
+              description: 'Failed to complete verification',
+              variant: 'destructive'
+            });
+          } finally {
+            opening.current = false;
+            setBusy(false);
+          }
+        },
+        onCancel: () => {
+          console.log('[Persona] Verification cancelled');
+          opening.current = false;
+          setBusy(false);
+        },
+        onError: (err: any) => {
+          console.error('[Persona] error', err);
+          toast({ 
+            title: 'Verification error', 
+            description: err?.message || 'Unknown error', 
+            variant: 'destructive' 
+          });
+          opening.current = false;
+          setBusy(false);
+        }
+      });
+
+      client.open();
+    } catch (e: any) {
+      opening.current = false;
+      setBusy(false);
+      toast({ 
+        title: 'Could not start verification', 
+        description: e.message ?? String(e), 
+        variant: 'destructive' 
+      });
+    }
+  }, [email, onComplete, toast, userId, waitForSDK]);
 
   return (
     <div className="space-y-4">
       <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-        <h3 className="font-semibold text-blue-900 mb-2">Important Security Note</h3>
+        <h3 className="font-semibold text-blue-900 mb-2">Identity Verification</h3>
         <p className="text-sm text-blue-800">
-          For verification to work, you must add your domain to Persona's{' '}
-          <a 
-            href="https://app.withpersona.com/dashboard/integration/embedded-flow" 
-            target="_blank" 
-            rel="noopener noreferrer"
-            className="underline font-medium"
-          >
-            allowed domains list
-          </a>
-          :
+          Complete your identity verification using government ID. This helps maintain trust and security on the platform.
         </p>
-        <code className="block mt-2 text-xs bg-blue-100 p-2 rounded">
-          distinkt.co, *.distinkt.co
-        </code>
       </div>
 
       <div className="text-center">
-        <p className="text-sm text-gray-600 mb-4">Status: <strong>{status}</strong></p>
-        
-        {clientRef.current == null ? (
-          <Button 
-            onClick={createClient}
-            disabled={status !== 'uninitialized'}
-            className="w-full"
-            data-testid="button-start-verification"
-          >
-            <Shield className="w-4 h-4 mr-2" />
-            Start Verification
-          </Button>
-        ) : (
-          <div className="space-y-2">
-            <Button 
-              onClick={() => clientRef.current?.open()}
-              variant="outline"
-              className="w-full"
-              data-testid="button-reopen-verification"
-            >
-              Reopen Verification
-            </Button>
-            <Button 
-              onClick={createClient}
-              className="w-full"
-              data-testid="button-reinitialize-verification"
-            >
-              Reinitialize
-            </Button>
-          </div>
-        )}
+        <Button 
+          onClick={start} 
+          disabled={busy} 
+          className="w-full"
+          data-testid="button-start-verification"
+        >
+          <Shield className="w-4 h-4 mr-2" />
+          {busy ? 'Opening…' : 'Start Verification'}
+        </Button>
       </div>
     </div>
   );
