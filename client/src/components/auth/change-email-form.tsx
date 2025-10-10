@@ -250,8 +250,7 @@ export function ChangeEmailForm() {
         <Alert variant="default" className="mt-4">
           <AlertCircle className="h-4 w-4" />
           <AlertDescription className="text-sm">
-            <strong>Important:</strong> You'll need to verify both your current and new email
-            addresses. Check your inbox for verification links.
+            <strong>Important:</strong> Check both email addresses. Your current email will receive a security alert, and your new email will receive a verification link to complete the change.
           </AlertDescription>
         </Alert>
       </CardContent>

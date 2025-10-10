@@ -178,27 +178,23 @@ export class EmailChangeService {
 
     // Plain-text version (required for email standards)
     const text = `
-⚠️ EMAIL CHANGE REQUEST (Step 1 of 2) - Distinkt.co
+⚠️ SECURITY ALERT: Email Change Request - Distinkt.co
 
-Security Alert: A request has been made to change your email address.
+A request has been made to change your email address to: ${maskedNewEmail}
 
-IMPORTANT: This is a 2-step verification process. Both your current email (this one) and your new email address must be verified before the change takes effect.
+WHAT'S HAPPENING:
+This is a security notification to your CURRENT email address. A verification link has been sent to your NEW email address (${maskedNewEmail}) to complete the change.
 
-New email address: ${maskedNewEmail}
+If you initiated this change:
+✅ No action needed on this email. Simply verify your new email address (${maskedNewEmail}) to complete the change.
 
-HOW IT WORKS:
-1. You receive this security alert at your current email
-2. A verification link is sent to your new email (${maskedNewEmail})
-3. Once the new email is verified, your login credentials will be updated
-
-If you initiated this change: You can safely ignore this email. The verification link has been sent to ${maskedNewEmail}.
-
-If you did NOT request this change: Click the link below immediately to cancel this request and secure your account.
+If you did NOT request this change:
+❌ URGENT: Click the link below immediately to cancel this unauthorized request and secure your account.
 
 Cancel Email Change:
 ${rollbackUrl}
 
-This link will expire in ${this.TOKEN_EXPIRY_HOURS} hours for your security.
+This cancellation link will expire in ${this.TOKEN_EXPIRY_HOURS} hours.
 
 Best regards,
 The Distinkt.co Security Team
@@ -236,28 +232,21 @@ You're receiving this email because an email change was requested for your accou
           </div>
           
           <div class="content">
-            <h2>⚠️ Email Change Request (Step 1 of 2)</h2>
+            <h2>⚠️ Security Alert: Email Change Request</h2>
             
             <div class="alert">
-              <strong>Security Alert:</strong> A request has been made to change your email address.
-            </div>
-            
-            <div class="info-box">
-              <strong>IMPORTANT:</strong> This is a 2-step verification process. Both your current email (this one) and your new email address must be verified before the change takes effect.
+              <strong>Security Notification:</strong> A request has been made to change your email address.
             </div>
             
             <p><strong>New email address:</strong> ${maskedNewEmail}</p>
             
-            <p><strong>How it works:</strong></p>
-            <ol class="step-list">
-              <li>You receive this security alert at your current email</li>
-              <li>A verification link is sent to your new email (<strong>${maskedNewEmail}</strong>)</li>
-              <li>Once the new email is verified, your login credentials will be updated</li>
-            </ol>
+            <div class="info-box">
+              <strong>What's happening:</strong> This is a security notification to your CURRENT email address. A verification link has been sent to your NEW email address (<strong>${maskedNewEmail}</strong>) to complete the change.
+            </div>
             
-            <p>✅ <strong>If you initiated this change:</strong> You can safely ignore this email. The verification link has been sent to ${maskedNewEmail}.</p>
+            <p>✅ <strong>If you initiated this change:</strong> No action needed on this email. Simply verify your new email address (<strong>${maskedNewEmail}</strong>) to complete the change.</p>
             
-            <p>❌ <strong>If you did NOT request this change:</strong> Click the button below immediately to cancel this request and secure your account.</p>
+            <p>❌ <strong>If you did NOT request this change:</strong> Click the button below immediately to cancel this unauthorized request and secure your account.</p>
             
             <p style="text-align: center;">
               <a href="${rollbackUrl}" class="button">Cancel Email Change</a>
