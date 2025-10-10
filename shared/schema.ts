@@ -283,11 +283,12 @@ export const users = pgTable("users", {
   welcomeEventSentAt: timestamp("welcome_event_sent_at"), // Timestamp when welcome journey was triggered
   
   // Persona identity verification fields
-  personaInquiryId: text("persona_inquiry_id"), // Persona inquiry ID for this user
-  personaVerificationStatus: text("persona_verification_status"), // created, pending, completed, approved, declined, expired
-  personaVerified: boolean("persona_verified").default(false), // Whether Persona identity verification is complete and approved
-  personaVerifiedAt: timestamp("persona_verified_at"), // When identity was verified and approved
-  personaReferenceId: text("persona_reference_id"), // Internal reference ID for the inquiry
+  // NOTE: These fields are LEGACY for backward compatibility. New code should use persona_inquiries table.
+  personaInquiryId: text("persona_inquiry_id"), // [LEGACY] Latest Persona inquiry ID - use persona_inquiries table for full history
+  personaVerificationStatus: text("persona_verification_status"), // [LEGACY TERMINOLOGY] Actually stores inquiry status, not verification status. Use persona_inquiries.status for correct terminology.
+  personaVerified: boolean("persona_verified").default(false), // [LEGACY CACHE] Mirrors latest approved status from persona_inquiries
+  personaVerifiedAt: timestamp("persona_verified_at"), // [LEGACY CACHE] Mirrors latest approval timestamp
+  personaReferenceId: text("persona_reference_id"), // Stable reference ID: user_${userId}
 });
 
 export const insertUserSchema = createInsertSchema(users).pick({
