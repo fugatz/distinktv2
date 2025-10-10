@@ -1,11 +1,10 @@
-import { useEffect, useState } from 'react';
-import { useLocation } from 'wouter';
-import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
+import { useLocation, Link } from 'wouter';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import PersonaVerificationMinimal from '@/components/PersonaVerificationMinimal';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Shield, CheckCircle, Clock, XCircle, ArrowLeft } from 'lucide-react';
-import { Link } from 'wouter';
 
 interface VerificationStatus {
   inquiryId?: string;
@@ -16,22 +15,28 @@ interface VerificationStatus {
 
 export default function VerifyIdentityPage() {
   const [, navigate] = useLocation();
+  const qc = useQueryClient();
   const [refreshKey, setRefreshKey] = useState(0);
 
   const { data: verificationStatus, isLoading } = useQuery<VerificationStatus>({
     queryKey: ['/api/persona/status', refreshKey],
+    queryFn: async () => {
+      const r = await fetch('/api/persona/status', { credentials: 'include' });
+      if (!r.ok) throw new Error(`status ${r.status}`);
+      return r.json();
+    },
     refetchInterval: (query) => {
-      // If pending, check every 30 seconds for updates
-      return query.state.data?.status === 'pending' ? 30000 : false;
-    }
+      const s = (query.state.data as VerificationStatus | undefined)?.status;
+      return s === 'pending' || s === 'processing' ? 30000 : false;
+    },
   });
 
   const handleVerificationComplete = (inquiryId: string) => {
     console.log('Verification completed:', { inquiryId });
-    // Refresh status after completion
-    setTimeout(() => {
-      setRefreshKey(prev => prev + 1);
-    }, 2000);
+    // Invalidate query to refetch latest status
+    qc.invalidateQueries({ queryKey: ['/api/persona/status'] });
+    // Also bump refreshKey as fallback
+    setRefreshKey((k) => k + 1);
   };
 
   const getStatusDisplay = () => {
@@ -135,32 +140,17 @@ export default function VerifyIdentityPage() {
           <CardContent>
             <div className="bg-white rounded-lg p-4 border border-red-200 mb-4">
               <p className="text-sm text-gray-700">
-                Please contact our support team if you believe this was an error, or try again with different documents.
+                If you believe this was an error, try again with different documents or contact support.
               </p>
             </div>
-            <PersonaVerificationMinimal
-              onComplete={handleVerificationComplete}
-            />
+            <PersonaVerificationMinimal onComplete={handleVerificationComplete} />
           </CardContent>
         </Card>
       );
     }
 
-    // Not started, created, or unknown status - show verification component
-    if (status === 'not_started' || status === 'created' || !status) {
-      return (
-        <PersonaVerificationMinimal
-          onComplete={handleVerificationComplete}
-        />
-      );
-    }
-
-    // Fallback for any other status
-    return (
-      <PersonaVerificationMinimal
-        onComplete={handleVerificationComplete}
-      />
-    );
+    // Not started/created/unknown → show launcher
+    return <PersonaVerificationMinimal onComplete={handleVerificationComplete} />;
   };
 
   if (isLoading) {
@@ -180,7 +170,6 @@ export default function VerifyIdentityPage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-sage-50 via-white to-sage-50 py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-2xl mx-auto">
-        {/* Header */}
         <div className="text-center mb-8">
           <Shield className="w-16 h-16 text-sage-600 mx-auto mb-4" />
           <h1 className="text-3xl font-bold text-gray-900">Identity Verification</h1>
@@ -189,7 +178,6 @@ export default function VerifyIdentityPage() {
           </p>
         </div>
 
-        {/* Status/Verification Component */}
         {getStatusDisplay()}
       </div>
     </div>
