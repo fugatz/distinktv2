@@ -620,12 +620,14 @@ export async function getDirectorProfileByUserId(req: Request, res: Response) {
       }
     }
 
-    // Combine director profile with user data
+    // Combine director profile with user data (including personaStatus)
     const completeProfile = {
       ...directorProfile,
       userName: user.name,
       userEmail: user.email,
-      photoUrl: directorProfile.photoUrl || user.profileImageUrl
+      photoUrl: directorProfile.photoUrl || user.profileImageUrl,
+      personaStatus: user.personaVerificationStatus || null,
+      personaVerifiedAt: user.personaVerifiedAt || null
     };
     
     return res.json(completeProfile);

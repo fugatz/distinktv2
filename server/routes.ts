@@ -3850,34 +3850,6 @@ Service: Google Workspace Email via nodemailer
     }
   });
 
-  // Director profile endpoint
-  app.get("/api/directors/profile/:userId", authController.requireAuth, async (req, res) => {
-    try {
-      const userId = parseInt(req.params.userId);
-      
-      // Get user data to include personaStatus
-      const user = await storage.getUser(userId);
-      
-      // Get director profile by user ID
-      const director = await storage.getDirectorProfileByUserId(userId);
-      if (!director) {
-        return sendError(res, 404, "Director profile not found");
-      }
-      
-      // Combine director profile with user data (including personaStatus)
-      const completeProfile = {
-        ...director,
-        personaStatus: user?.personaVerificationStatus || null,
-        personaVerifiedAt: user?.personaVerifiedAt || null
-      };
-      
-      res.json(completeProfile);
-    } catch (error) {
-      console.error('Error fetching director profile:', error);
-      sendError(res, 500, "Failed to fetch director profile");
-    }
-  });
-
   // Director profile update endpoint (for admin edit)
   app.put("/api/directors/:id", authController.requireAuth, authController.requireAdmin, async (req, res) => {
     try {
