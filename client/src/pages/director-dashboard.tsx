@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { Loader2, FileText, Calendar, DollarSign, Clock, Building, CheckCircle, XCircle, Edit, FileSignature, AlertTriangle } from "lucide-react";
+import { Loader2, FileText, Calendar, DollarSign, Clock, Building, CheckCircle, XCircle, Edit, FileSignature, AlertTriangle, Shield } from "lucide-react";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -86,6 +86,8 @@ export default function DirectorDashboard() {
     signatureStatus?: string;
     agreementAccepted?: boolean;
     agreementVersion?: string;
+    personaStatus?: string | null;
+    personaVerifiedAt?: string | null;
   }
   
   // Fetch director profile to get the correct profile ID
@@ -230,6 +232,51 @@ export default function DirectorDashboard() {
         {user && user.role === 'director' && directorProfile && (
           // Use directorProfile.id instead of user.id to ensure we're passing the correct director profile ID
           <DirectorAgreementCard directorId={directorProfile.id} />
+        )}
+        
+        {/* Identity Verification Card */}
+        {user && user.role === 'director' && directorProfile && (
+          directorProfile.personaStatus === 'approved' ? (
+            <Card className="bg-green-50 border-green-200">
+              <CardContent className="pt-6">
+                <div className="flex items-center gap-4">
+                  <div className="bg-green-100 p-3 rounded-full">
+                    <Shield className="h-6 w-6 text-green-600" />
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="font-medium">Identity Verified</h3>
+                    <p className="text-sm text-muted-foreground">
+                      Your identity has been successfully verified. This helps build trust with clients.
+                    </p>
+                  </div>
+                  <CheckCircle className="h-6 w-6 text-green-600" />
+                </div>
+              </CardContent>
+            </Card>
+          ) : (
+            <Card className="bg-muted/50 border-dashed">
+              <CardContent className="pt-6">
+                <div className="flex items-center gap-4">
+                  <div className="bg-primary/10 p-3 rounded-full">
+                    <Shield className="h-6 w-6 text-primary" />
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="font-medium">Verify Your Identity</h3>
+                    <p className="text-sm text-muted-foreground">
+                      Complete identity verification to build trust with potential clients and increase your chances of being selected for projects.
+                    </p>
+                  </div>
+                  <Button
+                    variant="default" 
+                    size="sm"
+                    onClick={() => setLocation("/verify-identity")}
+                  >
+                    Verify Now
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          )
         )}
         
         {/* Show message if profile is not yet available */}
