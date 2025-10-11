@@ -27,14 +27,14 @@ interface PhotographerTag {
 }
 
 export default function PhotographerTagsPage() {
-  const { user } = useAuth();
+  const { user, isLoading: authLoading } = useAuth();
   const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedTags, setSelectedTags] = useState<Tag[]>([]);
   const [availableTags, setAvailableTags] = useState<Tag[]>([]);
 
   // Fetch photographer profile to get the photographer ID
-  const { data: photographerProfile } = useQuery({
+  const { data: photographerProfile, isLoading: loadingProfile } = useQuery<any>({
     queryKey: ['/api/photographer/profile/current'],
     enabled: !!user?.id,
   });
@@ -179,7 +179,8 @@ export default function PhotographerTagsPage() {
     return acc;
   }, {} as Record<string, Tag[]>);
 
-  if (loadingTags || loadingAllTags) {
+  // Show loading state while auth, profile, or data is loading
+  if (authLoading || loadingProfile || loadingTags || loadingAllTags || !user || !photographerId) {
     return (
       <PhotographerLayout title="Tags & Specialties">
         <div className="flex items-center justify-center h-64">

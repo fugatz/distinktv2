@@ -17,7 +17,7 @@ interface Tag {
 }
 
 export default function CreatorTagsPage() {
-  const { user } = useAuth();
+  const { user, isLoading: authLoading } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [searchTerm, setSearchTerm] = useState('');
@@ -25,7 +25,7 @@ export default function CreatorTagsPage() {
   const [availableTags, setAvailableTags] = useState<Tag[]>([]);
 
   // Fetch creator profile to get the creator ID
-  const { data: creatorProfile } = useQuery({
+  const { data: creatorProfile, isLoading: loadingProfile } = useQuery<any>({
     queryKey: ['/api/creator/profile/current'],
     enabled: !!user?.id,
   });
@@ -151,7 +151,8 @@ export default function CreatorTagsPage() {
     return acc;
   }, {} as Record<string, Tag[]>);
 
-  if (loadingTags || loadingAllTags) {
+  // Show loading state while auth, profile, or data is loading
+  if (authLoading || loadingProfile || loadingTags || loadingAllTags || !user || !creatorId) {
     return (
       <div className="flex items-center justify-center h-64">
         <Loader2 className="h-8 w-8 animate-spin" />

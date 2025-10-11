@@ -27,14 +27,14 @@ interface DirectorTag {
 }
 
 export default function DirectorTagsPage() {
-  const { user } = useAuth();
+  const { user, isLoading: authLoading } = useAuth();
   const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedTags, setSelectedTags] = useState<Tag[]>([]);
   const [availableTags, setAvailableTags] = useState<Tag[]>([]);
 
   // Fetch director profile to get the director ID
-  const { data: directorProfile } = useQuery<any>({
+  const { data: directorProfile, isLoading: loadingProfile } = useQuery<any>({
     queryKey: ['/api/director/profile/current'],
     enabled: !!user?.id,
   });
@@ -187,7 +187,8 @@ export default function DirectorTagsPage() {
     groupedSelectedTags[category].sort((a, b) => a.name.localeCompare(b.name));
   });
 
-  if (loadingTags || loadingAllTags) {
+  // Show loading state while auth, profile, or data is loading
+  if (authLoading || loadingProfile || loadingTags || loadingAllTags || !user || !directorId) {
     return (
       <DirectorLayout title="Tags & Specialties">
         <div className="flex items-center justify-center h-64">

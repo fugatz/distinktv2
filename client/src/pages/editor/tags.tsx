@@ -18,7 +18,7 @@ interface Tag {
 }
 
 export default function EditorTagsPage() {
-  const { user } = useAuth();
+  const { user, isLoading: authLoading } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
   
@@ -27,7 +27,7 @@ export default function EditorTagsPage() {
   const [searchTerm, setSearchTerm] = useState('');
 
   // Get current editor profile
-  const { data: editorProfile } = useQuery({
+  const { data: editorProfile, isLoading: loadingProfile } = useQuery<any>({
     queryKey: ['/api/editor/profile/current'],
     enabled: !!user?.id && user.role === "editor",
   });
@@ -177,7 +177,8 @@ export default function EditorTagsPage() {
     return acc;
   }, {} as Record<string, Tag[]>);
 
-  if (loadingEditorTags || loadingAllTags) {
+  // Show loading state while auth, profile, or data is loading
+  if (authLoading || loadingProfile || loadingEditorTags || loadingAllTags || !user || !editorId) {
     return (
       <EditorLayout title="Tags & Specialties">
         <div className="animate-pulse">
