@@ -3855,13 +3855,23 @@ Service: Google Workspace Email via nodemailer
     try {
       const userId = parseInt(req.params.userId);
       
+      // Get user data to include personaStatus
+      const user = await storage.getUser(userId);
+      
       // Get director profile by user ID
       const director = await storage.getDirectorProfileByUserId(userId);
       if (!director) {
         return sendError(res, 404, "Director profile not found");
       }
       
-      res.json(director);
+      // Combine director profile with user data (including personaStatus)
+      const completeProfile = {
+        ...director,
+        personaStatus: user?.personaVerificationStatus || null,
+        personaVerifiedAt: user?.personaVerifiedAt || null
+      };
+      
+      res.json(completeProfile);
     } catch (error) {
       console.error('Error fetching director profile:', error);
       sendError(res, 500, "Failed to fetch director profile");
@@ -3915,13 +3925,23 @@ Service: Google Workspace Email via nodemailer
     try {
       const userId = parseInt(req.params.userId);
       
+      // Get user data to include personaStatus
+      const user = await storage.getUser(userId);
+      
       // Get editor profile by user ID
       const editor = await storage.getEditorProfileByUserId(userId);
       if (!editor) {
         return sendError(res, 404, "Editor profile not found");
       }
       
-      res.json(editor);
+      // Combine editor profile with user data (including personaStatus)
+      const completeProfile = {
+        ...editor,
+        personaStatus: user?.personaVerificationStatus || null,
+        personaVerifiedAt: user?.personaVerifiedAt || null
+      };
+      
+      res.json(completeProfile);
     } catch (error) {
       console.error('Error fetching editor profile:', error);
       sendError(res, 500, "Failed to fetch editor profile");

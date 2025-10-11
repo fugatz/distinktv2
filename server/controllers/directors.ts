@@ -658,7 +658,7 @@ export async function getCurrentUserDirectorProfile(req: Request, res: Response)
     const userId = req.user.id;
     console.log(`Fetching director profile for current user ID: ${userId}`);
     
-    // Get user data to check both profile image fields
+    // Get user data to include personaStatus
     const user = await storage.getUser(userId);
     
     // Get director profile by user ID
@@ -676,8 +676,15 @@ export async function getCurrentUserDirectorProfile(req: Request, res: Response)
       whichIsUsed: 'Currently returning directorProfile as-is'
     });
     
+    // Combine director profile with user data (including personaStatus)
+    const completeProfile = {
+      ...directorProfile,
+      personaStatus: user?.personaVerificationStatus || null,
+      personaVerifiedAt: user?.personaVerifiedAt || null
+    };
+    
     console.log(`Found director profile with ID=${directorProfile.id} for user ID=${userId}`);
-    return res.json(directorProfile);
+    return res.json(completeProfile);
   } catch (error) {
     console.error('Error fetching current user director profile:', error);
     return res.status(500).json({ message: 'An error occurred while fetching director profile' });
