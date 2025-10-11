@@ -5599,6 +5599,9 @@ Service: Google Workspace Email via nodemailer
         return sendError(res, 403, "Access denied");
       }
       
+      // Get user data to include personaStatus
+      const user = await storage.getUser(userId);
+      
       console.log('🔍 Fetching photographer profile for user:', userId);
       const profile = await storage.getPhotographerProfileByUserId(userId);
       console.log('🔍 Profile result:', profile ? 'Found' : 'Not found', profile);
@@ -5607,7 +5610,14 @@ Service: Google Workspace Email via nodemailer
         return sendError(res, 404, "Photographer profile not found");
       }
       
-      res.json(profile);
+      // Combine photographer profile with user data (including personaStatus)
+      const completeProfile = {
+        ...profile,
+        personaStatus: user?.personaVerificationStatus || null,
+        personaVerifiedAt: user?.personaVerifiedAt || null
+      };
+      
+      res.json(completeProfile);
     } catch (error) {
       console.error('❌ Error fetching photographer dashboard data:', error);
       sendError(res, 500, "Internal server error");
@@ -7405,6 +7415,9 @@ Service: Google Workspace Email via nodemailer
         return sendError(res, 403, "Creator role required");
       }
 
+      // Get user data to include personaStatus
+      const user = await storage.getUser(userId);
+      
       // Get creator profile by user ID
       const profile = await storage.getCreatorProfileByUserId(userId);
       if (!profile) {
@@ -7430,6 +7443,8 @@ Service: Google Workspace Email via nodemailer
           hasPortfolio: portfolioItems.length > 0,
           hasPackages: false, // Would need to implement content packages
           agreementAccepted: profile.agreementAccepted || false, // Add agreement status for dashboard display
+          personaStatus: user?.personaVerificationStatus || null,
+          personaVerifiedAt: user?.personaVerifiedAt || null
         },
         metrics: {
           totalFollowers: profile.totalFollowers || 0,
