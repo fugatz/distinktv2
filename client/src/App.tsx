@@ -415,7 +415,6 @@ function Router() {
       <ProtectedRoute path="/director/projects" component={() => <DirectorProjects />} directorOnly={true} />
       <ProtectedRoute path="/director/portfolio" component={() => <DirectorPortfolio />} directorOnly={true} />
       <ProtectedRoute path="/director/profile" component={() => <DirectorProfile />} directorOnly={true} />
-      <ProtectedRoute path="/director/notifications" component={() => <NotificationsPage />} directorOnly={true} />
       <ProtectedRoute path="/director/wizard" component={() => <ProfileWizardPage />} directorOnly={true} />
       <ProtectedRoute path="/directors/:id" component={() => <DirectorProfile />} />
       <ProtectedRoute path="/directors/:id/portfolio" component={() => <DirectorsPortfolio />} />

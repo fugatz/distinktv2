@@ -90,7 +90,7 @@ export default function ClientLayout({ children, title }: ClientLayoutProps) {
         },
         {
           title: "Notifications",
-          href: "/client/notifications",
+          href: "/notifications",
           icon: <BellRing className="h-5 w-5" />,
         },
       ]

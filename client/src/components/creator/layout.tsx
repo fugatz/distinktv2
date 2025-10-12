@@ -136,7 +136,7 @@ export default function CreatorLayout({ children, title }: CreatorLayoutProps) {
         },
         {
           title: "Notifications",
-          href: "/creator/notifications",
+          href: "/notifications",
           icon: <BellRing className="h-5 w-5" />,
         },
       ]

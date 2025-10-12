@@ -70,7 +70,7 @@ export default function PhotographerLayout({ children, title }: PhotographerLayo
       items: [
         {
           title: "Public Portfolio",
-          href: user?.urlSlug ? `/portfolio/${user.urlSlug}` : (photographerId ? `/portfolio/photographer/${photographerId}` : '#'),
+          href: photographerId ? `/portfolio/photographer/${photographerId}` : '#',
           icon: <Image className="h-5 w-5" />,
           description: "View your public portfolio"
         },
@@ -114,7 +114,7 @@ export default function PhotographerLayout({ children, title }: PhotographerLayo
         },
         {
           title: "Notifications",
-          href: "/photographer/notifications",
+          href: "/notifications",
           icon: <BellRing className="h-5 w-5" />,
         },
       ]

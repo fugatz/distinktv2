@@ -133,7 +133,7 @@ export default function DirectorLayout({ children, title }: DirectorLayoutProps)
         },
         {
           title: "Notifications",
-          href: "/director/notifications",
+          href: "/notifications",
           icon: <BellRing className="h-5 w-5" />,
         },
       ]

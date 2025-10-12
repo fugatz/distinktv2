@@ -1,7 +1,7 @@
 import React from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useAuth } from "@/hooks/useAuth";
+import { useAuth } from "@/lib/auth";
 import NotificationPreferences from "@/components/shared/NotificationPreferences";
 import { Bell, User, Shield, Settings as SettingsIcon } from "lucide-react";
 
@@ -77,7 +77,7 @@ export default function ClientSettings() {
               <CardContent>
                 <div className="space-y-4">
                   <div>
-                    <strong>Name:</strong> {user.firstName && user.lastName ? `${user.firstName} ${user.lastName}` : 'Not set'}
+                    <strong>Name:</strong> {user.name || 'Not set'}
                   </div>
                   <div>
                     <strong>Email:</strong> {user.email}
