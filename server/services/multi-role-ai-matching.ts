@@ -677,16 +677,97 @@ export async function generateEnhancedMultiRoleMatches(
   };
 }
 
+// Location-based pre-filtering function
+function filterByLocationCompatibility<T extends { locationPreferences?: any }>(
+  profiles: T[],
+  projectShootCountry: string | null | undefined,
+  projectShootCity: string | null | undefined
+): { compatible: T[]; filtered: number } {
+  if (!projectShootCountry && !projectShootCity) {
+    // No location specified, don't filter
+    return { compatible: profiles, filtered: 0 };
+  }
+
+  const compatible: T[] = [];
+  let filtered = 0;
+
+  for (const profile of profiles) {
+    const locationPrefs = profile.locationPreferences;
+    
+    if (!locationPrefs) {
+      // No preferences set, include by default
+      compatible.push(profile);
+      continue;
+    }
+
+    const strategy = locationPrefs.locationStrategy || 'anywhere';
+    const preferredCountries = locationPrefs.preferredCountries || [];
+    const excludedCountries = locationPrefs.excludedCountries || [];
+
+    let isCompatible = true;
+
+    switch (strategy) {
+      case 'anywhere':
+        // Always compatible
+        isCompatible = true;
+        break;
+
+      case 'inclusive':
+        // Only work in specific countries
+        if (projectShootCountry && preferredCountries.length > 0) {
+          isCompatible = preferredCountries.includes(projectShootCountry);
+        }
+        break;
+
+      case 'exclusive':
+        // Work anywhere except specific countries
+        if (projectShootCountry && excludedCountries.length > 0) {
+          isCompatible = !excludedCountries.includes(projectShootCountry);
+        }
+        break;
+
+      case 'home_base_only':
+        // Only work in home country (soft filter - let AI decide on nearby countries)
+        const homeBaseCountry = locationPrefs.homeBaseCountry;
+        if (projectShootCountry && homeBaseCountry) {
+          // For now, only hard filter if countries are completely different
+          // AI can make nuanced decisions about neighboring countries
+          isCompatible = projectShootCountry === homeBaseCountry;
+        }
+        break;
+    }
+
+    if (isCompatible) {
+      compatible.push(profile);
+    } else {
+      filtered++;
+    }
+  }
+
+  return { compatible, filtered };
+}
+
 // Enhanced individual role matching functions
 export async function generateEnhancedDirectorMatches(
   projectBrief: ProjectBriefMatchingData,
   directors: DirectorProfileMatchingData[],
   topN: number = 5
 ): Promise<CreativeMatchResult[]> {
+  // Pre-filter by location compatibility
+  const { compatible: compatibleDirectors, filtered } = filterByLocationCompatibility(
+    directors,
+    projectBrief.shootCountry,
+    projectBrief.shootCity
+  );
+  
+  if (filtered > 0) {
+    console.log(`📍 Location pre-filter: ${filtered} directors excluded based on location preferences`);
+  }
+  
   return generateEnhancedCreativeMatches(
     'director',
     projectBrief,
-    directors,
+    compatibleDirectors,
     topN,
     (topN) => createEnhancedDirectorSystemPrompt()
   );
@@ -697,10 +778,21 @@ export async function generateEnhancedPhotographerMatches(
   photographers: PhotographerProfileMatchingData[],
   topN: number = 5
 ): Promise<CreativeMatchResult[]> {
+  // Pre-filter by location compatibility
+  const { compatible: compatiblePhotographers, filtered } = filterByLocationCompatibility(
+    photographers,
+    projectBrief.shootCountry,
+    projectBrief.shootCity
+  );
+  
+  if (filtered > 0) {
+    console.log(`📍 Location pre-filter: ${filtered} photographers excluded based on location preferences`);
+  }
+  
   return generateEnhancedCreativeMatches(
     'photographer',
     projectBrief,
-    photographers,
+    compatiblePhotographers,
     topN,
     (topN) => createEnhancedPhotographerSystemPrompt()
   );
@@ -711,10 +803,21 @@ export async function generateEnhancedEditorMatches(
   editors: EditorProfileMatchingData[],
   topN: number = 5
 ): Promise<CreativeMatchResult[]> {
+  // Pre-filter by location compatibility
+  const { compatible: compatibleEditors, filtered } = filterByLocationCompatibility(
+    editors,
+    projectBrief.shootCountry,
+    projectBrief.shootCity
+  );
+  
+  if (filtered > 0) {
+    console.log(`📍 Location pre-filter: ${filtered} editors excluded based on location preferences`);
+  }
+  
   return generateEnhancedCreativeMatches(
     'editor',
     projectBrief,
-    editors,
+    compatibleEditors,
     topN,
     (topN) => createEnhancedEditorSystemPrompt(projectBrief, (projectBrief.tags || []).map(tag => typeof tag === 'string' ? { name: tag } : tag), topN)
   );
@@ -725,10 +828,21 @@ export async function generateEnhancedCreatorMatches(
   creators: CreatorProfileMatchingData[],
   topN: number = 5
 ): Promise<CreativeMatchResult[]> {
+  // Pre-filter by location compatibility
+  const { compatible: compatibleCreators, filtered } = filterByLocationCompatibility(
+    creators,
+    projectBrief.shootCountry,
+    projectBrief.shootCity
+  );
+  
+  if (filtered > 0) {
+    console.log(`📍 Location pre-filter: ${filtered} creators excluded based on location preferences`);
+  }
+  
   return generateEnhancedCreativeMatches(
     'creator',
     projectBrief,
-    creators,
+    compatibleCreators,
     topN,
     createEnhancedCreatorSystemPrompt
   );
