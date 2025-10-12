@@ -114,7 +114,10 @@ async function checkLocationCompatibility(
         const homeBaseCountry = profileData.homeBaseCountry;
         if (projectShootCountry && homeBaseCountry) {
           if (projectShootCountry !== homeBaseCountry) {
-            warnings.push(`Talent prefers working in ${homeBaseCountry}. Project is in ${projectShootCountry}. May require travel discussion.`);
+            return {
+              compatible: false,
+              reason: `Talent only works within home base (${homeBaseCountry}). Project is in ${projectShootCountry}.`
+            };
           }
         }
         break;

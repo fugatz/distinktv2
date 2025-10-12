@@ -727,11 +727,10 @@ function filterByLocationCompatibility<T extends { locationPreferences?: any }>(
         break;
 
       case 'home_base_only':
-        // Only work in home country (soft filter - let AI decide on nearby countries)
+        // Only work within distance from home base - hard filter on country
         const homeBaseCountry = locationPrefs.homeBaseCountry;
         if (projectShootCountry && homeBaseCountry) {
-          // For now, only hard filter if countries are completely different
-          // AI can make nuanced decisions about neighboring countries
+          // Strict filtering: talent only works in their home country
           isCompatible = projectShootCountry === homeBaseCountry;
         }
         break;
