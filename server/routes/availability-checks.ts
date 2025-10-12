@@ -5,12 +5,128 @@ import {
   availabilityCheckEmails,
   users,
   directorProfiles,
+  photographerProfiles,
+  editorProfiles,
+  creatorProfiles,
   projects
 } from '../../shared/schema.js';
 import { eq, and, sql } from 'drizzle-orm';
 import { OneSignalAvailabilityService } from '../services/onesignal-availability.js';
 
 const router = Router();
+
+// Utility function to check location compatibility
+interface LocationCompatibilityResult {
+  compatible: boolean;
+  reason?: string;
+  warnings?: string[];
+}
+
+async function checkLocationCompatibility(
+  talentId: number,
+  talentRole: string,
+  projectShootCountry: string | null,
+  projectShootCity: string | null,
+  projectLocation: string | null
+): Promise<LocationCompatibilityResult> {
+  try {
+    // Get talent profile based on role
+    let profileData: any = null;
+    
+    switch (talentRole) {
+      case 'director':
+        const directorData = await dbWrapper.db.select()
+          .from(directorProfiles)
+          .where(eq(directorProfiles.id, talentId))
+          .limit(1);
+        profileData = directorData[0] || null;
+        break;
+      case 'photographer':
+        const photographerData = await dbWrapper.db.select()
+          .from(photographerProfiles)
+          .where(eq(photographerProfiles.id, talentId))
+          .limit(1);
+        profileData = photographerData[0] || null;
+        break;
+      case 'editor':
+        const editorData = await dbWrapper.db.select()
+          .from(editorProfiles)
+          .where(eq(editorProfiles.id, talentId))
+          .limit(1);
+        profileData = editorData[0] || null;
+        break;
+      case 'creator':
+        const creatorData = await dbWrapper.db.select()
+          .from(creatorProfiles)
+          .where(eq(creatorProfiles.id, talentId))
+          .limit(1);
+        profileData = creatorData[0] || null;
+        break;
+    }
+
+    if (!profileData) {
+      return { compatible: true, warnings: ['Talent profile not found for location validation'] };
+    }
+
+    // If no project location specified, cannot validate
+    if (!projectShootCountry && !projectLocation) {
+      return { compatible: true };
+    }
+
+    const locationStrategy = profileData.locationStrategy || 'anywhere';
+    const preferredCountries = profileData.preferredCountries || [];
+    const excludedCountries = profileData.excludedCountries || [];
+    const warnings: string[] = [];
+
+    // Check based on location strategy
+    switch (locationStrategy) {
+      case 'anywhere':
+        return { compatible: true };
+
+      case 'inclusive':
+        // Only work in specific countries
+        if (projectShootCountry && preferredCountries.length > 0) {
+          if (!preferredCountries.includes(projectShootCountry)) {
+            return {
+              compatible: false,
+              reason: `Talent only works in: ${preferredCountries.join(', ')}. Project is in ${projectShootCountry}.`
+            };
+          }
+        } else if (preferredCountries.length > 0) {
+          warnings.push(`Talent prefers specific countries: ${preferredCountries.join(', ')}. Project location unclear.`);
+        }
+        break;
+
+      case 'exclusive':
+        // Work anywhere except specific countries
+        if (projectShootCountry && excludedCountries.length > 0) {
+          if (excludedCountries.includes(projectShootCountry)) {
+            return {
+              compatible: false,
+              reason: `Talent does not work in ${projectShootCountry}.`
+            };
+          }
+        }
+        break;
+
+      case 'home_base_only':
+        // Only work within distance from home base
+        const homeBaseCountry = profileData.homeBaseCountry;
+        if (projectShootCountry && homeBaseCountry) {
+          if (projectShootCountry !== homeBaseCountry) {
+            warnings.push(`Talent prefers working in ${homeBaseCountry}. Project is in ${projectShootCountry}. May require travel discussion.`);
+          }
+        }
+        break;
+    }
+
+    return { compatible: true, warnings: warnings.length > 0 ? warnings : undefined };
+
+  } catch (error) {
+    console.error('Error checking location compatibility:', error);
+    return { compatible: true, warnings: ['Location compatibility check failed'] };
+  }
+}
 
 // POST /api/projects/:projectId/availability-checks
 // Create availability checks for selected talent
@@ -36,6 +152,7 @@ router.post('/projects/:projectId/availability-checks', async (req, res) => {
     const project = projectData[0];
 
     const createdChecks = [];
+    const incompatibleTalent: any[] = [];
 
     for (const talent of talentList) {
       try {
@@ -51,6 +168,29 @@ router.post('/projects/:projectId/availability-checks', async (req, res) => {
         if (existingCheck.length > 0) {
           console.log(`Availability check already exists for talent ${talent.id}`);
           continue;
+        }
+
+        // Check location compatibility
+        const locationCheck = await checkLocationCompatibility(
+          talent.id,
+          talent.type || 'director',
+          project.shootCountry,
+          project.shootCity,
+          project.location
+        );
+
+        if (!locationCheck.compatible) {
+          console.log(`⚠️ Location incompatible for talent ${talent.id}: ${locationCheck.reason}`);
+          incompatibleTalent.push({
+            id: talent.id,
+            name: talent.name,
+            reason: locationCheck.reason
+          });
+          continue;
+        }
+
+        if (locationCheck.warnings && locationCheck.warnings.length > 0) {
+          console.log(`⚠️ Location warnings for talent ${talent.id}:`, locationCheck.warnings);
         }
 
         // Create new availability check
@@ -94,7 +234,8 @@ router.post('/projects/:projectId/availability-checks', async (req, res) => {
     res.json({
       success: true,
       created: createdChecks.length,
-      checks: createdChecks
+      checks: createdChecks,
+      incompatibleTalent: incompatibleTalent.length > 0 ? incompatibleTalent : undefined
     });
 
   } catch (error) {
