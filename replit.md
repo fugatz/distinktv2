@@ -6,6 +6,10 @@ Distinkt.co is an AI-powered platform designed to connect clients with creative 
 ## User Preferences
 Preferred communication style: Simple, everyday language.
 
+## Legal Documents
+- **Privacy Policy**: Updated October 12, 2025 - Includes Persona identity verification disclosures, expanded email communications sections (consent, management, service providers), and third-party service provider links (Persona, OneSignal)
+- **Terms of Service**: Updated October 12, 2025 - Includes Section 3.4 "Identity Verification Requirement" detailing Persona integration for talent verification and payment eligibility
+
 ## System Architecture
 ### Core Design Principles
 The platform utilizes a multi-role architecture with standardized processes and AI matching across all talent types, offering role-specific experiences. It emphasizes comprehensive profile schemas, questionnaire-driven data collection, and AI-powered analysis for multi-dimensional compatibility scoring.

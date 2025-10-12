@@ -21,7 +21,7 @@ export default function TermsPage() {
         <div className="prose prose-zinc dark:prose-invert max-w-none print:prose-sm">
           <h1 className="text-4xl font-bold mb-6">DISTINKT.CO PLATFORM TERMS AND CONDITIONS</h1>
           
-          <p className="text-gray-500 dark:text-gray-400 mb-6"><strong>Last Updated: January 29, 2025</strong></p>
+          <p className="text-gray-500 dark:text-gray-400 mb-6"><strong>Last Updated: October 12, 2025</strong></p>
           
           <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-6">
             <p className="font-bold text-yellow-800">
@@ -211,6 +211,17 @@ export default function TermsPage() {
             <li>Indemnify us for any claims arising from your local law violations</li>
             <li>Will not use the Platform for any purpose illegal in your jurisdiction</li>
             <li>Acknowledge we have not reviewed or approved the Platform for use in your location</li>
+          </ul>
+          
+          <h3 className="text-xl font-semibold mt-6 mb-3">3.4 Identity Verification Requirement</h3>
+          <p className="mb-4">
+            To be eligible for Platform Engagements and to receive payment, Talent must complete identity verification through Persona, the Agency's designated third-party verification provider.
+          </p>
+          <ul className="list-disc pl-6 mb-4">
+            <li>Persona may request identifying information such as a government-issued ID and a selfie to confirm identity.</li>
+            <li>Distinkt.co does not collect or store copies of identification documents or biometric data.</li>
+            <li>Persona performs verification on our behalf and provides only a verification reference and status to confirm compliance.</li>
+            <li>Failure to complete or maintain verification status may result in suspension of Platform access or delay of payment processing.</li>
           </ul>
 
           <h2 className="text-2xl font-bold mt-8 mb-4">4. INTELLECTUAL PROPERTY AND CONTENT LICENSING</h2>
