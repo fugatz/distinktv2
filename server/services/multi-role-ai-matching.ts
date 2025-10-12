@@ -410,6 +410,14 @@ export interface ProjectBriefMatchingData {
     travelRequired?: boolean;
   } | string;
   
+  // Enhanced location fields
+  shootCountry?: string;
+  shootCity?: string;
+  shootLat?: number;
+  shootLng?: number;
+  allowRemote?: boolean;
+  localTalentPreferred?: boolean;
+  
   creativeRequirements?: {
     genre?: string[];
     style?: string[];
@@ -981,9 +989,21 @@ async function processMatchingBatch<T>(
 
 // Enhanced project brief description function with tag integration
 function createEnhancedProjectBriefDescription(projectBrief: ProjectBriefMatchingData): string {
-  const location = typeof projectBrief.location === 'string' 
-    ? projectBrief.location 
-    : projectBrief.location?.primary || 'Not specified';
+  // Enhanced location formatting with all available data
+  const formatLocation = () => {
+    if (projectBrief.shootCity && projectBrief.shootCountry) {
+      return `${projectBrief.shootCity}, ${projectBrief.shootCountry}`;
+    }
+    if (typeof projectBrief.location === 'string') {
+      return projectBrief.location;
+    }
+    if (projectBrief.location?.primary) {
+      return projectBrief.location.primary;
+    }
+    return 'Not specified';
+  };
+  
+  const location = formatLocation();
   
   // Format project tags with metadata if available
   const formatProjectTags = () => {
@@ -1028,6 +1048,11 @@ function createEnhancedProjectBriefDescription(projectBrief: ProjectBriefMatchin
     Budget: ${formatBudget()}
     Timeline: ${projectBrief.timeline.start} to ${projectBrief.timeline.end}
     Location: ${location}
+    Shoot Country: ${projectBrief.shootCountry || 'Not specified'}
+    Shoot City: ${projectBrief.shootCity || 'Not specified'}
+    Remote Work Allowed: ${projectBrief.allowRemote ? 'Yes' : 'No'}
+    Local Talent Preferred: ${projectBrief.localTalentPreferred ? 'Yes' : 'No'}
+    Coordinates: ${projectBrief.shootLat && projectBrief.shootLng ? `${projectBrief.shootLat}, ${projectBrief.shootLng}` : 'Not specified'}
     Industry: ${projectBrief.industry || projectBrief.clientProfile?.industry || 'Not specified'}
     Required Experience: ${projectBrief.requiredExperience || 'Not specified'}
     Visual Style: ${projectBrief.visualStyle?.join(', ') || projectBrief.creativeRequirements?.style?.join(', ') || 'Not specified'}
@@ -1126,6 +1151,11 @@ PROJECT DETAILS:
 - Brief: {{project.brief || 'No brief provided'}}
 - Budget: {{project.budget || 'Not specified'}}
 - Location: {{project.location || 'Not specified'}}
+- Shoot Country: {{project.shootCountry || 'Not specified'}}
+- Shoot City: {{project.shootCity || 'Not specified'}}
+- Remote Work Allowed: {{project.allowRemote || false}}
+- Local Talent Preferred: {{project.localTalentPreferred || false}}
+- Coordinates: {{project.shootLat || 'Not specified'}}, {{project.shootLng || 'Not specified'}}
 - Tags: {{projectTags.map(t => t.name).join(', ')}}
 
 DIRECTOR PROFILE FIELDS (from schema):
@@ -1197,6 +1227,11 @@ PROJECT DETAILS:
 - Brief: {{project.brief || 'No brief provided'}}
 - Budget: {{project.budget || 'Not specified'}}
 - Location: {{project.location || 'Not specified'}}
+- Shoot Country: {{project.shootCountry || 'Not specified'}}
+- Shoot City: {{project.shootCity || 'Not specified'}}
+- Remote Work Allowed: {{project.allowRemote || false}}
+- Local Talent Preferred: {{project.localTalentPreferred || false}}
+- Coordinates: {{project.shootLat || 'Not specified'}}, {{project.shootLng || 'Not specified'}}
 - Tags: {{projectTags.map(t => t.name).join(', ')}}
 
 PHOTOGRAPHER PROFILE FIELDS (from schema):
@@ -1270,7 +1305,12 @@ PROJECT DETAILS:
 - Title: ${project.title}
 - Brief: ${project.brief || 'No brief provided'}
 - Budget: ${project.budgetCents || project.budget || 'Not specified'}
-- Location: ${project.location || 'Not specified'}
+- Location: ${project.shootCity && project.shootCountry ? `${project.shootCity}, ${project.shootCountry}` : (project.location || 'Not specified')}
+- Shoot Country: ${project.shootCountry || 'Not specified'}
+- Shoot City: ${project.shootCity || 'Not specified'}
+- Remote Work Allowed: ${project.allowRemote ? 'Yes' : 'No'}
+- Local Talent Preferred: ${project.localTalentPreferred ? 'Yes' : 'No'}
+- Coordinates: ${project.shootLat && project.shootLng ? `${project.shootLat}, ${project.shootLng}` : 'Not specified'}
 - Deliverables & Usage: ${JSON.stringify(project.deliverables || {})}    // aspect ratios, cutdowns, languages, usage rights
 - Timeline / Review Cadence: ${project.timeline || project.reviewCadence || 'Not specified'}
 - Required Tools/Workflow: ${JSON.stringify(project.requiredPostTools || {})} // e.g., Premiere, Avid, Resolve, Frame.io
