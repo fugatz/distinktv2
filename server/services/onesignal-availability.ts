@@ -277,10 +277,25 @@ export class OneSignalAvailabilityService {
   private generateTemplateData(check: any, responseToken: string): TemplateData {
     const responseUrl = `${process.env.NODE_ENV === 'development' ? 'http://localhost:5000' : 'https://distinkt.co'}/availability-response/${responseToken}`;
 
+    // Format shoot dates from project timing field and/or deadline
+    let shootDates = 'Dates TBD';
+    if (check.project.timing) {
+      shootDates = check.project.timing;
+    } else if (check.project.deadline) {
+      shootDates = `Deadline: ${new Date(check.project.deadline).toLocaleDateString()}`;
+    }
+
+    // Priority: check-specific location > project location > project location fields > fallback
+    const workLocation = check.workLocation || 
+      check.project.location || 
+      (check.project.shootCity && check.project.shootCountry ? 
+        `${check.project.shootCity}, ${check.project.shootCountry}` : 
+        'Location TBD');
+
     return {
       projectTitle: check.project.title || 'Untitled Project',
-      workLocation: check.workLocation || 'Location TBD',
-      shootDates: check.project.shootDate ? new Date(check.project.shootDate).toLocaleDateString() : 'Dates TBD',
+      workLocation,
+      shootDates,
       projectDescription: check.project.description || 'Project details will be shared upon confirmation.',
       clientName: check.project.clientName || 'Client',
       talentName: check.user.firstName || 'Talent',

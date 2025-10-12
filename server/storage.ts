@@ -5194,7 +5194,12 @@ export class DBStorage {
     return await db
       .select()
       .from(editorUnavailableDates)
-      .where(eq(editorUnavailableDates.editorId, editorId))
+      .where(
+        and(
+          eq(editorUnavailableDates.editorId, editorId),
+          gte(editorUnavailableDates.endDate, sql`CURRENT_DATE`)
+        )
+      )
       .orderBy(desc(editorUnavailableDates.startDate));
   }
 
@@ -5223,7 +5228,12 @@ export class DBStorage {
     return await db
       .select()
       .from(photographerUnavailableDates)
-      .where(eq(photographerUnavailableDates.photographerId, photographerId))
+      .where(
+        and(
+          eq(photographerUnavailableDates.photographerId, photographerId),
+          gte(photographerUnavailableDates.endDate, sql`CURRENT_DATE`)
+        )
+      )
       .orderBy(desc(photographerUnavailableDates.startDate));
   }
 
@@ -5252,7 +5262,12 @@ export class DBStorage {
     return await db
       .select()
       .from(creatorUnavailableDates)
-      .where(eq(creatorUnavailableDates.creatorId, creatorId))
+      .where(
+        and(
+          eq(creatorUnavailableDates.creatorId, creatorId),
+          gte(creatorUnavailableDates.endDate, sql`CURRENT_DATE`)
+        )
+      )
       .orderBy(desc(creatorUnavailableDates.startDate));
   }
 
@@ -5283,7 +5298,12 @@ export class DBStorage {
       const dates = await db
         .select()
         .from(directorUnavailableDates)
-        .where(eq(directorUnavailableDates.directorId, directorId))
+        .where(
+          and(
+            eq(directorUnavailableDates.directorId, directorId),
+            gte(directorUnavailableDates.endDate, sql`CURRENT_DATE`)
+          )
+        )
         .orderBy(asc(directorUnavailableDates.startDate));
       
       return dates;

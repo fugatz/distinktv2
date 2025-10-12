@@ -23,6 +23,18 @@ router.post('/projects/:projectId/availability-checks', async (req, res) => {
       return res.status(400).json({ error: 'No talent selected' });
     }
 
+    // Fetch project details to get shoot dates
+    const projectData = await dbWrapper.db.select()
+      .from(projects)
+      .where(eq(projects.id, projectId))
+      .limit(1);
+
+    if (projectData.length === 0) {
+      return res.status(404).json({ error: 'Project not found' });
+    }
+
+    const project = projectData[0];
+
     const createdChecks = [];
 
     for (const talent of talentList) {
