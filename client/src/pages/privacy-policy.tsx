@@ -19,7 +19,7 @@ export default function PrivacyPolicyPage() {
         <div className="prose prose-zinc dark:prose-invert max-w-none print:prose-sm">
           <h1 className="text-4xl font-bold mb-6">PRIVACY POLICY FOR DISTINKT.CO</h1>
           
-          <p className="text-gray-500 dark:text-gray-400 mb-6"><strong>Last Updated: January 29, 2025</strong></p>
+          <p className="text-gray-500 dark:text-gray-400 mb-6"><strong>Last Updated: October 12, 2025</strong></p>
 
           <h2 className="text-2xl font-bold mt-8 mb-4">1. Personal Data We Collect</h2>
           
@@ -44,6 +44,15 @@ export default function PrivacyPolicyPage() {
           <p className="mb-4">
             <strong>Verification Information:</strong> To authorize accounts and comply with our curated platform standards, we may collect professional references, work history, and verification documents.
           </p>
+          
+          <p className="mb-4"><strong>Identity Verification (Persona):</strong> To maintain a secure, trustworthy Platform and to comply with anti-fraud, payment, and tax regulations, Distinkt.co uses Persona Identities, Inc. ("Persona") to verify the identities of users who wish to participate in paid projects or receive compensation.</p>
+          <ul className="list-disc pl-6 mb-4">
+            <li>During verification, you may be asked to submit information such as your name, date of birth, a selfie, or a government-issued ID.</li>
+            <li>Distinkt.co does not collect or store copies of your identification documents or biometric data.</li>
+            <li>Persona performs the verification process directly and provides us only with a verification token, your verification status (e.g., "verified" or "pending"), and limited metadata such as the date and time of verification.</li>
+            <li>We retain this verification status and reference token only for as long as your account remains active, to confirm eligibility for paid work and ensure compliance with applicable law.</li>
+            <li>For information on how Persona processes your data, please review <a href="https://withpersona.com/legal/privacy-policy" className="text-primary hover:underline" target="_blank" rel="noopener noreferrer">Persona's Privacy Policy</a>.</li>
+          </ul>
           
           <p className="mb-4"><strong>Email Communication Preferences:</strong> When you create an account or subscribe to our communications, we collect:</p>
           <ul className="list-disc pl-6 mb-4">
@@ -124,6 +133,7 @@ export default function PrivacyPolicyPage() {
             <li>Between matched Talent and Clients to facilitate employment opportunities</li>
             <li>To payment processors to handle transactions and commissions</li>
             <li>To authorized Platform administrators for account management</li>
+            <li>To Persona Identities, Inc. for identity verification purposes</li>
           </ul>
           
           <p className="mb-4"><strong>Service Providers:</strong> To vendors who assist with business operations, always under confidentiality agreements</p>
@@ -173,6 +183,7 @@ export default function PrivacyPolicyPage() {
             <li>Financial records are retained for 7 years per legal requirements</li>
             <li>Communications are retained for 3 years or as legally required</li>
             <li>Anonymized data may be retained indefinitely for analytics</li>
+            <li>Identity verification status and tokens are retained only while your account is active</li>
           </ul>
           
           <h3 className="text-xl font-semibold mt-6 mb-3">Email Communication Records:</h3>
@@ -187,14 +198,14 @@ export default function PrivacyPolicyPage() {
           
           <p className="mb-4">Depending on your location, you may have rights including:</p>
           <ul className="list-disc pl-6 mb-4">
-            <li><strong>Access</strong> your Personal Data and information about processing</li>
-            <li><strong>Correct</strong> inaccurate or incomplete Personal Data</li>
-            <li><strong>Delete</strong> Personal Data, subject to legal obligations</li>
-            <li><strong>Export</strong> your Personal Data (data portability)</li>
-            <li><strong>Restrict</strong> certain processing activities</li>
-            <li><strong>Object</strong> to specific uses of your data</li>
-            <li><strong>Withdraw consent</strong> for consent-based processing</li>
-            <li><strong>Appeal</strong> decisions regarding your rights requests</li>
+            <li>Access your Personal Data and information about processing</li>
+            <li>Correct inaccurate or incomplete Personal Data</li>
+            <li>Delete Personal Data, subject to legal obligations</li>
+            <li>Export your Personal Data (data portability)</li>
+            <li>Restrict certain processing activities</li>
+            <li>Object to specific uses of your data</li>
+            <li>Withdraw consent for consent-based processing</li>
+            <li>Appeal decisions regarding your rights requests</li>
           </ul>
           
           <p className="mb-4"><strong>To exercise these rights:</strong> Contact privacy@distinkt.co with your specific request.</p>
@@ -357,84 +368,91 @@ export default function PrivacyPolicyPage() {
           
           <h3 className="text-xl font-semibold mt-6 mb-3">Unsubscribe and Opt-out Rights</h3>
           
-          <p className="mb-4"><strong>You Can Opt-out At Any Time:</strong></p>
+          <p className="mb-4">You can unsubscribe from marketing emails at any time by:</p>
           <ul className="list-disc pl-6 mb-4">
-            <li><strong>Unsubscribe Links:</strong> Click the unsubscribe link in any marketing email</li>
-            <li><strong>Account Settings:</strong> Manage your email preferences in your account dashboard</li>
-            <li><strong>Email Us:</strong> Send requests to privacy@distinkt.co</li>
-            <li><strong>Granular Control:</strong> Choose specific types of emails to receive or block</li>
+            <li>Clicking the "Unsubscribe" link at the bottom of any marketing email</li>
+            <li>Accessing your account settings and updating your email preferences</li>
+            <li>Contacting us at privacy@distinkt.co with your unsubscribe request</li>
+            <li>Using the "Update Preferences" link to modify rather than stop communications</li>
           </ul>
           
-          <p className="mb-4"><strong>Processing Your Opt-out:</strong></p>
+          <p className="mb-4"><strong>When You Unsubscribe:</strong></p>
           <ul className="list-disc pl-6 mb-4">
-            <li>Automated unsubscribes are processed immediately</li>
+            <li>Your request is processed immediately for one-click unsubscribe links</li>
             <li>Manual requests are processed within 48 hours</li>
-            <li>Your preferences are permanently recorded to prevent re-subscription</li>
-            <li>Service emails will continue for account maintenance</li>
+            <li>You will receive a confirmation of your unsubscribe request</li>
+            <li>You will continue to receive essential service communications</li>
+            <li>Your email address is added to our suppression list to prevent accidental re-subscription</li>
+            <li>You can re-subscribe at any time through your account settings</li>
+          </ul>
+          
+          <h3 className="text-xl font-semibold mt-6 mb-3">Email Data Processing</h3>
+          
+          <p className="mb-4">We process email-related data to:</p>
+          <ul className="list-disc pl-6 mb-4">
+            <li>Deliver requested communications</li>
+            <li>Ensure emails reach your inbox (deliverability monitoring)</li>
+            <li>Comply with anti-spam laws (CAN-SPAM, GDPR, CASL)</li>
+            <li>Improve email relevance and engagement</li>
+            <li>Maintain suppression lists and honor unsubscribe requests</li>
+            <li>Track consent records for compliance purposes</li>
+          </ul>
+          
+          <p className="mb-4">
+            <strong>Email Service Provider:</strong> We use OneSignal as our email service provider. By subscribing to our emails, you acknowledge that your email address and engagement data will be processed by OneSignal in accordance with their privacy policy and our data processing agreement.
+          </p>
+          
+          <h3 className="text-xl font-semibold mt-6 mb-3">Email Frequency and Controls</h3>
+          
+          <p className="mb-4"><strong>Default Frequency:</strong></p>
+          <ul className="list-disc pl-6 mb-4">
+            <li>Weekly digest: Platform opportunities and updates</li>
+            <li>Monthly newsletter: Industry insights and tips</li>
+            <li>As-needed: Important service announcements</li>
+          </ul>
+          
+          <p className="mb-4"><strong>You Control Your Email Experience:</strong></p>
+          <ul className="list-disc pl-6 mb-4">
+            <li>Choose frequency: Daily, Weekly, Bi-weekly, or Monthly</li>
+            <li>Select content types: Opportunities, Platform News, Industry Insights</li>
+            <li>Pause emails: Temporarily stop emails without unsubscribing</li>
+            <li>Set quiet hours: Choose when you want to receive emails</li>
           </ul>
 
-          <h2 className="text-2xl font-bold mt-8 mb-4">15. Third-Party Email Processing</h2>
-          
-          <h3 className="text-xl font-semibold mt-6 mb-3">OneSignal Email Service</h3>
-          
-          <p className="mb-4">We use OneSignal as our email service provider. When you consent to receive emails:</p>
-          <ul className="list-disc pl-6 mb-4">
-            <li>Your email address and preferences are shared with OneSignal</li>
-            <li>OneSignal processes your data according to their privacy policy and our instructions</li>
-            <li>Email engagement data (opens, clicks) is collected through OneSignal</li>
-            <li>OneSignal helps us comply with anti-spam laws and unsubscribe requests</li>
-            <li>Your data is protected by contractual safeguards with OneSignal</li>
-          </ul>
+          <h2 className="text-2xl font-bold mt-8 mb-4">15. Third-Party Services</h2>
           
           <p className="mb-4">
-            OneSignal's processing is governed by their privacy policy, available at <a href="https://onesignal.com/privacy_policy" className="text-primary hover:underline">https://onesignal.com/privacy_policy</a>
+            Our Platform may contain links to third-party services. We are not responsible for their privacy practices. Please review their privacy policies before providing them with personal information.
           </p>
+          
+          <p className="mb-4"><strong>Third-Party Service Providers:</strong></p>
+          <ul className="list-disc pl-6 mb-4">
+            <li><strong>Persona Identities, Inc.:</strong> Identity verification services. See <a href="https://withpersona.com/legal/privacy-policy" className="text-primary hover:underline" target="_blank" rel="noopener noreferrer">https://withpersona.com/legal/privacy-policy</a></li>
+            <li><strong>OneSignal:</strong> Email service provider. See <a href="https://onesignal.com/privacy_policy" className="text-primary hover:underline" target="_blank" rel="noopener noreferrer">https://onesignal.com/privacy_policy</a></li>
+          </ul>
 
-          <h2 className="text-2xl font-bold mt-8 mb-4">16. Changes to This Privacy Policy</h2>
+          <h2 className="text-2xl font-bold mt-8 mb-4">16. Changes to This Policy</h2>
           
-          <p className="mb-4">
-            We may update this Privacy Policy from time to time. We will notify you of material changes by:
-          </p>
+          <p className="mb-4">We may update this Privacy Policy to reflect changes in our practices or applicable laws. We will:</p>
           <ul className="list-disc pl-6 mb-4">
-            <li>Posting the updated policy on our Platform</li>
-            <li>Sending email notification to your registered email address</li>
-            <li>Displaying a prominent notice on our Platform</li>
+            <li>Post the updated policy on this page</li>
+            <li>Update the "Last Updated" date</li>
+            <li>Obtain consent for material changes where required by law</li>
           </ul>
-          
-          <p className="mb-4">
-            Changes become effective 30 days after notification unless urgent changes are required for legal compliance or security reasons.
-          </p>
 
           <h2 className="text-2xl font-bold mt-8 mb-4">17. Contact Information</h2>
           
-          <p className="mb-4">
-            For questions about this Privacy Policy or our privacy practices:
-          </p>
-          
-          <p className="mb-4">
-            <strong>Privacy Officer</strong><br />
-            Distinkt.co<br />
-            Los Angeles, CA, USA<br />
-            Email: privacy@distinkt.co
-          </p>
-          
-          <p className="mb-4">For specific requests:</p>
+          <p className="mb-4">For privacy-related questions or requests:</p>
           <ul className="list-disc pl-6 mb-4">
-            <li><strong>Data deletion requests:</strong> privacy@distinkt.co</li>
-            <li><strong>Email preference changes:</strong> Use account settings or contact privacy@distinkt.co</li>
-            <li><strong>General privacy questions:</strong> privacy@distinkt.co</li>
-            <li><strong>GDPR-related requests:</strong> privacy@distinkt.co (mark subject line "GDPR Request")</li>
-            <li><strong>CCPA-related requests:</strong> privacy@distinkt.co (mark subject line "CCPA Request")</li>
+            <li><strong>Email:</strong> privacy@distinkt.co</li>
+            <li><strong>Mail:</strong> Distinkt.co, Attn: Privacy Team, Los Angeles, CA, USA</li>
+            <li><strong>Data Protection Officer:</strong> dpo@distinkt.co</li>
           </ul>
           
-          <p className="mb-4">
-            We aim to respond to all privacy inquiries within 30 days or as required by applicable law.
-          </p>
+          <p className="mb-4"><strong>For general support:</strong> support@distinkt.co</p>
           
-          <hr className="my-8" />
-          
-          <p className="font-bold">
-            By using the Distinkt.co Platform, you acknowledge that you have read and understood this Privacy Policy and consent to the collection, use, and disclosure of your personal information as described herein.
+          <p className="mt-8 mb-4 font-semibold">
+            By using the Distinkt.co Platform, you acknowledge that you have read, understood, and agree to this Privacy Policy.
           </p>
         </div>
       </div>
