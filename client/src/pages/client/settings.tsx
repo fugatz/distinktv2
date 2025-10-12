@@ -61,7 +61,7 @@ export default function ClientSettings() {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <NotificationPreferences userId={parseInt(user.id)} role="client" />
+                <NotificationPreferences userId={user.id} role="client" />
               </CardContent>
             </Card>
           </TabsContent>
