@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { Loader2, FileText, Calendar, DollarSign, Clock, Building, CheckCircle, XCircle, Edit, FileSignature, AlertTriangle, Shield } from "lucide-react";
+import { Loader2, FileText, Calendar, DollarSign, Clock, Building, CheckCircle, XCircle, Edit, FileSignature, AlertTriangle, Shield, ExternalLink } from "lucide-react";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -13,7 +13,8 @@ import DirectorLayout from "@/components/director/layout";
 import TreatmentSubmissionForm from "@/components/director/treatment-submission-form";
 import { apiRequest } from "@/lib/queryClient";
 import { API_ROUTES } from "@/lib/constants";
-import DirectorAgreementCard from "@/components/agreement/director-agreement-card";
+import CompactStatusBar from "@/components/director/compact-status-bar";
+import { useBoldSignHandler } from "@/hooks/useBoldSignHandler";
 
 // Define project status color mapping
 const statusColors: Record<string, string> = {
@@ -40,6 +41,9 @@ export default function DirectorDashboard() {
   const [isSubmittingTreatment, setIsSubmittingTreatment] = useState(false);
   const { toast } = useToast();
   const [_, setLocation] = useLocation();
+  const [isSigningOpen, setIsSigningOpen] = useState(false);
+  const [signingUrl, setSigningUrl] = useState<string>("");
+  const [isLoadingAgreement, setIsLoadingAgreement] = useState(false);
 
   // Handle Spotify OAuth success/error messages
   useEffect(() => {
@@ -152,6 +156,66 @@ export default function DirectorDashboard() {
     queryKey: [`/api/directors/${directorProfile?.id}/questionnaire`],
     enabled: !!directorProfile?.id && !!user && user.role === "director",
   });
+
+  // Define agreement status interface
+  interface DirectorAgreementStatus {
+    hasCurrentVersion: boolean;
+    currentVersion: string | null;
+    latestVersion: string;
+    hasAcceptedAgreement: boolean;
+    needsToAcceptNewVersion: boolean;
+  }
+
+  // Fetch agreement status
+  const { data: agreementStatus, isLoading: isAgreementLoading, refetch: refetchAgreementStatus } = useQuery<DirectorAgreementStatus>({
+    queryKey: [`/api/directors/${directorProfile?.id}/agreement-version-status`],
+    enabled: !!directorProfile?.id,
+  });
+
+  // Fetch signature status
+  const { data: signatureStatus, isLoading: isSignatureLoading, refetch: refetchSignature } = useQuery({
+    queryKey: [`/api/directors/${directorProfile?.id}/signature-status`],
+    enabled: !!directorProfile?.id,
+  });
+
+  // Set up BoldSign PostMessage handler
+  useBoldSignHandler({
+    directorId: directorProfile?.id || 0,
+    userRole: 'director',
+    enableRedirectHandling: true,
+    enableAutoRedirect: true,
+    onSuccess: (data) => {
+      console.log('BoldSign agreement signed successfully:', data);
+      setIsSigningOpen(false);
+      setSigningUrl("");
+      refetchSignature();
+      refetchAgreementStatus();
+      toast({
+        title: "Agreement Signed Successfully!",
+        description: "Your director agreement has been completed.",
+      });
+    },
+    onError: (data) => {
+      console.error('BoldSign signing error:', data);
+      toast({
+        title: "Signing Error",
+        description: "There was an error signing the agreement. Please try again.",
+        variant: "destructive",
+      });
+    },
+    onDeclined: (data) => {
+      console.log('BoldSign agreement declined:', data);
+      setIsSigningOpen(false);
+      setSigningUrl("");
+      refetchSignature();
+      refetchAgreementStatus();
+      toast({
+        title: "Agreement Declined",
+        description: "You have declined the agreement.",
+        variant: "destructive",
+      });
+    }
+  });
   
   // Auto-complete functionality temporarily disabled to prevent infinite loops
   // TODO: Re-implement with proper completion detection logic
@@ -174,6 +238,49 @@ export default function DirectorDashboard() {
       title: "Treatment Submitted",
       description: "Your treatment has been successfully submitted.",
     });
+  };
+
+  const handleSignAgreement = async () => {
+    if (!directorProfile?.id) return;
+    
+    try {
+      setIsLoadingAgreement(true);
+      
+      const response = await fetch(`/api/directors/${directorProfile.id}/create-talent-agreement`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to create talent agreement');
+      }
+      
+      const data = await response.json();
+      
+      if (data.success && data.signingUrl) {
+        setSigningUrl(data.signingUrl);
+        setIsSigningOpen(true);
+        toast({
+          title: "Agreement Ready",
+          description: "Your talent agreement is ready for signing. Please complete the signing process.",
+        });
+      }
+      
+      refetchSignature();
+      refetchAgreementStatus();
+      
+    } catch (error) {
+      console.error("Talent agreement error:", error);
+      toast({
+        title: "Error",
+        description: "Failed to create talent agreement. Please try again later.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoadingAgreement(false);
+    }
   };
   
   const getShortlistById = (shortlistId: number): Project | null => {
@@ -228,55 +335,15 @@ export default function DirectorDashboard() {
           {/* Top-level button removed to avoid duplication */}
         </div>
         
-        {/* Director Agreement Card */}
+        {/* Compact Status Bar */}
         {user && user.role === 'director' && directorProfile && (
-          // Use directorProfile.id instead of user.id to ensure we're passing the correct director profile ID
-          <DirectorAgreementCard directorId={directorProfile.id} />
-        )}
-        
-        {/* Identity Verification Card */}
-        {user && user.role === 'director' && directorProfile && (
-          directorProfile.personaStatus === 'approved' ? (
-            <Card className="bg-green-50 border-green-200">
-              <CardContent className="pt-6">
-                <div className="flex items-center gap-4">
-                  <div className="bg-green-100 p-3 rounded-full">
-                    <Shield className="h-6 w-6 text-green-600" />
-                  </div>
-                  <div className="flex-1">
-                    <h3 className="font-medium">Identity Verified</h3>
-                    <p className="text-sm text-muted-foreground">
-                      Your identity has been successfully verified. This helps build trust with clients.
-                    </p>
-                  </div>
-                  <CheckCircle className="h-6 w-6 text-green-600" />
-                </div>
-              </CardContent>
-            </Card>
-          ) : (
-            <Card className="bg-muted/50 border-dashed">
-              <CardContent className="pt-6">
-                <div className="flex items-center gap-4">
-                  <div className="bg-primary/10 p-3 rounded-full">
-                    <Shield className="h-6 w-6 text-primary" />
-                  </div>
-                  <div className="flex-1">
-                    <h3 className="font-medium">Verify Your Identity</h3>
-                    <p className="text-sm text-muted-foreground">
-                      Complete identity verification to build trust with potential clients and increase your chances of being selected for projects.
-                    </p>
-                  </div>
-                  <Button
-                    variant="default" 
-                    size="sm"
-                    onClick={() => setLocation("/verify-identity")}
-                  >
-                    Verify Now
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          )
+          <CompactStatusBar
+            agreementStatus={agreementStatus}
+            personaStatus={directorProfile.personaStatus}
+            questionnaireCompleted={!!(questionnaireData?.completedAt || questionnaireData?.completionPercentage === 100)}
+            onSignAgreement={handleSignAgreement}
+            isLoadingAgreement={isLoadingAgreement}
+          />
         )}
         
         {/* Show message if profile is not yet available */}
@@ -290,67 +357,6 @@ export default function DirectorDashboard() {
                   <p className="text-sm text-muted-foreground">
                     Your director profile is being created. Please refresh the page in a few moments.
                   </p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        )}
-
-        {(!questionnaireData?.completedAt && (!questionnaireData?.completionPercentage || questionnaireData?.completionPercentage < 100)) && (
-          <Card className="bg-muted/50 border-dashed">
-            <CardContent className="pt-6">
-              <div className="flex items-center gap-4">
-                <div className="bg-primary/10 p-3 rounded-full">
-                  <FileText className="h-6 w-6 text-primary" />
-                </div>
-                <div className="flex-1">
-                  <h3 className="font-medium">Complete Your AI Matching Questionnaire</h3>
-                  <p className="text-sm text-muted-foreground">
-                    Answer open-ended questions to help our AI match you with the right projects. Directors with complete questionnaires are more likely to be shortlisted.
-                  </p>
-                </div>
-                <Button
-                  variant="default" 
-                  size="sm"
-                  onClick={() => setLocation("/director-questionnaire")}
-                >
-                  Complete Questionnaire
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        )}
-        
-        {(questionnaireData?.completedAt || questionnaireData?.completionPercentage === 100) && (
-          <Card className="bg-green-50 border-green-200">
-            <CardContent className="pt-6">
-              <div className="flex items-center gap-4">
-                <div className="bg-green-100 p-3 rounded-full">
-                  <CheckCircle className="h-6 w-6 text-green-600" />
-                </div>
-                <div className="flex-1">
-                  <h3 className="font-medium">AI Matching Questionnaire Complete</h3>
-                  <p className="text-sm text-muted-foreground">
-                    Your questionnaire is complete and ready for AI matching. You can edit both your profile and questionnaire responses at any time to ensure your information stays current.
-                  </p>
-                </div>
-                <div className="flex gap-2">
-                  <Button
-                    variant="outline" 
-                    size="sm"
-                    onClick={() => setLocation("/director-profile-edit")}
-                  >
-                    <Edit className="h-4 w-4 mr-2" />
-                    Edit Profile
-                  </Button>
-                  <Button
-                    variant="outline" 
-                    size="sm"
-                    onClick={() => setLocation("/director-questionnaire")}
-                  >
-                    <FileText className="h-4 w-4 mr-2" />
-                    Edit Questionnaire
-                  </Button>
                 </div>
               </div>
             </CardContent>
@@ -514,6 +520,60 @@ export default function DirectorDashboard() {
                   onSuccess={handleTreatmentSubmit}
                 />
               )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* BoldSign embedded signing dialog */}
+      {isSigningOpen && signingUrl && (
+        <div 
+          data-modal="director-agreement"
+          className="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm"
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            zIndex: 9999,
+            background: 'rgba(0,0,0,0.5)',
+          }}
+        >
+          <div className="fixed inset-0 flex items-center justify-center p-4">
+            <div className="bg-white rounded-lg shadow-lg max-w-5xl w-full max-h-[90vh] overflow-hidden">
+              <div className="p-6 pb-2 border-b">
+                <div className="flex justify-between items-center">
+                  <div>
+                    <h2 className="text-lg font-semibold">Sign Director Agreement</h2>
+                    <p className="text-sm text-muted-foreground">Complete your signature using the secure signing interface below</p>
+                  </div>
+                  <button 
+                    onClick={() => setIsSigningOpen(false)}
+                    className="p-2 hover:bg-gray-100 rounded-full"
+                  >
+                    ✕
+                  </button>
+                </div>
+              </div>
+              
+              <div className="px-6 pb-6">
+                <div className="mb-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                  <div className="flex items-center gap-2">
+                    <ExternalLink className="h-4 w-4" />
+                    <span className="text-sm">Your agreement is ready for signing. Please review and sign the document below.</span>
+                  </div>
+                </div>
+                
+                <div className="border rounded-lg overflow-hidden" style={{ height: '70vh' }}>
+                  <iframe
+                    src={signingUrl}
+                    className="w-full h-full border-0"
+                    title="Director Agreement Signing"
+                    allow="camera; microphone; fullscreen; display-capture"
+                  />
+                </div>
+              </div>
             </div>
           </div>
         </div>
