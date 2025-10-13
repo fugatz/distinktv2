@@ -26,6 +26,14 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { formatDistanceToNow } from "date-fns";
 
+// Import all role-specific layouts
+import DirectorLayout from "@/components/director/layout";
+import PhotographerLayout from "@/components/photographer/layout";
+import EditorLayout from "@/components/editor/layout";
+import CreatorLayout from "@/components/creator/layout";
+import ClientLayout from "@/components/client/layout";
+import AdminLayout from "@/components/admin/layout";
+
 interface Notification {
   id: number;
   userId: number;
@@ -213,6 +221,30 @@ export default function NotificationsPage() {
     );
   });
 
+  // Get the appropriate layout based on user role
+  const getLayout = () => {
+    if (!user) return null;
+    
+    switch (user.role) {
+      case 'director':
+        return DirectorLayout;
+      case 'photographer':
+        return PhotographerLayout;
+      case 'editor':
+        return EditorLayout;
+      case 'creator':
+        return CreatorLayout;
+      case 'client':
+        return ClientLayout;
+      case 'admin':
+        return AdminLayout;
+      default:
+        return DirectorLayout; // fallback
+    }
+  };
+
+  const Layout = getLayout();
+
   if (!user) {
     return (
       <div className="container mx-auto py-8" data-testid="notifications-unauthorized">
@@ -228,7 +260,22 @@ export default function NotificationsPage() {
     );
   }
 
-  return (
+  if (!Layout) {
+    return (
+      <div className="container mx-auto py-8" data-testid="notifications-no-layout">
+        <Card>
+          <CardHeader>
+            <CardTitle>Error</CardTitle>
+            <CardDescription>
+              Unable to load page layout.
+            </CardDescription>
+          </CardHeader>
+        </Card>
+      </div>
+    );
+  }
+
+  const content = (
     <div className="container mx-auto py-8 px-4 max-w-5xl" data-testid="notifications-page">
       <div className="space-y-6">
         {/* Header */}
@@ -492,4 +539,6 @@ export default function NotificationsPage() {
       </div>
     </div>
   );
+
+  return <Layout>{content}</Layout>;
 }
