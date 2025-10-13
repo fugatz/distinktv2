@@ -50,31 +50,6 @@ export default function EditorSettings() {
         <Separator />
 
         <div className="grid gap-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Account Information</CardTitle>
-              <CardDescription>
-                Your basic account details and profile information.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="text-sm font-medium text-gray-700">Name</label>
-                  <p className="text-sm text-gray-900">{user.name}</p>
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-gray-700">Email</label>
-                  <p className="text-sm text-gray-900">{user.email}</p>
-                </div>
-              </div>
-              <div>
-                <label className="text-sm font-medium text-gray-700">Role</label>
-                <p className="text-sm text-gray-900 capitalize">{user.role}</p>
-              </div>
-            </CardContent>
-          </Card>
-
           <div className="grid md:grid-cols-2 gap-6">
             <ChangeEmailForm />
             <ChangePasswordForm />

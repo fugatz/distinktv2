@@ -77,15 +77,6 @@ export default function ClientSettings() {
               <CardContent>
                 <div className="space-y-4">
                   <div>
-                    <strong>Name:</strong> {user.name || 'Not set'}
-                  </div>
-                  <div>
-                    <strong>Email:</strong> {user.email}
-                  </div>
-                  <div>
-                    <strong>Role:</strong> {user.role}
-                  </div>
-                  <div>
                     <strong>Account Status:</strong> Active
                   </div>
                   <p className="text-sm text-muted-foreground mt-4">
