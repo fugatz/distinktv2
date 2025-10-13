@@ -127,11 +127,11 @@ export async function triggerWelcomeJourneyViaEmail(userId: number) {
       user.role === 'client' ? 'dashboard' : `${user.role}/dashboard`
     }`;
 
-    await oneSignalUserManagement.sendWelcomeEmail(user.email, {
+    const emailSent = await oneSignalUserManagement.sendWelcomeEmail(user.email, {
       userName: user.name || 'there',
       firstName: extractFirstName(user.name),
       lastName: extractLastName(user.name),
-      preferredName: user.name?.split(' ')[0], // Use first name as preferred for now
+      preferredName: extractFirstName(user.name) || 'there', // Use first name with fallback
       userRole: user.role,
       experienceLevel,
       primarySpecialty,
@@ -148,13 +148,16 @@ export async function triggerWelcomeJourneyViaEmail(userId: number) {
       supportEmail: 'support@distinkt.co'
     });
 
-    console.log(`✅ Welcome journey email sent for user ${userId} with enhanced personalization`);
-
-    // Mark as sent
-    await storage.updateUser(userId, { 
-      welcomeEventSentAt: new Date() 
-    });
-    console.log(`✅ Welcome journey timestamp recorded for user ${userId}`);
+    // Only mark as sent if email was actually delivered successfully
+    if (emailSent) {
+      await storage.updateUser(userId, { 
+        welcomeEventSentAt: new Date() 
+      });
+      console.log(`✅ Welcome journey email sent and timestamp recorded for user ${userId}`);
+    } else {
+      console.warn(`⚠️  Welcome email failed for user ${userId} - will retry on next trigger. Check OneSignal configuration.`);
+      // Don't set welcomeEventSentAt - this allows retry on next login or manual trigger
+    }
 
   } catch (error) {
     console.error(`❌ Failed to trigger email-based welcome journey for user ${userId}:`, error);
