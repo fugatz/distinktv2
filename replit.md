@@ -24,7 +24,7 @@ The platform utilizes a multi-role architecture with standardized processes and 
 - **API Design**: RESTful API leveraging GPT-4.1's JSON schema support.
 - **ORM**: Drizzle ORM for type-safe database operations.
 - **AI Integration**: OpenAI GPT-5 for intelligent matching, brief analysis, and document processing, utilizing GPT-5-mini for cost-optimized operations. Includes prompt injection protection and robust PDF thumbnail generation. Enhanced image-based PDF processing uses two-pass batching, dynamic token scaling, intelligent field repopulation, and a combined PDF+email workflow.
-- **OneSignal Integration**: Comprehensive availability check automation with email sequences, webhooks, admin management, cron jobs, and an analytics system. Automated user synchronization with role-based segmentation tags and email subscription management.
+- **OneSignal Integration**: Comprehensive availability check automation with email sequences, webhooks, admin management, cron jobs, and an analytics system. Automated user synchronization with role-based segmentation tags and email subscription management. Enhanced welcome email system uses OneSignal dashboard template (ID: 681290b5-183b-4d1a-9085-e79466425af4) with 15+ Liquid personalization variables including first_name, role, experience_level, city, country, portfolio_count, primary_specialty, top_tags, onboarding_complete, and instagram.
 
 ### Database Architecture
 - **Database**: PostgreSQL 16.

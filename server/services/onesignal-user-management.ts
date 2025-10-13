@@ -205,8 +205,6 @@ export class OneSignalUserManagement {
         return false;
       }
 
-      const welcomeTemplate = this.generateWelcomeEmailTemplate(welcomeData);
-
       // Prepare personalization data for Liquid template variables
       const customData: Record<string, string> = {
         user_role: welcomeData.userRole,
@@ -235,8 +233,8 @@ export class OneSignalUserManagement {
       const notificationData = {
         app_id: this.appId,
         include_email_tokens: [email],
+        template_id: '681290b5-183b-4d1a-9085-e79466425af4', // Use OneSignal dashboard template with Liquid variables
         email_subject: `Welcome to Distinkt.co${welcomeData.firstName ? ', ' + welcomeData.firstName : ''}! 🎬`,
-        email_body: welcomeTemplate,
         headings: { en: `Welcome to Distinkt.co!` },
         contents: { en: `Your ${welcomeData.userRole} account is ready. Start exploring opportunities!` },
         custom_data: customData, // OneSignal will make these available in Liquid templates
