@@ -58,10 +58,14 @@ export async function triggerWelcomeJourneyViaEmail(userId: number) {
         const directorProfile = await storage.getDirectorProfileByUserId(userId);
         if (directorProfile) {
           experienceLevel = directorProfile.experienceLevel || undefined;
-          city = directorProfile.city || undefined;
-          country = directorProfile.country || undefined;
-          instagram = directorProfile.instagram || undefined;
-          portfolioUrl = directorProfile.websitePortfolio || `/director/portfolio`;
+          // Parse location string (format: "City, Country")
+          const locationParts = directorProfile.location?.split(',').map(p => p.trim());
+          if (locationParts && locationParts.length > 0) {
+            city = locationParts[0];
+            country = locationParts.length > 1 ? locationParts[1] : undefined;
+          }
+          instagram = directorProfile.instagramUrl || undefined;
+          portfolioUrl = directorProfile.website || `/director/portfolio`;
           
           // Get portfolio count
           const portfolio = await storage.getDirectorPortfolioItems(directorProfile.id);
@@ -70,21 +74,19 @@ export async function triggerWelcomeJourneyViaEmail(userId: number) {
           // Check questionnaire completion
           const questionnaire = await storage.getDirectorQuestionnaire(directorProfile.id);
           onboardingComplete = questionnaire ? 'true' : 'false';
-          
-          // Extract primary specialty from visual styles or tags
-          if (directorProfile.visualStyles && Array.isArray(directorProfile.visualStyles)) {
-            primarySpecialty = directorProfile.visualStyles[0];
-            topTags = directorProfile.visualStyles.slice(0, 5).join(', ');
-          }
         }
       } else if (user.role === 'photographer') {
         const photographerProfile = await storage.getPhotographerProfileByUserId(userId);
         if (photographerProfile) {
-          experienceLevel = photographerProfile.yearsExperience || undefined;
-          city = photographerProfile.city || undefined;
-          country = photographerProfile.country || undefined;
-          instagram = photographerProfile.socialLinks?.instagram || undefined;
-          portfolioUrl = photographerProfile.websitePortfolio || `/photographer/portfolio`;
+          experienceLevel = photographerProfile.experienceLevel || undefined;
+          // Parse location string
+          const locationParts = photographerProfile.location?.split(',').map(p => p.trim());
+          if (locationParts && locationParts.length > 0) {
+            city = locationParts[0];
+            country = locationParts.length > 1 ? locationParts[1] : undefined;
+          }
+          instagram = photographerProfile.instagramUrl || undefined;
+          portfolioUrl = photographerProfile.website || `/photographer/portfolio`;
           
           // Get portfolio count
           const portfolio = await storage.getPhotographerPortfolioItems(photographerProfile.id);
@@ -94,10 +96,14 @@ export async function triggerWelcomeJourneyViaEmail(userId: number) {
         const editorProfile = await storage.getEditorProfileByUserId(userId);
         if (editorProfile) {
           experienceLevel = editorProfile.experienceLevel || undefined;
-          city = editorProfile.city || undefined;
-          country = editorProfile.country || undefined;
-          instagram = editorProfile.instagram || undefined;
-          portfolioUrl = editorProfile.websitePortfolio || `/editor/portfolio`;
+          // Parse location string
+          const locationParts = editorProfile.location?.split(',').map(p => p.trim());
+          if (locationParts && locationParts.length > 0) {
+            city = locationParts[0];
+            country = locationParts.length > 1 ? locationParts[1] : undefined;
+          }
+          instagram = editorProfile.instagramUrl || undefined;
+          portfolioUrl = editorProfile.website || `/editor/portfolio`;
           
           // Get portfolio count
           const portfolio = await storage.getEditorPortfolioItems(editorProfile.id);
@@ -107,10 +113,14 @@ export async function triggerWelcomeJourneyViaEmail(userId: number) {
         const creatorProfile = await storage.getCreatorProfileByUserId(userId);
         if (creatorProfile) {
           experienceLevel = creatorProfile.experienceLevel || undefined;
-          city = creatorProfile.city || undefined;
-          country = creatorProfile.country || undefined;
-          instagram = creatorProfile.instagram || undefined;
-          portfolioUrl = creatorProfile.websitePortfolio || `/creator/portfolio`;
+          // Parse location string
+          const locationParts = creatorProfile.location?.split(',').map(p => p.trim());
+          if (locationParts && locationParts.length > 0) {
+            city = locationParts[0];
+            country = locationParts.length > 1 ? locationParts[1] : undefined;
+          }
+          instagram = creatorProfile.instagramUrl || undefined;
+          portfolioUrl = creatorProfile.website || `/creator/portfolio`;
           
           // Get portfolio count
           const portfolio = await storage.getCreatorPortfolioItems(creatorProfile.id);

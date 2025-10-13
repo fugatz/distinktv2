@@ -238,7 +238,8 @@ export class OneSignalUserManagement {
         headings: { en: `Welcome to Distinkt.co!` },
         contents: { en: `Your ${welcomeData.userRole} account is ready. Start exploring opportunities!` },
         custom_data: customData, // OneSignal will make these available in Liquid templates
-        data: customData // Also pass in data field for compatibility
+        data: customData, // Also pass in data field for compatibility
+        external_id: `welcome-${email}-${Date.now()}` // Unique ID bypasses OneSignal's 30-day deduplication
       };
 
       const response = await fetch('https://onesignal.com/api/v1/notifications', {
