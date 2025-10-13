@@ -10,6 +10,7 @@ import { ChangeEmailForm } from "@/components/auth/change-email-form";
 import { ChangePasswordForm } from "@/components/auth/change-password-form";
 import { Bell, Shield, ExternalLink } from "lucide-react";
 import { Link } from "wouter";
+import { ROUTES } from "@/lib/constants";
 // Simple loading component
 const LoadingSpinner = () => (
   <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
@@ -102,7 +103,7 @@ export default function EditorSettings() {
                     <p className="text-sm text-muted-foreground mb-3">
                       Update your professional profile, portfolio, and account details
                     </p>
-                    <Link href="/editor/profile-edit">
+                    <Link href={ROUTES.EDITOR_PROFILE_EDIT}>
                       <Button variant="outline" className="flex items-center gap-2">
                         Edit Profile
                         <ExternalLink className="h-4 w-4" />
