@@ -9,6 +9,23 @@ import { oneSignalUserManagement } from "./onesignal-user-management";
  * This approach sends a welcome email which triggers the journey in OneSignal dashboard
  * Based on successful testing with gibbin@gmail.com
  */
+/**
+ * Helper function to extract first name from full name
+ */
+function extractFirstName(fullName: string | null): string | undefined {
+  if (!fullName) return undefined;
+  return fullName.split(' ')[0];
+}
+
+/**
+ * Helper function to extract last name from full name
+ */
+function extractLastName(fullName: string | null): string | undefined {
+  if (!fullName) return undefined;
+  const parts = fullName.split(' ');
+  return parts.length > 1 ? parts.slice(1).join(' ') : undefined;
+}
+
 export async function triggerWelcomeJourneyViaEmail(userId: number) {
   try {
     const user = await storage.getUserById(userId);
@@ -24,19 +41,114 @@ export async function triggerWelcomeJourneyViaEmail(userId: number) {
 
     console.log(`🚀 Triggering email-based welcome journey for user ${userId} (${user.email})`);
 
+    // Get role-specific profile data
+    let experienceLevel: string | undefined;
+    let primarySpecialty: string | undefined;
+    let topTags: string | undefined;
+    let portfolioCount: number | undefined;
+    let city: string | undefined;
+    let country: string | undefined;
+    let instagram: string | undefined;
+    let portfolioUrl: string | undefined;
+    let onboardingComplete: string | undefined;
+
+    try {
+      // Fetch role-specific profile data
+      if (user.role === 'director') {
+        const directorProfile = await storage.getDirectorProfileByUserId(userId);
+        if (directorProfile) {
+          experienceLevel = directorProfile.experienceLevel || undefined;
+          city = directorProfile.city || undefined;
+          country = directorProfile.country || undefined;
+          instagram = directorProfile.instagram || undefined;
+          portfolioUrl = directorProfile.websitePortfolio || `/director/portfolio`;
+          
+          // Get portfolio count
+          const portfolio = await storage.getDirectorPortfolioItemsByProfileId(directorProfile.id);
+          portfolioCount = portfolio?.length || 0;
+          
+          // Check questionnaire completion
+          const questionnaire = await storage.getDirectorQuestionnaire(directorProfile.id);
+          onboardingComplete = questionnaire ? 'true' : 'false';
+          
+          // Extract primary specialty from visual styles or tags
+          if (directorProfile.visualStyles && Array.isArray(directorProfile.visualStyles)) {
+            primarySpecialty = directorProfile.visualStyles[0];
+            topTags = directorProfile.visualStyles.slice(0, 5).join(', ');
+          }
+        }
+      } else if (user.role === 'photographer') {
+        const photographerProfile = await storage.getPhotographerProfileByUserId(userId);
+        if (photographerProfile) {
+          experienceLevel = photographerProfile.yearsExperience || undefined;
+          city = photographerProfile.city || undefined;
+          country = photographerProfile.country || undefined;
+          instagram = photographerProfile.socialLinks?.instagram || undefined;
+          portfolioUrl = photographerProfile.websitePortfolio || `/photographer/portfolio`;
+          
+          // Get portfolio count
+          const portfolio = await storage.getPhotographerPortfolioItemsByProfileId(photographerProfile.id);
+          portfolioCount = portfolio?.length || 0;
+        }
+      } else if (user.role === 'editor') {
+        const editorProfile = await storage.getEditorProfileByUserId(userId);
+        if (editorProfile) {
+          experienceLevel = editorProfile.experienceLevel || undefined;
+          city = editorProfile.city || undefined;
+          country = editorProfile.country || undefined;
+          instagram = editorProfile.instagram || undefined;
+          portfolioUrl = editorProfile.websitePortfolio || `/editor/portfolio`;
+          
+          // Get portfolio count
+          const portfolio = await storage.getEditorPortfolioItemsByProfileId(editorProfile.id);
+          portfolioCount = portfolio?.length || 0;
+        }
+      } else if (user.role === 'creator') {
+        const creatorProfile = await storage.getCreatorProfileByUserId(userId);
+        if (creatorProfile) {
+          experienceLevel = creatorProfile.experienceLevel || undefined;
+          city = creatorProfile.city || undefined;
+          country = creatorProfile.country || undefined;
+          instagram = creatorProfile.instagram || undefined;
+          portfolioUrl = creatorProfile.websitePortfolio || `/creator/portfolio`;
+          
+          // Get portfolio count
+          const portfolio = await storage.getCreatorPortfolioItemsByProfileId(creatorProfile.id);
+          portfolioCount = portfolio?.length || 0;
+        }
+      }
+    } catch (profileError) {
+      console.error(`Error fetching profile data for user ${userId}:`, profileError);
+      // Continue with basic data even if profile fetch fails
+    }
+
     // Send welcome email which triggers the journey
     const dashboardUrl = `${process.env.FRONTEND_URL || 'https://distinkt.co'}/${
       user.role === 'client' ? 'dashboard' : `${user.role}/dashboard`
     }`;
 
     await oneSignalUserManagement.sendWelcomeEmail(user.email, {
-      userName: user.name,
+      userName: user.name || 'there',
+      firstName: extractFirstName(user.name),
+      lastName: extractLastName(user.name),
+      preferredName: user.name?.split(' ')[0], // Use first name as preferred for now
       userRole: user.role,
+      experienceLevel,
+      primarySpecialty,
+      topTags,
+      portfolioCount,
+      city,
+      country,
+      timezone: undefined, // Timezone not stored in user profile yet
+      language: 'en', // Default to English for now
+      instagram,
+      portfolioUrl,
+      onboardingComplete,
       dashboardUrl: dashboardUrl,
       supportEmail: 'support@distinkt.co'
     });
 
-    console.log(`✅ Welcome journey email sent for user ${userId}`);
+    console.log(`✅ Welcome journey email sent for user ${userId} with enhanced personalization`);
 
     // Mark as sent
     await storage.updateUser(userId, { 

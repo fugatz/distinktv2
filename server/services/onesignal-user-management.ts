@@ -4,7 +4,21 @@ import { eq } from 'drizzle-orm';
 
 export interface WelcomeEmailData {
   userName: string;
+  firstName?: string;
+  lastName?: string;
+  preferredName?: string;
   userRole: string;
+  experienceLevel?: string;
+  primarySpecialty?: string;
+  topTags?: string;
+  portfolioCount?: number;
+  city?: string;
+  country?: string;
+  timezone?: string;
+  language?: string;
+  instagram?: string;
+  portfolioUrl?: string;
+  onboardingComplete?: string;
   dashboardUrl: string;
   supportEmail: string;
 }
@@ -182,7 +196,7 @@ export class OneSignalUserManagement {
   }
 
   /**
-   * Send welcome email to new user
+   * Send welcome email to new user with enhanced personalization
    */
   async sendWelcomeEmail(email: string, welcomeData: WelcomeEmailData): Promise<boolean> {
     try {
@@ -193,18 +207,40 @@ export class OneSignalUserManagement {
 
       const welcomeTemplate = this.generateWelcomeEmailTemplate(welcomeData);
 
+      // Prepare personalization data for Liquid template variables
+      const customData: Record<string, string> = {
+        user_role: welcomeData.userRole,
+        role: welcomeData.userRole,
+        welcome_type: 'new_user',
+        dashboard_url: welcomeData.dashboardUrl,
+        support_email: welcomeData.supportEmail,
+      };
+
+      // Add optional personalization fields
+      if (welcomeData.firstName) customData.first_name = welcomeData.firstName;
+      if (welcomeData.lastName) customData.last_name = welcomeData.lastName;
+      if (welcomeData.preferredName) customData.preferred_name = welcomeData.preferredName;
+      if (welcomeData.experienceLevel) customData.experience_level = welcomeData.experienceLevel;
+      if (welcomeData.primarySpecialty) customData.primary_specialty = welcomeData.primarySpecialty;
+      if (welcomeData.topTags) customData.top_tags = welcomeData.topTags;
+      if (welcomeData.portfolioCount !== undefined) customData.portfolio_count = String(welcomeData.portfolioCount);
+      if (welcomeData.city) customData.city = welcomeData.city;
+      if (welcomeData.country) customData.country = welcomeData.country;
+      if (welcomeData.timezone) customData.timezone = welcomeData.timezone;
+      if (welcomeData.language) customData.language = welcomeData.language;
+      if (welcomeData.instagram) customData.instagram = welcomeData.instagram;
+      if (welcomeData.portfolioUrl) customData.portfolio_url = welcomeData.portfolioUrl;
+      if (welcomeData.onboardingComplete) customData.onboarding_complete = welcomeData.onboardingComplete;
+
       const notificationData = {
         app_id: this.appId,
         include_email_tokens: [email],
-        email_subject: `Welcome to Distinkt.co, ${welcomeData.userName}! 🎬`,
+        email_subject: `Welcome to Distinkt.co${welcomeData.firstName ? ', ' + welcomeData.firstName : ''}! 🎬`,
         email_body: welcomeTemplate,
         headings: { en: `Welcome to Distinkt.co!` },
         contents: { en: `Your ${welcomeData.userRole} account is ready. Start exploring opportunities!` },
-        data: {
-          user_role: welcomeData.userRole,
-          welcome_type: 'new_user',
-          dashboard_url: welcomeData.dashboardUrl
-        }
+        custom_data: customData, // OneSignal will make these available in Liquid templates
+        data: customData // Also pass in data field for compatibility
       };
 
       const response = await fetch('https://onesignal.com/api/v1/notifications', {
@@ -223,7 +259,13 @@ export class OneSignalUserManagement {
       }
 
       const result = await response.json();
-      console.log(`✅ Welcome email sent to: ${email}`);
+      console.log(`✅ Welcome email sent to: ${email} with personalization:`, {
+        firstName: welcomeData.firstName,
+        role: welcomeData.userRole,
+        experienceLevel: welcomeData.experienceLevel,
+        city: welcomeData.city,
+        portfolioCount: welcomeData.portfolioCount
+      });
       
       return true;
 
