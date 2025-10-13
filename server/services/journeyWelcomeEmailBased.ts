@@ -64,7 +64,7 @@ export async function triggerWelcomeJourneyViaEmail(userId: number) {
           portfolioUrl = directorProfile.websitePortfolio || `/director/portfolio`;
           
           // Get portfolio count
-          const portfolio = await storage.getDirectorPortfolioItemsByProfileId(directorProfile.id);
+          const portfolio = await storage.getDirectorPortfolioItems(directorProfile.id);
           portfolioCount = portfolio?.length || 0;
           
           // Check questionnaire completion
@@ -87,7 +87,7 @@ export async function triggerWelcomeJourneyViaEmail(userId: number) {
           portfolioUrl = photographerProfile.websitePortfolio || `/photographer/portfolio`;
           
           // Get portfolio count
-          const portfolio = await storage.getPhotographerPortfolioItemsByProfileId(photographerProfile.id);
+          const portfolio = await storage.getPhotographerPortfolioItems(photographerProfile.id);
           portfolioCount = portfolio?.length || 0;
         }
       } else if (user.role === 'editor') {
@@ -100,7 +100,7 @@ export async function triggerWelcomeJourneyViaEmail(userId: number) {
           portfolioUrl = editorProfile.websitePortfolio || `/editor/portfolio`;
           
           // Get portfolio count
-          const portfolio = await storage.getEditorPortfolioItemsByProfileId(editorProfile.id);
+          const portfolio = await storage.getEditorPortfolioItems(editorProfile.id);
           portfolioCount = portfolio?.length || 0;
         }
       } else if (user.role === 'creator') {
@@ -113,7 +113,7 @@ export async function triggerWelcomeJourneyViaEmail(userId: number) {
           portfolioUrl = creatorProfile.websitePortfolio || `/creator/portfolio`;
           
           // Get portfolio count
-          const portfolio = await storage.getCreatorPortfolioItemsByProfileId(creatorProfile.id);
+          const portfolio = await storage.getCreatorPortfolioItems(creatorProfile.id);
           portfolioCount = portfolio?.length || 0;
         }
       }

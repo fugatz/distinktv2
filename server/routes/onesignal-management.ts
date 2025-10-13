@@ -3,6 +3,7 @@ import { requireAuth } from '../middleware/auth.js';
 import { oneSignalUserManagement } from '../services/onesignal-user-management.js';
 import { storage } from '../storage.js';
 import { v4 as uuidv4 } from 'uuid';
+import { triggerWelcomeJourneyViaEmail } from '../services/journeyWelcomeEmailBased.js';
 
 const router = express.Router();
 
@@ -129,6 +130,43 @@ router.post('/send-welcome-email', requireAuth, async (req, res) => {
     res.status(500).json({
       success: false,
       error: 'Failed to send welcome email',
+      details: error instanceof Error ? error.message : 'Unknown error'
+    });
+  }
+});
+
+/**
+ * Trigger enhanced welcome journey with full personalization
+ * POST /api/onesignal/trigger-welcome-journey
+ */
+router.post('/trigger-welcome-journey', requireAuth, async (req, res) => {
+  try {
+    const { userId } = req.body;
+
+    if (!userId) {
+      return res.status(400).json({ 
+        success: false, 
+        error: 'Missing required field: userId' 
+      });
+    }
+
+    // Trigger the enhanced welcome journey with full profile personalization
+    await triggerWelcomeJourneyViaEmail(userId);
+
+    res.json({
+      success: true,
+      message: `Enhanced welcome journey triggered for user ${userId}`,
+      data: {
+        userId,
+        note: 'Check server logs for personalization details'
+      }
+    });
+
+  } catch (error) {
+    console.error('Trigger welcome journey error:', error);
+    res.status(500).json({
+      success: false,
+      error: 'Failed to trigger welcome journey',
       details: error instanceof Error ? error.message : 'Unknown error'
     });
   }
