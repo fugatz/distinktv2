@@ -7647,6 +7647,21 @@ Service: Google Workspace Email via nodemailer
   const systemSettingsController = await import('./controllers/system-settings.js');
   app.get('/api/admin/system-settings', authController.requireAuth, authController.requireAdmin, systemSettingsController.getSystemSettings);
   app.put('/api/admin/system-settings', authController.requireAuth, authController.requireAdmin, systemSettingsController.updateSystemSettings);
+  
+  // BoldSign Templates routes
+  app.get('/api/admin/boldsign/templates', authController.requireAuth, authController.requireAdmin, async (req, res) => {
+    try {
+      const { getAllStructuredTemplates } = await import('./services/boldsign-template-discovery.js');
+      const templates = await getAllStructuredTemplates();
+      res.json({ templates });
+    } catch (error: any) {
+      console.error('Error fetching BoldSign templates:', error);
+      res.status(500).json({ 
+        error: 'Failed to fetch templates',
+        message: error.message 
+      });
+    }
+  });
 
   // Signed Agreements routes (BoldSign API integration)
   const signedAgreementsController = await import('./controllers/signed-agreements.js');
