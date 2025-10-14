@@ -554,7 +554,7 @@ export default function AdminSettingsPage() {
                   <div>
                     <h3 className="text-lg font-medium mb-2">Template Integration</h3>
                     <p className="text-sm text-muted-foreground mb-4">
-                      Configure PandaDoc template-based agreements instead of file uploads
+                      Configure BoldSign template-based agreements instead of file uploads
                     </p>
                   </div>
                   
@@ -567,7 +567,7 @@ export default function AdminSettingsPage() {
                     <div className="space-y-0.5">
                       <Label htmlFor="useTemplates">Use Templates</Label>
                       <p className="text-xs text-muted-foreground">
-                        When enabled, agreement signatures will use PandaDoc templates instead of file uploads.
+                        When enabled, agreement signatures will use BoldSign templates instead of file uploads.
                       </p>
                     </div>
                   </div>
