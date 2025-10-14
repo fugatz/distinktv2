@@ -10,14 +10,26 @@ export function setupSocialProviders(app: Express) {
   // Configuration for Google OAuth
   const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID;
   const GOOGLE_CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET;
-  // Dynamic callback URL based on environment
-  const isDevelopment = process.env.NODE_ENV === 'development';
-  const isReplit = process.env.REPLIT_DOMAINS;
-  const CALLBACK_URL = isDevelopment 
-    ? 'http://localhost:5000/auth/google/callback'
-    : isReplit 
-      ? `https://${process.env.REPLIT_DOMAINS?.split(',')[0]}/auth/google/callback`
-      : 'https://distinkt.co/auth/google/callback';
+  
+  // Callback URL resolution with explicit env var override
+  // Priority: GOOGLE_CALLBACK_URL env var > localhost (true local dev) > distinkt.co (default)
+  // True localhost: NODE_ENV=development AND no Replit environment vars
+  const isLocalhost = process.env.NODE_ENV === 'development' && 
+                      !process.env.REPLIT_DOMAINS && 
+                      !process.env.REPL_SLUG;
+  
+  const CALLBACK_URL = process.env.GOOGLE_CALLBACK_URL 
+    ?? (isLocalhost 
+      ? 'http://localhost:5000/auth/google/callback'
+      : 'https://distinkt.co/auth/google/callback');
+  
+  console.log('🔧 Google OAuth Configuration:', {
+    NODE_ENV: process.env.NODE_ENV,
+    hasReplitVars: !!(process.env.REPLIT_DOMAINS || process.env.REPL_SLUG),
+    isLocalhost,
+    hasExplicitCallback: !!process.env.GOOGLE_CALLBACK_URL,
+    callbackURL: CALLBACK_URL
+  });
 
   // Configuration for Apple Sign In
   const APPLE_CLIENT_ID = process.env.APPLE_CLIENT_ID;
