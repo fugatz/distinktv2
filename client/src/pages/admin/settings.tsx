@@ -585,9 +585,9 @@ export default function AdminSettingsPage() {
                           </SelectTrigger>
                           <SelectContent>
                             {isLoadingTemplates ? (
-                              <SelectItem value="" disabled>Loading...</SelectItem>
+                              <SelectItem value="loading" disabled>Loading...</SelectItem>
                             ) : boldSignTemplates.length === 0 ? (
-                              <SelectItem value="" disabled>No templates found</SelectItem>
+                              <SelectItem value="no-templates" disabled>No templates found</SelectItem>
                             ) : (
                               boldSignTemplates.map((template: any) => (
                                 <SelectItem key={template.id} value={template.documentId}>
@@ -728,9 +728,9 @@ export default function AdminSettingsPage() {
                         </SelectTrigger>
                         <SelectContent>
                           {isLoadingTemplates ? (
-                            <SelectItem value="" disabled>Loading...</SelectItem>
+                            <SelectItem value="loading" disabled>Loading...</SelectItem>
                           ) : boldSignTemplates.length === 0 ? (
-                            <SelectItem value="" disabled>No templates found</SelectItem>
+                            <SelectItem value="no-templates" disabled>No templates found</SelectItem>
                           ) : (
                             boldSignTemplates.map((template: any) => (
                               <SelectItem key={template.id} value={template.documentId}>

@@ -212,15 +212,16 @@ export async function getAllStructuredTemplates(): Promise<StructuredTemplate[]>
       const templates = await fetchAllTemplates();
       
       // Convert to structured format
+      // Note: BoldSign template list endpoint returns templates, so all items are templates
       structuredTemplateCache.templates = templates
-        .filter(t => t.isTemplate && t.documentId) // Only actual templates
+        .filter(t => t.documentId) // Only items with documentId
         .map(t => ({
           id: t.documentId,
-          name: t.documentName,
+          name: t.documentName || 'Unnamed Template',
           documentId: t.documentId,
-          isTemplate: t.isTemplate,
+          isTemplate: true, // All items from template list are templates
           roles: t.roles?.map(r => r.name) || [],
-          suggestedRole: inferRoleFromName(t.documentName)
+          suggestedRole: inferRoleFromName(t.documentName || '')
         }));
       
       structuredTemplateCache.lastUpdated = now;
