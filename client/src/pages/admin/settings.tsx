@@ -83,8 +83,8 @@ export default function AdminSettingsPage() {
     agreements: {
       directorAgreementVersion: "1.1",
       clientAgreementVersion: "1.0",
-      directorAgreementTemplateId: "MTCVZJbz9jmdHaSYZzW7fZ",
-      clientAgreementTemplateId: "aZ6VE5HZn3vrNF2zreEr7T",
+      directorAgreementTemplateId: "",
+      clientAgreementTemplateId: "",
       useTemplates: true,
       defaultSignerRole: "Director",
       defaultCounterpartyRole: "Company",
@@ -577,7 +577,7 @@ export default function AdminSettingsPage() {
                       <div className="space-y-2">
                         <Label htmlFor="directorAgreementTemplateId">Director Agreement Template ID</Label>
                         <Select 
-                          defaultValue={settings.agreements.directorAgreementTemplateId} 
+                          value={settings.agreements.directorAgreementTemplateId} 
                           onValueChange={(value) => handleSettingChange('agreements', 'directorAgreementTemplateId', value)}
                         >
                           <SelectTrigger id="directorAgreementTemplateId">
@@ -720,7 +720,7 @@ export default function AdminSettingsPage() {
                     <div className="space-y-2">
                       <Label htmlFor="clientAgreementTemplateId">Client Agreement Template ID</Label>
                       <Select 
-                        defaultValue={settings.agreements.clientAgreementTemplateId} 
+                        value={settings.agreements.clientAgreementTemplateId} 
                         onValueChange={(value) => handleSettingChange('agreements', 'clientAgreementTemplateId', value)}
                       >
                         <SelectTrigger id="clientAgreementTemplateId">
