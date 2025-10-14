@@ -45,6 +45,18 @@ export default function AdminSettingsPage() {
     }
   });
   
+  // Get BoldSign templates from API
+  const { data: templatesData, isLoading: isLoadingTemplates } = useQuery({
+    queryKey: ['/api/admin/boldsign/templates'],
+    queryFn: async () => {
+      const response = await fetch('/api/admin/boldsign/templates');
+      if (!response.ok) throw new Error('Failed to load BoldSign templates');
+      return response.json();
+    }
+  });
+  
+  const boldSignTemplates = templatesData?.templates || [];
+  
   // Platform settings state with defaults
   const [settings, setSettings] = useState({
     general: {
@@ -569,17 +581,25 @@ export default function AdminSettingsPage() {
                           onValueChange={(value) => handleSettingChange('agreements', 'directorAgreementTemplateId', value)}
                         >
                           <SelectTrigger id="directorAgreementTemplateId">
-                            <SelectValue placeholder="Select a template" />
+                            <SelectValue placeholder={isLoadingTemplates ? "Loading templates..." : "Select a template"} />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="MTCVZJbz9jmdHaSYZzW7fZ">director_agreement_1_3_5_14_25</SelectItem>
-                            <SelectItem value="aZ6VE5HZn3vrNF2zreEr7T">Non Disclosure Agreement Template</SelectItem>
-                            <SelectItem value="uTDdBfpHZXsY9V3J4S4bcS">Service Contract Template</SelectItem>
-                            <SelectItem value="Jy4oPG6dKqDRsXzRpgJ3uH">Master Service Agreement Template</SelectItem>
+                            {isLoadingTemplates ? (
+                              <SelectItem value="" disabled>Loading...</SelectItem>
+                            ) : boldSignTemplates.length === 0 ? (
+                              <SelectItem value="" disabled>No templates found</SelectItem>
+                            ) : (
+                              boldSignTemplates.map((template: any) => (
+                                <SelectItem key={template.id} value={template.documentId}>
+                                  {template.name}
+                                  {template.suggestedRole && ` (${template.suggestedRole})`}
+                                </SelectItem>
+                              ))
+                            )}
                           </SelectContent>
                         </Select>
                         <p className="text-xs text-muted-foreground">
-                          Select a template from your PandaDoc account.
+                          Select a template from your BoldSign account. {boldSignTemplates.length > 0 && `(${boldSignTemplates.length} templates available)`}
                         </p>
                       </div>
                       
@@ -704,16 +724,25 @@ export default function AdminSettingsPage() {
                         onValueChange={(value) => handleSettingChange('agreements', 'clientAgreementTemplateId', value)}
                       >
                         <SelectTrigger id="clientAgreementTemplateId">
-                          <SelectValue placeholder="Select a template" />
+                          <SelectValue placeholder={isLoadingTemplates ? "Loading templates..." : "Select a template"} />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="aZ6VE5HZn3vrNF2zreEr7T">Non Disclosure Agreement Template</SelectItem>
-                          <SelectItem value="uTDdBfpHZXsY9V3J4S4bcS">Service Contract Template</SelectItem>
-                          <SelectItem value="Jy4oPG6dKqDRsXzRpgJ3uH">Master Service Agreement Template</SelectItem>
+                          {isLoadingTemplates ? (
+                            <SelectItem value="" disabled>Loading...</SelectItem>
+                          ) : boldSignTemplates.length === 0 ? (
+                            <SelectItem value="" disabled>No templates found</SelectItem>
+                          ) : (
+                            boldSignTemplates.map((template: any) => (
+                              <SelectItem key={template.id} value={template.documentId}>
+                                {template.name}
+                                {template.suggestedRole && ` (${template.suggestedRole})`}
+                              </SelectItem>
+                            ))
+                          )}
                         </SelectContent>
                       </Select>
                       <p className="text-xs text-muted-foreground">
-                        Select a template from your PandaDoc account for client agreements.
+                        Select a template from your BoldSign account for client agreements.
                       </p>
                     </div>
                   </div>
