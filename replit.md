@@ -38,7 +38,7 @@ The platform utilizes a multi-role architecture with standardized processes and 
 - **8-Phase Workflow**: Standardized project lifecycle.
 - **Authentication & User Management**: Secure multi-provider authentication, profile completion via questionnaires, and digital agreement management.
 - **Enhanced Document Processing & Brief Extraction System**: AI-powered extraction system for creative agency workflows from image-heavy documents. Includes document upload, classification, image-based PDF processing, content extraction from PDF + email, intelligent field mapping, data transformation, form population, and user review.
-- **E-Signature Integration**: Seamless agreement generation and embedded signing workflows via BoldSign.
+- **E-Signature Integration**: Seamless agreement generation and embedded signing workflows via BoldSign. Dynamic template discovery system fetches all available templates from BoldSign API with pagination, caches results (5-minute TTL), and displays templates in admin settings with automatic role detection (Director, Photographer, Creator, Editor, Client).
 - **Notification System**: Comprehensive multi-channel push and email notification system.
 - **Admin Dashboard**: Management interface with bulk operations, analytics, and monitoring. Platform settings system persists General (site info), Matching (thresholds), Security (email verification), and Agreement configurations to database using nullish coalescing to preserve zero/false values.
 - **Tag Extraction System**: AI-powered tag detection and creation.
