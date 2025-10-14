@@ -87,23 +87,16 @@ export const updateSystemSettings = async (req: Request, res: Response) => {
   try {
     const settings = req.body;
     
-    console.log('📝 [SETTINGS] Received settings update request:');
-    console.log('📝 [SETTINGS] Keys:', Object.keys(settings || {}));
-    console.log('📝 [SETTINGS] Full payload:', JSON.stringify(settings, null, 2));
-    
     if (!settings || typeof settings !== 'object') {
       return res.status(400).json({ error: 'Settings object is required' });
     }
     
     // Update each setting
     const results = await Promise.all(
-      Object.entries(settings).map(([key, value]) => {
-        console.log(`📝 [SETTINGS] Updating ${key}:`, value);
-        return systemSettingsService.updateSetting(key, value);
-      })
+      Object.entries(settings).map(([key, value]) => 
+        systemSettingsService.updateSetting(key, value)
+      )
     );
-    
-    console.log(`📝 [SETTINGS] Updated ${results.length} settings successfully`);
     
     res.status(200).json({ 
       success: true,

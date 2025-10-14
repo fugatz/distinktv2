@@ -40,7 +40,7 @@ The platform utilizes a multi-role architecture with standardized processes and 
 - **Enhanced Document Processing & Brief Extraction System**: AI-powered extraction system for creative agency workflows from image-heavy documents. Includes document upload, classification, image-based PDF processing, content extraction from PDF + email, intelligent field mapping, data transformation, form population, and user review.
 - **E-Signature Integration**: Seamless agreement generation and embedded signing workflows via BoldSign.
 - **Notification System**: Comprehensive multi-channel push and email notification system.
-- **Admin Dashboard**: Management interface with bulk operations, analytics, and monitoring.
+- **Admin Dashboard**: Management interface with bulk operations, analytics, and monitoring. Platform settings system persists General (site info), Matching (thresholds), Security (email verification), and Agreement configurations to database using nullish coalescing to preserve zero/false values.
 - **Tag Extraction System**: AI-powered tag detection and creation.
 - **TikTok Integration**: Complete TikTok Display API integration with OAuth, content fetching, and portfolio import.
 - **Spotify Music Personality Matching**: Cross-role OAuth-based integration fetching top artists/tracks for all creative talent. GPT-4o analysis generates Big Five personality traits, creative working style insights, musical dimensions, and project recommendations.
