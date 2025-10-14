@@ -21,7 +21,7 @@ import {
   SelectTrigger,
   SelectValue
 } from "@/components/ui/select";
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Check, Settings, Mail, Shield, Globe, Database, BellRing, FileText, Upload, RefreshCw } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery, useMutation } from "@tanstack/react-query";
@@ -45,7 +45,7 @@ export default function AdminSettingsPage() {
     }
   });
   
-  // Platform settings - would be fetched from API in a real app
+  // Platform settings state with defaults
   const [settings, setSettings] = useState({
     general: {
       siteName: "Distinkt.co",
@@ -69,18 +69,56 @@ export default function AdminSettingsPage() {
       ipRestriction: false
     },
     agreements: {
-      directorAgreementVersion: systemSettings?.directorAgreementVersion || "1.1",
-      clientAgreementVersion: systemSettings?.clientAgreementVersion || "1.0",
-      directorAgreementTemplateId: systemSettings?.directorAgreementTemplateId || "MTCVZJbz9jmdHaSYZzW7fZ",
-      clientAgreementTemplateId: systemSettings?.clientAgreementTemplateId || "aZ6VE5HZn3vrNF2zreEr7T",
-      useTemplates: systemSettings?.agreementSettings?.useTemplates !== undefined ? 
-                   systemSettings?.agreementSettings?.useTemplates : true,
-      defaultSignerRole: systemSettings?.agreementSettings?.defaultSignerRole || "Director",
-      defaultCounterpartyRole: systemSettings?.agreementSettings?.defaultCounterpartyRole || "Company",
+      directorAgreementVersion: "1.1",
+      clientAgreementVersion: "1.0",
+      directorAgreementTemplateId: "MTCVZJbz9jmdHaSYZzW7fZ",
+      clientAgreementTemplateId: "aZ6VE5HZn3vrNF2zreEr7T",
+      useTemplates: true,
+      defaultSignerRole: "Director",
+      defaultCounterpartyRole: "Company",
       requireResigning: true,
       autoNotifyOnUpdate: true
     }
   });
+  
+  // Load settings from API when systemSettings data is available
+  useEffect(() => {
+    if (systemSettings) {
+      setSettings(prev => ({
+        general: {
+          siteName: systemSettings.siteName ?? prev.general.siteName,
+          siteDescription: systemSettings.siteDescription ?? prev.general.siteDescription,
+          supportEmail: systemSettings.supportEmail ?? prev.general.supportEmail,
+          maxUploadSize: prev.general.maxUploadSize,
+          maintenanceMode: prev.general.maintenanceMode
+        },
+        matching: {
+          minMatchScore: systemSettings.minMatchScore ?? prev.matching.minMatchScore,
+          defaultMatchCount: systemSettings.defaultMatchCount ?? prev.matching.defaultMatchCount,
+          allowCustomMatching: prev.matching.allowCustomMatching,
+          prioritizeCuratorTags: prev.matching.prioritizeCuratorTags
+        },
+        security: {
+          requireEmailVerification: systemSettings.requireEmailVerification ?? prev.security.requireEmailVerification,
+          twoFactorAuthEnabled: prev.security.twoFactorAuthEnabled,
+          passwordMinLength: prev.security.passwordMinLength,
+          sessionTimeout: prev.security.sessionTimeout,
+          ipRestriction: prev.security.ipRestriction
+        },
+        agreements: {
+          directorAgreementVersion: systemSettings.directorAgreementVersion ?? prev.agreements.directorAgreementVersion,
+          clientAgreementVersion: systemSettings.clientAgreementVersion ?? prev.agreements.clientAgreementVersion,
+          directorAgreementTemplateId: systemSettings.directorAgreementTemplateId ?? prev.agreements.directorAgreementTemplateId,
+          clientAgreementTemplateId: systemSettings.clientAgreementTemplateId ?? prev.agreements.clientAgreementTemplateId,
+          useTemplates: systemSettings.agreementSettings?.useTemplates ?? prev.agreements.useTemplates,
+          defaultSignerRole: systemSettings.agreementSettings?.defaultSignerRole ?? prev.agreements.defaultSignerRole,
+          defaultCounterpartyRole: systemSettings.agreementSettings?.defaultCounterpartyRole ?? prev.agreements.defaultCounterpartyRole,
+          requireResigning: prev.agreements.requireResigning,
+          autoNotifyOnUpdate: prev.agreements.autoNotifyOnUpdate
+        }
+      }));
+    }
+  }, [systemSettings]);
 
   // Update settings handler
   const handleSettingChange = (section: string, field: string, value: any) => {
@@ -191,25 +229,36 @@ export default function AdminSettingsPage() {
       defaultCounterpartyRole: settings.agreements.defaultCounterpartyRole
     };
     
+    // Prepare all settings to persist to backend
     const systemSettingsToUpdate = {
+      // Agreement settings (existing)
       directorAgreementVersion: settings.agreements.directorAgreementVersion,
       clientAgreementVersion: settings.agreements.clientAgreementVersion,
       directorAgreementTemplateId: settings.agreements.directorAgreementTemplateId,
       clientAgreementTemplateId: settings.agreements.clientAgreementTemplateId,
-      agreementSettings: agreementSettings
+      agreementSettings: agreementSettings,
+      
+      // General settings (new)
+      siteName: settings.general.siteName,
+      siteDescription: settings.general.siteDescription,
+      supportEmail: settings.general.supportEmail,
+      
+      // Matching settings (new)
+      minMatchScore: settings.matching.minMatchScore,
+      defaultMatchCount: settings.matching.defaultMatchCount,
+      
+      // Security settings (new - only the one we can actually use)
+      requireEmailVerification: settings.security.requireEmailVerification
     };
     
-    updateSystemSettingsMutation.mutate(systemSettingsToUpdate);
-    
-    // For demo purposes, simulate saving other settings
-    setTimeout(() => {
-      setIsSaving(false);
-      toast({
-        title: "Settings Saved",
-        description: "Your platform settings have been updated successfully.",
-        duration: 3000,
-      });
-    }, 1000);
+    updateSystemSettingsMutation.mutate(systemSettingsToUpdate, {
+      onSuccess: () => {
+        setIsSaving(false);
+      },
+      onError: () => {
+        setIsSaving(false);
+      }
+    });
   };
 
   return (
