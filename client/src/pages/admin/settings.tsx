@@ -22,7 +22,7 @@ import {
   SelectValue
 } from "@/components/ui/select";
 import { useState, useRef, useEffect } from "react";
-import { Check, Settings, Mail, Shield, Globe, Database, BellRing, FileText, Upload, RefreshCw } from "lucide-react";
+import { Check, Settings, Mail, Shield, Globe, Database, BellRing, FileText, Upload, RefreshCw, Download, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
@@ -754,22 +754,212 @@ export default function AdminSettingsPage() {
               <CardHeader>
                 <CardTitle>Signature History</CardTitle>
                 <CardDescription>
-                  View and manage recent agreement signatures.
+                  View and download all completed agreements signed through BoldSign.
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="text-center py-8">
-                  <p className="text-muted-foreground">Signature history will be available here.</p>
-                  <Button variant="outline" className="mt-4">
-                    <RefreshCw className="h-4 w-4 mr-2" />
-                    Refresh Signatures
-                  </Button>
-                </div>
+                <SignedAgreementsSection />
               </CardContent>
             </Card>
           </TabsContent>
         </Tabs>
       </div>
     </AdminLayout>
+  );
+}
+
+// Signed Agreements Section Component
+function SignedAgreementsSection() {
+  const { toast } = useToast();
+
+  // Fetch signed agreements from BoldSign API
+  const { data: signedAgreementsData, isLoading, error, refetch } = useQuery({
+    queryKey: ['/api/admin/agreements/signed'],
+    queryFn: async () => {
+      const response = await fetch('/api/admin/agreements/signed?pageSize=100');
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.error || 'Failed to load signed agreements');
+      }
+      return response.json();
+    },
+    retry: 1
+  });
+
+  // Show error message if query failed
+  if (error) {
+    toast({
+      title: "Error Loading Signed Agreements",
+      description: error instanceof Error ? error.message : "Failed to fetch from BoldSign API",
+      variant: "destructive"
+    });
+  }
+
+  const signedAgreements = signedAgreementsData?.agreements || [];
+  const pageDetails = signedAgreementsData?.pageDetails;
+
+  // Handle download of signed PDF
+  const handleDownloadSignedPDF = async (documentId: string, title: string) => {
+    try {
+      const response = await fetch(`/api/admin/agreements/signed/${documentId}/download`);
+      if (!response.ok) throw new Error('Failed to download signed document');
+
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.style.display = 'none';
+      a.href = url;
+      a.download = `${title.replace(/\s+/g, '-')}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+
+      toast({
+        title: "Download Started",
+        description: "The signed agreement PDF is being downloaded.",
+      });
+    } catch (error) {
+      toast({
+        title: "Download Failed",
+        description: error instanceof Error ? error.message : "An error occurred",
+        variant: "destructive"
+      });
+    }
+  };
+
+  return (
+    <>
+      {isLoading ? (
+        <div className="flex justify-center py-8">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        </div>
+      ) : signedAgreements.length > 0 ? (
+        <div className="space-y-6">
+          <div className="flex justify-between items-center">
+            <h3 className="text-lg font-medium">All Signed Agreements</h3>
+            <div className="flex items-center gap-2">
+              <span className="text-sm text-muted-foreground">
+                Total: <span className="font-semibold text-primary">{pageDetails?.totalRecordsCount || signedAgreements.length}</span>
+              </span>
+              <Button 
+                variant="outline" 
+                onClick={() => refetch()}
+                size="sm"
+                className="h-8"
+              >
+                <RefreshCw className="h-3.5 w-3.5 mr-1" />
+                Refresh
+              </Button>
+            </div>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse">
+              <thead>
+                <tr className="border-b">
+                  <th className="text-left py-3 px-4">Agreement Title</th>
+                  <th className="text-left py-3 px-4">Signer</th>
+                  <th className="text-left py-3 px-4">Status</th>
+                  <th className="text-left py-3 px-4">Date Signed</th>
+                  <th className="text-left py-3 px-4">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {signedAgreements.map((agreement: any) => {
+                  const signedDate = agreement.activityDate 
+                    ? new Date(agreement.activityDate * 1000).toLocaleDateString("en-US", {
+                        year: 'numeric',
+                        month: 'short',
+                        day: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit'
+                      })
+                    : 'N/A';
+
+                  // Get first signer details
+                  const firstSigner = agreement.signerDetails && agreement.signerDetails.length > 0 
+                    ? agreement.signerDetails[0] 
+                    : null;
+
+                  return (
+                    <tr key={agreement.documentId} className="border-b hover:bg-gray-50">
+                      <td className="py-3 px-4 font-medium">{agreement.messageTitle || 'Untitled Agreement'}</td>
+                      <td className="py-3 px-4">
+                        {firstSigner ? (
+                          <div className="flex flex-col">
+                            <span className="font-medium">{firstSigner.signerName}</span>
+                            <span className="text-xs text-muted-foreground">{firstSigner.signerEmail}</span>
+                          </div>
+                        ) : (
+                          <span className="text-muted-foreground">No signer info</span>
+                        )}
+                      </td>
+                      <td className="py-3 px-4">
+                        <span className="inline-flex items-center gap-1 bg-green-100 text-green-800 text-xs font-medium px-2.5 py-0.5 rounded-full">
+                          <span className="h-1.5 w-1.5 rounded-full bg-green-800"></span>
+                          {agreement.status || 'Completed'}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4 text-muted-foreground text-sm">
+                        {signedDate}
+                      </td>
+                      <td className="py-3 px-4">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleDownloadSignedPDF(agreement.documentId, agreement.messageTitle)}
+                          data-testid={`download-signed-agreement-${agreement.documentId}`}
+                        >
+                          <Download className="h-4 w-4 mr-2" />
+                          Download PDF
+                        </Button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      ) : (
+        <div className="space-y-4">
+          <div className="flex justify-between items-center">
+            <h3 className="text-lg font-medium">All Signed Agreements</h3>
+            <Button 
+              variant="outline" 
+              onClick={() => refetch()}
+              size="sm"
+              className="h-8"
+            >
+              <RefreshCw className="h-3.5 w-3.5 mr-1" />
+              Refresh
+            </Button>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse">
+              <thead>
+                <tr className="border-b">
+                  <th className="text-left py-3 px-4">Agreement Title</th>
+                  <th className="text-left py-3 px-4">Signer</th>
+                  <th className="text-left py-3 px-4">Status</th>
+                  <th className="text-left py-3 px-4">Date Signed</th>
+                  <th className="text-left py-3 px-4">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td colSpan={5} className="text-center py-8">
+                    <p className="text-muted-foreground">No signed agreements found.</p>
+                    <p className="text-sm text-muted-foreground mt-1">Signed agreements will appear here once completed in BoldSign.</p>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+    </>
   );
 }
