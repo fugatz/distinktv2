@@ -9,15 +9,97 @@ interface BoldSignTemplate {
   documentName: string;
   title?: string;
   isTemplate: boolean;
+  roles?: Array<{ name: string; index: number }>;
+}
+
+export interface StructuredTemplate {
+  id: string;
+  name: string;
+  documentId: string;
+  isTemplate: boolean;
+  roles: string[];
+  suggestedRole?: 'director' | 'photographer' | 'creator' | 'editor' | 'client';
 }
 
 interface TemplateCache {
   [key: string]: string; // template name -> documentId
 }
 
+interface StructuredTemplateCache {
+  templates: StructuredTemplate[];
+  lastUpdated: number;
+}
+
 let templateCache: TemplateCache = {};
-let lastCacheUpdate = 0;
+let structuredTemplateCache: StructuredTemplateCache = {
+  templates: [],
+  lastUpdated: 0
+};
 const CACHE_DURATION = 5 * 60 * 1000; // 5 minutes
+
+/**
+ * Fetch all templates with pagination support
+ */
+async function fetchAllTemplates(): Promise<BoldSignTemplate[]> {
+  const allTemplates: BoldSignTemplate[] = [];
+  let pageIndex = 1;
+  const pageSize = 100;
+  let hasMore = true;
+
+  try {
+    while (hasMore) {
+      const response = await fetch(
+        `${BOLDSIGN_API_URL}/v1/template/list?Page=${pageIndex}&PageSize=${pageSize}`,
+        {
+          headers: {
+            'X-API-KEY': BOLDSIGN_API_KEY,
+            'Content-Type': 'application/json'
+          }
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(`BoldSign API failed: ${response.status}`);
+      }
+
+      const data = await response.json();
+      const templates = data.result || [];
+      
+      if (templates.length > 0) {
+        allTemplates.push(...templates);
+        pageIndex++;
+        hasMore = templates.length === pageSize;
+      } else {
+        hasMore = false;
+      }
+    }
+
+    logger.info('Fetched all templates with pagination', { 
+      totalTemplates: allTemplates.length,
+      pages: pageIndex - 1
+    });
+
+    return allTemplates;
+  } catch (error: any) {
+    logger.error('Failed to fetch templates', { error: error.message });
+    throw error;
+  }
+}
+
+/**
+ * Determine suggested role based on template name
+ */
+function inferRoleFromName(name: string): StructuredTemplate['suggestedRole'] | undefined {
+  const lowerName = name.toLowerCase();
+  
+  if (lowerName.includes('photographer')) return 'photographer';
+  if (lowerName.includes('creator')) return 'creator';
+  if (lowerName.includes('director') || lowerName.includes('talent')) return 'director';
+  if (lowerName.includes('editor')) return 'editor';
+  if (lowerName.includes('client')) return 'client';
+  
+  return undefined;
+}
 
 /**
  * Fetch and cache template documentIds based on BoldSign support guidance
@@ -25,19 +107,7 @@ const CACHE_DURATION = 5 * 60 * 1000; // 5 minutes
  */
 async function fetchTemplateDocumentIds(): Promise<TemplateCache> {
   try {
-    const response = await fetch(`${BOLDSIGN_API_URL}/v1/template/list`, {
-      headers: {
-        'X-API-KEY': BOLDSIGN_API_KEY,
-        'Content-Type': 'application/json'
-      }
-    });
-
-    if (!response.ok) {
-      throw new Error(`BoldSign API failed: ${response.status}`);
-    }
-
-    const data = await response.json();
-    const templates = data.result || [];
+    const templates = await fetchAllTemplates();
 
     logger.info('Template list response received', { 
       templateCount: templates.length,
@@ -69,13 +139,19 @@ async function fetchTemplateDocumentIds(): Promise<TemplateCache> {
         if (templateName.includes('client')) {
           cache['client'] = template.documentId;
         }
+        if (templateName.includes('photographer')) {
+          cache['photographer'] = template.documentId;
+        }
+        if (templateName.includes('editor')) {
+          cache['editor'] = template.documentId;
+        }
       }
     });
 
     logger.info('Template cache built', { cache });
     return cache;
     
-  } catch (error) {
+  } catch (error: any) {
     logger.error('Failed to fetch template documentIds', { error: error.message });
     throw error;
   }
@@ -125,6 +201,51 @@ export async function getAllTemplateDocumentIds(): Promise<TemplateCache> {
 }
 
 /**
+ * Get all structured templates with rich metadata
+ */
+export async function getAllStructuredTemplates(): Promise<StructuredTemplate[]> {
+  const now = Date.now();
+  
+  // Refresh cache if expired
+  if (now - structuredTemplateCache.lastUpdated > CACHE_DURATION || structuredTemplateCache.templates.length === 0) {
+    try {
+      const templates = await fetchAllTemplates();
+      
+      // Convert to structured format
+      structuredTemplateCache.templates = templates
+        .filter(t => t.isTemplate && t.documentId) // Only actual templates
+        .map(t => ({
+          id: t.documentId,
+          name: t.documentName,
+          documentId: t.documentId,
+          isTemplate: t.isTemplate,
+          roles: t.roles?.map(r => r.name) || [],
+          suggestedRole: inferRoleFromName(t.documentName)
+        }));
+      
+      structuredTemplateCache.lastUpdated = now;
+      
+      logger.info('Structured template cache updated', {
+        templateCount: structuredTemplateCache.templates.length,
+        templates: structuredTemplateCache.templates.map(t => ({
+          name: t.name,
+          suggestedRole: t.suggestedRole,
+          roles: t.roles
+        }))
+      });
+    } catch (error: any) {
+      logger.error('Failed to update structured template cache', { error: error.message });
+      // Return empty array on error if no cache exists
+      if (structuredTemplateCache.templates.length === 0) {
+        return [];
+      }
+    }
+  }
+  
+  return [...structuredTemplateCache.templates];
+}
+
+/**
  * Test template discovery functionality
  */
 export async function testTemplateDiscovery(): Promise<{ success: boolean; templates: TemplateCache; error?: string }> {
@@ -134,7 +255,7 @@ export async function testTemplateDiscovery(): Promise<{ success: boolean; templ
       success: true,
       templates
     };
-  } catch (error) {
+  } catch (error: any) {
     return {
       success: false,
       templates: {},
