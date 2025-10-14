@@ -6,7 +6,7 @@ const BOLDSIGN_API_KEY = process.env.BOLDSIGN_API_KEY || '';
 interface BoldSignTemplate {
   documentId: string;
   templateId: string | null;
-  documentName: string;
+  messageTitle: string;
   title?: string;
   isTemplate: boolean;
   roles?: Array<{ name: string; index: number }>;
@@ -35,6 +35,7 @@ let structuredTemplateCache: StructuredTemplateCache = {
   templates: [],
   lastUpdated: 0
 };
+let lastCacheUpdate = 0;
 const CACHE_DURATION = 5 * 60 * 1000; // 5 minutes
 
 /**
@@ -114,7 +115,7 @@ async function fetchTemplateDocumentIds(): Promise<TemplateCache> {
       templates: templates.map((t: BoldSignTemplate) => ({
         documentId: t.documentId,
         templateId: t.templateId,
-        name: t.documentName,
+        name: t.messageTitle,
         isTemplate: t.isTemplate
       }))
     });
@@ -124,8 +125,8 @@ async function fetchTemplateDocumentIds(): Promise<TemplateCache> {
     
     templates.forEach((template: BoldSignTemplate) => {
       if (template.documentId) {
-        // Use document name as key for lookup
-        const templateName = template.documentName.toLowerCase();
+        // Use template name as key for lookup
+        const templateName = template.messageTitle.toLowerCase();
         cache[templateName] = template.documentId;
         
         // Add common aliases for easier lookup
@@ -217,11 +218,11 @@ export async function getAllStructuredTemplates(): Promise<StructuredTemplate[]>
         .filter(t => t.documentId) // Only items with documentId
         .map(t => ({
           id: t.documentId,
-          name: t.documentName || 'Unnamed Template',
+          name: t.messageTitle || 'Unnamed Template',
           documentId: t.documentId,
           isTemplate: true, // All items from template list are templates
           roles: t.roles?.map(r => r.name) || [],
-          suggestedRole: inferRoleFromName(t.documentName || '')
+          suggestedRole: inferRoleFromName(t.messageTitle || '')
         }));
       
       structuredTemplateCache.lastUpdated = now;
