@@ -77,12 +77,16 @@ export async function handleTikTokCallback(req: Request, res: Response) {
     console.log(`🔙 [TIKTOK-CALLBACK] Full query params:`, JSON.stringify(req.query, null, 2));
     console.log(`🔙 [TIKTOK-CALLBACK] Request URL: ${req.protocol}://${req.get('host')}${req.originalUrl}`);
     
-    const { code, state, error: oauthError } = req.query;
+    const { code, state, error: oauthError, error_description, log_id } = req.query;
 
     if (oauthError) {
       console.error('❌ [TIKTOK-CALLBACK] OAuth error from TikTok:', oauthError);
+      console.error('❌ [TIKTOK-CALLBACK] Error description:', error_description || 'none');
+      console.error('❌ [TIKTOK-CALLBACK] TikTok log_id:', log_id || 'none'); // Critical for debugging with TikTok support
       console.error('❌ [TIKTOK-CALLBACK] Full error details:', JSON.stringify(req.query, null, 2));
-      return res.redirect(`/creator-profile-edit?tab=integrations&tiktok=error&message=${encodeURIComponent(String(oauthError))}`);
+      
+      const errorMsg = error_description ? `${oauthError}: ${error_description}` : String(oauthError);
+      return res.redirect(`/creator-profile-edit?tab=integrations&tiktok=error&message=${encodeURIComponent(errorMsg)}`);
     }
 
     if (!code) {

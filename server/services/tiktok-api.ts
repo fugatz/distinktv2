@@ -53,6 +53,19 @@ class TikTokApiService {
   private readonly clientKey: string;
   private readonly clientSecret: string;
 
+  /**
+   * Extract and log TikTok's log_id from error responses
+   * This is critical for debugging with TikTok support
+   */
+  private extractAndLogTikTokErrorId(errorData: any): void {
+    if (errorData && typeof errorData === 'object') {
+      const logId = errorData.log_id || errorData.logid || errorData.error?.log_id;
+      if (logId) {
+        console.error('❌ [TIKTOK] TikTok log_id:', logId, '<-- SAVE THIS FOR TIKTOK SUPPORT');
+      }
+    }
+  }
+
   constructor() {
     this.clientKey = process.env.TIKTOK_CLIENT_KEY!;
     this.clientSecret = process.env.TIKTOK_CLIENT_SECRET!;
@@ -157,6 +170,7 @@ class TikTokApiService {
         // Log detailed error information for debugging
         console.error('❌ [TIKTOK] HTTP Status:', error.response?.status);
         console.error('❌ [TIKTOK] Response data:', JSON.stringify(error.response?.data, null, 2));
+        this.extractAndLogTikTokErrorId(error.response?.data);
         console.error('❌ [TIKTOK] Response headers:', error.response?.headers);
         
         // Preserve the axios error structure for error normalization
@@ -204,6 +218,7 @@ class TikTokApiService {
         // Log detailed error information for debugging
         console.error('❌ [TIKTOK] HTTP Status:', error.response?.status);
         console.error('❌ [TIKTOK] Response data:', JSON.stringify(error.response?.data, null, 2));
+        this.extractAndLogTikTokErrorId(error.response?.data);
         
         // Preserve the axios error structure for error normalization
         throw error;
@@ -257,6 +272,8 @@ class TikTokApiService {
     } catch (error) {
       console.error('❌ [TIKTOK] User info fetch failed:', error);
       if (axios.isAxiosError(error)) {
+        console.error('❌ [TIKTOK] Response data:', JSON.stringify(error.response?.data, null, 2));
+        this.extractAndLogTikTokErrorId(error.response?.data);
         const errorData = error.response?.data;
         throw new Error(`TikTok user info fetch failed: ${errorData?.error?.message || error.message}`);
       }
