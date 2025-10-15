@@ -51,7 +51,6 @@ import adminAvailabilityCheckRoutes from './routes/admin/availability-checks.js'
 import availabilityCheckRoutes from './routes/availability-checks.js';
 import { serveObjectStorageFile } from './controllers/object-storage-proxy.js';
 import { uploadFileToStorage } from './services/object-storage.js';
-import * as tiktokAuthController from './controllers/tiktok-auth.js';
 import * as tiktokController from './controllers/tiktokController.js';
 import { sql } from 'drizzle-orm';
 import * as sitemapController from './controllers/sitemap.js';
@@ -1156,28 +1155,7 @@ Service: Google Workspace Email via nodemailer
     res.json({ status: 'API route working' });
   });
   
-  // TikTok Primary Authentication routes (with detailed diagnostics)
-  console.log('🎵 [TIKTOK-ROUTES] Registering TikTok auth routes...');
-  console.log('🎵 [TIKTOK-ROUTES] Available controller methods:', Object.keys(tiktokAuthController));
-  console.log('🎵 [TIKTOK-ROUTES] initiateAuthWithTikTok type:', typeof tiktokAuthController.initiateAuthWithTikTok);
-  console.log('🎵 [TIKTOK-ROUTES] handleAuthCallback type:', typeof tiktokAuthController.handleAuthCallback);
-  
-  app.get("/api/auth/tiktok", tiktokAuthController.initiateAuthWithTikTok);
-  app.get("/api/auth/tiktok/callback", tiktokAuthController.handleAuthCallback);
-  
-  // Test route to verify registration
-  app.get("/api/auth/tiktok-test", (req, res) => {
-    console.log('🧪 [TIKTOK-TEST] Test route hit successfully!');
-    res.json({ status: 'TikTok test route working', timestamp: new Date().toISOString() });
-  });
-  
-  console.log('🎵 [TIKTOK-ROUTES] TikTok auth routes registered successfully');
-  
-  // TikTok Display API Routes for fetching user content
-  app.get("/api/tiktok/videos/:creatorId", authController.requireAuth, tiktokController.getUserVideos);
-  app.get("/api/tiktok/status/:creatorId", authController.requireAuth, tiktokController.getConnectionStatus);
-  
-  console.log('🎵 [TIKTOK-ROUTES] TikTok Display API routes registered successfully');
+  // TikTok routes moved to creator section (lines ~2025-2033) - using tiktokController
   
   // Import and add forgot password controller
   const forgotPasswordController = await import('./controllers/forgot-password.js');

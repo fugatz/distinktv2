@@ -73,11 +73,23 @@ export async function getTikTokAuthUrl(req: Request, res: Response) {
  */
 export async function handleTikTokCallback(req: Request, res: Response) {
   try {
+    // Enhanced logging per guide - catch ALL callback attempts
+    const { code, state, error: oauthError, error_description, log_id } = req.query;
+    console.log('[TT CALLBACK] hit', { 
+      hasCode: !!code, 
+      state, 
+      error: oauthError, 
+      error_description, 
+      log_id, 
+      url: req.originalUrl,
+      userAgent: req.get('user-agent'),
+      hasSession: !!req.session,
+      isAuthenticated: !!(req as any).isAuthenticated?.()
+    });
+    
     console.log(`🔙 [TIKTOK-CALLBACK] Received callback from TikTok`);
     console.log(`🔙 [TIKTOK-CALLBACK] Full query params:`, JSON.stringify(req.query, null, 2));
     console.log(`🔙 [TIKTOK-CALLBACK] Request URL: ${req.protocol}://${req.get('host')}${req.originalUrl}`);
-    
-    const { code, state, error: oauthError, error_description, log_id } = req.query;
 
     if (oauthError) {
       console.error('❌ [TIKTOK-CALLBACK] OAuth error from TikTok:', oauthError);
@@ -85,18 +97,18 @@ export async function handleTikTokCallback(req: Request, res: Response) {
       console.error('❌ [TIKTOK-CALLBACK] TikTok log_id:', log_id || 'none'); // Critical for debugging with TikTok support
       console.error('❌ [TIKTOK-CALLBACK] Full error details:', JSON.stringify(req.query, null, 2));
       
-      const errorMsg = error_description ? `${oauthError}: ${error_description}` : String(oauthError);
-      return res.redirect(`/creator-profile-edit?tab=integrations&tiktok=error&message=${encodeURIComponent(errorMsg)}`);
+      // Surface ALL TikTok error details in URL for debugging
+      return res.redirect(`/creator-profile-edit?tab=integrations&tt_error=${encodeURIComponent(String(oauthError))}&desc=${encodeURIComponent(String(error_description || ''))}&log_id=${encodeURIComponent(String(log_id || ''))}`);
     }
 
     if (!code) {
       console.error('❌ [TIKTOK-CALLBACK] Missing authorization code');
-      return res.redirect(`/creator-profile-edit?tab=integrations&tiktok=error&message=no_code`);
+      return res.redirect(`/creator-profile-edit?tab=integrations&tt_error=no_code`);
     }
 
     if (!state) {
       console.error('❌ [TIKTOK-CALLBACK] Missing state parameter');
-      return res.redirect(`/creator-profile-edit?tab=integrations&tiktok=error&message=csrf_failed`);
+      return res.redirect(`/creator-profile-edit?tab=integrations&tt_error=csrf_failed`);
     }
 
     // Validate state and get creator ID from database
