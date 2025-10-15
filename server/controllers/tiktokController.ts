@@ -3,7 +3,7 @@ import { storage } from '../storage.js';
 import { db } from '../db.js';
 import { tikTokOAuthTokens, creatorSocialAccounts, creatorProfiles } from '../../shared/schema.js';
 import { tikTokApi, TikTokUserInfo, TikTokVideoInfo } from '../services/tiktok-api.js';
-import { eq, and } from 'drizzle-orm';
+import { eq, and, sql } from 'drizzle-orm';
 
 /**
  * Generate TikTok OAuth authorization URL
@@ -147,13 +147,12 @@ export async function handleTikTokCallback(req: Request, res: Response) {
     // Get user info
     const userInfo = await tikTokApi.getUserInfo(tokenData.access_token);
     
-    // Calculate expiry dates
+    // Calculate expiry date
     const expiresAt = new Date(Date.now() + (tokenData.expires_in * 1000));
-    const refreshExpiresAt = new Date(Date.now() + (tokenData.refresh_expires_in * 1000));
 
-    // Deactivate any existing tokens for this creator
+    // Mark any existing tokens as revoked for this creator
     await db.update(tikTokOAuthTokens)
-      .set({ isActive: false, updatedAt: new Date() })
+      .set({ connectionStatus: 'revoked', updatedAt: new Date() })
       .where(eq(tikTokOAuthTokens.creatorId, creatorId));
 
     // Store new tokens
@@ -161,15 +160,16 @@ export async function handleTikTokCallback(req: Request, res: Response) {
       creatorId,
       accessToken: tokenData.access_token,
       refreshToken: tokenData.refresh_token,
-      openId: tokenData.open_id,
-      unionId: userInfo.union_id,
-      scope: tokenData.scope,
+      tikTokUserId: tokenData.open_id,
+      tikTokUsername: userInfo.username || userInfo.display_name,
+      tikTokDisplayName: userInfo.display_name,
+      tikTokAvatarUrl: userInfo.avatar_large_url,
+      scope: tokenData.scope.split(','),
       tokenType: tokenData.token_type,
+      expiresIn: tokenData.expires_in,
       expiresAt,
-      refreshExpiresAt,
-      isActive: true,
-      connectionStatus: 'connected',
-      lastUsedAt: new Date(),
+      connectionStatus: 'active',
+      lastRefreshedAt: new Date(),
     }).returning();
 
     // Update or create social account record
@@ -240,7 +240,7 @@ export async function getCreatorTikTokProfile(req: Request, res: Response) {
       .from(tikTokOAuthTokens)
       .where(and(
         eq(tikTokOAuthTokens.creatorId, parseInt(creatorId)),
-        eq(tikTokOAuthTokens.isActive, true)
+        eq(tikTokOAuthTokens.connectionStatus, 'active')
       ))
       .limit(1);
 
@@ -258,7 +258,7 @@ export async function getCreatorTikTokProfile(req: Request, res: Response) {
     
     // Update last used time
     await db.update(tikTokOAuthTokens)
-      .set({ lastUsedAt: new Date() })
+      .set({ lastRefreshedAt: new Date() })
       .where(eq(tikTokOAuthTokens.id, tokenRecord.id));
 
     console.log(`📊 [TIKTOK] Retrieved profile for creator ${creatorId}`);
@@ -266,7 +266,7 @@ export async function getCreatorTikTokProfile(req: Request, res: Response) {
     res.json({
       profile: userInfo,
       connectionStatus: tokenRecord.connectionStatus,
-      lastSynced: tokenRecord.lastUsedAt,
+      lastSynced: tokenRecord.lastRefreshedAt,
     });
   } catch (error) {
     console.error('❌ [TIKTOK] Error getting profile:', error);
@@ -287,7 +287,7 @@ export async function getCreatorTikTokVideos(req: Request, res: Response) {
       .from(tikTokOAuthTokens)
       .where(and(
         eq(tikTokOAuthTokens.creatorId, parseInt(creatorId)),
-        eq(tikTokOAuthTokens.isActive, true)
+        eq(tikTokOAuthTokens.connectionStatus, 'active')
       ))
       .limit(1);
 
@@ -309,7 +309,7 @@ export async function getCreatorTikTokVideos(req: Request, res: Response) {
     
     // Update last used time
     await db.update(tikTokOAuthTokens)
-      .set({ lastUsedAt: new Date() })
+      .set({ lastRefreshedAt: new Date() })
       .where(eq(tikTokOAuthTokens.id, tokenRecord.id));
 
     console.log(`🎥 [TIKTOK] Retrieved ${videosData.videos.length} videos for creator ${creatorId}`);
@@ -333,7 +333,7 @@ export async function refreshTikTokToken(req: Request, res: Response) {
       .from(tikTokOAuthTokens)
       .where(and(
         eq(tikTokOAuthTokens.creatorId, parseInt(creatorId)),
-        eq(tikTokOAuthTokens.isActive, true)
+        eq(tikTokOAuthTokens.connectionStatus, 'active')
       ))
       .limit(1);
 
@@ -341,37 +341,24 @@ export async function refreshTikTokToken(req: Request, res: Response) {
       return res.status(404).json({ error: 'TikTok account not connected' });
     }
 
-    // Check if refresh token is expired
-    if (new Date() > tokenRecord.refreshExpiresAt) {
-      await db.update(tikTokOAuthTokens)
-        .set({ connectionStatus: 'expired', isActive: false })
-        .where(eq(tikTokOAuthTokens.id, tokenRecord.id));
-      
-      return res.status(401).json({ 
-        error: 'Refresh token expired', 
-        needsReauth: true 
-      });
-    }
-
     // Refresh the token
     const newTokenData = await tikTokApi.refreshAccessToken(tokenRecord.refreshToken);
     
-    // Calculate new expiry dates
+    // Calculate new expiry date
     const expiresAt = new Date(Date.now() + (newTokenData.expires_in * 1000));
-    const refreshExpiresAt = new Date(Date.now() + (newTokenData.refresh_expires_in * 1000));
 
     // Update token record
     await db.update(tikTokOAuthTokens)
       .set({
         accessToken: newTokenData.access_token,
         refreshToken: newTokenData.refresh_token,
+        expiresIn: newTokenData.expires_in,
         expiresAt,
-        refreshExpiresAt,
-        lastUsedAt: new Date(),
+        lastRefreshedAt: new Date(),
         updatedAt: new Date(),
-        connectionStatus: 'connected',
-        errorCount: 0,
-        lastError: null,
+        connectionStatus: 'active',
+        refreshAttempts: 0,
+        lastErrorMessage: null,
       })
       .where(eq(tikTokOAuthTokens.id, tokenRecord.id));
 
@@ -385,13 +372,13 @@ export async function refreshTikTokToken(req: Request, res: Response) {
   } catch (error) {
     console.error('❌ [TIKTOK] Token refresh error:', error);
     
-    // Update error count
+    // Update error info
     const { creatorId } = req.params;
     await db.update(tikTokOAuthTokens)
       .set({
-        errorCount: db.select({ count: tikTokOAuthTokens.errorCount }).from(tikTokOAuthTokens).where(eq(tikTokOAuthTokens.creatorId, parseInt(creatorId))),
-        lastError: error instanceof Error ? error.message : 'Unknown error',
-        lastErrorAt: new Date(),
+        refreshAttempts: sql`${tikTokOAuthTokens.refreshAttempts} + 1`,
+        lastErrorMessage: error instanceof Error ? error.message : 'Unknown error',
+        updatedAt: new Date(),
       })
       .where(eq(tikTokOAuthTokens.creatorId, parseInt(creatorId)));
     
@@ -409,7 +396,6 @@ export async function disconnectTikTokAccount(req: Request, res: Response) {
     // Deactivate tokens
     await db.update(tikTokOAuthTokens)
       .set({ 
-        isActive: false, 
         connectionStatus: 'revoked',
         updatedAt: new Date(),
       })
@@ -471,11 +457,11 @@ export async function getTikTokConnectionStatus(req: Request, res: Response) {
     const needsRefresh = tokenRecord ? new Date() > new Date(tokenRecord.expiresAt.getTime() - 24 * 60 * 60 * 1000) : false; // Refresh if expires within 24h
 
     res.json({
-      connected: !!tokenRecord && tokenRecord.isActive && !isExpired,
+      connected: !!tokenRecord && tokenRecord.connectionStatus === 'active' && !isExpired,
       status: tokenRecord?.connectionStatus || 'not_connected',
       needsRefresh,
       isExpired,
-      lastUsed: tokenRecord?.lastUsedAt,
+      lastUsed: tokenRecord?.lastRefreshedAt,
       account: socialAccount ? {
         username: socialAccount.username,
         followers: socialAccount.followers,
@@ -524,14 +510,16 @@ export async function getUserVideos(req: Request, res: Response) {
     }
 
     // Fetch user's videos using Display API
-    const videos = await tikTokApi.getUserVideos(token.accessToken);
+    const videosResponse = await tikTokApi.getUserVideos(token.accessToken);
     
-    console.log(`📹 [TIKTOK] Fetched ${videos.length} videos for creator ${creatorId}`);
+    console.log(`📹 [TIKTOK] Fetched ${videosResponse.videos?.length || 0} videos for creator ${creatorId}`);
     
     res.json({ 
       success: true,
-      videos,
-      totalCount: videos.length,
+      videos: videosResponse.videos || [],
+      totalCount: videosResponse.videos?.length || 0,
+      hasMore: videosResponse.has_more || false,
+      cursor: videosResponse.cursor,
       creatorId: parseInt(creatorId)
     });
   } catch (error) {
@@ -621,7 +609,7 @@ export async function sharePortfolioToTikTok(req: Request, res: Response) {
       .from(tikTokOAuthTokens)
       .where(and(
         eq(tikTokOAuthTokens.creatorId, parseInt(creatorId)),
-        eq(tikTokOAuthTokens.isActive, true)
+        eq(tikTokOAuthTokens.connectionStatus, 'active')
       ))
       .limit(1);
 
@@ -641,7 +629,7 @@ export async function sharePortfolioToTikTok(req: Request, res: Response) {
     }
 
     // Prepare content for sharing
-    const videoUrl = portfolioItem.contentUrl || portfolioItem.videoUrl;
+    const videoUrl = portfolioItem.contentUrl || portfolioItem.embedUrl;
     if (!videoUrl) {
       return res.status(400).json({ error: 'Portfolio item has no video content to share' });
     }
@@ -654,7 +642,7 @@ export async function sharePortfolioToTikTok(req: Request, res: Response) {
     
     // Update token usage
     await db.update(tikTokOAuthTokens)
-      .set({ lastUsedAt: new Date() })
+      .set({ lastRefreshedAt: new Date() })
       .where(eq(tikTokOAuthTokens.id, tokenRecord.id));
 
     console.log(`📤 [TIKTOK] Successfully shared portfolio item ${portfolioItemId} to TikTok for creator ${creatorId}`);
