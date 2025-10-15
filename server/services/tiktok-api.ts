@@ -79,6 +79,29 @@ class TikTokApiService {
     this.clientKey = this.clientKey.trim();
     this.clientSecret = this.clientSecret.trim();
 
+    // Add response interceptor to catch JSON parsing errors
+    axios.interceptors.response.use(
+      (response) => response,
+      (error) => {
+        // If it's a JSON parsing error, log the raw response
+        if (error.message?.includes('JSON') || error.message?.includes('Unterminated')) {
+          console.error('❌ [TIKTOK-AXIOS] JSON parsing error detected!');
+          console.error('❌ [TIKTOK-AXIOS] Error message:', error.message);
+          console.error('❌ [TIKTOK-AXIOS] URL:', error.config?.url);
+          console.error('❌ [TIKTOK-AXIOS] Method:', error.config?.method);
+          console.error('❌ [TIKTOK-AXIOS] Status:', error.response?.status);
+          console.error('❌ [TIKTOK-AXIOS] Headers:', JSON.stringify(error.response?.headers, null, 2));
+          
+          // Try to log raw response text
+          if (error.response?.data) {
+            console.error('❌ [TIKTOK-AXIOS] Raw response (first 500 chars):', 
+              String(error.response.data).substring(0, 500));
+          }
+        }
+        return Promise.reject(error);
+      }
+    );
+
     console.log('🎵 [TIKTOK] TikTok API service initialized (SANDBOX MODE)');
     console.log('🔑 [TIKTOK] Client key length:', this.clientKey.length);
     console.log('🔑 [TIKTOK] Client key prefix:', this.clientKey.substring(0, 8) + '...');
