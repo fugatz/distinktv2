@@ -2024,7 +2024,7 @@ Service: Google Workspace Email via nodemailer
 
   // TikTok API integration routes for creators
   app.get("/api/tiktok/auth/:creatorId", authController.requireAuth, tiktokController.getTikTokAuthUrl);
-  app.post("/api/tiktok/oauth/callback", tiktokController.handleTikTokCallback);
+  app.get("/api/tiktok/oauth/callback", tiktokController.handleTikTokCallback); // Changed to GET - TikTok sends GET redirect
   app.get("/api/tiktok/profile/:creatorId", authController.requireAuth, tiktokController.getCreatorTikTokProfile);
   app.get("/api/tiktok/videos/:creatorId", authController.requireAuth, tiktokController.getCreatorTikTokVideos);
   app.post("/api/tiktok/refresh/:creatorId", authController.requireAuth, tiktokController.refreshTikTokToken);

@@ -121,20 +121,46 @@ export function TikTokIntegration({ creatorId, onConnectionChange, onContentImpo
           'width=500,height=600,scrollbars=yes,resizable=yes'
         );
         
-        // Listen for completion
+        // Listen for postMessage from the OAuth callback
+        const handleMessage = (event: MessageEvent) => {
+          // Verify origin for security (in production, check specific origin)
+          if (event.data.type === 'tiktok_oauth_success') {
+            console.log('✅ TikTok OAuth success:', event.data);
+            // Update connection status with received data
+            checkConnectionStatus();
+            setLoading(false);
+            // Remove listener
+            window.removeEventListener('message', handleMessage);
+          } else if (event.data.type === 'tiktok_oauth_error') {
+            console.error('❌ TikTok OAuth error:', event.data.error);
+            setError(`TikTok connection failed: ${event.data.error}`);
+            setLoading(false);
+            // Remove listener
+            window.removeEventListener('message', handleMessage);
+          }
+        };
+
+        window.addEventListener('message', handleMessage);
+        
+        // Fallback: Also check if window closes without postMessage (user closes manually)
         const checkClosed = setInterval(() => {
           if (authWindow?.closed) {
             clearInterval(checkClosed);
+            // Remove message listener if window was closed manually
+            window.removeEventListener('message', handleMessage);
             // Recheck connection status after auth window closes
-            setTimeout(checkConnectionStatus, 2000);
+            setTimeout(() => {
+              checkConnectionStatus();
+              setLoading(false);
+            }, 500);
           }
         }, 1000);
       } else {
         setError(data.error || 'Failed to generate authorization URL');
+        setLoading(false);
       }
     } catch (err) {
       setError('Network error during authorization');
-    } finally {
       setLoading(false);
     }
   };
