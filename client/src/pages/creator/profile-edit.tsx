@@ -36,6 +36,7 @@ import { ChangeEmailForm } from '@/components/auth/change-email-form';
 import { ChangePasswordForm } from '@/components/auth/change-password-form';
 import MultiSelectFormField from "@/components/ui/multi-select-field";
 import CreatorLayout from '@/components/creator/layout';
+import { TikTokIntegration } from '@/components/creator/tiktok-integration';
 import type { CreatorProfile } from "@shared/schema";
 
 const creatorProfileSchema = z.object({
@@ -316,6 +317,7 @@ export default function CreatorProfileEdit() {
           <TabsList className="mb-6">
             <TabsTrigger value="basic">Basic Information</TabsTrigger>
             <TabsTrigger value="location">Location Preferences</TabsTrigger>
+            <TabsTrigger value="integrations">Integrations</TabsTrigger>
             <TabsTrigger value="spotify">Spotify</TabsTrigger>
             <TabsTrigger value="security">Security</TabsTrigger>
           </TabsList>
@@ -630,6 +632,35 @@ export default function CreatorProfileEdit() {
                   </Button>
                 </CardFooter>
               </Card>
+            </TabsContent>
+
+            <TabsContent value="integrations">
+              <div className="space-y-6">
+                {(profile?.primaryPlatform === 'tiktok' || profile?.primaryPlatform === 'multi_platform') && (
+                  <TikTokIntegration 
+                    creatorId={profile?.id || 0}
+                    onConnectionChange={() => {
+                      queryClient.invalidateQueries({ queryKey: ["/api/creator/profile/current"] });
+                    }}
+                  />
+                )}
+                {profile?.primaryPlatform && !['tiktok', 'multi_platform'].includes(profile.primaryPlatform) && (
+                  <Card>
+                    <CardHeader>
+                      <CardTitle>Platform Integrations</CardTitle>
+                      <CardDescription>
+                        Connect your social media accounts to enhance your profile
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <p className="text-muted-foreground">
+                        TikTok integration is available for creators with TikTok or Multi-Platform selected as their primary platform.
+                        Update your primary platform in the Basic Information tab to enable TikTok integration.
+                      </p>
+                    </CardContent>
+                  </Card>
+                )}
+              </div>
             </TabsContent>
 
             <TabsContent value="spotify">
