@@ -261,6 +261,7 @@ export const users = pgTable("users", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
   profileImageUrl: text("profile_image_url"),
   verified: boolean("verified").default(false),
+  verifiedAt: timestamp("verified_at"),
   status: text("status").$type<UserStatus>().notNull().default("active"),
   // OneSignal integration fields
   onesignalPlayerIds: text("onesignal_player_ids").array(),
