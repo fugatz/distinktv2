@@ -89,6 +89,7 @@ export function TikTokIntegration({ creatorId, onConnectionChange, onContentImpo
     const tiktokStatus = params.get('tiktok');
     
     if (tiktokStatus === 'success') {
+      console.log('✅ [TIKTOK] OAuth callback success - connection established');
       setError(null);
       // Refresh connection status to show new connection
       setTimeout(() => checkConnectionStatus(), 500);
@@ -99,6 +100,8 @@ export function TikTokIntegration({ creatorId, onConnectionChange, onContentImpo
       window.history.replaceState({}, '', url.pathname + url.search);
     } else if (tiktokStatus === 'error') {
       const message = params.get('message') || 'Connection failed';
+      console.error('❌ [TIKTOK] OAuth callback error:', message);
+      console.error('❌ [TIKTOK] Full URL params:', Object.fromEntries(params.entries()));
       setError(`TikTok connection failed: ${message}`);
       
       // Clean up URL parameters
@@ -134,10 +137,15 @@ export function TikTokIntegration({ creatorId, onConnectionChange, onContentImpo
       setLoading(true);
       setError(null);
       
+      console.log('🔗 [TIKTOK] Initiating OAuth flow for creator:', creatorId);
       const response = await fetch(`/api/tiktok/auth/${creatorId}`);
       const data = await response.json();
       
       if (response.ok) {
+        console.log('🔗 [TIKTOK] Auth URL received:', data.authUrl.substring(0, 100) + '...');
+        console.log('🔗 [TIKTOK] Redirect URI:', data.redirectUri);
+        console.log('🔗 [TIKTOK] Current domain:', window.location.hostname);
+        
         // Store return URL in sessionStorage so we can come back after OAuth
         sessionStorage.setItem('tiktok_oauth_return_url', window.location.pathname);
         
