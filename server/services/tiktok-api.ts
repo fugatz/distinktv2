@@ -149,7 +149,7 @@ class TikTokApiService {
       
       // DO NOT log formData - contains client_secret!
       
-      const response: AxiosResponse<{ data: TikTokTokenResponse }> = await axios.post(
+      const response: AxiosResponse<TikTokTokenResponse> = await axios.post(
         `${this.baseUrl}/v2/oauth/token/`,
         formData.toString(),
         {
@@ -167,16 +167,19 @@ class TikTokApiService {
       
       logWithCorrId('TT_TOKEN_SUCCESS', corrId, {
         status: response.status,
-        hasData: !!response.data?.data,
+        hasAccessToken: !!response.data?.access_token,
+        hasRefreshToken: !!response.data?.refresh_token,
         dataKeys: Object.keys(response.data || {}),
-        tokenPresent: !!response.data?.data?.access_token
+        scope: response.data?.scope
       });
 
-      if (response.data?.data) {
+      if (response.data?.access_token) {
         console.log('✅ [TIKTOK] Successfully obtained access token');
-        return response.data.data;
+        console.log('✅ [TIKTOK] Token scope:', response.data.scope);
+        console.log('✅ [TIKTOK] Expires in:', response.data.expires_in, 'seconds');
+        return response.data;
       } else {
-        throw new Error('Invalid response format from TikTok token endpoint');
+        throw new Error('Invalid response format from TikTok token endpoint - missing access_token');
       }
     } catch (error) {
       console.error('❌ [TIKTOK] Token exchange failed:', error);
@@ -219,7 +222,7 @@ class TikTokApiService {
         refresh_token: refreshToken,
       });
       
-      const response: AxiosResponse<{ data: TikTokTokenResponse }> = await axios.post(
+      const response: AxiosResponse<TikTokTokenResponse> = await axios.post(
         `${this.baseUrl}/v2/oauth/token/`,
         formData.toString(),
         {
@@ -230,11 +233,13 @@ class TikTokApiService {
         }
       );
 
-      if (response.data?.data) {
+      if (response.data?.access_token) {
         console.log('✅ [TIKTOK] Successfully refreshed access token');
-        return response.data.data;
+        console.log('✅ [TIKTOK] New token scope:', response.data.scope);
+        console.log('✅ [TIKTOK] New token expires in:', response.data.expires_in, 'seconds');
+        return response.data;
       } else {
-        throw new Error('Invalid response format from TikTok refresh endpoint');
+        throw new Error('Invalid response format from TikTok refresh endpoint - missing access_token');
       }
     } catch (error) {
       console.error('❌ [TIKTOK] Token refresh failed:', error);

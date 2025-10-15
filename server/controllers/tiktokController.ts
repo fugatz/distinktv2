@@ -629,7 +629,7 @@ export async function sharePortfolioToTikTok(req: Request, res: Response) {
     }
 
     // Prepare content for sharing
-    const videoUrl = portfolioItem.contentUrl || portfolioItem.embedUrl;
+    const videoUrl = portfolioItem.contentUrl;
     if (!videoUrl) {
       return res.status(400).json({ error: 'Portfolio item has no video content to share' });
     }
