@@ -35,8 +35,16 @@ export async function getTikTokAuthUrl(req: Request, res: Response) {
       return `${baseUrl}/api/tiktok/oauth/callback`;
     })();
     
+    console.log(`🔗 [TIKTOK-AUTH] Starting OAuth flow for creator ${creatorId}`);
+    console.log(`🔗 [TIKTOK-AUTH] TIKTOK_REDIRECT_URI env: ${process.env.TIKTOK_REDIRECT_URI ? 'SET' : 'NOT SET'}`);
+    console.log(`🔗 [TIKTOK-AUTH] Using redirect URI: ${redirectUri}`);
+    console.log(`🔗 [TIKTOK-AUTH] Environment: NODE_ENV=${process.env.NODE_ENV}, REPLIT_DOMAINS=${process.env.REPLIT_DOMAINS}`);
+    
     // Generate authorization URL with Login Kit scopes (matching sandbox configuration)
     const { authUrl, state } = tikTokApi.generateAuthUrl(redirectUri, ['user.info.basic', 'user.info.profile', 'user.info.stats', 'video.list']);
+    
+    console.log(`🔗 [TIKTOK-AUTH] Generated auth URL with state: ${state}`);
+    console.log(`🔗 [TIKTOK-AUTH] Auth URL: ${authUrl.substring(0, 100)}...`);
     
     // Store state mapping for CSRF protection (expires in 15 minutes)
     await storage.createTikTokOAuthState({
@@ -46,7 +54,7 @@ export async function getTikTokAuthUrl(req: Request, res: Response) {
       expiresAt: new Date(Date.now() + 15 * 60 * 1000),
     });
     
-    console.log(`🔗 [TIKTOK] Generated auth URL for creator ${creatorId}, state stored`);
+    console.log(`🔗 [TIKTOK-AUTH] State stored in database, expires in 15 minutes`);
     
     res.json({ 
       authUrl, // Return just the URL string, not the object
@@ -65,10 +73,15 @@ export async function getTikTokAuthUrl(req: Request, res: Response) {
  */
 export async function handleTikTokCallback(req: Request, res: Response) {
   try {
+    console.log(`🔙 [TIKTOK-CALLBACK] Received callback from TikTok`);
+    console.log(`🔙 [TIKTOK-CALLBACK] Full query params:`, JSON.stringify(req.query, null, 2));
+    console.log(`🔙 [TIKTOK-CALLBACK] Request URL: ${req.protocol}://${req.get('host')}${req.originalUrl}`);
+    
     const { code, state, error: oauthError } = req.query;
 
     if (oauthError) {
-      console.error('❌ [TIKTOK] OAuth error:', oauthError);
+      console.error('❌ [TIKTOK-CALLBACK] OAuth error from TikTok:', oauthError);
+      console.error('❌ [TIKTOK-CALLBACK] Full error details:', JSON.stringify(req.query, null, 2));
       return res.send(`
         <html>
           <body>
@@ -122,10 +135,12 @@ export async function handleTikTokCallback(req: Request, res: Response) {
     }
 
     // Validate state and get creator ID from database
+    console.log(`🔍 [TIKTOK-CALLBACK] Looking up state in database: ${state}`);
     const stateRecord = await storage.getTikTokOAuthState(state as string);
     
     if (!stateRecord) {
-      console.error('❌ [TIKTOK] Invalid state - not found in database');
+      console.error('❌ [TIKTOK-CALLBACK] Invalid state - not found in database');
+      console.error('❌ [TIKTOK-CALLBACK] State value was:', state);
       return res.send(`
         <html>
           <body>
@@ -182,8 +197,10 @@ export async function handleTikTokCallback(req: Request, res: Response) {
 
     // Mark state as used
     await storage.markTikTokOAuthStateUsed(state as string);
+    console.log(`✅ [TIKTOK-CALLBACK] State validated successfully`);
 
     const creatorId = stateRecord.creatorId;
+    console.log(`✅ [TIKTOK-CALLBACK] Creator ID from state: ${creatorId}`);
 
     // Generate redirect URI (same as auth request) - prioritize explicit TIKTOK_REDIRECT_URI for production
     const redirectUri = process.env.TIKTOK_REDIRECT_URI || (() => {
@@ -193,8 +210,13 @@ export async function handleTikTokCallback(req: Request, res: Response) {
       return `${baseUrl}/api/tiktok/oauth/callback`;
     })();
 
+    console.log(`🔑 [TIKTOK-CALLBACK] Exchanging code for access token`);
+    console.log(`🔑 [TIKTOK-CALLBACK] Using redirect URI for token exchange: ${redirectUri}`);
+    console.log(`🔑 [TIKTOK-CALLBACK] Code length: ${(code as string).length}`);
+
     // Exchange code for tokens
     const tokenData = await tikTokApi.getAccessToken(code as string, redirectUri);
+    console.log(`✅ [TIKTOK-CALLBACK] Successfully received access token`);
     
     // Get user info
     const userInfo = await tikTokApi.getUserInfo(tokenData.access_token);
@@ -362,7 +384,10 @@ export async function handleTikTokCallback(req: Request, res: Response) {
       </html>
     `);
   } catch (error) {
-    console.error('❌ [TIKTOK] OAuth callback error:', error);
+    console.error('❌ [TIKTOK-CALLBACK] OAuth callback error:', error);
+    console.error('❌ [TIKTOK-CALLBACK] Error type:', error instanceof Error ? error.constructor.name : typeof error);
+    console.error('❌ [TIKTOK-CALLBACK] Error message:', error instanceof Error ? error.message : String(error));
+    console.error('❌ [TIKTOK-CALLBACK] Error stack:', error instanceof Error ? error.stack : 'No stack trace');
     res.send(`
       <html>
         <body>
