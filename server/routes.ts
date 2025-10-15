@@ -7323,6 +7323,7 @@ Service: Google Workspace Email via nodemailer
   app.post('/api/admin/users', authController.requireAuth, authController.requireAdmin, adminController.createUser);
   app.get('/api/admin/users/:id', authController.requireAuth, authController.requireAdmin, adminController.getUserById);
   app.patch('/api/admin/users/:id/status', authController.requireAuth, authController.requireAdmin, adminController.updateUserStatus);
+  app.patch('/api/admin/users/:id/verify', authController.requireAuth, authController.requireAdmin, adminController.updateUserVerification);
   
   // Admin profile image management endpoints
   app.post('/api/admin/users/:id/profile-image', authController.requireAuth, authController.requireAdmin, profileImageUpload, uploadProfileImage);

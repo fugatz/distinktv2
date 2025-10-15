@@ -207,7 +207,20 @@ export async function updateUserVerification(req: Request, res: Response) {
       return res.status(404).json({ message: "User not found" });
     }
     
-    const updatedUser = await storage.updateUser(id, { verified });
+    // Only update verifiedAt when verification status is actually changing
+    const updateData: any = { verified };
+    
+    // Set verifiedAt only when changing from false to true (verifying for the first time)
+    if (verified && !user.verified) {
+      updateData.verifiedAt = new Date();
+    }
+    // Clear verifiedAt only when changing from true to false (unverifying)
+    else if (!verified && user.verified) {
+      updateData.verifiedAt = null;
+    }
+    // Otherwise preserve existing verifiedAt timestamp
+    
+    const updatedUser = await storage.updateUser(id, updateData);
     
     // If the user is updating their own account and they're currently logged in,
     // update the session to reflect any changes
