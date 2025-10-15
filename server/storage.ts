@@ -1,4 +1,4 @@
-import { eq, desc, or, like, sql, and, isNotNull, isNull, ne, gte, inArray, asc } from 'drizzle-orm';
+import { eq, desc, or, like, sql, and, isNotNull, isNull, ne, gte, inArray, asc, lt } from 'drizzle-orm';
 import { db, dbWrapper } from './db';
 import {
   users,
@@ -90,7 +90,9 @@ import {
   // AI Field Enhancement tables
   briefFieldHistory,
   // Persona verification tables
-  personaInquiries
+  personaInquiries,
+  // TikTok OAuth tables
+  tikTokOAuthStates
 } from '../shared/schema';
 
 import type {
@@ -201,7 +203,10 @@ import type {
   InsertBriefFieldHistory,
   // Persona verification types
   PersonaInquiry,
-  InsertPersonaInquiry
+  InsertPersonaInquiry,
+  // TikTok OAuth types
+  TikTokOAuthState,
+  InsertTikTokOAuthState
 } from '../shared/schema';
 
 // Temporary interfaces replaced with permanent schema-generated types
@@ -5566,6 +5571,35 @@ export class DBStorage {
       projectTags: projectTagsData.projectTags,
       projectTagNames: projectTagsData.tagNames
     };
+  }
+
+  /**
+   * TikTok OAuth State Management
+   */
+  
+  async createTikTokOAuthState(data: InsertTikTokOAuthState): Promise<TikTokOAuthState> {
+    const [state] = await db.insert(tikTokOAuthStates).values(data).returning();
+    return state;
+  }
+
+  async getTikTokOAuthState(state: string): Promise<TikTokOAuthState | null> {
+    const [stateRecord] = await db
+      .select()
+      .from(tikTokOAuthStates)
+      .where(eq(tikTokOAuthStates.state, state))
+      .limit(1);
+    return stateRecord || null;
+  }
+
+  async markTikTokOAuthStateUsed(state: string): Promise<void> {
+    await db.update(tikTokOAuthStates)
+      .set({ used: true })
+      .where(eq(tikTokOAuthStates.state, state));
+  }
+
+  async cleanExpiredTikTokOAuthStates(): Promise<void> {
+    await db.delete(tikTokOAuthStates)
+      .where(lt(tikTokOAuthStates.expiresAt, new Date()));
   }
 }
 

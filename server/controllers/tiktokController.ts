@@ -16,10 +16,15 @@ export async function getTikTokAuthUrl(req: Request, res: Response) {
       return res.status(400).json({ error: 'Creator ID is required' });
     }
 
-    // Verify creator exists
+    // Verify creator exists and user has access
     const creator = await db.select().from(creatorProfiles).where(eq(creatorProfiles.id, parseInt(creatorId))).limit(1);
     if (creator.length === 0) {
       return res.status(404).json({ error: 'Creator not found' });
+    }
+
+    // Verify user is authenticated
+    if (!req.user) {
+      return res.status(401).json({ error: 'Not authenticated' });
     }
 
     // Generate redirect URI
@@ -30,12 +35,21 @@ export async function getTikTokAuthUrl(req: Request, res: Response) {
     const redirectUri = `${baseUrl}/api/tiktok/oauth/callback`;
     
     // Generate authorization URL with Login Kit scopes (matching sandbox configuration)
-    const authUrl = tikTokApi.generateAuthUrl(redirectUri, ['user.info.basic', 'user.info.profile', 'user.info.stats', 'video.list']);
+    const { authUrl, state } = tikTokApi.generateAuthUrl(redirectUri, ['user.info.basic', 'user.info.profile', 'user.info.stats', 'video.list']);
     
-    console.log(`🔗 [TIKTOK] Generated auth URL for creator ${creatorId}`);
+    // Store state mapping for CSRF protection (expires in 15 minutes)
+    await storage.createTikTokOAuthState({
+      state,
+      creatorId: parseInt(creatorId),
+      userId: req.user.id,
+      expiresAt: new Date(Date.now() + 15 * 60 * 1000),
+    });
+    
+    console.log(`🔗 [TIKTOK] Generated auth URL for creator ${creatorId}, state stored`);
     
     res.json({ 
-      authUrl,
+      authUrl, // Return just the URL string, not the object
+      state, // Return state for frontend reference (optional)
       redirectUri,
       creatorId: parseInt(creatorId)
     });
