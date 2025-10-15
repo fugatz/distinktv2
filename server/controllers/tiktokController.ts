@@ -82,56 +82,17 @@ export async function handleTikTokCallback(req: Request, res: Response) {
     if (oauthError) {
       console.error('❌ [TIKTOK-CALLBACK] OAuth error from TikTok:', oauthError);
       console.error('❌ [TIKTOK-CALLBACK] Full error details:', JSON.stringify(req.query, null, 2));
-      return res.send(`
-        <html>
-          <body>
-            <h1>TikTok Connection Failed</h1>
-            <p>Error: ${oauthError}</p>
-            <script>
-              if (window.opener) {
-                window.opener.postMessage({ type: 'tiktok_oauth_error', error: '${oauthError}' }, '*');
-                window.close();
-              }
-            </script>
-          </body>
-        </html>
-      `);
+      return res.redirect(`/creator-profile-edit?tab=integrations&tiktok=error&message=${encodeURIComponent(String(oauthError))}`);
     }
 
     if (!code) {
-      console.error('❌ [TIKTOK] Missing authorization code');
-      return res.send(`
-        <html>
-          <body>
-            <h1>TikTok Connection Failed</h1>
-            <p>Missing authorization code</p>
-            <script>
-              if (window.opener) {
-                window.opener.postMessage({ type: 'tiktok_oauth_error', error: 'no_code' }, '*');
-                window.close();
-              }
-            </script>
-          </body>
-        </html>
-      `);
+      console.error('❌ [TIKTOK-CALLBACK] Missing authorization code');
+      return res.redirect(`/creator-profile-edit?tab=integrations&tiktok=error&message=no_code`);
     }
 
     if (!state) {
-      console.error('❌ [TIKTOK] Missing state parameter');
-      return res.send(`
-        <html>
-          <body>
-            <h1>TikTok Connection Failed</h1>
-            <p>Missing state parameter - CSRF protection failed</p>
-            <script>
-              if (window.opener) {
-                window.opener.postMessage({ type: 'tiktok_oauth_error', error: 'csrf_failed' }, '*');
-                window.close();
-              }
-            </script>
-          </body>
-        </html>
-      `);
+      console.error('❌ [TIKTOK-CALLBACK] Missing state parameter');
+      return res.redirect(`/creator-profile-edit?tab=integrations&tiktok=error&message=csrf_failed`);
     }
 
     // Validate state and get creator ID from database
@@ -141,58 +102,19 @@ export async function handleTikTokCallback(req: Request, res: Response) {
     if (!stateRecord) {
       console.error('❌ [TIKTOK-CALLBACK] Invalid state - not found in database');
       console.error('❌ [TIKTOK-CALLBACK] State value was:', state);
-      return res.send(`
-        <html>
-          <body>
-            <h1>TikTok Connection Failed</h1>
-            <p>Invalid state - CSRF validation failed</p>
-            <script>
-              if (window.opener) {
-                window.opener.postMessage({ type: 'tiktok_oauth_error', error: 'invalid_state' }, '*');
-                window.close();
-              }
-            </script>
-          </body>
-        </html>
-      `);
+      return res.redirect(`/creator-profile-edit?tab=integrations&tiktok=error&message=invalid_state`);
     }
 
     // Check if state is expired
     if (new Date() > stateRecord.expiresAt) {
-      console.error('❌ [TIKTOK] State expired');
-      return res.send(`
-        <html>
-          <body>
-            <h1>TikTok Connection Failed</h1>
-            <p>State expired - please try again</p>
-            <script>
-              if (window.opener) {
-                window.opener.postMessage({ type: 'tiktok_oauth_error', error: 'state_expired' }, '*');
-                window.close();
-              }
-            </script>
-          </body>
-        </html>
-      `);
+      console.error('❌ [TIKTOK-CALLBACK] State expired');
+      return res.redirect(`/creator-profile-edit?tab=integrations&tiktok=error&message=state_expired`);
     }
 
     // Check if state was already used
     if (stateRecord.used) {
-      console.error('❌ [TIKTOK] State already used');
-      return res.send(`
-        <html>
-          <body>
-            <h1>TikTok Connection Failed</h1>
-            <p>State already used - possible replay attack</p>
-            <script>
-              if (window.opener) {
-                window.opener.postMessage({ type: 'tiktok_oauth_error', error: 'state_reused' }, '*');
-                window.close();
-              }
-            </script>
-          </body>
-        </html>
-      `);
+      console.error('❌ [TIKTOK-CALLBACK] State already used');
+      return res.redirect(`/creator-profile-edit?tab=integrations&tiktok=error&message=state_reused`);
     }
 
     // Mark state as used
@@ -286,125 +208,19 @@ export async function handleTikTokCallback(req: Request, res: Response) {
       }
     });
 
-    console.log(`✅ [TIKTOK] Successfully connected creator ${creatorId} to TikTok account @${userInfo.display_name}`);
+    console.log(`✅ [TIKTOK-CALLBACK] Successfully connected creator ${creatorId} to TikTok account @${userInfo.display_name}`);
     
-    // Return success page that closes popup and notifies parent
-    res.send(`
-      <html>
-        <head>
-          <style>
-            body {
-              font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-              display: flex;
-              align-items: center;
-              justify-content: center;
-              height: 100vh;
-              margin: 0;
-              background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-              color: white;
-            }
-            .container {
-              text-align: center;
-              padding: 2rem;
-            }
-            .checkmark {
-              width: 80px;
-              height: 80px;
-              border-radius: 50%;
-              display: block;
-              stroke-width: 2;
-              stroke: #fff;
-              stroke-miterlimit: 10;
-              margin: 10% auto;
-              box-shadow: inset 0px 0px 0px #7ac142;
-              animation: fill .4s ease-in-out .4s forwards, scale .3s ease-in-out .9s both;
-            }
-            .checkmark__circle {
-              stroke-dasharray: 166;
-              stroke-dashoffset: 166;
-              stroke-width: 2;
-              stroke-miterlimit: 10;
-              stroke: #7ac142;
-              fill: none;
-              animation: stroke 0.6s cubic-bezier(0.65, 0, 0.45, 1) forwards;
-            }
-            .checkmark__check {
-              transform-origin: 50% 50%;
-              stroke-dasharray: 48;
-              stroke-dashoffset: 48;
-              animation: stroke 0.3s cubic-bezier(0.65, 0, 0.45, 1) 0.8s forwards;
-            }
-            @keyframes stroke {
-              100% {
-                stroke-dashoffset: 0;
-              }
-            }
-            @keyframes scale {
-              0%, 100% {
-                transform: none;
-              }
-              50% {
-                transform: scale3d(1.1, 1.1, 1);
-              }
-            }
-            @keyframes fill {
-              100% {
-                box-shadow: inset 0px 0px 0px 30px #7ac142;
-              }
-            }
-          </style>
-        </head>
-        <body>
-          <div class="container">
-            <svg class="checkmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
-              <circle class="checkmark__circle" cx="26" cy="26" r="25" fill="none"/>
-              <path class="checkmark__check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8"/>
-            </svg>
-            <h1>TikTok Connected Successfully!</h1>
-            <p>You can close this window now.</p>
-          </div>
-          <script>
-            // Notify parent window and close
-            if (window.opener) {
-              window.opener.postMessage({ 
-                type: 'tiktok_oauth_success', 
-                username: '${userInfo.display_name}',
-                followers: ${userInfo.follower_count},
-                isVerified: ${userInfo.is_verified},
-                profileImage: '${userInfo.avatar_large_url}'
-              }, '*');
-              
-              // Close window after a brief delay to show success message
-              setTimeout(() => {
-                window.close();
-              }, 2000);
-            }
-          </script>
-        </body>
-      </html>
-    `);
+    // Redirect back to profile edit page with success message
+    // Use full page redirect (recommended by TikTok to avoid cookie/popup issues)
+    res.redirect(`/creator-profile-edit?tab=integrations&tiktok=success`);
   } catch (error) {
     console.error('❌ [TIKTOK-CALLBACK] OAuth callback error:', error);
     console.error('❌ [TIKTOK-CALLBACK] Error type:', error instanceof Error ? error.constructor.name : typeof error);
     console.error('❌ [TIKTOK-CALLBACK] Error message:', error instanceof Error ? error.message : String(error));
     console.error('❌ [TIKTOK-CALLBACK] Error stack:', error instanceof Error ? error.stack : 'No stack trace');
-    res.send(`
-      <html>
-        <body>
-          <h1>TikTok Connection Failed</h1>
-          <p>An unexpected error occurred. Please try again.</p>
-          <script>
-            if (window.opener) {
-              window.opener.postMessage({ 
-                type: 'tiktok_oauth_error', 
-                error: 'connection_failed' 
-              }, '*');
-              window.close();
-            }
-          </script>
-        </body>
-      </html>
-    `);
+    
+    const errorMessage = error instanceof Error ? error.message : 'connection_failed';
+    res.redirect(`/creator-profile-edit?tab=integrations&tiktok=error&message=${encodeURIComponent(errorMessage)}`);
   }
 }
 

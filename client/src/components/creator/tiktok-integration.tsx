@@ -80,9 +80,33 @@ export function TikTokIntegration({ creatorId, onConnectionChange, onContentImpo
   const [error, setError] = useState<string | null>(null);
   const [showVideos, setShowVideos] = useState(false);
 
-  // Check connection status on mount
+  // Check connection status on mount and handle OAuth callback
   useEffect(() => {
     checkConnectionStatus();
+    
+    // Check for OAuth callback parameters
+    const params = new URLSearchParams(window.location.search);
+    const tiktokStatus = params.get('tiktok');
+    
+    if (tiktokStatus === 'success') {
+      setError(null);
+      // Refresh connection status to show new connection
+      setTimeout(() => checkConnectionStatus(), 500);
+      
+      // Clean up URL parameters
+      const url = new URL(window.location.href);
+      url.searchParams.delete('tiktok');
+      window.history.replaceState({}, '', url.pathname + url.search);
+    } else if (tiktokStatus === 'error') {
+      const message = params.get('message') || 'Connection failed';
+      setError(`TikTok connection failed: ${message}`);
+      
+      // Clean up URL parameters
+      const url = new URL(window.location.href);
+      url.searchParams.delete('tiktok');
+      url.searchParams.delete('message');
+      window.history.replaceState({}, '', url.pathname + url.search);
+    }
   }, [creatorId]);
 
   const checkConnectionStatus = async () => {
@@ -114,14 +138,20 @@ export function TikTokIntegration({ creatorId, onConnectionChange, onContentImpo
       const data = await response.json();
       
       if (response.ok) {
-        // Open TikTok authorization in new window
-        const authWindow = window.open(
-          data.authUrl, 
-          'tiktok-auth', 
-          'width=500,height=600,scrollbars=yes,resizable=yes'
-        );
+        // Store return URL in sessionStorage so we can come back after OAuth
+        sessionStorage.setItem('tiktok_oauth_return_url', window.location.pathname);
         
-        // Listen for postMessage from the OAuth callback
+        // Use full page redirect (recommended by TikTok for better cookie compatibility)
+        window.location.href = data.authUrl;
+        
+        // OLD POPUP CODE (causes cookie issues):
+        // const authWindow = window.open(
+        //   data.authUrl, 
+        //   'tiktok-auth', 
+        //   'width=500,height=600,scrollbars=yes,resizable=yes'
+        // );
+        
+        // Listen for postMessage from the OAuth callback (NOT USED with full redirect)
         const handleMessage = (event: MessageEvent) => {
           // Verify origin for security (in production, check specific origin)
           if (event.data.type === 'tiktok_oauth_success') {
