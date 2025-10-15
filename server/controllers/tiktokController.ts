@@ -27,12 +27,13 @@ export async function getTikTokAuthUrl(req: Request, res: Response) {
       return res.status(401).json({ error: 'Not authenticated' });
     }
 
-    // Generate redirect URI
-    const baseUrl = process.env.REPLIT_DOMAINS 
-      ? `https://${process.env.REPLIT_DOMAINS.split(',')[0]}`
-      : `http://localhost:${process.env.PORT || 5000}`;
-    
-    const redirectUri = `${baseUrl}/api/tiktok/oauth/callback`;
+    // Generate redirect URI - prioritize explicit TIKTOK_REDIRECT_URI for production
+    const redirectUri = process.env.TIKTOK_REDIRECT_URI || (() => {
+      const baseUrl = process.env.REPLIT_DOMAINS 
+        ? `https://${process.env.REPLIT_DOMAINS.split(',')[0]}`
+        : `http://localhost:${process.env.PORT || 5000}`;
+      return `${baseUrl}/api/tiktok/oauth/callback`;
+    })();
     
     // Generate authorization URL with Login Kit scopes (matching sandbox configuration)
     const { authUrl, state } = tikTokApi.generateAuthUrl(redirectUri, ['user.info.basic', 'user.info.profile', 'user.info.stats', 'video.list']);
@@ -184,12 +185,13 @@ export async function handleTikTokCallback(req: Request, res: Response) {
 
     const creatorId = stateRecord.creatorId;
 
-    // Generate redirect URI (same as auth request)
-    const baseUrl = process.env.REPLIT_DOMAINS 
-      ? `https://${process.env.REPLIT_DOMAINS.split(',')[0]}`
-      : `http://localhost:${process.env.PORT || 5000}`;
-    
-    const redirectUri = `${baseUrl}/api/tiktok/oauth/callback`;
+    // Generate redirect URI (same as auth request) - prioritize explicit TIKTOK_REDIRECT_URI for production
+    const redirectUri = process.env.TIKTOK_REDIRECT_URI || (() => {
+      const baseUrl = process.env.REPLIT_DOMAINS 
+        ? `https://${process.env.REPLIT_DOMAINS.split(',')[0]}`
+        : `http://localhost:${process.env.PORT || 5000}`;
+      return `${baseUrl}/api/tiktok/oauth/callback`;
+    })();
 
     // Exchange code for tokens
     const tokenData = await tikTokApi.getAccessToken(code as string, redirectUri);
