@@ -92,10 +92,12 @@ export async function registerRoutes(app: Express): Promise<any> {
   });
 
   // SUPER EARLY TEST - TikTok test route at position 2
+  console.log('🔵🔵🔵 [ROUTE-REG] Registering /api/tiktok/early-test at route #' + (routeCount + 1));
   app.get("/api/tiktok/early-test", (req, res) => {
     console.log('🎯🎯🎯 [EARLY-TEST] Early test route HIT!', req.query);
     res.send(`<h1>EARLY Test Route Working!</h1><p>This is route #${routeCount}</p><pre>${JSON.stringify(req.query, null, 2)}</pre>`);
   });
+  console.log('✅✅✅ [ROUTE-REG] Successfully registered /api/tiktok/early-test');
 
   // DB pool diagnostics endpoint
   app.get('/api/diagnostics/db-pool', async (req, res) => {
