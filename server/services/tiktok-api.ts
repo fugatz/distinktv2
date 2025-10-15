@@ -18,6 +18,7 @@ export interface TikTokUserInfo {
   avatar_url_100?: string;
   avatar_large_url?: string;
   display_name: string;
+  username?: string; // Added per TikTok spec
   bio_description?: string;
   profile_deep_link: string;
   is_verified: boolean;
@@ -111,7 +112,7 @@ class TikTokApiService {
     try {
       console.log('🔑 [TIKTOK] Exchanging auth code for access token');
       console.log('🔑 [TIKTOK] Using client_key:', this.clientKey.substring(0, 8) + '...');
-      console.log('🔑 [TIKTOK] Auth code:', authCode.substring(0, 10) + '...');
+      console.log('🔑 [TIKTOK] Auth code prefix:', authCode.substring(0, 10) + '...');
       console.log('🔑 [TIKTOK] Redirect URI:', redirectUri);
       
       // Create URL-encoded form data
@@ -123,7 +124,7 @@ class TikTokApiService {
         redirect_uri: redirectUri,
       });
       
-      console.log('🔑 [TIKTOK] Request payload:', formData.toString());
+      // DO NOT log formData - contains client_secret!
       
       const response: AxiosResponse<{ data: TikTokTokenResponse }> = await axios.post(
         `${this.baseUrl}/v2/oauth/token/`,
@@ -229,34 +230,37 @@ class TikTokApiService {
 
   /**
    * Get user information
+   * SPEC: GET request with fields in query string (not POST with JSON body)
    */
   async getUserInfo(accessToken: string): Promise<TikTokUserInfo> {
     try {
       console.log('👤 [TIKTOK] Fetching user information');
       
-      const response: AxiosResponse<{ data: { user: TikTokUserInfo } }> = await axios.post(
-        `${this.baseUrl}/v2/user/info/`,
-        {
-          fields: [
-            'open_id',
-            'union_id',
-            'avatar_url',
-            'avatar_url_100', 
-            'avatar_large_url',
-            'display_name',
-            'bio_description',
-            'profile_deep_link',
-            'is_verified',
-            'follower_count',
-            'following_count',
-            'likes_count',
-            'video_count'
-          ],
-        },
+      // Build fields list per TikTok spec - comma-separated in query string
+      const fields = [
+        'open_id',
+        'union_id',
+        'avatar_url',
+        'avatar_url_100', 
+        'avatar_large_url',
+        'display_name',
+        'username', // Added per spec
+        'bio_description',
+        'profile_deep_link',
+        'is_verified',
+        'follower_count',
+        'following_count',
+        'likes_count',
+        'video_count'
+      ].join(',');
+      
+      const url = `${this.baseUrl}/v2/user/info/?fields=${encodeURIComponent(fields)}`;
+      
+      const response: AxiosResponse<{ data: { user: TikTokUserInfo } }> = await axios.get(
+        url,
         {
           headers: {
             'Authorization': `Bearer ${accessToken}`,
-            'Content-Type': 'application/json',
           },
           timeout: 30000,
         }
@@ -283,6 +287,7 @@ class TikTokApiService {
 
   /**
    * Get user's videos
+   * SPEC: POST with JSON body for cursor/max_count, fields in query string
    */
   async getUserVideos(
     accessToken: string, 
@@ -292,24 +297,28 @@ class TikTokApiService {
     try {
       console.log(`🎥 [TIKTOK] Fetching user videos (cursor: ${cursor}, max: ${maxCount})`);
       
+      // Fields go in query string per TikTok spec
+      const fields = [
+        'id',
+        'title',
+        'video_description',
+        'duration',
+        'cover_image_url',
+        'share_url',
+        'like_count',
+        'comment_count',
+        'share_count',
+        'view_count',
+        'create_time'
+      ].join(',');
+      
+      const url = `${this.baseUrl}/v2/video/list/?fields=${encodeURIComponent(fields)}`;
+      
       const response: AxiosResponse<{ data: TikTokVideosResponse }> = await axios.post(
-        `${this.baseUrl}/v2/video/list/`,
+        url,
         {
           cursor,
           max_count: Math.min(maxCount, 20), // TikTok API limit is 20
-          fields: [
-            'id',
-            'title',
-            'video_description',
-            'duration',
-            'cover_image_url',
-            'share_url',
-            'like_count',
-            'comment_count',
-            'share_count',
-            'view_count',
-            'create_time'
-          ],
         },
         {
           headers: {
@@ -330,6 +339,8 @@ class TikTokApiService {
     } catch (error) {
       console.error('❌ [TIKTOK] Videos fetch failed:', error);
       if (axios.isAxiosError(error)) {
+        console.error('❌ [TIKTOK] Response data:', JSON.stringify(error.response?.data, null, 2));
+        this.extractAndLogTikTokErrorId(error.response?.data);
         const errorData = error.response?.data;
         throw new Error(`TikTok videos fetch failed: ${errorData?.error?.message || error.message}`);
       }
@@ -339,18 +350,22 @@ class TikTokApiService {
 
   /**
    * Revoke access token (logout)
+   * SPEC: Uses legacy endpoint with form-urlencoded body
    */
   async revokeToken(accessToken: string): Promise<boolean> {
     try {
       console.log('🚪 [TIKTOK] Revoking access token');
       
+      // Use legacy revoke endpoint with form-urlencoded per TikTok spec
+      const formData = new URLSearchParams({
+        client_key: this.clientKey,
+        client_secret: this.clientSecret,
+        token: accessToken,
+      });
+      
       await axios.post(
-        `${this.baseUrl}/v2/oauth/revoke/`,
-        {
-          client_key: this.clientKey,
-          client_secret: this.clientSecret,
-          token: accessToken,
-        },
+        'https://open-api.tiktok.com/oauth/revoke/', // Legacy endpoint
+        formData.toString(),
         {
           headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
@@ -418,11 +433,14 @@ class TikTokApiService {
   }
 
   /**
-   * Generate random state for OAuth
+   * Generate cryptographically secure random state for OAuth CSRF protection
+   * Using crypto.getRandomValues instead of Math.random for security
    */
   private generateRandomState(): string {
-    return Math.random().toString(36).substring(2, 15) + 
-           Math.random().toString(36).substring(2, 15);
+    const randomBytes = crypto.getRandomValues(new Uint8Array(24));
+    return Array.from(randomBytes)
+      .map(b => b.toString(16).padStart(2, '0'))
+      .join('');
   }
 }
 
