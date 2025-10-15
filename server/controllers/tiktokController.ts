@@ -72,6 +72,12 @@ export async function getTikTokAuthUrl(req: Request, res: Response) {
  * Handle TikTok OAuth callback (GET request from TikTok redirect)
  */
 export async function handleTikTokCallback(req: Request, res: Response) {
+  // ULTRA CRITICAL: Log IMMEDIATELY before anything else
+  console.log('🚨🚨🚨 [TT-CALLBACK] FUNCTION ENTRY - Handler called!');
+  console.log('🚨🚨🚨 [TT-CALLBACK] URL:', req.originalUrl);
+  console.log('🚨🚨🚨 [TT-CALLBACK] Query:', JSON.stringify(req.query));
+  console.log('🚨🚨🚨 [TT-CALLBACK] Method:', req.method);
+  
   try {
     // Enhanced logging per guide - catch ALL callback attempts
     const { code, state, error: oauthError, error_description, log_id } = req.query;

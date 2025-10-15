@@ -2001,6 +2001,13 @@ Service: Google Workspace Email via nodemailer
   app.delete("/api/creators/:id/profile-image", authController.requireAuth, removeProfileImage);
 
   // TikTok API integration routes for creators
+  
+  // CRITICAL: Test route to verify TikTok endpoints are reachable
+  app.get("/api/tiktok/test-callback", (req, res) => {
+    console.log('🧪🧪🧪 [TT-TEST] Test callback route HIT! Query:', req.query);
+    res.send(`<h1>TikTok Test Route Working!</h1><pre>${JSON.stringify(req.query, null, 2)}</pre>`);
+  });
+  
   app.get("/api/tiktok/auth/:creatorId", authController.requireAuth, tiktokController.getTikTokAuthUrl);
   app.get("/api/tiktok/oauth/callback", tiktokController.handleTikTokCallback); // Changed to GET - TikTok sends GET redirect
   app.get("/api/tiktok/profile/:creatorId", authController.requireAuth, tiktokController.getCreatorTikTokProfile);
