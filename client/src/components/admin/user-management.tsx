@@ -535,7 +535,8 @@ export default function UserManagement() {
                 <TableRow>
                   <TableHead className="w-[250px]">User</TableHead>
                   <TableHead className="w-[100px]">Role</TableHead>
-                  <TableHead className="w-[140px]">Status</TableHead>
+                  <TableHead className="w-[120px]">Email Verified</TableHead>
+                  <TableHead className="w-[100px]">Account Status</TableHead>
                   <TableHead className="w-[120px]">Joined</TableHead>
                   <TableHead className="text-right w-[160px]">Actions</TableHead>
                 </TableRow>
@@ -580,52 +581,50 @@ export default function UserManagement() {
                         </Badge>
                       </TableCell>
                       <TableCell>
-                        <div className="flex flex-col gap-1">
-                          <div className="flex items-center gap-2">
-                            {user.verified ? (
-                              <>
-                                <CheckCircle className="h-4 w-4 text-green-500" />
-                                <span>Verified</span>
-                              </>
-                            ) : (
-                              <>
-                                <XCircle className="h-4 w-4 text-red-500" />
-                                <span>Unverified</span>
-                              </>
-                            )}
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <Badge 
-                              variant={
-                                user.status === "active" 
-                                  ? "default" 
-                                  : user.status === "inactive" 
-                                  ? "secondary" 
-                                  : "destructive"
-                              }
-                              className="text-xs py-0 px-2"
-                            >
-                              {user.status === "active" && (
-                                <>
-                                  <span className="mr-1 h-1.5 w-1.5 rounded-full bg-green-500 inline-block"></span>
-                                  Active
-                                </>
-                              )}
-                              {user.status === "inactive" && (
-                                <>
-                                  <span className="mr-1 h-1.5 w-1.5 rounded-full bg-gray-400 inline-block"></span>
-                                  Inactive
-                                </>
-                              )}
-                              {user.status === "suspended" && (
-                                <>
-                                  <span className="mr-1 h-1.5 w-1.5 rounded-full bg-red-500 inline-block"></span>
-                                  Suspended
-                                </>
-                              )}
-                            </Badge>
-                          </div>
+                        <div className="flex items-center gap-2">
+                          {user.verified ? (
+                            <>
+                              <CheckCircle className="h-4 w-4 text-green-500" />
+                              <span>Verified</span>
+                            </>
+                          ) : (
+                            <>
+                              <XCircle className="h-4 w-4 text-red-500" />
+                              <span>Unverified</span>
+                            </>
+                          )}
                         </div>
+                      </TableCell>
+                      <TableCell>
+                        <Badge 
+                          variant={
+                            user.status === "active" 
+                              ? "default" 
+                              : user.status === "inactive" 
+                              ? "secondary" 
+                              : "destructive"
+                          }
+                          className="text-xs py-0 px-2"
+                        >
+                          {user.status === "active" && (
+                            <>
+                              <span className="mr-1 h-1.5 w-1.5 rounded-full bg-green-500 inline-block"></span>
+                              Active
+                            </>
+                          )}
+                          {user.status === "inactive" && (
+                            <>
+                              <span className="mr-1 h-1.5 w-1.5 rounded-full bg-gray-400 inline-block"></span>
+                              Inactive
+                            </>
+                          )}
+                          {user.status === "suspended" && (
+                            <>
+                              <span className="mr-1 h-1.5 w-1.5 rounded-full bg-red-500 inline-block"></span>
+                              Suspended
+                            </>
+                          )}
+                        </Badge>
                       </TableCell>
                       <TableCell>
                         {user.createdAt 
