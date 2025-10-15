@@ -1254,6 +1254,30 @@ export const insertTikTokOAuthTokenSchema = createInsertSchema(tikTokOAuthTokens
 export type InsertTikTokOAuthToken = z.infer<typeof insertTikTokOAuthTokenSchema>;
 export type TikTokOAuthToken = typeof tikTokOAuthTokens.$inferSelect;
 
+// TikTok OAuth state mapping for CSRF protection
+export const tikTokOAuthStates = pgTable("tiktok_oauth_states", {
+  id: serial("id").primaryKey(),
+  state: text("state").notNull().unique(),
+  creatorId: integer("creator_id").notNull().references(() => creatorProfiles.id, { onDelete: "cascade" }),
+  userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  expiresAt: timestamp("expires_at").notNull(),
+  used: boolean("used").default(false),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (table) => [
+  index("idx_tiktok_oauth_state").on(table.state),
+  index("idx_tiktok_oauth_state_expires").on(table.expiresAt),
+]);
+
+export const insertTikTokOAuthStateSchema = createInsertSchema(tikTokOAuthStates).pick({
+  state: true,
+  creatorId: true,
+  userId: true,
+  expiresAt: true,
+});
+
+export type InsertTikTokOAuthState = z.infer<typeof insertTikTokOAuthStateSchema>;
+export type TikTokOAuthState = typeof tikTokOAuthStates.$inferSelect;
+
 // Creator content packages
 export const creatorContentPackages = pgTable("creator_content_packages", {
   id: serial("id").primaryKey(),
