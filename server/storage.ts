@@ -1571,7 +1571,7 @@ export class DBStorage {
       .where(eq(creatorContentPackages.creatorId, creatorId));
   }
 
-  // Creator portfolio items
+  // Creator portfolio items (all items - for internal use)
   async getCreatorPortfolioItems(creatorId: number): Promise<CreatorPortfolioItem[]> {
     const items = await db.select().from(creatorPortfolioItems)
       .where(eq(creatorPortfolioItems.creatorId, creatorId))
@@ -1584,6 +1584,33 @@ export class DBStorage {
       imageUrl: item.imageUrl,
       thumbnailUrl: item.thumbnailUrl,
       // Explicitly preserve embedCode for TikTok videos
+      embedCode: item.embedCode
+    }));
+  }
+
+  // Public creator portfolio items (only curated/public items for display)
+  async getPublicCreatorPortfolioItems(creatorId: number): Promise<CreatorPortfolioItem[]> {
+    const items = await db.select().from(creatorPortfolioItems)
+      .where(
+        and(
+          eq(creatorPortfolioItems.creatorId, creatorId),
+          or(
+            // Always show manual entries (backward compatibility)
+            eq(creatorPortfolioItems.contentSource, 'manual'),
+            // Show integration items only if marked as public (curated)
+            and(
+              eq(creatorPortfolioItems.contentSource, 'integration'),
+              eq(creatorPortfolioItems.isPublic, true)
+            )
+          )
+        )
+      )
+      .orderBy(desc(creatorPortfolioItems.updatedAt));
+    
+    return items.map(item => ({
+      ...item,
+      imageUrl: item.imageUrl,
+      thumbnailUrl: item.thumbnailUrl,
       embedCode: item.embedCode
     }));
   }

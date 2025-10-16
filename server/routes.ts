@@ -5170,7 +5170,8 @@ Service: Google Workspace Email via nodemailer
       }
       
       const user = await storage.getUser(creator.userId);
-      const portfolioItems = await storage.getCreatorPortfolioItems(creatorId);
+      // Use public method to only show curated/manual items
+      const portfolioItems = await storage.getPublicCreatorPortfolioItems(creatorId);
       
       res.json({
         id: creator.id,
@@ -5264,7 +5265,8 @@ Service: Google Workspace Email via nodemailer
         case 'creator':
           const creator = await storage.getCreatorProfileByUserId(userData.id);
           if (creator) {
-            const portfolioItems = await storage.getCreatorPortfolioItems(creator.id);
+            // Use public method to only show curated/manual items
+            const portfolioItems = await storage.getPublicCreatorPortfolioItems(creator.id);
             portfolioData = {
               id: creator.id,
               name: userData.name,
