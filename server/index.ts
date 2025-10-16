@@ -77,6 +77,28 @@ function serveStatic(app: express.Express) {
 }
 
 // ====================
+// 0. DIAGNOSTIC TOOLS (REMOVE AFTER DEBUGGING)
+// ====================
+
+// Path logger - MUST BE FIRST to see raw incoming requests
+app.use((req, _res, next) => {
+  console.log('🔍 [EDGE->EXPRESS]', { url: req.url, originalUrl: req.originalUrl, path: req.path });
+  next();
+});
+
+// Echo routes - test both with and without /api prefix
+app.all(['/api/tiktok/echo', '/tiktok/echo'], (req, res) => {
+  res.json({
+    message: 'Echo route hit!',
+    path: req.path,
+    originalUrl: req.originalUrl,
+    url: req.url,
+    baseUrl: req.baseUrl,
+    timestamp: new Date().toISOString()
+  });
+});
+
+// ====================
 // 1. CORE MIDDLEWARE  
 // ====================
 
