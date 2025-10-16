@@ -41,6 +41,8 @@ async function comparePasswords(supplied: string, stored: string): Promise<boole
 declare module "express-session" {
   interface SessionData {
     userId: number;
+    tiktokState?: string;
+    tiktokCreatorId?: number;
   }
 }
 

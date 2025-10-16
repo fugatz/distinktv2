@@ -86,9 +86,10 @@ export function TikTokIntegration({ creatorId, onConnectionChange, onContentImpo
     
     // Check for OAuth callback parameters
     const params = new URLSearchParams(window.location.search);
-    const tiktokStatus = params.get('tiktok');
+    const ttLink = params.get('tt_link');
+    const ttError = params.get('tt_error');
     
-    if (tiktokStatus === 'success') {
+    if (ttLink === 'ok') {
       console.log('✅ [TIKTOK] OAuth callback success - connection established');
       setError(null);
       // Refresh connection status to show new connection
@@ -96,18 +97,19 @@ export function TikTokIntegration({ creatorId, onConnectionChange, onContentImpo
       
       // Clean up URL parameters
       const url = new URL(window.location.href);
-      url.searchParams.delete('tiktok');
+      url.searchParams.delete('tt_link');
       window.history.replaceState({}, '', url.pathname + url.search);
-    } else if (tiktokStatus === 'error') {
-      const message = params.get('message') || 'Connection failed';
-      console.error('❌ [TIKTOK] OAuth callback error:', message);
+    } else if (ttError) {
+      const description = params.get('desc') || 'Connection failed';
+      console.error('❌ [TIKTOK] OAuth callback error:', ttError);
+      console.error('❌ [TIKTOK] Error description:', description);
       console.error('❌ [TIKTOK] Full URL params:', Object.fromEntries(params.entries()));
-      setError(`TikTok connection failed: ${message}`);
+      setError(`TikTok connection failed: ${description}`);
       
       // Clean up URL parameters
       const url = new URL(window.location.href);
-      url.searchParams.delete('tiktok');
-      url.searchParams.delete('message');
+      url.searchParams.delete('tt_error');
+      url.searchParams.delete('desc');
       window.history.replaceState({}, '', url.pathname + url.search);
     }
   }, [creatorId]);
@@ -132,34 +134,10 @@ export function TikTokIntegration({ creatorId, onConnectionChange, onContentImpo
     }
   };
 
-  const handleConnect = async () => {
-    try {
-      setLoading(true);
-      setError(null);
-      
-      console.log('🔗 [TIKTOK] Initiating OAuth flow for creator:', creatorId);
-      const response = await fetch(`/api/tiktok/auth/${creatorId}`);
-      const data = await response.json();
-      
-      if (response.ok) {
-        console.log('🔗 [TIKTOK] Auth URL received:', data.authUrl.substring(0, 100) + '...');
-        console.log('🔗 [TIKTOK] Redirect URI:', data.redirectUri);
-        console.log('🔗 [TIKTOK] Current domain:', window.location.hostname);
-        
-        // Store return URL in sessionStorage so we can come back after OAuth
-        sessionStorage.setItem('tiktok_oauth_return_url', window.location.pathname);
-        
-        // Use full page redirect (recommended by TikTok for better cookie compatibility)
-        // Page will redirect to TikTok, then come back with ?tiktok=success or ?tiktok=error
-        window.location.href = data.authUrl;
-      } else {
-        setError(data.error || 'Failed to generate authorization URL');
-        setLoading(false);
-      }
-    } catch (err) {
-      setError('Network error during authorization');
-      setLoading(false);
-    }
+  const handleConnect = () => {
+    // Simple redirect to OAuth start endpoint - server handles everything
+    console.log('🔗 [TIKTOK] Initiating OAuth flow');
+    window.location.href = '/api/tiktok/oauth/start';
   };
 
   const handleDisconnect = async () => {
