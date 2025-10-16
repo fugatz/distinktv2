@@ -57,6 +57,29 @@ export interface TikTokVideosResponse {
   has_more: boolean;
 }
 
+/** ========= Helper Functions ========= */
+
+/**
+ * Try to parse JSON safely, returning raw data if not JSON
+ */
+function tryParseJson(data: any, headers: any) {
+  const ct = String(headers?.['content-type'] || headers?.['Content-Type'] || '');
+  const isJson = /application\/json|^json\b/i.test(ct);
+  
+  if (!isJson) {
+    return { _raw: String(data), _contentType: ct };
+  }
+  
+  if (typeof data === 'object') return data;
+  
+  try {
+    return JSON.parse(String(data));
+  } catch (e: any) {
+    const preview = String(data).slice(0, 500);
+    throw new Error(`Non-parseable JSON (ct=${ct}): ${e.message}; preview="${preview}"`);
+  }
+}
+
 /** ========= Service ========= */
 
 class TikTokApiService {
@@ -76,29 +99,32 @@ class TikTokApiService {
       );
     }
 
-    this.http = axios.create({ timeout: 30000 });
+    this.http = axios.create({
+      timeout: 30000,
+      transitional: { forcedJSONParsing: false },
+      headers: {
+        'Accept': 'application/json, text/plain, */*',
+        'User-Agent': 'DistinktTikTokClient/1.0 (+https://distinkt.co)',
+        'Accept-Language': 'en-US,en;q=0.9'
+      }
+    });
 
-    // Response interceptor: surface parsing anomalies, avoid secret leakage
+    // Response interceptor: improved error logging
     this.http.interceptors.response.use(
       (response) => response,
       (error) => {
-        if (
-          error?.message?.toLowerCase().includes("json") ||
-          error?.message?.includes("Unterminated")
-        ) {
-          console.error("❌ [TIKTOK-AXIOS] JSON parsing anomaly", {
-            url: error.config?.url,
-            method: error.config?.method,
-            status: error.response?.status,
-          });
-          if (error.response?.data) {
-            const preview = String(error.response.data);
-            console.error(
-              "❌ [TIKTOK-AXIOS] Raw response (first 500 chars):",
-              preview.slice(0, 500),
-            );
-          }
-        }
+        const status = error.response?.status;
+        const ct = error.response?.headers?.['content-type'] || error.response?.headers?.['Content-Type'];
+        const raw = typeof error.response?.data === 'string' ? error.response?.data : JSON.stringify(error.response?.data || {});
+        
+        console.error('❌ [TT FAIL]', {
+          url: error.config?.url,
+          method: error.config?.method,
+          status,
+          contentType: ct,
+          preview: raw.slice(0, 500)
+        });
+        
         return Promise.reject(error);
       },
     );
@@ -154,32 +180,34 @@ class TikTokApiService {
         redirect_uri: redirectUri,
       });
 
-      const response: AxiosResponse<any> = await this.http.post(
+      const resp = await this.http.post(
         `${this.baseUrl}/v2/oauth/token/`,
         formData.toString(),
-        { headers: { "Content-Type": "application/x-www-form-urlencoded" } },
+        { 
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          responseType: 'text'
+        },
       );
 
-      // Wire diagnostics (sanitized)
-      const corrId = generateCorrId();
-      sniffResponse(
-        response.status,
-        response.headers,
-        JSON.stringify(response.data ?? {}),
-        corrId,
-      );
+      const parsed = tryParseJson(resp.data, resp.headers);
+      
+      // Check if we got HTML or non-JSON response
+      if ((parsed as any)._raw) {
+        console.error('❌ [TIKTOK] Received non-JSON response:', {
+          contentType: (parsed as any)._contentType,
+          preview: (parsed as any)._raw.slice(0, 500)
+        });
+        throw new Error(`TikTok returned non-JSON response: ${(parsed as any)._contentType}`);
+      }
 
-      const tok = (response.data?.data ??
-        response.data) as Partial<TikTokTokenResponse>;
-      logWithCorrId("TT_TOKEN_SUCCESS", corrId, {
-        status: response.status,
-        hasAccessToken: !!tok?.access_token,
-        hasRefreshToken: !!tok?.refresh_token,
-        scope: tok?.scope,
-      });
+      const body: any = (parsed as any).data ?? parsed;
+      const tok = body as Partial<TikTokTokenResponse>;
+      
+      if (!tok?.access_token) {
+        throw new Error('Invalid token response: missing access_token');
+      }
 
-      if (!tok?.access_token)
-        throw new Error("Invalid token response: missing access_token");
+      console.log("✅ [TIKTOK] Token exchange successful");
       return tok as TikTokTokenResponse;
     } catch (error) {
       console.error("❌ [TIKTOK] Token exchange failed");
@@ -255,13 +283,29 @@ class TikTokApiService {
       ].join(",");
 
       const url = `${this.baseUrl}/v2/user/info/?fields=${encodeURIComponent(fields)}`;
-      const response: AxiosResponse<{ data: { user: TikTokUserInfo } }> =
-        await this.http.get(url, {
-          headers: { Authorization: `Bearer ${accessToken}` },
-        });
+      const resp = await this.http.get(url, {
+        headers: { Authorization: `Bearer ${accessToken}` },
+        responseType: 'text'
+      });
 
-      const user = response.data?.data?.user;
-      if (!user) throw new Error("Invalid response from user info endpoint");
+      const parsed = tryParseJson(resp.data, resp.headers);
+      
+      // Check if we got HTML or non-JSON response
+      if ((parsed as any)._raw) {
+        console.error('❌ [TIKTOK] Received non-JSON response from user info:', {
+          contentType: (parsed as any)._contentType,
+          preview: (parsed as any)._raw.slice(0, 500)
+        });
+        throw new Error(`TikTok returned non-JSON response: ${(parsed as any)._contentType}`);
+      }
+
+      const body: any = parsed;
+      const user = body?.data?.user;
+      
+      if (!user) {
+        throw new Error('Invalid response from user info endpoint');
+      }
+      
       console.log(
         `✅ [TIKTOK] Retrieved user info for display_name="${user.display_name}"`,
       );
@@ -304,20 +348,36 @@ class TikTokApiService {
       ].join(",");
 
       const url = `${this.baseUrl}/v2/video/list/?fields=${encodeURIComponent(fields)}`;
-      const response: AxiosResponse<{ data: TikTokVideosResponse }> =
-        await this.http.post(
-          url,
-          { cursor, max_count: Math.min(maxCount, 20) },
-          {
-            headers: {
-              Authorization: `Bearer ${accessToken}`,
-              "Content-Type": "application/json",
-            },
+      const resp = await this.http.post(
+        url,
+        { cursor, max_count: Math.min(maxCount, 20) },
+        {
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+            "Content-Type": "application/json",
           },
-        );
+          responseType: 'text'
+        },
+      );
 
-      const data = response.data?.data;
-      if (!data) throw new Error("Invalid response from video list endpoint");
+      const parsed = tryParseJson(resp.data, resp.headers);
+      
+      // Check if we got HTML or non-JSON response
+      if ((parsed as any)._raw) {
+        console.error('❌ [TIKTOK] Received non-JSON response from video list:', {
+          contentType: (parsed as any)._contentType,
+          preview: (parsed as any)._raw.slice(0, 500)
+        });
+        throw new Error(`TikTok returned non-JSON response: ${(parsed as any)._contentType}`);
+      }
+
+      const body: any = parsed;
+      const data = body?.data;
+      
+      if (!data) {
+        throw new Error('Invalid response from video list endpoint');
+      }
+      
       console.log(`✅ [TIKTOK] Retrieved ${data.videos?.length ?? 0} videos`);
       return data;
     } catch (error) {
