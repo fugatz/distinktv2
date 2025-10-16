@@ -77,22 +77,6 @@ function serveStatic(app: express.Express) {
 }
 
 // ====================
-// 0. PATH DEBUGGING - MUST BE FIRST
-// ====================
-
-// CRITICAL: Log incoming paths to detect proxy rewrites
-app.use((req, _res, next) => {
-  console.log('🔍 [EDGE->EXPRESS]', { 
-    method: req.method, 
-    url: req.url, 
-    originalUrl: req.originalUrl,
-    path: req.path,
-    baseUrl: req.baseUrl 
-  });
-  next();
-});
-
-// ====================
 // 1. CORE MIDDLEWARE  
 // ====================
 
