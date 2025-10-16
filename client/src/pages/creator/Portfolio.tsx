@@ -55,6 +55,7 @@ import { cn } from '@/lib/utils';
 import CreatorLayout from '@/components/creator/layout';
 import AddPortfolioItemModal from '@/components/portfolio/AddPortfolioItemModal';
 import TikTokPortfolioCard from '@/components/portfolio/TikTokPortfolioCard';
+import PlatformContentSelector from '@/components/portfolio/PlatformContentSelector';
 import { SiInstagram, SiYoutube } from 'react-icons/si';
 
 interface PortfolioStats {
@@ -524,10 +525,11 @@ export function CreatorPortfolio() {
       {/* Portfolio Content */}
       <Tabs defaultValue="portfolio" className="space-y-6">
         <TabsList>
-          <TabsTrigger value="portfolio">Portfolio</TabsTrigger>
-          <TabsTrigger value="analytics">Analytics</TabsTrigger>
-          <TabsTrigger value="performance">Performance</TabsTrigger>
-          <TabsTrigger value="integrations">Integrations</TabsTrigger>
+          <TabsTrigger value="portfolio" data-testid="tab-portfolio">My Portfolio</TabsTrigger>
+          <TabsTrigger value="content-selector" data-testid="tab-content-selector">Add Content</TabsTrigger>
+          <TabsTrigger value="analytics" data-testid="tab-analytics">Analytics</TabsTrigger>
+          <TabsTrigger value="performance" data-testid="tab-performance">Performance</TabsTrigger>
+          <TabsTrigger value="integrations" data-testid="tab-integrations">Integrations</TabsTrigger>
         </TabsList>
 
         <TabsContent value="portfolio" className="space-y-6">
@@ -641,6 +643,20 @@ export function CreatorPortfolio() {
               </CardContent>
             </Card>
           )}
+        </TabsContent>
+
+        <TabsContent value="content-selector" className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Add Content from Platforms</CardTitle>
+              <CardDescription>
+                Select videos and posts from your connected platforms to add to your portfolio
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <PlatformContentSelector />
+            </CardContent>
+          </Card>
         </TabsContent>
 
         <TabsContent value="analytics" className="space-y-6">

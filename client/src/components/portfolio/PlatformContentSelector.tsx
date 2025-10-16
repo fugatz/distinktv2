@@ -1,0 +1,412 @@
+import { useState } from 'react';
+import { useQuery, useMutation } from '@tanstack/react-query';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useToast } from '@/hooks/use-toast';
+import { apiRequest, queryClient } from '@/lib/queryClient';
+import {
+  Video,
+  CheckCircle2,
+  Circle,
+  Play,
+  Eye,
+  Heart,
+  MessageCircle,
+  Share2,
+  Loader2,
+  RefreshCw
+} from 'lucide-react';
+import { SiTiktok, SiYoutube, SiVimeo } from 'react-icons/si';
+
+interface SyncedContent {
+  id: number;
+  platform: 'tiktok' | 'youtube' | 'vimeo' | 'instagram' | 'snapchat';
+  platformContentId: string;
+  title: string;
+  description?: string;
+  contentType: string;
+  contentUrl: string;
+  thumbnailUrl?: string;
+  coverImageUrl?: string;
+  views: number;
+  likes: number;
+  comments: number;
+  shares: number;
+  duration?: number;
+  publishedAt?: string;
+  isCurated: boolean;
+}
+
+export default function PlatformContentSelector() {
+  const { toast } = useToast();
+  const [selectedPlatform, setSelectedPlatform] = useState<string>('all');
+  const [selectedItems, setSelectedItems] = useState<Set<number>>(new Set());
+
+  // Fetch synced content
+  const { data: syncedContent = [], isLoading, refetch } = useQuery<SyncedContent[]>({
+    queryKey: ['/api/portfolio/synced-content', selectedPlatform],
+    queryFn: () => {
+      const url = selectedPlatform === 'all' 
+        ? '/api/portfolio/synced-content'
+        : `/api/portfolio/synced-content?platform=${selectedPlatform}`;
+      return apiRequest('GET', url);
+    }
+  });
+
+  // Sync TikTok mutation
+  const syncTikTokMutation = useMutation({
+    mutationFn: () => apiRequest('POST', '/api/portfolio/sync/tiktok'),
+    onSuccess: () => {
+      toast({ title: 'Success', description: 'TikTok content synced' });
+      queryClient.invalidateQueries({ queryKey: ['/api/portfolio/synced-content'] });
+    },
+    onError: () => {
+      toast({ title: 'Error', description: 'Failed to sync TikTok content', variant: 'destructive' });
+    }
+  });
+
+  // Fetch YouTube videos mutation
+  const syncYouTubeMutation = useMutation({
+    mutationFn: () => apiRequest('GET', '/api/youtube/videos'),
+    onSuccess: () => {
+      toast({ title: 'Success', description: 'YouTube content synced' });
+      queryClient.invalidateQueries({ queryKey: ['/api/portfolio/synced-content'] });
+    },
+    onError: () => {
+      toast({ title: 'Error', description: 'Failed to sync YouTube content', variant: 'destructive' });
+    }
+  });
+
+  // Select/deselect content mutation
+  const selectMutation = useMutation({
+    mutationFn: (syncedContentIds: number[]) => 
+      apiRequest('POST', '/api/portfolio/select', { syncedContentIds }),
+    onSuccess: () => {
+      toast({ title: 'Success', description: 'Content added to portfolio' });
+      queryClient.invalidateQueries({ queryKey: ['/api/portfolio/synced-content'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/creators'] });
+      setSelectedItems(new Set());
+    },
+    onError: () => {
+      toast({ title: 'Error', description: 'Failed to add content', variant: 'destructive' });
+    }
+  });
+
+  const deselectMutation = useMutation({
+    mutationFn: (syncedContentIds: number[]) => 
+      apiRequest('POST', '/api/portfolio/deselect', { syncedContentIds }),
+    onSuccess: () => {
+      toast({ title: 'Success', description: 'Content removed from portfolio' });
+      queryClient.invalidateQueries({ queryKey: ['/api/portfolio/synced-content'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/creators'] });
+      setSelectedItems(new Set());
+    },
+    onError: () => {
+      toast({ title: 'Error', description: 'Failed to remove content', variant: 'destructive' });
+    }
+  });
+
+  const handleToggleItem = (itemId: number) => {
+    setSelectedItems(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(itemId)) {
+        newSet.delete(itemId);
+      } else {
+        newSet.add(itemId);
+      }
+      return newSet;
+    });
+  };
+
+  const handleSelectAll = () => {
+    if (selectedItems.size === syncedContent.length) {
+      setSelectedItems(new Set());
+    } else {
+      setSelectedItems(new Set(syncedContent.map(item => item.id)));
+    }
+  };
+
+  const handleAddToPortfolio = () => {
+    const itemsToAdd = syncedContent.filter(item => 
+      selectedItems.has(item.id) && !item.isCurated
+    );
+    if (itemsToAdd.length > 0) {
+      selectMutation.mutate(itemsToAdd.map(item => item.id));
+    }
+  };
+
+  const handleRemoveFromPortfolio = () => {
+    const itemsToRemove = syncedContent.filter(item => 
+      selectedItems.has(item.id) && item.isCurated
+    );
+    if (itemsToRemove.length > 0) {
+      deselectMutation.mutate(itemsToRemove.map(item => item.id));
+    }
+  };
+
+  const formatNumber = (num: number): string => {
+    if (num >= 1000000) return `${(num / 1000000).toFixed(1)}M`;
+    if (num >= 1000) return `${(num / 1000).toFixed(1)}K`;
+    return num.toString();
+  };
+
+  const formatDuration = (seconds?: number): string => {
+    if (!seconds) return '0:00';
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
+  };
+
+  const getPlatformIcon = (platform: string) => {
+    switch (platform.toLowerCase()) {
+      case 'tiktok': return <SiTiktok className="h-4 w-4" />;
+      case 'youtube': return <SiYoutube className="h-4 w-4" />;
+      case 'vimeo': return <SiVimeo className="h-4 w-4" />;
+      default: return <Video className="h-4 w-4" />;
+    }
+  };
+
+  const getPlatformColor = (platform: string) => {
+    const colors: Record<string, string> = {
+      'tiktok': 'bg-black text-white',
+      'youtube': 'bg-red-600 text-white',
+      'vimeo': 'bg-blue-500 text-white',
+    };
+    return colors[platform.toLowerCase()] || 'bg-gray-600 text-white';
+  };
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center p-12">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Header with actions */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h3 className="text-lg font-semibold">Platform Content</h3>
+          <p className="text-sm text-muted-foreground">
+            Select content from your integrations to add to your portfolio
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => syncTikTokMutation.mutate()}
+            disabled={syncTikTokMutation.isPending}
+            data-testid="button-sync-tiktok"
+          >
+            {syncTikTokMutation.isPending ? (
+              <Loader2 className="h-4 w-4 animate-spin mr-2" />
+            ) : (
+              <RefreshCw className="h-4 w-4 mr-2" />
+            )}
+            Sync TikTok
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => syncYouTubeMutation.mutate()}
+            disabled={syncYouTubeMutation.isPending}
+            data-testid="button-sync-youtube"
+          >
+            {syncYouTubeMutation.isPending ? (
+              <Loader2 className="h-4 w-4 animate-spin mr-2" />
+            ) : (
+              <RefreshCw className="h-4 w-4 mr-2" />
+            )}
+            Sync YouTube
+          </Button>
+        </div>
+      </div>
+
+      {/* Platform filter tabs */}
+      <Tabs value={selectedPlatform} onValueChange={setSelectedPlatform}>
+        <TabsList>
+          <TabsTrigger value="all" data-testid="tab-all">All Platforms</TabsTrigger>
+          <TabsTrigger value="tiktok" data-testid="tab-tiktok">
+            <SiTiktok className="h-4 w-4 mr-2" />
+            TikTok
+          </TabsTrigger>
+          <TabsTrigger value="youtube" data-testid="tab-youtube">
+            <SiYoutube className="h-4 w-4 mr-2" />
+            YouTube
+          </TabsTrigger>
+          <TabsTrigger value="vimeo" data-testid="tab-vimeo">
+            <SiVimeo className="h-4 w-4 mr-2" />
+            Vimeo
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value={selectedPlatform} className="space-y-4">
+          {/* Bulk actions */}
+          {syncedContent.length > 0 && (
+            <div className="flex items-center justify-between p-4 bg-muted rounded-lg">
+              <div className="flex items-center gap-4">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleSelectAll}
+                  data-testid="button-select-all"
+                >
+                  {selectedItems.size === syncedContent.length ? 'Deselect All' : 'Select All'}
+                </Button>
+                <span className="text-sm text-muted-foreground">
+                  {selectedItems.size} selected
+                </span>
+              </div>
+              {selectedItems.size > 0 && (
+                <div className="flex items-center gap-2">
+                  <Button
+                    size="sm"
+                    onClick={handleAddToPortfolio}
+                    disabled={selectMutation.isPending}
+                    data-testid="button-add-selected"
+                  >
+                    {selectMutation.isPending ? (
+                      <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                    ) : (
+                      <CheckCircle2 className="h-4 w-4 mr-2" />
+                    )}
+                    Add to Portfolio
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handleRemoveFromPortfolio}
+                    disabled={deselectMutation.isPending}
+                    data-testid="button-remove-selected"
+                  >
+                    {deselectMutation.isPending ? (
+                      <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                    ) : (
+                      <Circle className="h-4 w-4 mr-2" />
+                    )}
+                    Remove from Portfolio
+                  </Button>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Content grid */}
+          {syncedContent.length === 0 ? (
+            <div className="text-center py-12">
+              <Video className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
+              <h3 className="font-semibold mb-2">No content found</h3>
+              <p className="text-sm text-muted-foreground">
+                Connect a platform or sync your content to get started
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {syncedContent.map((item) => (
+                <Card
+                  key={item.id}
+                  className={`group cursor-pointer transition-all ${
+                    selectedItems.has(item.id) ? 'ring-2 ring-primary' : ''
+                  }`}
+                  onClick={() => handleToggleItem(item.id)}
+                  data-testid={`content-card-${item.id}`}
+                >
+                  <CardContent className="p-0">
+                    {/* Thumbnail with checkbox overlay */}
+                    <div className="relative">
+                      {item.thumbnailUrl || item.coverImageUrl ? (
+                        <img
+                          src={item.thumbnailUrl || item.coverImageUrl}
+                          alt={item.title}
+                          className="w-full h-48 object-cover rounded-t-lg"
+                        />
+                      ) : (
+                        <div className="w-full h-48 bg-muted flex items-center justify-center rounded-t-lg">
+                          <Video className="h-12 w-12 text-muted-foreground" />
+                        </div>
+                      )}
+                      
+                      {/* Checkbox */}
+                      <div className="absolute top-2 left-2 bg-background/80 rounded p-1">
+                        <Checkbox
+                          checked={selectedItems.has(item.id)}
+                          onCheckedChange={() => handleToggleItem(item.id)}
+                          data-testid={`checkbox-${item.id}`}
+                        />
+                      </div>
+
+                      {/* Curated badge */}
+                      {item.isCurated && (
+                        <div className="absolute top-2 right-2">
+                          <Badge className="bg-green-600 text-white">
+                            <CheckCircle2 className="h-3 w-3 mr-1" />
+                            In Portfolio
+                          </Badge>
+                        </div>
+                      )}
+
+                      {/* Platform badge */}
+                      <div className="absolute bottom-2 left-2">
+                        <Badge className={getPlatformIcon(item.platform)}>
+                          <span className="flex items-center gap-1">
+                            {getPlatformIcon(item.platform)}
+                            {item.platform}
+                          </span>
+                        </Badge>
+                      </div>
+
+                      {/* Duration */}
+                      {item.duration && (
+                        <div className="absolute bottom-2 right-2">
+                          <Badge variant="secondary">
+                            <Play className="h-3 w-3 mr-1" />
+                            {formatDuration(item.duration)}
+                          </Badge>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Content info */}
+                    <div className="p-4">
+                      <h4 className="font-semibold line-clamp-2 mb-2" data-testid={`text-title-${item.id}`}>
+                        {item.title}
+                      </h4>
+                      
+                      {/* Stats */}
+                      <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                        <div className="flex items-center gap-1">
+                          <Eye className="h-3 w-3" />
+                          {formatNumber(item.views)}
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <Heart className="h-3 w-3" />
+                          {formatNumber(item.likes)}
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <MessageCircle className="h-3 w-3" />
+                          {formatNumber(item.comments)}
+                        </div>
+                        {item.shares > 0 && (
+                          <div className="flex items-center gap-1">
+                            <Share2 className="h-3 w-3" />
+                            {formatNumber(item.shares)}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          )}
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+}

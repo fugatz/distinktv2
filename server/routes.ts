@@ -2090,6 +2090,20 @@ Service: Google Workspace Email via nodemailer
   app.get("/api/tiktok/status/:creatorId", authController.requireAuth, tiktokController.getTikTokConnectionStatus);
   app.post("/api/tiktok/share/:creatorId", authController.requireAuth, tiktokController.sharePortfolioToTikTok);
 
+  // YouTube API integration routes for creators
+  const youtubeController = await import('./controllers/youtubeController.js');
+  app.get("/api/youtube/profile", authController.requireAuth, youtubeController.getYouTubeProfile);
+  app.get("/api/youtube/videos", authController.requireAuth, youtubeController.getYouTubeVideos_Controller);
+  app.post("/api/youtube/refresh", authController.requireAuth, youtubeController.refreshYouTube);
+  app.post("/api/youtube/disconnect", authController.requireAuth, youtubeController.disconnectYouTube);
+
+  // Portfolio sync API routes (content selection system)
+  const portfolioSyncController = await import('./controllers/portfolioSyncController.js');
+  app.get("/api/portfolio/synced-content", authController.requireAuth, portfolioSyncController.getSyncedContent);
+  app.post("/api/portfolio/select", authController.requireAuth, portfolioSyncController.selectContentForPortfolio);
+  app.post("/api/portfolio/deselect", authController.requireAuth, portfolioSyncController.deselectContentFromPortfolio);
+  app.post("/api/portfolio/sync/tiktok", authController.requireAuth, portfolioSyncController.syncTikTokContent);
+
   // Admin profile image upload routes
   app.post("/api/admin/users/:userId/profile-image", authController.requireAuth, authController.requireAdmin, validateUploadAuth, profileImageUpload, uploadProfileImage);
   app.delete("/api/admin/users/:userId/profile-image", authController.requireAuth, authController.requireAdmin, removeProfileImage);
