@@ -1464,6 +1464,10 @@ export const creatorPortfolioItems = pgTable("creator_portfolio_items", {
   isValid: boolean("is_valid").default(true), // Content still exists on platform
   validationError: text("validation_error"),
   
+  // Source tracking for integration-based content
+  contentSource: text("content_source").$type<"manual" | "integration">().default("manual"), // How content was added
+  platformContentId: text("platform_content_id"), // Unique platform ID for lookup (e.g., TikTok video ID, YouTube video ID)
+  
   // Metadata
   addedAt: timestamp("added_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
@@ -1471,6 +1475,7 @@ export const creatorPortfolioItems = pgTable("creator_portfolio_items", {
   index("idx_creator_portfolio_featured").on(table.creatorId, table.isFeature),
   index("idx_portfolio_performance").on(table.creatorId, table.engagementRate),
   index("idx_portfolio_category").on(table.creatorId, table.portfolioCategory),
+  index("idx_portfolio_source").on(table.creatorId, table.contentSource),
 ]);
 
 export const insertCreatorPortfolioItemSchema = createInsertSchema(creatorPortfolioItems).pick({
@@ -1514,6 +1519,89 @@ export const insertCreatorPortfolioItemSchema = createInsertSchema(creatorPortfo
 
 export type InsertCreatorPortfolioItem = z.infer<typeof insertCreatorPortfolioItemSchema>;
 export type CreatorPortfolioItem = typeof creatorPortfolioItems.$inferSelect;
+
+// Platform synced content - cache for integration content before curation
+export const platformSyncedContent = pgTable("platform_synced_content", {
+  id: serial("id").primaryKey(),
+  creatorId: integer("creator_id").notNull().references(() => creatorProfiles.id, { onDelete: "cascade" }),
+  
+  // Platform identification
+  platform: text("platform").$type<"tiktok" | "youtube" | "vimeo" | "instagram" | "snapchat">().notNull(),
+  platformContentId: text("platform_content_id").notNull(), // Unique ID from platform (e.g., TikTok video ID, YouTube video ID)
+  
+  // Content metadata
+  title: text("title").notNull(),
+  description: text("description"),
+  contentType: text("content_type").$type<"post" | "story" | "reel" | "video" | "carousel" | "live" | "short">().notNull(),
+  
+  // URLs and media
+  contentUrl: text("content_url").notNull(), // Original platform URL
+  embedUrl: text("embed_url"), // Embeddable URL if different
+  thumbnailUrl: text("thumbnail_url"),
+  coverImageUrl: text("cover_image_url"),
+  
+  // Performance metrics (from platform API)
+  views: integer("views").default(0),
+  likes: integer("likes").default(0),
+  comments: integer("comments").default(0),
+  shares: integer("shares").default(0),
+  saves: integer("saves").default(0),
+  
+  // Content details
+  duration: integer("duration"), // Video duration in seconds
+  publishedAt: timestamp("published_at"),
+  
+  // Platform-specific data (store everything in JSONB)
+  platformData: jsonb("platform_data").$type<Record<string, any>>().default({}),
+  
+  // Curation status
+  isCurated: boolean("is_curated").default(false), // Selected for portfolio
+  curatedAt: timestamp("curated_at"),
+  portfolioItemId: integer("portfolio_item_id").references(() => creatorPortfolioItems.id, { onDelete: "set null" }), // Link to portfolio if curated
+  
+  // Sync tracking
+  lastSyncedAt: timestamp("last_synced_at").defaultNow().notNull(),
+  syncError: text("sync_error"),
+  isValid: boolean("is_valid").default(true), // Content still exists on platform
+  
+  // Metadata
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => [
+  index("idx_platform_content_creator").on(table.creatorId, table.platform),
+  index("idx_platform_content_curated").on(table.creatorId, table.isCurated),
+  index("idx_platform_content_id").on(table.platform, table.platformContentId),
+]);
+
+export const insertPlatformSyncedContentSchema = createInsertSchema(platformSyncedContent).pick({
+  creatorId: true,
+  platform: true,
+  platformContentId: true,
+  title: true,
+  description: true,
+  contentType: true,
+  contentUrl: true,
+  embedUrl: true,
+  thumbnailUrl: true,
+  coverImageUrl: true,
+  views: true,
+  likes: true,
+  comments: true,
+  shares: true,
+  saves: true,
+  duration: true,
+  publishedAt: true,
+  platformData: true,
+  isCurated: true,
+}).extend({
+  contentUrl: z.string().url(),
+  embedUrl: z.string().url().optional(),
+  thumbnailUrl: z.string().url().optional(),
+  coverImageUrl: z.string().url().optional(),
+});
+
+export type InsertPlatformSyncedContent = z.infer<typeof insertPlatformSyncedContentSchema>;
+export type PlatformSyncedContent = typeof platformSyncedContent.$inferSelect;
 
 // Creator analytics history
 export const creatorAnalyticsHistory = pgTable("creator_analytics_history", {
