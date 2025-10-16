@@ -1,5 +1,12 @@
-import axios, { AxiosResponse } from 'axios';
-import { sniffResponse, logWithCorrId, generateCorrId } from '../utils/oauth-errors.js';
+import axios, { AxiosInstance, AxiosResponse } from "axios";
+import {
+  sniffResponse,
+  logWithCorrId,
+  generateCorrId,
+} from "../utils/oauth-errors.js";
+import { randomBytes } from "node:crypto";
+
+/** ========= Types ========= */
 
 export interface TikTokTokenResponse {
   access_token: string;
@@ -18,7 +25,7 @@ export interface TikTokUserInfo {
   avatar_url_100?: string;
   avatar_large_url?: string;
   display_name: string;
-  username?: string; // Added per TikTok spec
+  username?: string;
   bio_description?: string;
   profile_deep_link: string;
   is_verified: boolean;
@@ -48,429 +55,420 @@ export interface TikTokVideosResponse {
   has_more: boolean;
 }
 
+/** ========= Service ========= */
+
 class TikTokApiService {
-  private readonly baseUrl = 'https://open.tiktokapis.com';
-  private readonly authBaseUrl = 'https://www.tiktok.com';
+  private readonly baseUrl = "https://open.tiktokapis.com";
+  private readonly authBaseUrl = "https://www.tiktok.com";
   private readonly clientKey: string;
   private readonly clientSecret: string;
-
-  /**
-   * Extract and log TikTok's log_id from error responses
-   * This is critical for debugging with TikTok support
-   */
-  private extractAndLogTikTokErrorId(errorData: any): void {
-    if (errorData && typeof errorData === 'object') {
-      const logId = errorData.log_id || errorData.logid || errorData.error?.log_id;
-      if (logId) {
-        console.error('❌ [TIKTOK] TikTok log_id:', logId, '<-- SAVE THIS FOR TIKTOK SUPPORT');
-      }
-    }
-  }
+  private readonly http: AxiosInstance;
 
   constructor() {
-    this.clientKey = process.env.TIKTOK_CLIENT_KEY!;
-    this.clientSecret = process.env.TIKTOK_CLIENT_SECRET!;
+    this.clientKey = (process.env.TIKTOK_CLIENT_KEY || "").trim();
+    this.clientSecret = (process.env.TIKTOK_CLIENT_SECRET || "").trim();
 
     if (!this.clientKey || !this.clientSecret) {
-      throw new Error('TikTok API credentials not configured. Please set TIKTOK_CLIENT_KEY and TIKTOK_CLIENT_SECRET environment variables.');
+      throw new Error(
+        "TikTok API credentials not configured. Set TIKTOK_CLIENT_KEY and TIKTOK_CLIENT_SECRET.",
+      );
     }
 
-    // Trim any whitespace that might cause issues
-    this.clientKey = this.clientKey.trim();
-    this.clientSecret = this.clientSecret.trim();
+    this.http = axios.create({
+      timeout: 30000,
+    });
 
-    // Add response interceptor to catch JSON parsing errors
-    axios.interceptors.response.use(
+    // Response interceptor: surface parsing anomalies for debugging
+    this.http.interceptors.response.use(
       (response) => response,
       (error) => {
-        // If it's a JSON parsing error, log the raw response
-        if (error.message?.includes('JSON') || error.message?.includes('Unterminated')) {
-          console.error('❌ [TIKTOK-AXIOS] JSON parsing error detected!');
-          console.error('❌ [TIKTOK-AXIOS] Error message:', error.message);
-          console.error('❌ [TIKTOK-AXIOS] URL:', error.config?.url);
-          console.error('❌ [TIKTOK-AXIOS] Method:', error.config?.method);
-          console.error('❌ [TIKTOK-AXIOS] Status:', error.response?.status);
-          console.error('❌ [TIKTOK-AXIOS] Headers:', JSON.stringify(error.response?.headers, null, 2));
-          
-          // Try to log raw response text
+        if (
+          error?.message?.toLowerCase().includes("json") ||
+          error?.message?.includes("Unterminated")
+        ) {
+          // Helpful diagnostics without leaking secrets
+          console.error("❌ [TIKTOK-AXIOS] JSON parsing anomaly on", {
+            url: error.config?.url,
+            method: error.config?.method,
+            status: error.response?.status,
+          });
           if (error.response?.data) {
-            console.error('❌ [TIKTOK-AXIOS] Raw response (first 500 chars):', 
-              String(error.response.data).substring(0, 500));
+            const preview = String(error.response.data);
+            console.error(
+              "❌ [TIKTOK-AXIOS] Raw response (first 500 chars):",
+              preview.slice(0, 500),
+            );
           }
         }
         return Promise.reject(error);
-      }
+      },
     );
 
-    console.log('🎵 [TIKTOK] TikTok API service initialized (SANDBOX MODE)');
-    console.log('🔑 [TIKTOK] Client key length:', this.clientKey.length);
-    console.log('🔑 [TIKTOK] Client key prefix:', this.clientKey.substring(0, 8) + '...');
-    console.log('⚠️  [TIKTOK] Note: Sandbox apps require special approval from TikTok');
+    console.log(
+      "🎵 [TIKTOK] TikTok API service initialized (SANDBOX/DEV ready)",
+    );
+    console.log("🔑 [TIKTOK] Client key length:", this.clientKey.length);
+    console.log(
+      "🔑 [TIKTOK] Client key prefix:",
+      this.clientKey.substring(0, 8) + "...",
+    );
   }
 
-  /**
-   * Generate TikTok OAuth authorization URL
-   */
-  generateAuthUrl(redirectUri: string, scopes: string[] = ['user.info.basic']): { authUrl: string; state: string } {
-    const scope = scopes.join(',');
-    const state = this.generateRandomState();
-    
-    const authUrl = new URL('/v2/auth/authorize/', this.authBaseUrl);
-    authUrl.searchParams.append('client_key', this.clientKey);
-    authUrl.searchParams.append('scope', scope);
-    authUrl.searchParams.append('response_type', 'code');
-    authUrl.searchParams.append('redirect_uri', redirectUri);
-    authUrl.searchParams.append('state', state);
+  /** ===== Stage 1: OAuth (Login / Authorization) ===== */
 
-    console.log(`🔗 [TIKTOK] Generated auth URL with scope: ${scope}`);
-    console.log(`🔗 [TIKTOK] Full auth URL: ${authUrl.toString()}`);
-    console.log(`🔑 [TIKTOK] Using client_key: ${this.clientKey.substring(0, 8)}...`);
+  /**
+   * Build the TikTok OAuth authorize URL.
+   * NOTE: Persist the returned `state` server-side and verify it on callback.
+   */
+  generateAuthUrl(
+    redirectUri: string,
+    scopes: string[] = ["user.info.basic"],
+  ): { authUrl: string; state: string } {
+    const scope = scopes.join(",");
+    const state = this.generateRandomState();
+
+    const authUrl = new URL("/v2/auth/authorize/", this.authBaseUrl);
+    authUrl.searchParams.append("client_key", this.clientKey);
+    authUrl.searchParams.append("scope", scope);
+    authUrl.searchParams.append("response_type", "code");
+    authUrl.searchParams.append("redirect_uri", redirectUri);
+    authUrl.searchParams.append("state", state);
+
+    console.log(`🔗 [TIKTOK] Generated auth URL (scopes: ${scope})`);
     return { authUrl: authUrl.toString(), state };
   }
 
   /**
-   * Exchange authorization code for access token
+   * Exchange authorization code -> access token.
+   * Handles both possible response shapes:
+   *  - { access_token, ... }  OR  { data: { access_token, ... } }
    */
-  async getAccessToken(authCode: string, redirectUri: string): Promise<TikTokTokenResponse> {
+  async getAccessToken(
+    authCode: string,
+    redirectUri: string,
+  ): Promise<TikTokTokenResponse> {
     try {
-      console.log('🔑 [TIKTOK] Exchanging auth code for access token');
-      console.log('🔑 [TIKTOK] Using client_key:', this.clientKey.substring(0, 8) + '...');
-      console.log('🔑 [TIKTOK] Auth code prefix:', authCode.substring(0, 10) + '...');
-      console.log('🔑 [TIKTOK] Redirect URI:', redirectUri);
-      
-      // Create URL-encoded form data
+      console.log("🔑 [TIKTOK] Exchanging auth code for access token");
+
       const formData = new URLSearchParams({
         client_key: this.clientKey,
         client_secret: this.clientSecret,
         code: authCode,
-        grant_type: 'authorization_code',
+        grant_type: "authorization_code",
         redirect_uri: redirectUri,
       });
-      
-      // DO NOT log formData - contains client_secret!
-      
-      const response: AxiosResponse<TikTokTokenResponse> = await axios.post(
+
+      const response: AxiosResponse<any> = await this.http.post(
         `${this.baseUrl}/v2/oauth/token/`,
         formData.toString(),
-        {
-          headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
-          },
-          timeout: 30000,
-        }
+        { headers: { "Content-Type": "application/x-www-form-urlencoded" } },
       );
 
-      // Log wire-level facts for debugging
+      // Wire-level diagnostics (sanitized)
       const corrId = generateCorrId();
-      const responseText = JSON.stringify(response.data);
-      sniffResponse(response.status, response.headers, responseText, corrId);
-      
-      logWithCorrId('TT_TOKEN_SUCCESS', corrId, {
+      sniffResponse(
+        response.status,
+        response.headers,
+        JSON.stringify(response.data ?? {}),
+        corrId,
+      );
+
+      const tok = (response.data?.data ??
+        response.data) as Partial<TikTokTokenResponse>;
+      logWithCorrId("TT_TOKEN_SUCCESS", corrId, {
         status: response.status,
-        hasAccessToken: !!response.data?.access_token,
-        hasRefreshToken: !!response.data?.refresh_token,
-        dataKeys: Object.keys(response.data || {}),
-        scope: response.data?.scope
+        hasAccessToken: !!tok?.access_token,
+        hasRefreshToken: !!tok?.refresh_token,
+        scope: tok?.scope,
       });
 
-      if (response.data?.access_token) {
-        console.log('✅ [TIKTOK] Successfully obtained access token');
-        console.log('✅ [TIKTOK] Token scope:', response.data.scope);
-        console.log('✅ [TIKTOK] Expires in:', response.data.expires_in, 'seconds');
-        return response.data;
-      } else {
-        throw new Error('Invalid response format from TikTok token endpoint - missing access_token');
+      if (!tok?.access_token) {
+        throw new Error("Invalid token response: missing access_token");
       }
+      return tok as TikTokTokenResponse;
     } catch (error) {
-      console.error('❌ [TIKTOK] Token exchange failed:', error);
-      if (axios.isAxiosError(error)) {
-        // Log wire-level facts for error responses
-        const corrId = generateCorrId();
-        const responseText = error.response?.data ? 
-          (typeof error.response.data === 'string' ? error.response.data : JSON.stringify(error.response.data)) : 
-          '';
-        
-        if (error.response) {
-          sniffResponse(error.response.status, error.response.headers, responseText, corrId);
-        }
-        
-        // Log detailed error information for debugging
-        console.error('❌ [TIKTOK] HTTP Status:', error.response?.status);
-        console.error('❌ [TIKTOK] Response data:', JSON.stringify(error.response?.data, null, 2));
-        this.extractAndLogTikTokErrorId(error.response?.data);
-        console.error('❌ [TIKTOK] Response headers:', error.response?.headers);
-        
-        // Preserve the axios error structure for error normalization
-        throw error;
-      }
+      console.error("❌ [TIKTOK] Token exchange failed");
+      this.handleAxiosError(error);
       throw error;
     }
   }
 
   /**
-   * Refresh access token using refresh token
+   * Refresh an access token.
    */
   async refreshAccessToken(refreshToken: string): Promise<TikTokTokenResponse> {
     try {
-      console.log('🔄 [TIKTOK] Refreshing access token');
-      
-      // Create URL-encoded form data
+      console.log("🔄 [TIKTOK] Refreshing access token");
+
       const formData = new URLSearchParams({
         client_key: this.clientKey,
         client_secret: this.clientSecret,
-        grant_type: 'refresh_token',
+        grant_type: "refresh_token",
         refresh_token: refreshToken,
       });
-      
-      const response: AxiosResponse<TikTokTokenResponse> = await axios.post(
+
+      const response: AxiosResponse<any> = await this.http.post(
         `${this.baseUrl}/v2/oauth/token/`,
         formData.toString(),
-        {
-          headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
-          },
-          timeout: 30000,
-        }
+        { headers: { "Content-Type": "application/x-www-form-urlencoded" } },
       );
 
-      if (response.data?.access_token) {
-        console.log('✅ [TIKTOK] Successfully refreshed access token');
-        console.log('✅ [TIKTOK] New token scope:', response.data.scope);
-        console.log('✅ [TIKTOK] New token expires in:', response.data.expires_in, 'seconds');
-        return response.data;
-      } else {
-        throw new Error('Invalid response format from TikTok refresh endpoint - missing access_token');
-      }
+      const tok = (response.data?.data ??
+        response.data) as Partial<TikTokTokenResponse>;
+      if (!tok?.access_token)
+        throw new Error("Invalid refresh response: missing access_token");
+
+      console.log(
+        "✅ [TIKTOK] Token refreshed (expires_in:",
+        tok.expires_in,
+        "s)",
+      );
+      return tok as TikTokTokenResponse;
     } catch (error) {
-      console.error('❌ [TIKTOK] Token refresh failed:', error);
-      if (axios.isAxiosError(error)) {
-        // Log detailed error information for debugging
-        console.error('❌ [TIKTOK] HTTP Status:', error.response?.status);
-        console.error('❌ [TIKTOK] Response data:', JSON.stringify(error.response?.data, null, 2));
-        this.extractAndLogTikTokErrorId(error.response?.data);
-        
-        // Preserve the axios error structure for error normalization
-        throw error;
-      }
+      console.error("❌ [TIKTOK] Token refresh failed");
+      this.handleAxiosError(error);
       throw error;
     }
   }
 
+  /** ===== Stage 2: Display APIs (Profile, Videos) ===== */
+
   /**
-   * Get user information
-   * SPEC: GET request with fields in query string (not POST with JSON body)
+   * Get user information.
+   * SPEC: GET with `fields` as comma-separated query param.
+   * Ensure you requested the scopes that back these fields (e.g., user.info.profile / user.info.stats).
    */
   async getUserInfo(accessToken: string): Promise<TikTokUserInfo> {
     try {
-      console.log('👤 [TIKTOK] Fetching user information');
-      
-      // Build fields list per TikTok spec - comma-separated in query string
-      const fields = [
-        'open_id',
-        'union_id',
-        'avatar_url',
-        'avatar_url_100', 
-        'avatar_large_url',
-        'display_name',
-        'username', // Added per spec
-        'bio_description',
-        'profile_deep_link',
-        'is_verified',
-        'follower_count',
-        'following_count',
-        'likes_count',
-        'video_count'
-      ].join(',');
-      
-      const url = `${this.baseUrl}/v2/user/info/?fields=${encodeURIComponent(fields)}`;
-      
-      const response: AxiosResponse<{ data: { user: TikTokUserInfo } }> = await axios.get(
-        url,
-        {
-          headers: {
-            'Authorization': `Bearer ${accessToken}`,
-          },
-          timeout: 30000,
-        }
-      );
+      console.log("👤 [TIKTOK] Fetching user information");
 
-      if (response.data?.data?.user) {
-        const userInfo = response.data.data.user;
-        console.log(`✅ [TIKTOK] Retrieved user info for @${userInfo.display_name}`);
-        return userInfo;
-      } else {
-        throw new Error('Invalid response format from TikTok user info endpoint');
-      }
+      const fields = [
+        "open_id",
+        "union_id",
+        "avatar_url",
+        "avatar_url_100",
+        "avatar_large_url",
+        "display_name",
+        "username",
+        "bio_description",
+        "profile_deep_link",
+        "is_verified",
+        "follower_count",
+        "following_count",
+        "likes_count",
+        "video_count",
+      ].join(",");
+
+      const url = `${this.baseUrl}/v2/user/info/?fields=${encodeURIComponent(fields)}`;
+      const response: AxiosResponse<{ data: { user: TikTokUserInfo } }> =
+        await this.http.get(url, {
+          headers: { Authorization: `Bearer ${accessToken}` },
+        });
+
+      const user = response.data?.data?.user;
+      if (!user) throw new Error("Invalid response from user info endpoint");
+      console.log(
+        `✅ [TIKTOK] Retrieved user info for display_name="${user.display_name}"`,
+      );
+      return user;
     } catch (error) {
-      console.error('❌ [TIKTOK] User info fetch failed:', error);
-      if (axios.isAxiosError(error)) {
-        console.error('❌ [TIKTOK] Response data:', JSON.stringify(error.response?.data, null, 2));
-        this.extractAndLogTikTokErrorId(error.response?.data);
-        const errorData = error.response?.data;
-        throw new Error(`TikTok user info fetch failed: ${errorData?.error?.message || error.message}`);
-      }
+      console.error("❌ [TIKTOK] User info fetch failed");
+      this.handleAxiosError(error);
       throw error;
     }
   }
 
   /**
-   * Get user's videos
-   * SPEC: POST with JSON body for cursor/max_count, fields in query string
+   * List user videos.
+   * SPEC: POST body carries { cursor, max_count }; `fields` are in the query string.
+   * Requires `video.list` scope.
    */
   async getUserVideos(
-    accessToken: string, 
-    cursor: number = 0, 
-    maxCount: number = 20
+    accessToken: string,
+    cursor = 0,
+    maxCount = 20,
   ): Promise<TikTokVideosResponse> {
     try {
-      console.log(`🎥 [TIKTOK] Fetching user videos (cursor: ${cursor}, max: ${maxCount})`);
-      
-      // Fields go in query string per TikTok spec
-      const fields = [
-        'id',
-        'title',
-        'video_description',
-        'duration',
-        'cover_image_url',
-        'share_url',
-        'like_count',
-        'comment_count',
-        'share_count',
-        'view_count',
-        'create_time'
-      ].join(',');
-      
-      const url = `${this.baseUrl}/v2/video/list/?fields=${encodeURIComponent(fields)}`;
-      
-      const response: AxiosResponse<{ data: TikTokVideosResponse }> = await axios.post(
-        url,
-        {
-          cursor,
-          max_count: Math.min(maxCount, 20), // TikTok API limit is 20
-        },
-        {
-          headers: {
-            'Authorization': `Bearer ${accessToken}`,
-            'Content-Type': 'application/json',
-          },
-          timeout: 30000,
-        }
+      console.log(
+        `🎥 [TIKTOK] Fetching user videos (cursor=${cursor}, max=${maxCount})`,
       );
 
-      if (response.data?.data) {
-        const videosData = response.data.data;
-        console.log(`✅ [TIKTOK] Retrieved ${videosData.videos?.length || 0} videos`);
-        return videosData;
-      } else {
-        throw new Error('Invalid response format from TikTok videos endpoint');
-      }
+      const fields = [
+        "id",
+        "title",
+        "video_description",
+        "duration",
+        "cover_image_url",
+        "share_url",
+        "like_count",
+        "comment_count",
+        "share_count",
+        "view_count",
+        "create_time",
+      ].join(",");
+
+      const url = `${this.baseUrl}/v2/video/list/?fields=${encodeURIComponent(fields)}`;
+      const response: AxiosResponse<{ data: TikTokVideosResponse }> =
+        await this.http.post(
+          url,
+          { cursor, max_count: Math.min(maxCount, 20) },
+          {
+            headers: {
+              Authorization: `Bearer ${accessToken}`,
+              "Content-Type": "application/json",
+            },
+          },
+        );
+
+      const data = response.data?.data;
+      if (!data) throw new Error("Invalid response from video list endpoint");
+      console.log(`✅ [TIKTOK] Retrieved ${data.videos?.length ?? 0} videos`);
+      return data;
     } catch (error) {
-      console.error('❌ [TIKTOK] Videos fetch failed:', error);
-      if (axios.isAxiosError(error)) {
-        console.error('❌ [TIKTOK] Response data:', JSON.stringify(error.response?.data, null, 2));
-        this.extractAndLogTikTokErrorId(error.response?.data);
-        const errorData = error.response?.data;
-        throw new Error(`TikTok videos fetch failed: ${errorData?.error?.message || error.message}`);
-      }
+      console.error("❌ [TIKTOK] Videos fetch failed");
+      this.handleAxiosError(error);
       throw error;
     }
   }
 
+  /** ===== Misc endpoints ===== */
+
   /**
-   * Revoke access token (logout)
-   * SPEC: Uses legacy endpoint with form-urlencoded body
+   * Revoke (logout) an access token.
+   * Uses legacy revoke endpoint with form-urlencoded payload.
    */
   async revokeToken(accessToken: string): Promise<boolean> {
     try {
-      console.log('🚪 [TIKTOK] Revoking access token');
-      
-      // Use legacy revoke endpoint with form-urlencoded per TikTok spec
+      console.log("🚪 [TIKTOK] Revoking access token");
+
       const formData = new URLSearchParams({
         client_key: this.clientKey,
         client_secret: this.clientSecret,
         token: accessToken,
+        token_type_hint: "access_token",
       });
-      
-      await axios.post(
-        'https://open-api.tiktok.com/oauth/revoke/', // Legacy endpoint
+
+      await this.http.post(
+        "https://open-api.tiktok.com/oauth/revoke/",
         formData.toString(),
-        {
-          headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
-          },
-          timeout: 30000,
-        }
+        { headers: { "Content-Type": "application/x-www-form-urlencoded" } },
       );
 
-      console.log('✅ [TIKTOK] Successfully revoked access token');
+      console.log("✅ [TIKTOK] Access token revoked");
       return true;
     } catch (error) {
-      console.error('❌ [TIKTOK] Token revocation failed:', error);
-      // Don't throw here - revocation failure isn't critical
+      console.error("❌ [TIKTOK] Token revocation failed (non-fatal)");
+      // Keep non-fatal
       return false;
     }
   }
 
   /**
-   * Validate access token
+   * Best-effort validation by calling a protected resource.
    */
   async validateToken(accessToken: string): Promise<boolean> {
     try {
       await this.getUserInfo(accessToken);
       return true;
-    } catch (error) {
-      console.log('🔍 [TIKTOK] Token validation failed - token is likely expired');
+    } catch {
+      console.log(
+        "🔍 [TIKTOK] Token validation failed (likely expired/insufficient scope)",
+      );
       return false;
     }
   }
 
   /**
-   * Share content to TikTok (Share Kit functionality)
+   * Content Posting API (Share).
+   * NOTE: Requires product enablement, approved scopes (e.g., video.publish/upload),
+   * and often verified domain/URL prefix if using PULL_FROM_URL.
    */
-  async shareToTikTok(accessToken: string, videoUrl: string, description: string): Promise<any> {
+  async shareToTikTok(
+    accessToken: string,
+    videoUrl: string,
+    description: string,
+  ): Promise<any> {
     try {
-      console.log('📤 [TIKTOK] Sharing content to TikTok');
-      
-      const response = await axios.post(`${this.baseUrl}/v2/post/publish/video/init/`, {
+      console.log("📤 [TIKTOK] Initiating video publish (direct post)");
+      const payload = {
         post_info: {
-          title: description.substring(0, 150), // TikTok title limit
-          description: description,
-          privacy_level: 'SELF_ONLY', // Default to private for demo safety
+          title: description.substring(0, 150),
+          description,
+          privacy_level: "SELF_ONLY",
           disable_duet: false,
           disable_comment: false,
           disable_stitch: false,
-          video_cover_timestamp_ms: 1000
+          video_cover_timestamp_ms: 1000,
         },
-        source_info: {
-          source: 'PULL_FROM_URL',
-          video_url: videoUrl
-        }
-      }, {
-        headers: {
-          'Authorization': `Bearer ${accessToken}`,
-          'Content-Type': 'application/json; charset=UTF-8'
-        }
-      });
+        source_info: { source: "PULL_FROM_URL", video_url: videoUrl },
+      };
 
-      console.log('✅ [TIKTOK] Share to TikTok successful');
+      const response = await this.http.post(
+        `${this.baseUrl}/v2/post/publish/video/init/`,
+        payload,
+        {
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+            "Content-Type": "application/json; charset=UTF-8",
+          },
+        },
+      );
+
+      console.log("✅ [TIKTOK] Publish init call succeeded");
       return response.data;
     } catch (error: any) {
-      console.error('❌ [TIKTOK] Error sharing to TikTok:', error.response?.data || error.message);
-      throw new Error(`Failed to share to TikTok: ${error.response?.data?.error?.message || error.message}`);
+      this.handleAxiosError(error);
+      throw new Error(
+        `Failed to share to TikTok: ${error?.response?.data?.error?.message || error.message}`,
+      );
     }
   }
 
-  /**
-   * Generate cryptographically secure random state for OAuth CSRF protection
-   * Using crypto.getRandomValues instead of Math.random for security
-   */
+  /** ===== Helpers ===== */
+
+  /** Extract & log TikTok log_id for support correlation */
+  private extractAndLogTikTokErrorId(maybeData: any): void {
+    if (!maybeData || typeof maybeData !== "object") return;
+    const logId =
+      maybeData.log_id || maybeData.logid || maybeData.error?.log_id;
+    if (logId)
+      console.error(
+        "❌ [TIKTOK] log_id:",
+        logId,
+        "<-- save for TikTok support",
+      );
+  }
+
+  /** Uniform axios error logging */
+  private handleAxiosError(err: unknown) {
+    if ((axios as any).isAxiosError?.(err)) {
+      const ax = err as any;
+      const corrId = generateCorrId();
+      const status = ax.response?.status;
+      const headers = ax.response?.headers || {};
+      const body =
+        typeof ax.response?.data === "string"
+          ? ax.response?.data
+          : JSON.stringify(ax.response?.data || {});
+      sniffResponse(status || 0, headers, body, corrId);
+
+      console.error("❌ [TIKTOK] HTTP status:", status);
+      if (ax.response?.data)
+        console.error(
+          "❌ [TIKTOK] Body:",
+          JSON.stringify(ax.response.data, null, 2),
+        );
+      this.extractAndLogTikTokErrorId(ax.response?.data);
+    } else {
+      console.error("❌ [TIKTOK] Non-axios error:", (err as Error)?.message);
+    }
+  }
+
+  /** CSRF state: cryptographically strong, Node-safe */
   private generateRandomState(): string {
-    const randomBytes = crypto.getRandomValues(new Uint8Array(24));
-    return Array.from(randomBytes)
-      .map(b => b.toString(16).padStart(2, '0'))
-      .join('');
+    return randomBytes(24).toString("hex");
   }
 }
 
-// Export singleton instance
+/** Export singleton instance */
 export const tikTokApi = new TikTokApiService();
