@@ -19,6 +19,8 @@ import { SiTiktok } from 'react-icons/si';
 type TikTokUser = {
   open_id: string;
   display_name?: string;
+  username?: string;
+  bio_description?: string;
   avatar_url?: string;
   avatar_large_url?: string;
   profile_deep_link?: string;
@@ -244,9 +246,19 @@ export default function TikTokPortfolioCard() {
                     </Badge>
                   )}
                 </div>
+                {user.username && (
+                  <p className="text-sm text-muted-foreground" data-testid="text-tiktok-username">
+                    @{user.username}
+                  </p>
+                )}
+                {user.bio_description && (
+                  <p className="text-sm text-muted-foreground mt-2 line-clamp-2" data-testid="text-tiktok-bio">
+                    {user.bio_description}
+                  </p>
+                )}
                 {user.profile_deep_link && (
                   <a 
-                    className="text-sm text-primary hover:underline flex items-center gap-1 mt-1" 
+                    className="text-sm text-primary hover:underline flex items-center gap-1 mt-2" 
                     href={user.profile_deep_link} 
                     target="_blank" 
                     rel="noreferrer"
