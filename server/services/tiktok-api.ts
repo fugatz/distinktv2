@@ -1,10 +1,11 @@
+// server/services/tiktok-api.ts
 import axios, { AxiosInstance, AxiosResponse } from "axios";
+import { randomBytes } from "node:crypto";
 import {
   sniffResponse,
   logWithCorrId,
   generateCorrId,
 } from "../utils/oauth-errors.js";
-import { randomBytes } from "node:crypto";
 
 /** ========= Types ========= */
 
@@ -42,6 +43,7 @@ export interface TikTokVideoInfo {
   duration: number;
   cover_image_url: string;
   share_url: string;
+  embed_link?: string;
   like_count: number;
   comment_count: number;
   share_count: number;
@@ -74,11 +76,9 @@ class TikTokApiService {
       );
     }
 
-    this.http = axios.create({
-      timeout: 30000,
-    });
+    this.http = axios.create({ timeout: 30000 });
 
-    // Response interceptor: surface parsing anomalies for debugging
+    // Response interceptor: surface parsing anomalies, avoid secret leakage
     this.http.interceptors.response.use(
       (response) => response,
       (error) => {
@@ -86,8 +86,7 @@ class TikTokApiService {
           error?.message?.toLowerCase().includes("json") ||
           error?.message?.includes("Unterminated")
         ) {
-          // Helpful diagnostics without leaking secrets
-          console.error("❌ [TIKTOK-AXIOS] JSON parsing anomaly on", {
+          console.error("❌ [TIKTOK-AXIOS] JSON parsing anomaly", {
             url: error.config?.url,
             method: error.config?.method,
             status: error.response?.status,
@@ -104,9 +103,7 @@ class TikTokApiService {
       },
     );
 
-    console.log(
-      "🎵 [TIKTOK] TikTok API service initialized (SANDBOX/DEV ready)",
-    );
+    console.log("🎵 [TIKTOK] TikTok API service initialized");
     console.log("🔑 [TIKTOK] Client key length:", this.clientKey.length);
     console.log(
       "🔑 [TIKTOK] Client key prefix:",
@@ -140,8 +137,7 @@ class TikTokApiService {
 
   /**
    * Exchange authorization code -> access token.
-   * Handles both possible response shapes:
-   *  - { access_token, ... }  OR  { data: { access_token, ... } }
+   * Supports both response shapes: flat or { data: {...} }.
    */
   async getAccessToken(
     authCode: string,
@@ -164,7 +160,7 @@ class TikTokApiService {
         { headers: { "Content-Type": "application/x-www-form-urlencoded" } },
       );
 
-      // Wire-level diagnostics (sanitized)
+      // Wire diagnostics (sanitized)
       const corrId = generateCorrId();
       sniffResponse(
         response.status,
@@ -182,9 +178,8 @@ class TikTokApiService {
         scope: tok?.scope,
       });
 
-      if (!tok?.access_token) {
+      if (!tok?.access_token)
         throw new Error("Invalid token response: missing access_token");
-      }
       return tok as TikTokTokenResponse;
     } catch (error) {
       console.error("❌ [TIKTOK] Token exchange failed");
@@ -236,7 +231,7 @@ class TikTokApiService {
   /**
    * Get user information.
    * SPEC: GET with `fields` as comma-separated query param.
-   * Ensure you requested the scopes that back these fields (e.g., user.info.profile / user.info.stats).
+   * Ensure scopes cover requested fields (e.g., user.info.profile / user.info.stats).
    */
   async getUserInfo(accessToken: string): Promise<TikTokUserInfo> {
     try {
@@ -300,6 +295,7 @@ class TikTokApiService {
         "duration",
         "cover_image_url",
         "share_url",
+        "embed_link", // important for webviews/embeds
         "like_count",
         "comment_count",
         "share_count",
@@ -356,9 +352,8 @@ class TikTokApiService {
 
       console.log("✅ [TIKTOK] Access token revoked");
       return true;
-    } catch (error) {
+    } catch (_error) {
       console.error("❌ [TIKTOK] Token revocation failed (non-fatal)");
-      // Keep non-fatal
       return false;
     }
   }
@@ -381,7 +376,7 @@ class TikTokApiService {
   /**
    * Content Posting API (Share).
    * NOTE: Requires product enablement, approved scopes (e.g., video.publish/upload),
-   * and often verified domain/URL prefix if using PULL_FROM_URL.
+   * and often a verified domain/URL prefix if using PULL_FROM_URL.
    */
   async shareToTikTok(
     accessToken: string,
@@ -426,7 +421,12 @@ class TikTokApiService {
 
   /** ===== Helpers ===== */
 
-  /** Extract & log TikTok log_id for support correlation */
+  /** CSRF state: cryptographically strong, Node-safe */
+  private generateRandomState(): string {
+    return randomBytes(24).toString("hex");
+  }
+
+  /** TikTok error correlation id extractor */
   private extractAndLogTikTokErrorId(maybeData: any): void {
     if (!maybeData || typeof maybeData !== "object") return;
     const logId =
@@ -441,16 +441,17 @@ class TikTokApiService {
 
   /** Uniform axios error logging */
   private handleAxiosError(err: unknown) {
-    if ((axios as any).isAxiosError?.(err)) {
+    const isAxios = (axios as any).isAxiosError?.(err);
+    if (isAxios) {
       const ax = err as any;
       const corrId = generateCorrId();
-      const status = ax.response?.status;
+      const status = ax.response?.status ?? 0;
       const headers = ax.response?.headers || {};
       const body =
         typeof ax.response?.data === "string"
           ? ax.response?.data
           : JSON.stringify(ax.response?.data || {});
-      sniffResponse(status || 0, headers, body, corrId);
+      sniffResponse(status, headers, body, corrId);
 
       console.error("❌ [TIKTOK] HTTP status:", status);
       if (ax.response?.data)
@@ -462,11 +463,6 @@ class TikTokApiService {
     } else {
       console.error("❌ [TIKTOK] Non-axios error:", (err as Error)?.message);
     }
-  }
-
-  /** CSRF state: cryptographically strong, Node-safe */
-  private generateRandomState(): string {
-    return randomBytes(24).toString("hex");
   }
 }
 
