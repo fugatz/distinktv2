@@ -45,7 +45,6 @@ type TikTokVideo = {
 
 export default function TikTokPortfolioCard() {
   const [loading, setLoading] = useState(true);
-  const [creatorId, setCreatorId] = useState<number | null>(null);
   const [user, setUser] = useState<TikTokUser | null>(null);
   const [videos, setVideos] = useState<TikTokVideo[]>([]);
   const [hasMore, setHasMore] = useState(false);
@@ -60,24 +59,11 @@ export default function TikTokPortfolioCard() {
     return num.toString();
   };
 
-  // Fetch creator profile to get creatorId
-  async function fetchCreatorProfile() {
-    try {
-      const r = await fetch('/api/creator/profile/current');
-      if (!r.ok) throw new Error('Failed to fetch creator profile');
-      const data = await r.json();
-      return data.id;
-    } catch (e: any) {
-      console.error('[TikTok Portfolio] Failed to get creator ID:', e);
-      throw e;
-    }
-  }
-
-  async function fetchProfile(id: number) {
+  async function fetchProfile() {
     setLoading(true);
     setError(null);
     try {
-      const r = await fetch(`/api/tiktok/profile/${id}`);
+      const r = await fetch('/api/tiktok/profile');
       if (!r.ok) {
         if (r.status === 404 || r.status === 401) {
           setUser(null);
@@ -97,9 +83,9 @@ export default function TikTokPortfolioCard() {
     }
   }
 
-  async function fetchVideos(id: number, c = 0) {
+  async function fetchVideos(c = 0) {
     try {
-      const r = await fetch(`/api/tiktok/videos/${id}?cursor=${c}`);
+      const r = await fetch(`/api/tiktok/videos?cursor=${c}`);
       if (!r.ok) {
         if (r.status === 404 || r.status === 401) {
           setVideos([]);
@@ -118,15 +104,7 @@ export default function TikTokPortfolioCard() {
   }
 
   useEffect(() => {
-    fetchCreatorProfile().then((id) => {
-      setCreatorId(id);
-      fetchProfile(id).then(() => {
-        fetchVideos(id, 0);
-      });
-    }).catch((e) => {
-      setError('Failed to load creator profile');
-      setLoading(false);
-    });
+    fetchProfile().then(() => fetchVideos(0));
   }, []);
 
   const handleConnect = () => {
@@ -134,11 +112,10 @@ export default function TikTokPortfolioCard() {
   };
 
   const handleRefresh = async () => {
-    if (!creatorId) return;
     try {
-      await fetch(`/api/tiktok/refresh/${creatorId}`, { method: 'POST' });
-      await fetchProfile(creatorId);
-      await fetchVideos(creatorId, 0);
+      await fetch('/api/tiktok/refresh', { method: 'POST' });
+      await fetchProfile();
+      await fetchVideos(0);
       toast({
         title: "Refreshed",
         description: "TikTok data has been refreshed",
@@ -153,11 +130,10 @@ export default function TikTokPortfolioCard() {
   };
 
   const handleDisconnect = async () => {
-    if (!creatorId) return;
     if (!confirm('Are you sure you want to disconnect your TikTok account?')) return;
     
     try {
-      await fetch(`/api/tiktok/disconnect/${creatorId}`, { method: 'DELETE' });
+      await fetch('/api/tiktok/disconnect', { method: 'POST' });
       setUser(null);
       setVideos([]);
       toast({
@@ -365,10 +341,10 @@ export default function TikTokPortfolioCard() {
                   ))}
                 </div>
                 
-                {hasMore && creatorId && (
+                {hasMore && (
                   <div className="text-center">
                     <Button 
-                      onClick={() => fetchVideos(creatorId, cursor)} 
+                      onClick={() => fetchVideos(cursor)} 
                       variant="outline" 
                       size="sm"
                       data-testid="button-load-more-videos"

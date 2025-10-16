@@ -56,7 +56,8 @@ import { sql } from 'drizzle-orm';
 import * as sitemapController from './controllers/sitemap.js';
 import * as musicPersonalityController from './controllers/music-personality-controller.js';
 import * as bcrypt from 'bcrypt';
-import { directorProfiles, photographerProfiles, editorProfiles, UserRole } from '@shared/schema';
+import { directorProfiles, photographerProfiles, editorProfiles, creatorProfiles, UserRole } from '@shared/schema';
+import { eq } from 'drizzle-orm';
 import { db } from './db.js';
 import { oneSignalUserSync } from './services/onesignal-user-sync.js';
 import { sendEmailVerification } from './services/emailVerification.js';
@@ -2020,7 +2021,68 @@ Service: Google Workspace Email via nodemailer
   app.get("/api/tiktok/oauth/start", authController.requireAuth, tiktokController.startTikTokOAuth);
   app.get("/api/tiktok/oauth/callback", tiktokController.handleTikTokCallback);
   
-  // API routes for TikTok data
+  // API routes for TikTok data (simpler routes for Portfolio page - auto-detect creator)
+  app.get("/api/tiktok/profile", authController.requireAuth, async (req, res, next) => {
+    try {
+      const creatorProfile = await db.select().from(creatorProfiles)
+        .where(eq(creatorProfiles.userId, req.user!.id))
+        .limit(1);
+      if (creatorProfile.length === 0) {
+        return res.status(404).json({ error: 'Creator profile not found', needsConnection: true });
+      }
+      req.params.creatorId = String(creatorProfile[0].id);
+      next();
+    } catch (error) {
+      res.status(500).json({ error: 'Failed to get creator profile' });
+    }
+  }, tiktokController.getCreatorTikTokProfile);
+  
+  app.get("/api/tiktok/videos", authController.requireAuth, async (req, res, next) => {
+    try {
+      const creatorProfile = await db.select().from(creatorProfiles)
+        .where(eq(creatorProfiles.userId, req.user!.id))
+        .limit(1);
+      if (creatorProfile.length === 0) {
+        return res.status(404).json({ error: 'Creator profile not found' });
+      }
+      req.params.creatorId = String(creatorProfile[0].id);
+      next();
+    } catch (error) {
+      res.status(500).json({ error: 'Failed to get creator profile' });
+    }
+  }, tiktokController.getCreatorTikTokVideos);
+  
+  app.post("/api/tiktok/refresh", authController.requireAuth, async (req, res, next) => {
+    try {
+      const creatorProfile = await db.select().from(creatorProfiles)
+        .where(eq(creatorProfiles.userId, req.user!.id))
+        .limit(1);
+      if (creatorProfile.length === 0) {
+        return res.status(404).json({ error: 'Creator profile not found' });
+      }
+      req.params.creatorId = String(creatorProfile[0].id);
+      next();
+    } catch (error) {
+      res.status(500).json({ error: 'Failed to get creator profile' });
+    }
+  }, tiktokController.refreshTikTokToken);
+  
+  app.post("/api/tiktok/disconnect", authController.requireAuth, async (req, res, next) => {
+    try {
+      const creatorProfile = await db.select().from(creatorProfiles)
+        .where(eq(creatorProfiles.userId, req.user!.id))
+        .limit(1);
+      if (creatorProfile.length === 0) {
+        return res.status(404).json({ error: 'Creator profile not found' });
+      }
+      req.params.creatorId = String(creatorProfile[0].id);
+      next();
+    } catch (error) {
+      res.status(500).json({ error: 'Failed to get creator profile' });
+    }
+  }, tiktokController.disconnectTikTokAccount);
+  
+  // API routes for TikTok data (with explicit creatorId parameter)
   app.get("/api/tiktok/profile/:creatorId", authController.requireAuth, tiktokController.getCreatorTikTokProfile);
   app.get("/api/tiktok/videos/:creatorId", authController.requireAuth, tiktokController.getCreatorTikTokVideos);
   app.post("/api/tiktok/refresh/:creatorId", authController.requireAuth, tiktokController.refreshTikTokToken);
