@@ -230,16 +230,31 @@ class TikTokApiService {
         refresh_token: refreshToken,
       });
 
-      const response: AxiosResponse<any> = await this.http.post(
+      const resp = await this.http.post(
         `${this.baseUrl}/v2/oauth/token/`,
         formData.toString(),
-        { headers: { "Content-Type": "application/x-www-form-urlencoded" } },
+        { 
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          responseType: 'text'
+        },
       );
 
-      const tok = (response.data?.data ??
-        response.data) as Partial<TikTokTokenResponse>;
-      if (!tok?.access_token)
-        throw new Error("Invalid refresh response: missing access_token");
+      const parsed = tryParseJson(resp.data, resp.headers);
+      
+      // Check if we got HTML or non-JSON response
+      if ((parsed as any)._raw) {
+        console.error('❌ [TIKTOK] Received non-JSON response from token refresh:', {
+          contentType: (parsed as any)._contentType,
+          preview: (parsed as any)._raw.slice(0, 500)
+        });
+        throw new Error(`TikTok returned non-JSON response: ${(parsed as any)._contentType}`);
+      }
+
+      const tok = ((parsed as any)?.data ?? parsed) as Partial<TikTokTokenResponse>;
+      
+      if (!tok?.access_token) {
+        throw new Error('Invalid refresh response: missing access_token');
+      }
 
       console.log(
         "✅ [TIKTOK] Token refreshed (expires_in:",
@@ -391,7 +406,7 @@ class TikTokApiService {
 
   /**
    * Revoke (logout) an access token.
-   * Uses legacy revoke endpoint with form-urlencoded payload.
+   * Uses new v2 revoke endpoint with form-urlencoded payload.
    */
   async revokeToken(accessToken: string): Promise<boolean> {
     try {
@@ -405,9 +420,12 @@ class TikTokApiService {
       });
 
       await this.http.post(
-        "https://open-api.tiktok.com/oauth/revoke/",
+        "https://open.tiktokapis.com/v2/oauth/revoke/",
         formData.toString(),
-        { headers: { "Content-Type": "application/x-www-form-urlencoded" } },
+        { 
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          responseType: 'text'
+        },
       );
 
       console.log("✅ [TIKTOK] Access token revoked");
