@@ -40,20 +40,34 @@ export async function startTikTokOAuth(req: Request, res: Response) {
     console.log(`🔗 [TIKTOK-AUTH] Starting OAuth flow for creator ${creatorId}`);
     console.log(`🔗 [TIKTOK-AUTH] Using redirect URI: ${redirectUri}`);
     
+    // CRITICAL: Clear any old state before generating new one
+    // This prevents stale state mismatches when user clicks Connect multiple times
+    delete req.session.tiktokState;
+    delete req.session.tiktokCreatorId;
+    
     // Start with basic scope, user can reauth later for more scopes
     const scopes = ['user.info.basic', 'user.info.profile', 'user.info.stats', 'video.list'];
     const { authUrl, state } = tikTokApi.generateAuthUrl(redirectUri, scopes);
     
     console.log(`🔗 [TIKTOK-AUTH] Generated auth URL with state: ${state}`);
     
-    // Store state in session (CSRF protection)
+    // Store NEW state in session (CSRF protection)
     req.session.tiktokState = state;
     req.session.tiktokCreatorId = creatorId;
     
-    console.log(`🔗 [TIKTOK-AUTH] State stored in session`);
+    console.log(`🔗 [TIKTOK-AUTH] New state stored in session`);
     
-    // Redirect user to TikTok authorization page
-    return res.redirect(authUrl);
+    // CRITICAL: Save session before redirect to ensure state is persisted
+    // Without this, the redirect may happen before session is saved to store
+    req.session.save((err) => {
+      if (err) {
+        console.error('❌ [TIKTOK-AUTH] Session save error:', err);
+        return res.redirect('/creator-profile-edit?tab=integrations&tt_error=session_save_failed');
+      }
+      console.log(`✅ [TIKTOK-AUTH] Session saved, redirecting to TikTok`);
+      // Redirect user to TikTok authorization page
+      return res.redirect(authUrl);
+    });
   } catch (error) {
     console.error('❌ [TIKTOK] Error starting OAuth:', error);
     return res.redirect('/creator-profile-edit?tab=integrations&tt_error=start_failed');
