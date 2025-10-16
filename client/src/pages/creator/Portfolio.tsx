@@ -54,6 +54,8 @@ import { useAuth } from '@/hooks/useAuth';
 import { cn } from '@/lib/utils';
 import CreatorLayout from '@/components/creator/layout';
 import AddPortfolioItemModal from '@/components/portfolio/AddPortfolioItemModal';
+import TikTokPortfolioCard from '@/components/portfolio/TikTokPortfolioCard';
+import { SiInstagram, SiYoutube } from 'react-icons/si';
 
 interface PortfolioStats {
   totalItems: number;
@@ -525,6 +527,7 @@ export function CreatorPortfolio() {
           <TabsTrigger value="portfolio">Portfolio</TabsTrigger>
           <TabsTrigger value="analytics">Analytics</TabsTrigger>
           <TabsTrigger value="performance">Performance</TabsTrigger>
+          <TabsTrigger value="integrations">Integrations</TabsTrigger>
         </TabsList>
 
         <TabsContent value="portfolio" className="space-y-6">
@@ -756,6 +759,51 @@ export function CreatorPortfolio() {
                     </div>
                   ))}
               </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="integrations" className="space-y-6">
+          {/* TikTok Integration */}
+          <TikTokPortfolioCard />
+
+          {/* Instagram Placeholder */}
+          <Card className="opacity-60">
+            <CardHeader>
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-gradient-to-br from-purple-500 via-pink-500 to-orange-500 rounded-lg">
+                  <SiInstagram className="h-5 w-5 text-white" />
+                </div>
+                <div>
+                  <CardTitle>Instagram (Coming Soon)</CardTitle>
+                  <CardDescription>Connect Instagram to display Reels and profile metrics</CardDescription>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-muted-foreground">
+                Instagram integration will allow you to showcase your Reels, Stories highlights, and engagement metrics directly on your portfolio.
+              </p>
+            </CardContent>
+          </Card>
+
+          {/* YouTube Placeholder */}
+          <Card className="opacity-60">
+            <CardHeader>
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-red-600 rounded-lg">
+                  <SiYoutube className="h-5 w-5 text-white" />
+                </div>
+                <div>
+                  <CardTitle>YouTube (Coming Soon)</CardTitle>
+                  <CardDescription>Connect YouTube to show channel info and recent videos</CardDescription>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-muted-foreground">
+                YouTube integration will display your channel statistics, recent uploads, and most popular videos on your Distinkt portfolio.
+              </p>
             </CardContent>
           </Card>
         </TabsContent>
