@@ -508,6 +508,13 @@ if (process.env.NODE_ENV === "development") {
       log(
         `✅ Server running on port ${port} in ${process.env.NODE_ENV || "development"} mode`,
       );
+      
+      // Start TikTok token refresh scheduler
+      import('./jobs/tiktok-refresh.js').then(({ startTikTokRefreshScheduler }) => {
+        startTikTokRefreshScheduler();
+      }).catch(err => {
+        console.error('⚠️ Failed to start TikTok refresh scheduler:', err);
+      });
     });
   } catch (startupError) {
     console.error("❌ Server startup failed:", startupError);

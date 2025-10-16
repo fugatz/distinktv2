@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Separator } from '@/components/ui/separator';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { useToast } from '@/hooks/use-toast';
 import { 
   ExternalLink, 
   Users, 
@@ -79,6 +80,28 @@ export function TikTokIntegration({ creatorId, onConnectionChange, onContentImpo
   const [importingVideos, setImportingVideos] = useState<Set<string>>(new Set());
   const [error, setError] = useState<string | null>(null);
   const [showVideos, setShowVideos] = useState(false);
+  const { toast } = useToast();
+
+  // Helper function to handle needsReauth errors consistently
+  const handleNeedsReauth = (message: string = 'TikTok session expired. Please reconnect your account.') => {
+    setError(message);
+    setConnectionStatus(prev => prev ? { ...prev, status: 'expired', needsRefresh: true } : null);
+    toast({
+      title: "TikTok Session Expired",
+      description: message,
+      variant: "destructive",
+      action: (
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => window.location.href = '/api/tiktok/oauth/start'}
+          data-testid="button-reconnect-tiktok"
+        >
+          Reconnect
+        </Button>
+      ),
+    });
+  };
 
   // Check connection status on mount and handle OAuth callback
   useEffect(() => {
@@ -186,7 +209,7 @@ export function TikTokIntegration({ creatorId, onConnectionChange, onContentImpo
         await checkConnectionStatus();
       } else {
         if (data.needsReauth) {
-          setError('Your TikTok authorization has expired. Please reconnect your account.');
+          handleNeedsReauth(data.error);
         } else {
           setError(data.error || 'Failed to refresh token');
         }
@@ -207,7 +230,7 @@ export function TikTokIntegration({ creatorId, onConnectionChange, onContentImpo
         setProfile(data.profile);
       } else {
         if (data.needsReauth) {
-          setError('Your TikTok authorization has expired. Please reconnect your account.');
+          handleNeedsReauth(data.error);
         } else {
           setError(data.error || 'Failed to fetch profile');
         }
@@ -228,7 +251,7 @@ export function TikTokIntegration({ creatorId, onConnectionChange, onContentImpo
         setShowVideos(true);
       } else {
         if (data.needsReauth) {
-          setError('Your TikTok authorization has expired. Please reconnect your account.');
+          handleNeedsReauth(data.error);
         } else {
           setError(data.error || 'Failed to fetch videos');
         }

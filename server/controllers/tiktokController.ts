@@ -208,94 +208,104 @@ export async function handleTikTokCallback(req: Request, res: Response) {
 
 /**
  * Get creator's TikTok profile information
+ * Uses withTikTok wrapper for auto-refresh and error handling
  */
 export async function getCreatorTikTokProfile(req: Request, res: Response) {
   try {
     const { creatorId } = req.params;
+    const id = parseInt(creatorId);
     
-    // Get active token
-    const [tokenRecord] = await db.select()
-      .from(tikTokOAuthTokens)
-      .where(and(
-        eq(tikTokOAuthTokens.creatorId, parseInt(creatorId)),
-        eq(tikTokOAuthTokens.connectionStatus, 'active')
-      ))
-      .limit(1);
-
-    if (!tokenRecord) {
-      return res.status(404).json({ error: 'TikTok account not connected' });
-    }
-
-    // Check if token is expired
-    if (new Date() > tokenRecord.expiresAt) {
-      return res.status(401).json({ error: 'TikTok token expired', needsReauth: true });
-    }
-
-    // Get fresh user info
-    const userInfo = await tikTokApi.getUserInfo(tokenRecord.accessToken);
+    // Import the wrapper function
+    const { withTikTok, dbGetTokens, dbSaveTokens } = await import('../lib/tiktok-client.js');
     
-    // Update last used time
-    await db.update(tikTokOAuthTokens)
-      .set({ lastRefreshedAt: new Date() })
-      .where(eq(tikTokOAuthTokens.id, tokenRecord.id));
+    // Use withTikTok wrapper for automatic refresh + retry
+    const userInfo = await withTikTok(
+      id,
+      dbGetTokens,
+      dbSaveTokens,
+      (accessToken) => tikTokApi.getUserInfo(accessToken)
+    );
 
     console.log(`📊 [TIKTOK] Retrieved profile for creator ${creatorId}`);
     
     res.json({
       profile: userInfo,
-      connectionStatus: tokenRecord.connectionStatus,
-      lastSynced: tokenRecord.lastRefreshedAt,
+      connectionStatus: 'active',
+      lastSynced: new Date(),
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('❌ [TIKTOK] Error getting profile:', error);
-    res.status(500).json({ error: 'Failed to get TikTok profile' });
+    
+    // Handle specific error types
+    if (error.needsReauth) {
+      return res.status(error.status ?? 401).json({ 
+        error: error.message,
+        needsReauth: true 
+      });
+    }
+    
+    if (error.needsConnection) {
+      return res.status(404).json({ 
+        error: error.message,
+        needsConnection: true 
+      });
+    }
+    
+    res.status(error.status ?? 500).json({ 
+      error: error.message ?? 'Failed to get TikTok profile' 
+    });
   }
 }
 
 /**
  * Get creator's TikTok videos
+ * Uses withTikTok wrapper for auto-refresh and error handling
  */
 export async function getCreatorTikTokVideos(req: Request, res: Response) {
   try {
     const { creatorId } = req.params;
     const { cursor = '0', maxCount = '20' } = req.query;
+    const id = parseInt(creatorId);
     
-    // Get active token
-    const [tokenRecord] = await db.select()
-      .from(tikTokOAuthTokens)
-      .where(and(
-        eq(tikTokOAuthTokens.creatorId, parseInt(creatorId)),
-        eq(tikTokOAuthTokens.connectionStatus, 'active')
-      ))
-      .limit(1);
-
-    if (!tokenRecord) {
-      return res.status(404).json({ error: 'TikTok account not connected' });
-    }
-
-    // Check if token is expired
-    if (new Date() > tokenRecord.expiresAt) {
-      return res.status(401).json({ error: 'TikTok token expired', needsReauth: true });
-    }
-
-    // Get videos
-    const videosData = await tikTokApi.getUserVideos(
-      tokenRecord.accessToken,
-      parseInt(cursor as string),
-      parseInt(maxCount as string)
+    // Import the wrapper function
+    const { withTikTok, dbGetTokens, dbSaveTokens } = await import('../lib/tiktok-client.js');
+    
+    // Use withTikTok wrapper for automatic refresh + retry
+    const videosData = await withTikTok(
+      id,
+      dbGetTokens,
+      dbSaveTokens,
+      (accessToken) => tikTokApi.getUserVideos(
+        accessToken,
+        parseInt(cursor as string),
+        parseInt(maxCount as string)
+      )
     );
-    
-    // Update last used time
-    await db.update(tikTokOAuthTokens)
-      .set({ lastRefreshedAt: new Date() })
-      .where(eq(tikTokOAuthTokens.id, tokenRecord.id));
 
     console.log(`🎥 [TIKTOK] Retrieved ${videosData.videos.length} videos for creator ${creatorId}`);
     
     res.json(videosData);
-  } catch (error) {
+  } catch (error: any) {
     console.error('❌ [TIKTOK] Error getting videos:', error);
-    res.status(500).json({ error: 'Failed to get TikTok videos' });
+    
+    // Handle specific error types
+    if (error.needsReauth) {
+      return res.status(error.status ?? 401).json({ 
+        error: error.message,
+        needsReauth: true 
+      });
+    }
+    
+    if (error.needsConnection) {
+      return res.status(404).json({ 
+        error: error.message,
+        needsConnection: true 
+      });
+    }
+    
+    res.status(error.status ?? 500).json({ 
+      error: error.message ?? 'Failed to get TikTok videos' 
+    });
   }
 }
 
@@ -366,12 +376,30 @@ export async function refreshTikTokToken(req: Request, res: Response) {
 
 /**
  * Disconnect TikTok account
+ * Calls TikTok's revoke API and clears local tokens
+ * Be forgiving: if remote revoke fails, still remove locally
  */
 export async function disconnectTikTokAccount(req: Request, res: Response) {
   try {
     const { creatorId } = req.params;
     
-    // Deactivate tokens
+    // Get current token to revoke
+    const [tokenRecord] = await db.select()
+      .from(tikTokOAuthTokens)
+      .where(eq(tikTokOAuthTokens.creatorId, parseInt(creatorId)))
+      .limit(1);
+    
+    // Try to revoke at TikTok (but don't fail if this errors)
+    if (tokenRecord?.accessToken) {
+      try {
+        await tikTokApi.revokeToken(tokenRecord.accessToken);
+        console.log(`✅ [TIKTOK] Successfully revoked token at TikTok`);
+      } catch (revokeErr) {
+        console.warn('⚠️ [TIKTOK] Remote revoke failed, continuing with local cleanup:', revokeErr);
+      }
+    }
+    
+    // Always deactivate tokens locally
     await db.update(tikTokOAuthTokens)
       .set({ 
         connectionStatus: 'revoked',
