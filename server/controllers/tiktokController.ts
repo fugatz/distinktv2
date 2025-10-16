@@ -197,7 +197,12 @@ export async function handleTikTokCallback(req: Request, res: Response) {
   } catch (error) {
     console.error('❌ [TIKTOK-CALLBACK] Exchange failed:', error);
     console.error('❌ [TIKTOK-CALLBACK] Error details:', error instanceof Error ? error.message : String(error));
-    return res.redirect(`/creator-profile-edit?tab=integrations&tt_error=exchange_failed`);
+    
+    // Extract error message for user feedback
+    const errorMessage = error instanceof Error ? error.message : 'Connection failed';
+    const encodedMessage = encodeURIComponent(errorMessage);
+    
+    return res.redirect(`/creator-profile-edit?tab=integrations&tt_error=exchange_failed&desc=${encodedMessage}`);
   }
 }
 
