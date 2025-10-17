@@ -159,15 +159,20 @@ function SortablePortfolioItem({
       )}
 
       {/* Content */}
-      <div className="relative overflow-hidden rounded-t-lg">
+      <div className={`relative overflow-hidden rounded-t-lg ${
+        // Social platforms (TikTok, Instagram) use vertical 9:16 aspect ratio
+        ['tiktok', 'instagram', 'snapchat'].includes(item.platform.toLowerCase())
+          ? 'aspect-[9/16]'
+          : 'aspect-[16/9]'
+      }`}>
         {item.thumbnailUrl ? (
           <img 
             src={item.thumbnailUrl} 
             alt={item.title}
-            className="w-full h-48 object-cover"
+            className="w-full h-full object-cover"
           />
         ) : (
-          <div className="w-full h-48 bg-gray-200 dark:bg-gray-700 flex items-center justify-center">
+          <div className="w-full h-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center">
             <div className="text-center text-gray-500">
               <div className="text-sm font-medium">{item.platform}</div>
               <div className="text-xs">{item.contentType}</div>
