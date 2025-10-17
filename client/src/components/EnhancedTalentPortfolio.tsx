@@ -310,7 +310,12 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
                       }
                     }}
                   >
-                    <div className="aspect-[16/9] bg-gray-100 mb-4 overflow-hidden relative">
+                    <div className={`bg-gray-100 mb-4 overflow-hidden relative ${
+                      // Social platforms (TikTok, Instagram) use vertical 9:16 aspect ratio
+                      item.platform && ['tiktok', 'instagram', 'snapchat'].includes(item.platform.toLowerCase())
+                        ? 'aspect-[9/16]'
+                        : 'aspect-[16/9]'
+                    }`}>
                       {(() => {
                         // Handle different data structures for different talent types
                         const imageUrl = item.thumbnailUrl || item.imageUrl || item.mediaUrls?.primary || item.mediaUrls?.thumbnail;
