@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
 import { db } from '../db.js';
 import { creatorProfiles, platformSyncedContent, creatorPortfolioItems } from '../../shared/schema.js';
-import { eq, and, or, inArray } from 'drizzle-orm';
+import { eq, and, or, inArray, sql } from 'drizzle-orm';
 import { tikTokApi } from '../services/tiktok-api.js';
 import { tikTokOAuthTokens } from '../../shared/schema.js';
 
@@ -88,6 +88,14 @@ export async function selectContentForPortfolio(req: Request, res: Response) {
 
     const portfolioItemsCreated = [];
 
+    // Get max displayOrder for this creator to append new items at the end
+    const maxOrderResult = await db.select({
+      maxOrder: sql<number>`COALESCE(MAX(${creatorPortfolioItems.displayOrder}), -1)`
+    }).from(creatorPortfolioItems)
+      .where(eq(creatorPortfolioItems.creatorId, creatorId));
+    
+    let nextDisplayOrder = (maxOrderResult[0]?.maxOrder ?? -1) + 1;
+
     for (const item of syncedItems) {
       // Check if already in portfolio
       const existing = await db.select().from(creatorPortfolioItems)
@@ -103,7 +111,7 @@ export async function selectContentForPortfolio(req: Request, res: Response) {
         continue;
       }
 
-      // Add to portfolio
+      // Add to portfolio with displayOrder
       const [portfolioItem] = await db.insert(creatorPortfolioItems).values({
         creatorId,
         title: item.title,
@@ -123,6 +131,7 @@ export async function selectContentForPortfolio(req: Request, res: Response) {
         contentSource: 'integration',
         platformContentId: item.platformContentId,
         isPublic: true,
+        displayOrder: nextDisplayOrder++,
       }).returning();
 
       // Update synced content to mark as curated

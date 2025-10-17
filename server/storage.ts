@@ -1575,7 +1575,7 @@ export class DBStorage {
   async getCreatorPortfolioItems(creatorId: number): Promise<CreatorPortfolioItem[]> {
     const items = await db.select().from(creatorPortfolioItems)
       .where(eq(creatorPortfolioItems.creatorId, creatorId))
-      .orderBy(desc(creatorPortfolioItems.updatedAt));
+      .orderBy(asc(creatorPortfolioItems.displayOrder), asc(creatorPortfolioItems.id));
     
     // Return items without aggressive URL transformation to prevent Object Storage conflicts
     return items.map(item => ({
@@ -1605,7 +1605,7 @@ export class DBStorage {
           )
         )
       )
-      .orderBy(desc(creatorPortfolioItems.updatedAt));
+      .orderBy(asc(creatorPortfolioItems.displayOrder), asc(creatorPortfolioItems.id));
     
     return items.map(item => ({
       ...item,
