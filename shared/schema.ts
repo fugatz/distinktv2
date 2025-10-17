@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, boolean, jsonb, timestamp, real, date, numeric, varchar, index } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, jsonb, timestamp, real, date, numeric, varchar, index, uniqueIndex } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
@@ -1162,8 +1162,8 @@ export const creatorSocialAccounts = pgTable("creator_social_accounts", {
   addedAt: timestamp("added_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 }, (table) => [
-  // Ensure unique platform accounts per creator
-  index("idx_creator_platform_unique").on(table.creatorId, table.platform),
+  // Ensure unique platform accounts per creator - composite unique constraint
+  uniqueIndex("idx_creator_platform_unique").on(table.creatorId, table.platform)
 ]);
 
 export const insertCreatorSocialAccountSchema = createInsertSchema(creatorSocialAccounts).pick({
