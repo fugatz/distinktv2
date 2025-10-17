@@ -112,10 +112,26 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
   const [isContactModalOpen, setIsContactModalOpen] = useState(false);
 
   // Query for talent data
-  const { data: talentData, isLoading, error } = useQuery<TalentData>({
+  const { data: rawTalentData, isLoading, error } = useQuery<TalentData>({
     queryKey: [`/api/public/${talentType}s/${talentId}/portfolio`],
     enabled: !!talentId && !!talentType
   });
+
+  // Transform portfolio items to map contentUrl to videoUrl
+  const talentData = React.useMemo(() => {
+    if (!rawTalentData) return rawTalentData;
+    
+    return {
+      ...rawTalentData,
+      portfolioItems: rawTalentData.portfolioItems?.map((item: any) => ({
+        ...item,
+        // Map contentUrl to videoUrl for video content
+        videoUrl: item.contentUrl || item.videoUrl,
+        // Preserve embedCode for TikTok
+        embedCode: item.embedCode
+      })) || []
+    };
+  }, [rawTalentData]);
 
   // Debug: Log public portfolio image data
   React.useEffect(() => {
@@ -436,21 +452,50 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
               </svg>
             </button>
-            <div className="aspect-video bg-black">
-              {selectedVideo.videoUrl.includes('vimeo.com') ? (
-                <iframe
-                  src={selectedVideo.videoUrl.replace('vimeo.com/', 'player.vimeo.com/video/')}
-                  className="w-full h-full"
-                  allowFullScreen
-                />
-              ) : (
-                <iframe
-                  src={selectedVideo.videoUrl}
-                  className="w-full h-full"
-                  allowFullScreen
-                />
-              )}
-            </div>
+            
+            {/* TikTok videos - open in new window */}
+            {selectedVideo.platform === 'tiktok' || selectedVideo.videoUrl?.includes('tiktok.com') ? (
+              <div className="bg-black rounded-lg p-12 text-center">
+                <div className="mb-6">
+                  <svg className="w-20 h-20 mx-auto text-white mb-4" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
+                  </svg>
+                  <h3 className="text-2xl font-semibold text-white mb-2">{selectedVideo.title}</h3>
+                  <p className="text-gray-400 mb-8">View this video on TikTok</p>
+                </div>
+                <button
+                  onClick={() => {
+                    window.open(selectedVideo.videoUrl, '_blank', 'noopener,noreferrer');
+                  }}
+                  className="bg-white text-black px-8 py-3 rounded-full font-semibold hover:bg-gray-200 transition-colors"
+                >
+                  Open on TikTok
+                </button>
+              </div>
+            ) : (
+              /* Other video platforms - embed in iframe */
+              <div className="aspect-video bg-black">
+                {selectedVideo.videoUrl?.includes('vimeo.com') ? (
+                  <iframe
+                    src={selectedVideo.videoUrl.replace('vimeo.com/', 'player.vimeo.com/video/')}
+                    className="w-full h-full"
+                    allowFullScreen
+                  />
+                ) : selectedVideo.videoUrl?.includes('youtube.com') || selectedVideo.videoUrl?.includes('youtu.be') ? (
+                  <iframe
+                    src={selectedVideo.videoUrl.replace('watch?v=', 'embed/').replace('youtu.be/', 'youtube.com/embed/')}
+                    className="w-full h-full"
+                    allowFullScreen
+                  />
+                ) : (
+                  <iframe
+                    src={selectedVideo.videoUrl}
+                    className="w-full h-full"
+                    allowFullScreen
+                  />
+                )}
+              </div>
+            )}
           </div>
         </div>
       )}
