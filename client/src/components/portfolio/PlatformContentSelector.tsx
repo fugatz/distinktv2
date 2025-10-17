@@ -332,12 +332,19 @@ export default function PlatformContentSelector() {
                         </div>
                       )}
                       
-                      {/* Checkbox */}
-                      <div className="absolute top-2 left-2 bg-background/80 rounded p-1">
+                      {/* Checkbox - ALWAYS VISIBLE */}
+                      <div 
+                        className="absolute top-3 left-3 bg-white dark:bg-gray-800 rounded p-2 shadow-lg border-2 border-gray-300 hover:border-primary transition-all cursor-pointer z-10"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleToggleItem(item.id);
+                        }}
+                      >
                         <Checkbox
                           checked={selectedItems.has(item.id)}
                           onCheckedChange={() => handleToggleItem(item.id)}
                           data-testid={`checkbox-${item.id}`}
+                          className="h-6 w-6"
                         />
                       </div>
 
@@ -353,7 +360,7 @@ export default function PlatformContentSelector() {
 
                       {/* Platform badge */}
                       <div className="absolute bottom-2 left-2">
-                        <Badge className={getPlatformIcon(item.platform)}>
+                        <Badge className={getPlatformColor(item.platform)}>
                           <span className="flex items-center gap-1">
                             {getPlatformIcon(item.platform)}
                             {item.platform}
