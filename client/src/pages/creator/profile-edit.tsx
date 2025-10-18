@@ -637,40 +637,18 @@ export default function CreatorProfileEdit() {
 
             <TabsContent value="integrations">
               <div className="space-y-6">
-                {/* TikTok Integration */}
-                {(profile?.primaryPlatform === 'tiktok' || profile?.primaryPlatform === 'multi_platform') && (
-                  <TikTokIntegration 
-                    creatorId={profile?.id || 0}
-                    onConnectionChange={() => {
-                      queryClient.invalidateQueries({ queryKey: ["/api/creator/profile/current"] });
-                    }}
-                  />
-                )}
+                {/* TikTok Integration - Available to all creators */}
+                <TikTokIntegration 
+                  creatorId={profile?.id || 0}
+                  onConnectionChange={() => {
+                    queryClient.invalidateQueries({ queryKey: ["/api/creator/profile/current"] });
+                  }}
+                />
                 
-                {/* YouTube Integration */}
-                {(profile?.primaryPlatform === 'youtube' || profile?.primaryPlatform === 'multi_platform') && (
-                  <YouTubeIntegration 
-                    creatorId={profile?.id || 0}
-                  />
-                )}
-                
-                {/* Message if no integrations available */}
-                {profile?.primaryPlatform && !['tiktok', 'youtube', 'multi_platform'].includes(profile.primaryPlatform) && (
-                  <Card>
-                    <CardHeader>
-                      <CardTitle>Platform Integrations</CardTitle>
-                      <CardDescription>
-                        Connect your social media accounts to enhance your profile
-                      </CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <p className="text-muted-foreground">
-                        Platform integrations are available for creators with TikTok, YouTube, or Multi-Platform selected as their primary platform.
-                        Update your primary platform in the Basic Information tab to enable integrations.
-                      </p>
-                    </CardContent>
-                  </Card>
-                )}
+                {/* YouTube Integration - Available to all creators */}
+                <YouTubeIntegration 
+                  creatorId={profile?.id || 0}
+                />
               </div>
             </TabsContent>
 
