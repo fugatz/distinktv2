@@ -54,17 +54,18 @@ const creatorPortfolioSchema = z.object({
   thumbnailUrl: z.string().url().optional().or(z.literal('')),
   platform: z.enum(['tiktok', 'youtube', 'instagram', 'vimeo', 'twitter', 'linkedin', 'facebook']),
   contentType: z.enum(['post', 'story', 'reel', 'video', 'carousel', 'live']),
-  views: z.number().optional(),
-  likes: z.number().optional(),
-  comments: z.number().optional(),
-  shares: z.number().optional(),
-  saves: z.number().optional(),
+  views: z.number().optional().nullable(),
+  likes: z.number().optional().nullable(),
+  comments: z.number().optional().nullable(),
+  shares: z.number().optional().nullable(),
+  saves: z.number().optional().nullable(),
   publishedAt: z.string(),
   isSponsored: z.boolean().optional(),
   brandName: z.string().optional(),
   contentCategory: z.string().optional(),
   portfolioCategory: z.string().optional(),
   format: z.string().optional(),
+  featured: z.boolean().optional(),
 });
 
 type DirectorFormData = z.infer<typeof directorPortfolioSchema>;
