@@ -52,7 +52,7 @@ const creatorPortfolioSchema = z.object({
   description: z.string().max(500).optional(),
   contentUrl: z.string().url('Please enter a valid content URL'),
   thumbnailUrl: z.string().url().optional().or(z.literal('')),
-  platform: z.enum(['tiktok', 'youtube', 'instagram', 'twitter', 'linkedin', 'facebook']),
+  platform: z.enum(['tiktok', 'youtube', 'instagram', 'vimeo', 'twitter', 'linkedin', 'facebook']),
   contentType: z.enum(['post', 'story', 'reel', 'video', 'carousel', 'live']),
   views: z.number().optional(),
   likes: z.number().optional(),
@@ -487,6 +487,7 @@ export default function AddPortfolioItemModal({
                       <SelectItem value="tiktok">TikTok</SelectItem>
                       <SelectItem value="youtube">YouTube</SelectItem>
                       <SelectItem value="instagram">Instagram</SelectItem>
+                      <SelectItem value="vimeo">Vimeo</SelectItem>
                       <SelectItem value="twitter">Twitter/X</SelectItem>
                       <SelectItem value="linkedin">LinkedIn</SelectItem>
                       <SelectItem value="facebook">Facebook</SelectItem>
