@@ -17,9 +17,12 @@ import {
   MessageCircle,
   Share2,
   Loader2,
-  RefreshCw
+  RefreshCw,
+  Plus
 } from 'lucide-react';
 import { SiTiktok, SiYoutube, SiVimeo } from 'react-icons/si';
+import AddPortfolioItemModal from './AddPortfolioItemModal';
+import { useAuth } from '@/hooks/useAuth';
 
 interface SyncedContent {
   id: number;
@@ -42,8 +45,16 @@ interface SyncedContent {
 
 export default function PlatformContentSelector() {
   const { toast } = useToast();
+  const { user } = useAuth();
   const [selectedPlatform, setSelectedPlatform] = useState<string>('all');
   const [selectedItems, setSelectedItems] = useState<Set<number>>(new Set());
+  const [isAddVimeoModalOpen, setIsAddVimeoModalOpen] = useState(false);
+
+  // Fetch creator profile for modal
+  const { data: creatorProfile } = useQuery({
+    queryKey: ['/api/creator/profile/current'],
+    enabled: !!user && user.role === 'creator',
+  });
 
   // Fetch synced content
   const { data: syncedContent = [], isLoading, refetch } = useQuery<SyncedContent[]>({
@@ -302,9 +313,21 @@ export default function PlatformContentSelector() {
             <div className="text-center py-12">
               <Video className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
               <h3 className="font-semibold mb-2">No content found</h3>
-              <p className="text-sm text-muted-foreground">
-                Connect a platform or sync your content to get started
+              <p className="text-sm text-muted-foreground mb-4">
+                {selectedPlatform === 'vimeo' 
+                  ? 'Add Vimeo videos manually by clicking the button below'
+                  : 'Connect a platform or sync your content to get started'
+                }
               </p>
+              {selectedPlatform === 'vimeo' && (
+                <Button 
+                  onClick={() => setIsAddVimeoModalOpen(true)}
+                  data-testid="button-add-vimeo"
+                >
+                  <Plus className="h-4 w-4 mr-2" />
+                  Add Vimeo Video
+                </Button>
+              )}
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -414,6 +437,21 @@ export default function PlatformContentSelector() {
           )}
         </TabsContent>
       </Tabs>
+
+      {/* Vimeo Add Modal */}
+      {creatorProfile?.id && (
+        <AddPortfolioItemModal
+          isOpen={isAddVimeoModalOpen}
+          onClose={() => setIsAddVimeoModalOpen(false)}
+          talentId={creatorProfile.id}
+          talentType="creator"
+          onSuccess={() => {
+            setIsAddVimeoModalOpen(false);
+            queryClient.invalidateQueries({ queryKey: ['/api/portfolio/synced-content'] });
+            queryClient.invalidateQueries({ queryKey: ['/api/creators'] });
+          }}
+        />
+      )}
     </div>
   );
 }
