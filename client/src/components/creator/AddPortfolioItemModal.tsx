@@ -74,7 +74,7 @@ const portfolioItemSchema = z.object({
     },
     { message: 'Must be a valid URL or uploaded file' }
   ).optional().or(z.literal('')),
-  platform: z.enum(['tiktok', 'instagram', 'youtube', 'twitter', 'linkedin', 'facebook']),
+  platform: z.enum(['tiktok', 'instagram', 'youtube', 'vimeo', 'twitter', 'linkedin', 'facebook']),
   contentType: z.enum(['sponsored', 'organic', 'campaign', 'ugc']),
   format: z.enum(['video', 'image', 'carousel', 'story', 'reel', 'short']),
   brandName: z.string().optional(),
@@ -389,7 +389,8 @@ export function AddPortfolioItemModal({
                           <SelectItem value="tiktok">TikTok</SelectItem>
                           <SelectItem value="instagram">Instagram</SelectItem>
                           <SelectItem value="youtube">YouTube</SelectItem>
-                          <SelectItem value="twitter">Twitter</SelectItem>
+                          <SelectItem value="vimeo">Vimeo</SelectItem>
+                          <SelectItem value="twitter">Twitter/X</SelectItem>
                           <SelectItem value="linkedin">LinkedIn</SelectItem>
                           <SelectItem value="facebook">Facebook</SelectItem>
                         </SelectContent>
