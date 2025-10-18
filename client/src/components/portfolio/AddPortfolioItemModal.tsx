@@ -649,7 +649,9 @@ export default function AddPortfolioItemModal({
                   <Input
                     id="views"
                     type="number"
-                    {...register('views', { valueAsNumber: true })}
+                    {...register('views', { 
+                      setValueAs: (v) => v === '' || v === null || isNaN(v) ? undefined : Number(v)
+                    })}
                     placeholder="0"
                   />
                 </div>
@@ -661,7 +663,9 @@ export default function AddPortfolioItemModal({
                     <Input
                       id="likes"
                       type="number"
-                      {...register('likes', { valueAsNumber: true })}
+                      {...register('likes', { 
+                        setValueAs: (v) => v === '' || v === null || isNaN(v) ? undefined : Number(v)
+                      })}
                       placeholder="0"
                     />
                   </div>
