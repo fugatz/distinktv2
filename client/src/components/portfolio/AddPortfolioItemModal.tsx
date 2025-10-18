@@ -155,6 +155,9 @@ export default function AddPortfolioItemModal({
 
   const { register, handleSubmit, formState: { errors }, setValue, watch, reset } = form;
 
+  // Watch platform selection to conditionally show metrics
+  const selectedPlatform = effectiveTalentType === 'creator' ? watch('platform') : null;
+
   // Handle file upload for photographers
   const handleImageUpload = async (file: File) => {
     if (!effectiveTalentId) return;
@@ -639,6 +642,7 @@ export default function AddPortfolioItemModal({
           {effectiveTalentType === 'creator' && (
             <>
               <div className="grid grid-cols-2 gap-4">
+                {/* Views - shown for all platforms */}
                 <div>
                   <Label htmlFor="views">Views</Label>
                   <Input
@@ -648,15 +652,19 @@ export default function AddPortfolioItemModal({
                     placeholder="0"
                   />
                 </div>
-                <div>
-                  <Label htmlFor="likes">Likes</Label>
-                  <Input
-                    id="likes"
-                    type="number"
-                    {...register('likes', { valueAsNumber: true })}
-                    placeholder="0"
-                  />
-                </div>
+                
+                {/* Likes - only for platforms that have likes (not Vimeo) */}
+                {selectedPlatform !== 'vimeo' && (
+                  <div>
+                    <Label htmlFor="likes">Likes</Label>
+                    <Input
+                      id="likes"
+                      type="number"
+                      {...register('likes', { valueAsNumber: true })}
+                      placeholder="0"
+                    />
+                  </div>
+                )}
               </div>
 
               <div className="flex items-center space-x-2">
