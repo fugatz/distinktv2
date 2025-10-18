@@ -28,10 +28,14 @@ async function getAccessToken() {
     }
   ).then(res => res.json()).then(data => data.items?.[0]);
 
-  const accessToken = connectionSettings?.settings?.access_token || connectionSettings.settings?.oauth?.credentials?.access_token;
+  if (!connectionSettings || !connectionSettings.settings) {
+    throw new Error('YouTube not connected. Please set up the YouTube integration in the Integrations panel.');
+  }
 
-  if (!connectionSettings || !accessToken) {
-    throw new Error('YouTube not connected');
+  const accessToken = connectionSettings.settings.access_token || connectionSettings.settings.oauth?.credentials?.access_token;
+
+  if (!accessToken) {
+    throw new Error('YouTube access token not found. Please reconnect YouTube in the Integrations panel.');
   }
   return accessToken;
 }
