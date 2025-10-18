@@ -257,6 +257,25 @@ export default function AddPortfolioItemModal({
     }
   }, [contentUrl, setValue]);
 
+  // Auto-fetch thumbnail for Vimeo URLs
+  React.useEffect(() => {
+    if (contentUrl && contentUrl.includes('vimeo.com')) {
+      const fetchVimeoThumbnail = async () => {
+        try {
+          const response = await fetch(`https://vimeo.com/api/oembed.json?url=${encodeURIComponent(contentUrl)}`);
+          const data = await response.json();
+          if (data.thumbnail_url) {
+            setValue('thumbnailUrl', data.thumbnail_url);
+            console.log('Auto-fetched Vimeo thumbnail:', data.thumbnail_url);
+          }
+        } catch (error) {
+          console.error('Failed to fetch Vimeo thumbnail:', error);
+        }
+      };
+      fetchVimeoThumbnail();
+    }
+  }, [contentUrl, setValue]);
+
   const onSubmit = async (data: any) => {
     console.log('AddPortfolioItemModal onSubmit called with data:', data);
     console.log('Effective talent type:', effectiveTalentType);
