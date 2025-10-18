@@ -37,6 +37,7 @@ import { ChangePasswordForm } from '@/components/auth/change-password-form';
 import MultiSelectFormField from "@/components/ui/multi-select-field";
 import CreatorLayout from '@/components/creator/layout';
 import { TikTokIntegration } from '@/components/creator/tiktok-integration';
+import { YouTubeIntegration } from '@/components/creator/youtube-integration';
 import type { CreatorProfile } from "@shared/schema";
 
 const creatorProfileSchema = z.object({
@@ -636,6 +637,7 @@ export default function CreatorProfileEdit() {
 
             <TabsContent value="integrations">
               <div className="space-y-6">
+                {/* TikTok Integration */}
                 {(profile?.primaryPlatform === 'tiktok' || profile?.primaryPlatform === 'multi_platform') && (
                   <TikTokIntegration 
                     creatorId={profile?.id || 0}
@@ -644,7 +646,16 @@ export default function CreatorProfileEdit() {
                     }}
                   />
                 )}
-                {profile?.primaryPlatform && !['tiktok', 'multi_platform'].includes(profile.primaryPlatform) && (
+                
+                {/* YouTube Integration */}
+                {(profile?.primaryPlatform === 'youtube' || profile?.primaryPlatform === 'multi_platform') && (
+                  <YouTubeIntegration 
+                    creatorId={profile?.id || 0}
+                  />
+                )}
+                
+                {/* Message if no integrations available */}
+                {profile?.primaryPlatform && !['tiktok', 'youtube', 'multi_platform'].includes(profile.primaryPlatform) && (
                   <Card>
                     <CardHeader>
                       <CardTitle>Platform Integrations</CardTitle>
@@ -654,8 +665,8 @@ export default function CreatorProfileEdit() {
                     </CardHeader>
                     <CardContent>
                       <p className="text-muted-foreground">
-                        TikTok integration is available for creators with TikTok or Multi-Platform selected as their primary platform.
-                        Update your primary platform in the Basic Information tab to enable TikTok integration.
+                        Platform integrations are available for creators with TikTok, YouTube, or Multi-Platform selected as their primary platform.
+                        Update your primary platform in the Basic Information tab to enable integrations.
                       </p>
                     </CardContent>
                   </Card>
