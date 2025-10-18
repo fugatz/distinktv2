@@ -1520,6 +1520,27 @@ export const insertCreatorPortfolioItemSchema = createInsertSchema(creatorPortfo
 export type InsertCreatorPortfolioItem = z.infer<typeof insertCreatorPortfolioItemSchema>;
 export type CreatorPortfolioItem = typeof creatorPortfolioItems.$inferSelect;
 
+// Creator Portfolio Item Tags (many-to-many relationship)
+export const creatorPortfolioItemTags = pgTable("creator_portfolio_item_tags", {
+  id: serial("id").primaryKey(),
+  portfolioItemId: integer("portfolio_item_id").notNull().references(() => creatorPortfolioItems.id, { onDelete: "cascade" }),
+  tagId: integer("tag_id").notNull().references(() => tags.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (table) => [
+  index("idx_portfolio_item_tags_item").on(table.portfolioItemId),
+  index("idx_portfolio_item_tags_tag").on(table.tagId),
+  // Unique constraint to prevent duplicate tag assignments
+  uniqueIndex("idx_portfolio_item_tags_unique").on(table.portfolioItemId, table.tagId),
+]);
+
+export const insertCreatorPortfolioItemTagSchema = createInsertSchema(creatorPortfolioItemTags).pick({
+  portfolioItemId: true,
+  tagId: true,
+});
+
+export type InsertCreatorPortfolioItemTag = z.infer<typeof insertCreatorPortfolioItemTagSchema>;
+export type CreatorPortfolioItemTag = typeof creatorPortfolioItemTags.$inferSelect;
+
 // Platform synced content - cache for integration content before curation
 export const platformSyncedContent = pgTable("platform_synced_content", {
   id: serial("id").primaryKey(),

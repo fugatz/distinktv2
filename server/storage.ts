@@ -32,6 +32,7 @@ import {
   creatorSocialAccounts,
   creatorContentPackages,
   creatorPortfolioItems,
+  creatorPortfolioItemTags,
   creatorAnalyticsHistory,
   creatorProjectMatches,
   companies,
@@ -122,6 +123,7 @@ import type {
   CreatorSocialAccount,
   CreatorContentPackage,
   CreatorPortfolioItem,
+  CreatorPortfolioItemTag,
   CreatorAnalyticsHistory,
   CreatorProjectMatch,
   Company,
@@ -1696,6 +1698,116 @@ export class DBStorage {
         .where(eq(creatorPortfolioItems.id, itemId));
     } catch (error) {
       console.error('Error deleting creator portfolio item:', error);
+      throw error;
+    }
+  }
+
+  // Creator portfolio item tags management
+  async addTagToPortfolioItem(portfolioItemId: number, tagId: number): Promise<CreatorPortfolioItemTag | null> {
+    try {
+      const [tag] = await db
+        .insert(creatorPortfolioItemTags)
+        .values({ portfolioItemId, tagId })
+        .onConflictDoNothing()
+        .returning();
+      
+      // Return null on conflict (when tag already exists)
+      return tag || null;
+    } catch (error) {
+      console.error('Error adding tag to portfolio item:', error);
+      throw error;
+    }
+  }
+
+  async removeTagFromPortfolioItem(portfolioItemId: number, tagId: number): Promise<void> {
+    try {
+      await db
+        .delete(creatorPortfolioItemTags)
+        .where(
+          and(
+            eq(creatorPortfolioItemTags.portfolioItemId, portfolioItemId),
+            eq(creatorPortfolioItemTags.tagId, tagId)
+          )
+        );
+    } catch (error) {
+      console.error('Error removing tag from portfolio item:', error);
+      throw error;
+    }
+  }
+
+  async getPortfolioItemTags(portfolioItemId: number): Promise<Tag[]> {
+    try {
+      const results = await db
+        .select({
+          id: tags.id,
+          name: tags.name,
+          category: tags.category,
+          type: tags.type,
+          weight: tags.weight,
+          confidence: tags.confidence,
+          source: tags.source,
+          visibilityRoles: tags.visibilityRoles,
+        })
+        .from(creatorPortfolioItemTags)
+        .innerJoin(tags, eq(creatorPortfolioItemTags.tagId, tags.id))
+        .where(eq(creatorPortfolioItemTags.portfolioItemId, portfolioItemId));
+      
+      return results as Tag[];
+    } catch (error) {
+      console.error('Error getting portfolio item tags:', error);
+      throw error;
+    }
+  }
+
+  async setPortfolioItemTags(portfolioItemId: number, tagIds: number[]): Promise<void> {
+    try {
+      // Deduplicate tagIds to prevent unique constraint violations
+      const uniqueTagIds = Array.from(new Set(tagIds));
+      
+      // Use transaction to ensure atomic delete + insert
+      await db.transaction(async (tx) => {
+        // Delete existing tags
+        await tx
+          .delete(creatorPortfolioItemTags)
+          .where(eq(creatorPortfolioItemTags.portfolioItemId, portfolioItemId));
+        
+        // Insert new tags if provided
+        if (uniqueTagIds.length > 0) {
+          await tx
+            .insert(creatorPortfolioItemTags)
+            .values(uniqueTagIds.map(tagId => ({ portfolioItemId, tagId })));
+        }
+      });
+    } catch (error) {
+      console.error('Error setting portfolio item tags:', error);
+      throw error;
+    }
+  }
+
+  async getCreatorPortfolioItemsByTags(creatorId: number, tagIds: number[]): Promise<CreatorPortfolioItem[]> {
+    try {
+      if (tagIds.length === 0) {
+        return this.getCreatorPortfolioItems(creatorId);
+      }
+
+      const items = await db
+        .selectDistinct()
+        .from(creatorPortfolioItems)
+        .innerJoin(
+          creatorPortfolioItemTags,
+          eq(creatorPortfolioItems.id, creatorPortfolioItemTags.portfolioItemId)
+        )
+        .where(
+          and(
+            eq(creatorPortfolioItems.creatorId, creatorId),
+            inArray(creatorPortfolioItemTags.tagId, tagIds)
+          )
+        )
+        .orderBy(asc(creatorPortfolioItems.displayOrder), asc(creatorPortfolioItems.id));
+      
+      return items.map(row => row.creator_portfolio_items) as CreatorPortfolioItem[];
+    } catch (error) {
+      console.error('Error getting creator portfolio items by tags:', error);
       throw error;
     }
   }

@@ -4532,6 +4532,124 @@ Service: Google Workspace Email via nodemailer
     }
   });
 
+  // Portfolio item tag management endpoints
+  
+  // GET tags for a portfolio item
+  app.get("/api/creators/portfolio/:itemId/tags", authController.requireAuth, async (req, res) => {
+    try {
+      const itemId = parseInt(req.params.itemId);
+      
+      // Validate itemId is a valid positive integer
+      if (isNaN(itemId) || itemId <= 0) {
+        return sendError(res, 400, "Invalid portfolio item ID");
+      }
+      
+      const tags = await storage.getPortfolioItemTags(itemId);
+      res.json(tags);
+    } catch (error) {
+      console.error('Error fetching portfolio item tags:', error);
+      sendError(res, 500, "Failed to fetch portfolio item tags");
+    }
+  });
+
+  // SET tags for a portfolio item (replace all existing tags)
+  app.post("/api/creators/portfolio/:itemId/tags", authController.requireAuth, async (req, res) => {
+    try {
+      const itemId = parseInt(req.params.itemId);
+      const userId = req.user!.id;
+      const { tagIds } = req.body;
+
+      // Validate itemId
+      if (isNaN(itemId) || itemId <= 0) {
+        return sendError(res, 400, "Invalid portfolio item ID");
+      }
+
+      // Validate tagIds
+      if (!Array.isArray(tagIds)) {
+        return sendError(res, 400, "tagIds must be an array");
+      }
+
+      // Validate each tagId is a positive integer
+      const validTagIds = tagIds.every(id => Number.isInteger(id) && id > 0);
+      if (!validTagIds) {
+        return sendError(res, 400, "All tag IDs must be positive integers");
+      }
+
+      // Verify ownership
+      const portfolioItem = await storage.getCreatorPortfolioItem(itemId);
+      if (!portfolioItem) {
+        return sendError(res, 404, "Portfolio item not found");
+      }
+
+      const creator = await storage.getCreatorProfile(portfolioItem.creatorId);
+      if (!creator) {
+        return sendError(res, 404, "Creator profile not found");
+      }
+
+      if (creator.userId !== userId && req.user!.role !== 'admin') {
+        return sendError(res, 403, "Unauthorized");
+      }
+
+      // Verify all tag IDs exist before attempting to set them
+      if (tagIds.length > 0) {
+        const allTags = await storage.getAllTags();
+        const validTagIdSet = new Set(allTags.map(t => t.id));
+        const invalidTagIds = tagIds.filter(id => !validTagIdSet.has(id));
+        
+        if (invalidTagIds.length > 0) {
+          return sendError(res, 400, `Invalid tag IDs: ${invalidTagIds.join(', ')}`);
+        }
+      }
+
+      // Set the tags (replaces existing)
+      await storage.setPortfolioItemTags(itemId, tagIds);
+      const updatedTags = await storage.getPortfolioItemTags(itemId);
+      
+      res.json({ success: true, tags: updatedTags });
+    } catch (error) {
+      console.error('Error setting portfolio item tags:', error);
+      sendError(res, 500, "Failed to set portfolio item tags");
+    }
+  });
+
+  // DELETE a specific tag from a portfolio item
+  app.delete("/api/creators/portfolio/:itemId/tags/:tagId", authController.requireAuth, async (req, res) => {
+    try {
+      const itemId = parseInt(req.params.itemId);
+      const tagId = parseInt(req.params.tagId);
+      const userId = req.user!.id;
+
+      // Validate itemId and tagId
+      if (isNaN(itemId) || itemId <= 0) {
+        return sendError(res, 400, "Invalid portfolio item ID");
+      }
+      if (isNaN(tagId) || tagId <= 0) {
+        return sendError(res, 400, "Invalid tag ID");
+      }
+
+      // Verify ownership
+      const portfolioItem = await storage.getCreatorPortfolioItem(itemId);
+      if (!portfolioItem) {
+        return sendError(res, 404, "Portfolio item not found");
+      }
+
+      const creator = await storage.getCreatorProfile(portfolioItem.creatorId);
+      if (!creator) {
+        return sendError(res, 404, "Creator profile not found");
+      }
+
+      if (creator.userId !== userId && req.user!.role !== 'admin') {
+        return sendError(res, 403, "Unauthorized");
+      }
+
+      await storage.removeTagFromPortfolioItem(itemId, tagId);
+      res.json({ success: true, message: "Tag removed successfully" });
+    } catch (error) {
+      console.error('Error removing tag from portfolio item:', error);
+      sendError(res, 500, "Failed to remove tag from portfolio item");
+    }
+  });
+
   // Current user's creator portfolio stats endpoint
   app.get("/api/creators/portfolio/stats", authController.requireAuth, async (req, res) => {
     try {
