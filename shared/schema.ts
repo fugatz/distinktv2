@@ -1278,6 +1278,86 @@ export const insertTikTokOAuthStateSchema = createInsertSchema(tikTokOAuthStates
 export type InsertTikTokOAuthState = z.infer<typeof insertTikTokOAuthStateSchema>;
 export type TikTokOAuthState = typeof tikTokOAuthStates.$inferSelect;
 
+// YouTube OAuth tokens table for creator integration
+export const youTubeOAuthTokens = pgTable("youtube_oauth_tokens", {
+  id: serial("id").primaryKey(),
+  creatorId: integer("creator_id").notNull().references(() => creatorProfiles.id, { onDelete: "cascade" }),
+  
+  // YouTube OAuth data
+  accessToken: text("access_token").notNull(),
+  refreshToken: text("refresh_token"),
+  tokenType: text("token_type").default("Bearer"),
+  expiresIn: integer("expires_in"), // seconds
+  expiresAt: timestamp("expires_at"),
+  scope: text("scope").array().default([]),
+  
+  // YouTube channel info
+  youtubeChannelId: text("youtube_channel_id").notNull(),
+  youtubeChannelTitle: text("youtube_channel_title"),
+  youtubeChannelCustomUrl: text("youtube_channel_custom_url"),
+  youtubeChannelThumbnail: text("youtube_channel_thumbnail"),
+  
+  // Connection status
+  connectionStatus: text("connection_status").$type<"active" | "expired" | "revoked" | "error">().default("active"),
+  lastRefreshedAt: timestamp("last_refreshed_at"),
+  refreshAttempts: integer("refresh_attempts").default(0),
+  lastErrorMessage: text("last_error_message"),
+  
+  // Metadata
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => [
+  // Ensure unique YouTube connection per creator
+  index("idx_creator_youtube_unique").on(table.creatorId),
+  // Index for YouTube channel ID lookups
+  index("idx_youtube_channel_id").on(table.youtubeChannelId),
+]);
+
+export const insertYouTubeOAuthTokenSchema = createInsertSchema(youTubeOAuthTokens).pick({
+  creatorId: true,
+  accessToken: true,
+  refreshToken: true,
+  tokenType: true,
+  expiresIn: true,
+  expiresAt: true,
+  scope: true,
+  youtubeChannelId: true,
+  youtubeChannelTitle: true,
+  youtubeChannelCustomUrl: true,
+  youtubeChannelThumbnail: true,
+  connectionStatus: true,
+  lastRefreshedAt: true,
+  refreshAttempts: true,
+  lastErrorMessage: true,
+});
+
+export type InsertYouTubeOAuthToken = z.infer<typeof insertYouTubeOAuthTokenSchema>;
+export type YouTubeOAuthToken = typeof youTubeOAuthTokens.$inferSelect;
+
+// YouTube OAuth state mapping for CSRF protection
+export const youTubeOAuthStates = pgTable("youtube_oauth_states", {
+  id: serial("id").primaryKey(),
+  state: text("state").notNull().unique(),
+  creatorId: integer("creator_id").notNull().references(() => creatorProfiles.id, { onDelete: "cascade" }),
+  userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  expiresAt: timestamp("expires_at").notNull(),
+  used: boolean("used").default(false),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (table) => [
+  index("idx_youtube_oauth_state").on(table.state),
+  index("idx_youtube_oauth_state_expires").on(table.expiresAt),
+]);
+
+export const insertYouTubeOAuthStateSchema = createInsertSchema(youTubeOAuthStates).pick({
+  state: true,
+  creatorId: true,
+  userId: true,
+  expiresAt: true,
+});
+
+export type InsertYouTubeOAuthState = z.infer<typeof insertYouTubeOAuthStateSchema>;
+export type YouTubeOAuthState = typeof youTubeOAuthStates.$inferSelect;
+
 // Creator content packages
 export const creatorContentPackages = pgTable("creator_content_packages", {
   id: serial("id").primaryKey(),
