@@ -4317,6 +4317,24 @@ Service: Google Workspace Email via nodemailer
         publishedAt: req.body.publishedAt ? new Date(req.body.publishedAt) : null
       };
       
+      // Auto-fetch Vimeo thumbnail if contentUrl is Vimeo and no thumbnail provided
+      if (portfolioData.contentUrl && portfolioData.contentUrl.includes('vimeo.com') && !portfolioData.thumbnailUrl) {
+        try {
+          console.log('🎬 Auto-fetching Vimeo thumbnail for:', portfolioData.contentUrl);
+          const { fetchVimeoThumbnail } = await import('./utils/vimeo-thumbnails.js');
+          const thumbnailUrl = await fetchVimeoThumbnail(portfolioData.contentUrl);
+          
+          if (thumbnailUrl) {
+            portfolioData.thumbnailUrl = thumbnailUrl;
+            console.log('✅ Auto-fetched Vimeo thumbnail:', thumbnailUrl);
+          } else {
+            console.log('⚠️  Could not auto-fetch Vimeo thumbnail');
+          }
+        } catch (thumbnailError) {
+          console.error('⚠️  Vimeo thumbnail fetch failed (continuing without thumbnail):', thumbnailError);
+        }
+      }
+      
       console.log('  portfolioData to insert:', portfolioData);
       const newItem = await storage.addCreatorPortfolioItem(portfolioData);
       console.log('  Successfully created item:', newItem);
@@ -4443,6 +4461,24 @@ Service: Google Workspace Email via nodemailer
         } catch (error) {
           console.error('  Failed to fetch TikTok embed data:', error);
           // Continue without embed - not a critical failure
+        }
+      }
+      
+      // Auto-fetch Vimeo thumbnail if contentUrl is Vimeo and no thumbnail provided
+      if (req.body.contentUrl && req.body.contentUrl.includes('vimeo.com') && !portfolioData.thumbnailUrl) {
+        try {
+          console.log('🎬 Auto-fetching Vimeo thumbnail for:', req.body.contentUrl);
+          const { fetchVimeoThumbnail } = await import('./utils/vimeo-thumbnails.js');
+          const thumbnailUrl = await fetchVimeoThumbnail(req.body.contentUrl);
+          
+          if (thumbnailUrl) {
+            portfolioData.thumbnailUrl = thumbnailUrl;
+            console.log('✅ Auto-fetched Vimeo thumbnail:', thumbnailUrl);
+          } else {
+            console.log('⚠️  Could not auto-fetch Vimeo thumbnail');
+          }
+        } catch (thumbnailError) {
+          console.error('⚠️  Vimeo thumbnail fetch failed (continuing without thumbnail):', thumbnailError);
         }
       }
       
