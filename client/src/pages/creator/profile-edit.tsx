@@ -202,12 +202,14 @@ export default function CreatorProfileEdit() {
     }
   }, [profile, form]);
 
-  // Set profile photo from user's profileImageUrl
+  // Set profile photo from user's profileImageUrl with fallback to creator photoUrl
   useEffect(() => {
-    if (currentUser?.profileImageUrl) {
-      setProfilePhotoUrl(currentUser.profileImageUrl);
+    if (currentUser?.profileImageUrl || profile?.photoUrl) {
+      // Prioritize user's profileImageUrl over creator photoUrl
+      const imageUrl = currentUser?.profileImageUrl || profile?.photoUrl;
+      setProfilePhotoUrl(imageUrl || null);
     }
-  }, [currentUser]);
+  }, [currentUser?.profileImageUrl, profile?.photoUrl]);
 
   const updateMutation = useMutation({
     mutationFn: async (data: CreatorProfileForm) => {
