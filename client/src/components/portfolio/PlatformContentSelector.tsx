@@ -79,15 +79,24 @@ export default function PlatformContentSelector() {
     }
   });
 
-  // Fetch YouTube videos mutation
+  // Sync YouTube mutation
   const syncYouTubeMutation = useMutation({
-    mutationFn: () => apiRequest('GET', '/api/youtube/videos'),
-    onSuccess: () => {
-      toast({ title: 'Success', description: 'YouTube content synced' });
+    mutationFn: () => apiRequest('POST', '/api/youtube/oauth/sync?maxResults=50'),
+    onSuccess: (data: any) => {
+      const count = data?.syncedCount || 0;
+      toast({ 
+        title: 'Success', 
+        description: `Synced ${count} YouTube videos to your portfolio` 
+      });
       queryClient.invalidateQueries({ queryKey: ['/api/portfolio/synced-content'] });
     },
-    onError: () => {
-      toast({ title: 'Error', description: 'Failed to sync YouTube content', variant: 'destructive' });
+    onError: (error: any) => {
+      const message = error?.message || 'Failed to sync YouTube content';
+      toast({ 
+        title: 'Error', 
+        description: message, 
+        variant: 'destructive' 
+      });
     }
   });
 
