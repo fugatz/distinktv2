@@ -2688,12 +2688,18 @@ export async function getCreatorQuestionnaire(req: Request, res: Response) {
       return res.status(400).json({ message: "Invalid creator ID" });
     }
 
-    const questionnaire = await storage.getCreatorQuestionnaire(creatorId);
-    if (!questionnaire) {
-      return res.status(404).json({ message: "Creator questionnaire not found" });
+    // Get creator profile to find userId
+    const creatorProfile = await storage.getCreatorProfile(creatorId);
+    if (!creatorProfile) {
+      return res.status(404).json({ message: "Creator profile not found" });
     }
 
-    res.json(questionnaire);
+    // Get complete questionnaire data including profile for pre-population
+    const data = await storage.getCompleteCreatorQuestionnaireData(creatorProfile.userId);
+    
+    // Always return data (even if no questionnaire exists yet)
+    // The frontend needs the profile data to pre-populate forms
+    res.json(data);
   } catch (error) {
     console.error("Error fetching creator questionnaire:", error);
     res.status(500).json({ message: "Failed to fetch creator questionnaire" });
