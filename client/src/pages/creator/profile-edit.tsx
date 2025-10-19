@@ -258,7 +258,7 @@ export default function CreatorProfileEdit() {
 
     setUploading(true);
     const formData = new FormData();
-    formData.append('file', file);
+    formData.append('photo', file);
     formData.append('category', 'creator_photo');
 
     try {

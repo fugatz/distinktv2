@@ -77,7 +77,12 @@ export default function MultiSelectFormField({
                 <CommandItem
                   key={option}
                   value={option}
-                  onSelect={(currentValue) => {
+                  onMouseDown={(e) => {
+                    // Prevent default behavior and stop propagation
+                    e.preventDefault();
+                    e.stopPropagation();
+                  }}
+                  onSelect={() => {
                     // Mark that we're selecting (prevents popover close)
                     selectingRef.current = true;
                     
