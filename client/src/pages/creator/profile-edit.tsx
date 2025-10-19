@@ -236,6 +236,26 @@ export default function CreatorProfileEdit() {
     const file = e.target.files?.[0];
     if (!file || !profile?.id) return;
 
+    // Validate file type
+    if (!file.type.startsWith('image/')) {
+      toast({
+        title: "Error",
+        description: "Please select an image file",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Validate file size (5MB max)
+    if (file.size > 5 * 1024 * 1024) {
+      toast({
+        title: "Error",
+        description: "Image must be less than 5MB",
+        variant: "destructive",
+      });
+      return;
+    }
+
     setUploading(true);
     const formData = new FormData();
     formData.append('file', file);
@@ -248,7 +268,10 @@ export default function CreatorProfileEdit() {
         credentials: 'include',
       });
 
-      if (!response.ok) throw new Error('Upload failed');
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({ message: 'Upload failed' }));
+        throw new Error(errorData.message || 'Upload failed');
+      }
 
       const data = await response.json();
       setProfilePhotoUrl(data.photoUrl);
@@ -258,13 +281,18 @@ export default function CreatorProfileEdit() {
         description: "Profile photo updated successfully",
       });
     } catch (error) {
+      console.error('Photo upload error:', error);
       toast({
         title: "Error",
-        description: "Failed to upload photo",
+        description: error instanceof Error ? error.message : "Failed to upload photo",
         variant: "destructive",
       });
     } finally {
       setUploading(false);
+      // Reset file input
+      if (e.target) {
+        e.target.value = '';
+      }
     }
   };
 
