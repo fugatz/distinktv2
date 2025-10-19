@@ -183,7 +183,7 @@ export function EnhancedDirectorPortfolio() {
 
   // Get director profile to get the correct director ID
   const { data: directorProfile } = useQuery({
-    queryKey: ['/api/director/profile/current'],
+    queryKey: ['/api/directors/profile/current'],
     enabled: !!user && user.role === 'director',
   });
 
