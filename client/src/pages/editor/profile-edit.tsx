@@ -296,16 +296,9 @@ export default function EditorProfileEdit() {
 
   return (
     <EditorLayout title="Edit Profile">
-      <div className="container mx-auto px-4 py-8 max-w-4xl">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold">Edit Profile</h1>
-          <p className="text-muted-foreground mt-2">
-            Update your profile information, location preferences, and account settings.
-          </p>
-        </div>
-
+      <div className="container mx-auto px-4 py-4 max-w-4xl">
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="mb-6">
+          <TabsList className="mb-4">
             <TabsTrigger value="basic">Basic Information</TabsTrigger>
             <TabsTrigger value="location">Location Preferences</TabsTrigger>
             <TabsTrigger value="spotify">Spotify</TabsTrigger>
@@ -315,13 +308,13 @@ export default function EditorProfileEdit() {
           <Form {...form}>
             <TabsContent value="basic">
               <Card>
-                <CardHeader>
+                <CardHeader className="pb-3">
                   <CardTitle>Basic Information</CardTitle>
                   <CardDescription>
                     Update your basic profile information.
                   </CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-6">
+                <CardContent className="space-y-4">
                   {/* Profile Photo Upload */}
                   <div className="mb-6">
                     <h3 className="text-lg font-medium mb-4">Profile Photo</h3>
@@ -700,7 +693,7 @@ export default function EditorProfileEdit() {
 
             <TabsContent value="location">
               <Card>
-                <CardHeader>
+                <CardHeader className="pb-3">
                   <CardTitle>Location Preferences</CardTitle>
                   <CardDescription>
                     Configure where you're available to work and your travel preferences.
@@ -748,7 +741,7 @@ export default function EditorProfileEdit() {
 
             <TabsContent value="spotify">
               <Card>
-                <CardHeader>
+                <CardHeader className="pb-3">
                   <CardTitle>Spotify Integration</CardTitle>
                   <CardDescription>
                     Connect your Spotify account for music-based project matching.
@@ -782,7 +775,7 @@ export default function EditorProfileEdit() {
 
           <TabsContent value="security">
             <Card>
-              <CardHeader>
+              <CardHeader className="pb-3">
                 <CardTitle>Security Settings</CardTitle>
                 <CardDescription>
                   Manage your account security, email, and password
