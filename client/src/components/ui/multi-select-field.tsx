@@ -73,37 +73,46 @@ export default function MultiSelectFormField({
             <CommandInput placeholder="Search options..." />
             <CommandEmpty>No option found.</CommandEmpty>
             <CommandGroup className="max-h-64 overflow-auto">
-              {options.map((option) => (
-                <CommandItem
-                  key={option}
-                  value={option}
-                  onMouseDown={(e) => {
-                    // Prevent default behavior and stop propagation
-                    e.preventDefault();
-                    e.stopPropagation();
-                  }}
-                  onSelect={() => {
-                    // Mark that we're selecting (prevents popover close)
-                    selectingRef.current = true;
-                    
-                    // Toggle selection
-                    const newValue = value || [];
-                    const updatedValue = newValue.includes(option)
-                      ? newValue.filter((item) => item !== option)
-                      : [...newValue, option];
-                    onChange(updatedValue);
-                  }}
-                  data-testid={`option-${option.toLowerCase().replace(/\s+/g, '-')}`}
-                >
-                  <Check
-                    className={cn(
-                      "mr-2 h-4 w-4",
-                      value?.includes(option) ? "opacity-100" : "opacity-0"
-                    )}
-                  />
-                  {option}
-                </CommandItem>
-              ))}
+              {options.map((option) => {
+                const isSelected = value?.includes(option);
+                return (
+                  <CommandItem
+                    key={option}
+                    value={option}
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                    }}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      
+                      // Mark that we're selecting (prevents popover close)
+                      selectingRef.current = true;
+                      
+                      // Toggle selection
+                      const newValue = value || [];
+                      const updatedValue = isSelected
+                        ? newValue.filter((item) => item !== option)
+                        : [...newValue, option];
+                      onChange(updatedValue);
+                      
+                      // Reset the ref after a short delay
+                      setTimeout(() => {
+                        selectingRef.current = false;
+                      }, 100);
+                    }}
+                    data-testid={`option-${option.toLowerCase().replace(/\s+/g, '-')}`}
+                  >
+                    <Check
+                      className={cn(
+                        "mr-2 h-4 w-4",
+                        isSelected ? "opacity-100" : "opacity-0"
+                      )}
+                    />
+                    {option}
+                  </CommandItem>
+                );
+              })}
             </CommandGroup>
           </Command>
         </PopoverContent>
