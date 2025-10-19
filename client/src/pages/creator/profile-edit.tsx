@@ -27,7 +27,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
-import { Loader2, Save, User, Upload } from "lucide-react";
+import { Loader2, Save, User, Upload, CheckCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient } from "@/lib/queryClient";
 import { LocationPreferenceSelector } from "@/components/location/LocationPreferenceSelector";
@@ -110,6 +110,10 @@ export default function CreatorProfileEdit() {
     queryKey: ["/api/creator/profile/current"],
     enabled: true,
     retry: 2,
+  });
+
+  const { data: currentUser } = useQuery<{ id: number; email: string; profileImageUrl?: string | null }>({
+    queryKey: ["/api/me"],
   });
 
   const form = useForm<CreatorProfileForm>({
@@ -195,10 +199,15 @@ export default function CreatorProfileEdit() {
         remoteWorkAvailable: profile.remoteWorkAvailable ?? false,
         locationNotes: profile.locationNotes || "",
       });
-      // Creator profiles don't have photoUrl, they use user's profileImageUrl
-      // setProfilePhotoUrl will be updated via photo upload
     }
   }, [profile, form]);
+
+  // Set profile photo from user's profileImageUrl
+  useEffect(() => {
+    if (currentUser?.profileImageUrl) {
+      setProfilePhotoUrl(currentUser.profileImageUrl);
+    }
+  }, [currentUser]);
 
   const updateMutation = useMutation({
     mutationFn: async (data: CreatorProfileForm) => {
@@ -562,14 +571,37 @@ export default function CreatorProfileEdit() {
                     name="contentNiche"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Content Niche</FormLabel>
+                        <FormLabel>Content Niche (Select all that apply)</FormLabel>
                         <FormControl>
-                          <MultiSelectFormField
-                            options={contentNiches}
-                            value={field.value}
-                            onChange={field.onChange}
-                            placeholder="Select content niches..."
-                          />
+                          <div className="grid grid-cols-3 gap-2">
+                            {contentNiches.map((niche) => {
+                              const isSelected = field.value?.includes(niche);
+                              return (
+                                <button
+                                  key={niche}
+                                  type="button"
+                                  onClick={() => {
+                                    const currentValue = field.value || [];
+                                    const newValue = isSelected
+                                      ? currentValue.filter((n) => n !== niche)
+                                      : [...currentValue, niche];
+                                    field.onChange(newValue);
+                                  }}
+                                  className={`p-2 text-sm rounded-md border transition-colors ${
+                                    isSelected
+                                      ? "bg-gray-900 text-white border-gray-900"
+                                      : "bg-white text-gray-700 border-gray-200 hover:border-gray-400"
+                                  }`}
+                                  data-testid={`niche-${niche.toLowerCase().replace(/\s+/g, '-')}`}
+                                >
+                                  {isSelected && (
+                                    <CheckCircle className="h-3 w-3 inline mr-1" />
+                                  )}
+                                  {niche}
+                                </button>
+                              );
+                            })}
+                          </div>
                         </FormControl>
                         <FormMessage />
                       </FormItem>
