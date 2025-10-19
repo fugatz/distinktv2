@@ -32,22 +32,25 @@ export default function MultiSelectFormField({
   disabled = false,
 }: MultiSelectFormFieldProps) {
   const [open, setOpen] = React.useState(false);
-
-  const handleSelect = (option: string) => {
-    const currentValue = value || [];
-    const newValue = currentValue.includes(option)
-      ? currentValue.filter((item) => item !== option)
-      : [...currentValue, option];
-    onChange(newValue);
-  };
+  const selectingRef = React.useRef(false);
 
   const handleRemove = (option: string) => {
     onChange(value.filter((item) => item !== option));
   };
 
+  // Prevent popover from closing during multi-select
+  const handleOpenChange = (newOpen: boolean) => {
+    if (selectingRef.current) {
+      // Don't close while selecting
+      selectingRef.current = false;
+      return;
+    }
+    setOpen(newOpen);
+  };
+
   return (
     <div className="space-y-2">
-      <Popover open={open} onOpenChange={setOpen}>
+      <Popover open={open} onOpenChange={handleOpenChange} modal={true}>
         <PopoverTrigger asChild>
           <Button
             variant="outline"
@@ -55,6 +58,7 @@ export default function MultiSelectFormField({
             aria-expanded={open}
             className="w-full justify-between"
             disabled={disabled}
+            data-testid="multiselect-trigger"
           >
             <span className="truncate">
               {value && value.length > 0
@@ -64,7 +68,7 @@ export default function MultiSelectFormField({
             <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
           </Button>
         </PopoverTrigger>
-        <PopoverContent className="w-full p-0">
+        <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0">
           <Command>
             <CommandInput placeholder="Search options..." />
             <CommandEmpty>No option found.</CommandEmpty>
@@ -73,7 +77,18 @@ export default function MultiSelectFormField({
                 <CommandItem
                   key={option}
                   value={option}
-                  onSelect={() => handleSelect(option)}
+                  onSelect={(currentValue) => {
+                    // Mark that we're selecting (prevents popover close)
+                    selectingRef.current = true;
+                    
+                    // Toggle selection
+                    const newValue = value || [];
+                    const updatedValue = newValue.includes(option)
+                      ? newValue.filter((item) => item !== option)
+                      : [...newValue, option];
+                    onChange(updatedValue);
+                  }}
+                  data-testid={`option-${option.toLowerCase().replace(/\s+/g, '-')}`}
                 >
                   <Check
                     className={cn(
