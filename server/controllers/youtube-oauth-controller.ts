@@ -13,6 +13,31 @@ declare module "express-session" {
 }
 
 /**
+ * Get the appropriate redirect URI for the current environment
+ */
+function getYouTubeRedirectUri(req: Request): string {
+  // 1. Explicit environment variable takes precedence
+  if (process.env.YOUTUBE_REDIRECT_URI) {
+    return process.env.YOUTUBE_REDIRECT_URI;
+  }
+
+  // 2. Production domain
+  if (req.hostname === 'distinkt.co' || req.hostname === 'www.distinkt.co') {
+    return 'https://distinkt.co/api/youtube/oauth/callback';
+  }
+
+  // 3. Replit environment
+  if (process.env.REPL_SLUG && process.env.REPL_OWNER) {
+    return `https://${process.env.REPL_SLUG}.${process.env.REPL_OWNER}.repl.co/api/youtube/oauth/callback`;
+  }
+
+  // 4. Fallback for local development
+  const protocol = req.protocol || 'http';
+  const host = req.get('host') || 'localhost:5000';
+  return `${protocol}://${host}/api/youtube/oauth/callback`;
+}
+
+/**
  * Start YouTube OAuth flow - redirect user to Google
  */
 export async function startYouTubeOAuth(req: Request, res: Response) {
@@ -33,13 +58,11 @@ export async function startYouTubeOAuth(req: Request, res: Response) {
 
     const creatorId = creatorProfile[0].id;
 
-    // Generate redirect URI
-    const baseUrl = process.env.NODE_ENV === 'production' 
-      ? 'https://distinkt.co' 
-      : `https://${process.env.REPL_SLUG}.${process.env.REPL_OWNER}.repl.co`;
-    const redirectUri = `${baseUrl}/api/youtube/oauth/callback`;
-    
     console.log(`🔗 [YOUTUBE-AUTH] Starting OAuth flow for creator ${creatorId}`);
+    
+    // Generate redirect URI using environment-aware helper
+    const redirectUri = getYouTubeRedirectUri(req);
+    
     console.log(`🔗 [YOUTUBE-AUTH] Using redirect URI: ${redirectUri}`);
     
     // Clear any old state before generating new one
