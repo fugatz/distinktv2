@@ -75,6 +75,74 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
   const sections = useMemo(() => getSectionsForRole(role), [role]);
   const requiredSections = useMemo(() => sections.filter(s => s.required).map(s => s.id), [sections]);
   
+  // Helper function to merge profile data with questionnaire data for pre-population
+  const getMergedInitialData = (sectionId: string) => {
+    if (!questionnaireData) return undefined;
+    
+    const profile = questionnaireData.profile;
+    
+    switch (sectionId) {
+      case 'basic-info':
+        // Merge basic info from questionnaire and profile
+        return {
+          ...questionnaireData.basicInfo,
+          city: questionnaireData.basicInfo?.city || profile?.homeBaseCity || profile?.location?.split(',')[0]?.trim() || "",
+          country: questionnaireData.basicInfo?.country || profile?.homeBaseCountry || profile?.location?.split(',')[1]?.trim() || "",
+          // Map experienceLevel correctly - questionnaire uses 'yearsExperience' field
+          yearsExperience: questionnaireData.basicInfo?.yearsExperience || profile?.experienceLevel || "",
+        };
+      
+      case 'professional-links':
+        // Merge professional links from questionnaire and profile
+        return {
+          ...questionnaireData.professionalLinks,
+          ...questionnaireData?.questionnaire?.professionalLinksData,
+          website: questionnaireData.professionalLinks?.website || profile?.website || "",
+          portfolio: questionnaireData.professionalLinks?.portfolio || profile?.portfolioUrls?.[0] || "",
+        };
+      
+      case 'working-style':
+        // Merge working style data from questionnaire and profile
+        return {
+          ...questionnaireData.workingStyle,
+          ...questionnaireData?.questionnaire?.workingStyleData,
+          primaryPlatform: questionnaireData?.questionnaire?.workingStyleData?.primaryPlatform || profile?.primaryPlatform || "",
+          contentNiche: questionnaireData?.questionnaire?.workingStyleData?.contentNiche || profile?.contentNiche || [],
+          languages: questionnaireData?.questionnaire?.workingStyleData?.languages || profile?.languages || ["English"],
+          turnaroundTime: questionnaireData?.questionnaire?.workingStyleData?.turnaroundTime || profile?.turnaroundTime || "",
+          responseTime: questionnaireData?.questionnaire?.workingStyleData?.responseTime || profile?.responseTime || "",
+        };
+      
+      case 'project-preferences':
+        // Merge project preferences from questionnaire (no profile overlap for this section)
+        return questionnaireData.projectPreferences || questionnaireData.projectPreference || questionnaireData?.questionnaire?.projectPreferencesData;
+      
+      case 'availability':
+        // Merge availability from questionnaire and profile
+        return {
+          ...questionnaireData.availability,
+          ...questionnaireData?.questionnaire?.availabilityData,
+          locationStrategy: questionnaireData?.questionnaire?.availabilityData?.locationStrategy || profile?.locationStrategy || "anywhere",
+          preferredCountries: questionnaireData?.questionnaire?.availabilityData?.preferredCountries || profile?.preferredCountries || [],
+          excludedCountries: questionnaireData?.questionnaire?.availabilityData?.excludedCountries || profile?.excludedCountries || [],
+          homeBaseCountry: questionnaireData?.questionnaire?.availabilityData?.homeBaseCountry || profile?.homeBaseCountry || "",
+          homeBaseCity: questionnaireData?.questionnaire?.availabilityData?.homeBaseCity || profile?.homeBaseCity || "",
+          travelWillingness: questionnaireData?.questionnaire?.availabilityData?.travelWillingness || profile?.travelWillingness || "",
+        };
+      
+      default:
+        // Return original questionnaire data for other sections
+        if (sectionId === 'creative-style') {
+          return questionnaireData?.questionnaire?.creativeStyleData || questionnaireData.creativeStyleData || questionnaireData.creativeStyle;
+        } else if (sectionId === 'career-development') {
+          return questionnaireData.questionnaire?.careerFocusData || questionnaireData.careerFocusData || questionnaireData.careerDevelopment || questionnaireData.careerFocus;
+        } else if (sectionId === 'open-ended') {
+          return questionnaireData.questionnaire?.openEndedData || questionnaireData.openEndedData || questionnaireData.openEnded;
+        }
+        return undefined;
+    }
+  };
+  
   // Initialize profile mutation
   const { mutateAsync: initProfile, isPending: isInitializing } = useMutation({
     mutationFn: async () => {
@@ -465,7 +533,7 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
             editorId={editorId}
             photographerId={photographerId}
             creatorId={creatorId}
-            initialData={questionnaireData?.basicInfo}
+            initialData={role === QuestionnaireUserRole.CREATOR ? getMergedInitialData('basic-info') : questionnaireData?.basicInfo}
             onComplete={() => handleSectionComplete('basic-info')}
           />
         </TabsContent>
@@ -478,7 +546,7 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
             editorId={editorId}
             photographerId={photographerId}
             creatorId={creatorId}
-            initialData={questionnaireData?.professionalLinks || questionnaireData?.questionnaire?.professionalLinksData}
+            initialData={role === QuestionnaireUserRole.CREATOR ? getMergedInitialData('professional-links') : (questionnaireData?.professionalLinks || questionnaireData?.questionnaire?.professionalLinksData)}
             onComplete={() => handleSectionComplete('professional-links')}
           />
         </TabsContent>
@@ -491,7 +559,7 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
             editorId={editorId}
             photographerId={photographerId}
             creatorId={creatorId}
-            initialData={questionnaireData?.questionnaire?.creativeStyleData || questionnaireData?.creativeStyleData || questionnaireData?.creativeStyle}
+            initialData={role === QuestionnaireUserRole.CREATOR ? getMergedInitialData('creative-style') : (questionnaireData?.questionnaire?.creativeStyleData || questionnaireData?.creativeStyleData || questionnaireData?.creativeStyle)}
             onComplete={() => handleSectionComplete('creative-style')}
           />
         </TabsContent>
@@ -504,7 +572,7 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
             editorId={editorId}
             photographerId={photographerId}
             creatorId={creatorId}
-            initialData={questionnaireData?.projectPreferences || questionnaireData?.projectPreference || questionnaireData?.questionnaire?.projectPreferencesData}
+            initialData={role === QuestionnaireUserRole.CREATOR ? getMergedInitialData('project-preferences') : (questionnaireData?.projectPreferences || questionnaireData?.projectPreference || questionnaireData?.questionnaire?.projectPreferencesData)}
             onComplete={() => handleSectionComplete('project-preferences')}
           />
         </TabsContent>
@@ -517,7 +585,7 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
             editorId={editorId}
             photographerId={photographerId}
             creatorId={creatorId}
-            initialData={questionnaireData?.workingStyle || questionnaireData?.questionnaire?.workingStyleData}
+            initialData={role === QuestionnaireUserRole.CREATOR ? getMergedInitialData('working-style') : (questionnaireData?.workingStyle || questionnaireData?.questionnaire?.workingStyleData)}
             onComplete={() => handleSectionComplete('working-style')}
           />
         </TabsContent>
@@ -530,7 +598,7 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
             editorId={editorId}
             photographerId={photographerId}
             creatorId={creatorId}
-            initialData={questionnaireData?.availability || questionnaireData?.questionnaire?.availabilityData}
+            initialData={role === QuestionnaireUserRole.CREATOR ? getMergedInitialData('availability') : (questionnaireData?.availability || questionnaireData?.questionnaire?.availabilityData)}
             onComplete={() => handleSectionComplete('availability')}
           />
         </TabsContent>

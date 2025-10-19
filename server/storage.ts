@@ -4459,11 +4459,13 @@ export class DBStorage {
         creativeStyleFromData = (questionnaireData as any).creativeStyleData;
       }
 
+      // Include creator profile data for pre-populating forms (matching director pattern)
       return {
         questionnaire: questionnaireData,
         basicInfo: mappedBasicInfo,
         creativeStyle: creativeStyleFromData,
-        creatorId
+        creatorId,
+        profile: creatorProfile  // Include full profile for form pre-population
       };
     } catch (error) {
       console.error("Error getting complete creator questionnaire data:", error);
