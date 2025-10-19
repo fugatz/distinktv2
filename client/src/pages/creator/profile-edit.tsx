@@ -306,16 +306,9 @@ export default function CreatorProfileEdit() {
 
   return (
     <CreatorLayout title="Edit Profile">
-      <div className="container mx-auto px-4 py-8 max-w-4xl">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold">Edit Profile</h1>
-          <p className="text-muted-foreground mt-2">
-            Update your profile information, location preferences, and account settings.
-          </p>
-        </div>
-
+      <div className="container mx-auto px-4 py-4 max-w-4xl">
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="mb-6">
+          <TabsList className="mb-4">
             <TabsTrigger value="basic">Basic Information</TabsTrigger>
             <TabsTrigger value="location">Location Preferences</TabsTrigger>
             <TabsTrigger value="integrations">Integrations</TabsTrigger>
@@ -326,13 +319,13 @@ export default function CreatorProfileEdit() {
           <Form {...form}>
             <TabsContent value="basic">
               <Card>
-                <CardHeader>
+                <CardHeader className="pb-3">
                   <CardTitle>Basic Information</CardTitle>
                   <CardDescription>
                     Update your basic profile information and creator details.
                   </CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-6">
+                <CardContent className="space-y-4">
                   {/* Profile Photo */}
                   <div className="mb-6">
                     <h3 className="text-lg font-medium mb-4">Profile Photo</h3>
@@ -589,13 +582,13 @@ export default function CreatorProfileEdit() {
 
             <TabsContent value="location">
               <Card>
-                <CardHeader>
+                <CardHeader className="pb-3">
                   <CardTitle>Location Preferences</CardTitle>
                   <CardDescription>
                     Configure where you're available to work and your travel preferences.
                   </CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-6">
+                <CardContent className="space-y-4">
                   <LocationPreferenceSelector
                     strategy={form.watch("locationStrategy") || "anywhere"}
                     preferredCountries={form.watch("preferredCountries") || []}
@@ -654,13 +647,13 @@ export default function CreatorProfileEdit() {
 
             <TabsContent value="spotify">
               <Card>
-                <CardHeader>
+                <CardHeader className="pb-3">
                   <CardTitle>Spotify Integration</CardTitle>
                   <CardDescription>
                     Connect your Spotify account for music-based project matching.
                   </CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-6">
+                <CardContent className="space-y-4">
                   <SpotifyOAuthForm 
                     talentId={profile?.id || 0}
                     talentType="creator"
@@ -688,7 +681,7 @@ export default function CreatorProfileEdit() {
 
           <TabsContent value="security">
             <Card>
-              <CardHeader>
+              <CardHeader className="pb-3">
                 <CardTitle>Security Settings</CardTitle>
                 <CardDescription>
                   Manage your account security, email, and password
