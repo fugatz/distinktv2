@@ -50,7 +50,7 @@ export default function MultiSelectFormField({
 
   return (
     <div className="space-y-2">
-      <Popover open={open} onOpenChange={handleOpenChange} modal={true}>
+      <Popover open={open} onOpenChange={handleOpenChange} modal={false}>
         <PopoverTrigger asChild>
           <Button
             variant="outline"
