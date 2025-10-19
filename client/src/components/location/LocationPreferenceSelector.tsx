@@ -408,6 +408,7 @@ export function LocationPreferenceSelector({
   const [isLoadingGeoJson, setIsLoadingGeoJson] = useState(false);
   const [mapKey, setMapKey] = useState(0); // Used to force remount of MapContainer
   const [isMapModalOpen, setIsMapModalOpen] = useState(false);
+  const countrySelectionRef = useRef<HTMLDivElement>(null);
 
   // Debug logging for props
   useEffect(() => {
@@ -665,6 +666,18 @@ export function LocationPreferenceSelector({
     setMapKey((prev) => prev + 1);
   }, [strategy, preferredCountries.length, excludedCountries.length]);
 
+  // Auto-scroll to country selection when inclusive/exclusive is selected
+  useEffect(() => {
+    if ((strategy === "inclusive" || strategy === "exclusive") && countrySelectionRef.current) {
+      setTimeout(() => {
+        countrySelectionRef.current?.scrollIntoView({ 
+          behavior: "smooth", 
+          block: "start" 
+        });
+      }, 100);
+    }
+  }, [strategy]);
+
   const getWorkLocationPrompt = () => {
     switch (talentType) {
       case "photographer":
@@ -816,7 +829,7 @@ export function LocationPreferenceSelector({
 
       {/* Country Selection for inclusive/exclusive strategies */}
       {(strategy === "inclusive" || strategy === "exclusive") && (
-        <Card>
+        <Card ref={countrySelectionRef}>
           <CardHeader>
             <CardTitle>
               {strategy === "inclusive"

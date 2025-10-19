@@ -721,14 +721,14 @@ export default function DirectorProfileEdit() {
                     homeBaseCity={form.watch("homeBaseCity") || ""}
                     maxTravelDistance={form.watch("maxTravelDistance") || 500}
                     remoteWorkAvailable={form.watch("remoteWorkAvailable") || false}
-                    onStrategyChange={(strategy) => form.setValue("locationStrategy", strategy as any)}
+                    onStrategyChange={(strategy) => form.setValue("locationStrategy", strategy as any, { shouldDirty: true, shouldTouch: true, shouldValidate: true })}
                     onCountriesChange={(preferred, excluded) => {
-                      form.setValue("preferredCountries", preferred);
-                      form.setValue("excludedCountries", excluded);
+                      form.setValue("preferredCountries", preferred, { shouldDirty: true, shouldTouch: true, shouldValidate: true });
+                      form.setValue("excludedCountries", excluded, { shouldDirty: true, shouldTouch: true, shouldValidate: true });
                     }}
                     onHomeBaseChange={(country, city) => {
-                      form.setValue("homeBaseCountry", country);
-                      form.setValue("homeBaseCity", city);
+                      form.setValue("homeBaseCountry", country, { shouldDirty: true, shouldTouch: true, shouldValidate: true });
+                      form.setValue("homeBaseCity", city, { shouldDirty: true, shouldTouch: true, shouldValidate: true });
                     }}
                     onMaxTravelDistanceChange={(distance) => form.setValue("maxTravelDistance", distance)}
                     onRemoteWorkChange={(available) => form.setValue("remoteWorkAvailable", available)}

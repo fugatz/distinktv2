@@ -2090,12 +2090,21 @@ Service: Google Workspace Email via nodemailer
   app.get("/api/tiktok/status/:creatorId", authController.requireAuth, tiktokController.getTikTokConnectionStatus);
   app.post("/api/tiktok/share/:creatorId", authController.requireAuth, tiktokController.sharePortfolioToTikTok);
 
-  // YouTube API integration routes for creators
+  // YouTube API integration routes for creators (legacy Replit integration - deprecated)
   const youtubeController = await import('./controllers/youtubeController.js');
   app.get("/api/youtube/profile", authController.requireAuth, youtubeController.getYouTubeProfile);
   app.get("/api/youtube/videos", authController.requireAuth, youtubeController.getYouTubeVideos_Controller);
   app.post("/api/youtube/refresh", authController.requireAuth, youtubeController.refreshYouTube);
   app.post("/api/youtube/disconnect", authController.requireAuth, youtubeController.disconnectYouTube);
+
+  // YouTube OAuth routes (new custom OAuth flow)
+  const youtubeOAuthController = await import('./controllers/youtube-oauth-controller.js');
+  app.get("/api/youtube/oauth/start", authController.requireAuth, youtubeOAuthController.startYouTubeOAuth);
+  app.get("/api/youtube/oauth/callback", youtubeOAuthController.handleYouTubeCallback);
+  app.post("/api/youtube/oauth/disconnect", authController.requireAuth, youtubeOAuthController.disconnectYouTube);
+  app.post("/api/youtube/oauth/refresh", authController.requireAuth, youtubeOAuthController.refreshYouTubeToken);
+  app.get("/api/youtube/oauth/status", authController.requireAuth, youtubeOAuthController.getYouTubeConnectionStatus);
+  app.post("/api/youtube/oauth/sync", authController.requireAuth, youtubeOAuthController.syncYouTubeVideos);
 
   // Portfolio sync API routes (content selection system)
   const portfolioSyncController = await import('./controllers/portfolioSyncController.js');
