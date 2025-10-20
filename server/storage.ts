@@ -4433,21 +4433,30 @@ export class DBStorage {
         db.select().from(creatorBasicInfo).where(eq(creatorBasicInfo.creatorId, creatorId)).limit(1),
       ]);
 
+      // Get user profile data to auto-populate duplicate fields (matching director pattern)
+      const [user] = await db.select()
+        .from(users)
+        .where(eq(users.id, userId))
+        .limit(1);
+
+      // Map database fields to frontend camelCase format with auto-population from user profile
       let mappedBasicInfo = null;
-      if (basicInfo.length > 0) {
+      if (basicInfo[0] || user) {
         mappedBasicInfo = {
-          fullName: basicInfo[0].fullName,
-          email: basicInfo[0].email,
-          phone: basicInfo[0].phone,
-          city: basicInfo[0].city,
-          country: basicInfo[0].country,
-          profilePhoto: basicInfo[0].profilePhoto,
-          eligibleUS: basicInfo[0].eligibleUS,
-          eligibilityDetails: basicInfo[0].eligibilityDetails,
-          yearsExperience: basicInfo[0].yearsExperience,
-          currentlyRepresented: basicInfo[0].currentlyRepresented,
-          representationDetails: basicInfo[0].representationDetails,
-          unionAffiliations: basicInfo[0].unionAffiliations
+          // Auto-populate from user profile if questionnaire field is empty
+          fullName: basicInfo[0]?.fullName || user?.name || "",
+          email: basicInfo[0]?.email || user?.email || "",
+          phone: basicInfo[0]?.phone || creatorProfile?.phoneNumber || "",
+          city: basicInfo[0]?.city || creatorProfile?.homeBaseCity || "",
+          country: basicInfo[0]?.country || creatorProfile?.homeBaseCountry || "",
+          profilePhoto: basicInfo[0]?.profilePhoto || "",
+          eligibleUS: basicInfo[0]?.eligibleUS || undefined,
+          eligibilityDetails: basicInfo[0]?.eligibilityDetails || "",
+          // Auto-populate yearsExperience from profile experienceLevel to avoid duplication
+          yearsExperience: basicInfo[0]?.yearsExperience || creatorProfile?.experienceLevel || "",
+          currentlyRepresented: basicInfo[0]?.currentlyRepresented || undefined,
+          representationDetails: basicInfo[0]?.representationDetails || "",
+          unionAffiliations: basicInfo[0]?.unionAffiliations || ""
         };
       }
 
