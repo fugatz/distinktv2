@@ -865,9 +865,9 @@ export class DBStorage {
           country: basicInfo[0]?.country || directorProfile[0]?.homeBaseCountry || "",
           // Auto-populate yearsExperience from profile experienceLevel to avoid duplication
           yearsExperience: basicInfo[0]?.yearsExperience || directorProfile[0]?.experienceLevel || "",
-          eligibleUS: basicInfo[0]?.eligibleUS || undefined,
+          eligibleUS: basicInfo[0]?.eligibleUS ?? undefined,
           eligibilityDetails: basicInfo[0]?.eligibilityDetails || "",
-          currentlyRepresented: basicInfo[0]?.currentlyRepresented || undefined,
+          currentlyRepresented: basicInfo[0]?.currentlyRepresented ?? undefined,
           representationDetails: basicInfo[0]?.representationDetails || "",
           unionAffiliations: basicInfo[0]?.unionAffiliations || "",
         };
@@ -3988,7 +3988,7 @@ export class DBStorage {
       const photographerId = photographerProfile.id;
       console.log(`🔍 Backend - Getting questionnaire data for photographer ${photographerId}`);
 
-      const [questionnaire, basicInfo, creativeStyle] = await Promise.all([
+      const [questionnaire, basicInfo, creativeStyle, user] = await Promise.all([
         db.select({
           id: photographerQuestionnaires.id,
           photographerId: photographerQuestionnaires.photographerId,
@@ -4012,23 +4012,27 @@ export class DBStorage {
         }).from(photographerQuestionnaires).where(eq(photographerQuestionnaires.photographerId, photographerId)).limit(1),
         db.select().from(photographerBasicInfo).where(eq(photographerBasicInfo.photographerId, photographerId)).limit(1),
         this.getPhotographerCreativeStyle(photographerId).then(result => result || null),
+        this.getUserById(userId),
       ]);
 
+      // Map database fields to frontend camelCase format with auto-population from user profile
       let mappedBasicInfo = null;
-      if (basicInfo.length > 0) {
+      if (basicInfo[0] || user) {
         mappedBasicInfo = {
-          fullName: basicInfo[0].fullName,
-          email: basicInfo[0].email,
-          phone: basicInfo[0].phone,
-          city: basicInfo[0].city,
-          country: basicInfo[0].country,
-          profilePhoto: basicInfo[0].profilePhoto,
-          eligibleUS: basicInfo[0].eligibleUS,
-          eligibilityDetails: basicInfo[0].eligibilityDetails,
-          yearsExperience: basicInfo[0].yearsExperience,
-          currentlyRepresented: basicInfo[0].currentlyRepresented,
-          representationDetails: basicInfo[0].representationDetails,
-          unionAffiliations: basicInfo[0].unionAffiliations
+          // Auto-populate from user profile if questionnaire field is empty
+          fullName: basicInfo[0]?.fullName || user?.name || "",
+          email: basicInfo[0]?.email || user?.email || "",
+          phone: basicInfo[0]?.phone || photographerProfile?.phoneNumber || "",
+          city: basicInfo[0]?.city || photographerProfile?.homeBaseCity || "",
+          country: basicInfo[0]?.country || photographerProfile?.homeBaseCountry || "",
+          profilePhoto: basicInfo[0]?.profilePhoto || "",
+          eligibleUS: basicInfo[0]?.eligibleUS ?? undefined,
+          eligibilityDetails: basicInfo[0]?.eligibilityDetails || "",
+          // Auto-populate yearsExperience from profile experienceLevel to avoid duplication
+          yearsExperience: basicInfo[0]?.yearsExperience || photographerProfile?.experienceLevel || "",
+          currentlyRepresented: basicInfo[0]?.currentlyRepresented ?? undefined,
+          representationDetails: basicInfo[0]?.representationDetails || "",
+          unionAffiliations: basicInfo[0]?.unionAffiliations || ""
         };
       }
 
@@ -4197,42 +4201,24 @@ export class DBStorage {
         this.getUserById(userId),
       ]);
 
+      // Map database fields to frontend camelCase format with auto-population from user profile (matching director/creator pattern)
       let mappedBasicInfo = null;
-      if (basicInfo.length > 0) {
+      if (basicInfo[0] || user) {
         mappedBasicInfo = {
-          fullName: basicInfo[0].fullName,
-          email: basicInfo[0].email,
-          phone: basicInfo[0].phone,
-          city: basicInfo[0].city,
-          country: basicInfo[0].country,
-          profilePhoto: basicInfo[0].profilePhoto,
-          eligibleUS: basicInfo[0].eligibleUS,
-          eligibilityDetails: basicInfo[0].eligibilityDetails,
-          yearsExperience: basicInfo[0].yearsExperience,
-          currentlyRepresented: basicInfo[0].currentlyRepresented,
-          representationDetails: basicInfo[0].representationDetails,
-          unionAffiliations: basicInfo[0].unionAffiliations
-        };
-      } else if (user || editorProfile) {
-        // Map experience level from profile format to questionnaire format
-        let mappedExperience = editorProfile?.experienceLevel || "";
-        if (mappedExperience === "mid-level") {
-          mappedExperience = "developing";
-        }
-        
-        mappedBasicInfo = {
-          fullName: user?.name || "",
-          email: user?.email || "",
-          phone: editorProfile?.phoneNumber || user?.phone || "",
-          city: editorProfile?.homeBaseCity || "",
-          country: editorProfile?.homeBaseCountry || "",
-          yearsExperience: mappedExperience,
-          profilePhoto: editorProfile?.photoUrl || null,
-          eligibleUS: undefined,
-          eligibilityDetails: "",
-          currentlyRepresented: undefined,
-          representationDetails: "",
-          unionAffiliations: ""
+          // Auto-populate from user profile if questionnaire field is empty
+          fullName: basicInfo[0]?.fullName || user?.name || "",
+          email: basicInfo[0]?.email || user?.email || "",
+          phone: basicInfo[0]?.phone || editorProfile?.phoneNumber || "",
+          city: basicInfo[0]?.city || editorProfile?.homeBaseCity || "",
+          country: basicInfo[0]?.country || editorProfile?.homeBaseCountry || "",
+          profilePhoto: basicInfo[0]?.profilePhoto || "",
+          eligibleUS: basicInfo[0]?.eligibleUS ?? undefined,
+          eligibilityDetails: basicInfo[0]?.eligibilityDetails || "",
+          // Auto-populate yearsExperience from profile experienceLevel to avoid duplication
+          yearsExperience: basicInfo[0]?.yearsExperience || editorProfile?.experienceLevel || "",
+          currentlyRepresented: basicInfo[0]?.currentlyRepresented ?? undefined,
+          representationDetails: basicInfo[0]?.representationDetails || "",
+          unionAffiliations: basicInfo[0]?.unionAffiliations || ""
         };
       }
 
@@ -4450,11 +4436,11 @@ export class DBStorage {
           city: basicInfo[0]?.city || creatorProfile?.homeBaseCity || "",
           country: basicInfo[0]?.country || creatorProfile?.homeBaseCountry || "",
           profilePhoto: basicInfo[0]?.profilePhoto || "",
-          eligibleUS: basicInfo[0]?.eligibleUS || undefined,
+          eligibleUS: basicInfo[0]?.eligibleUS ?? undefined,
           eligibilityDetails: basicInfo[0]?.eligibilityDetails || "",
           // Auto-populate yearsExperience from profile experienceLevel to avoid duplication
           yearsExperience: basicInfo[0]?.yearsExperience || creatorProfile?.experienceLevel || "",
-          currentlyRepresented: basicInfo[0]?.currentlyRepresented || undefined,
+          currentlyRepresented: basicInfo[0]?.currentlyRepresented ?? undefined,
           representationDetails: basicInfo[0]?.representationDetails || "",
           unionAffiliations: basicInfo[0]?.unionAffiliations || ""
         };
