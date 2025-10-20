@@ -38,6 +38,7 @@ import { CreatorOnboarding } from "@/components/creator/CreatorOnboarding";
 const CreatorSettings = React.lazy(() => import("@/pages/creator/settings"));
 const CreatorProfileEdit = React.lazy(() => import("@/pages/creator/profile-edit"));
 const CreatorPortfolioEdit = React.lazy(() => import("@/pages/creator/portfolio-edit"));
+const CreatorTagsPage = React.lazy(() => import("@/pages/creator/tags"));
 const CreatorDiscovery = React.lazy(() => import("@/pages/projects/CreatorDiscovery"));
 const ClientDashboard = React.lazy(() => import("@/pages/client/dashboard"));
 const ClientProfile = React.lazy(() => import("@/pages/client/profile"));
@@ -466,6 +467,7 @@ function Router() {
       <ProtectedRoute path="/creator/portfolio" component={() => <CreatorPortfolio />} creatorOnly={true} />
       <ProtectedRoute path="/creator/packages" component={() => <CreatorPackages />} creatorOnly={true} />
       <ProtectedRoute path="/creator/analytics" component={() => <CreatorAnalytics />} creatorOnly={true} />
+      <ProtectedRoute path="/creator/tags" component={() => <CreatorTagsPage />} creatorOnly={true} />
       <Route path="/creator/agreement-complete">
         <CreatorAgreementComplete />
       </Route>

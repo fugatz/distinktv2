@@ -25,7 +25,7 @@ export default function CreatorTagsPage() {
   const [availableTags, setAvailableTags] = useState<Tag[]>([]);
 
   // Fetch creator profile to get the creator ID
-  const { data: creatorProfile, isLoading: loadingProfile } = useQuery<any>({
+  const { data: creatorProfile, isLoading: loadingProfile, error: profileError } = useQuery<any>({
     queryKey: ['/api/creator/profile/current'],
     enabled: !!user?.id,
   });
@@ -34,13 +34,13 @@ export default function CreatorTagsPage() {
   const creatorId = creatorProfile?.id;
 
   // Fetch current creator tags
-  const { data: creatorTags, isLoading: loadingTags } = useQuery<Tag[]>({
+  const { data: creatorTags, isLoading: loadingTags, error: tagsError } = useQuery<Tag[]>({
     queryKey: [`/api/creators/${creatorId}/tags`],
     enabled: !!creatorId,
   });
 
   // Fetch all available tags
-  const { data: allTags, isLoading: loadingAllTags } = useQuery<Tag[]>({
+  const { data: allTags, isLoading: loadingAllTags, error: allTagsError } = useQuery<Tag[]>({
     queryKey: ['/api/tags'],
   });
 
@@ -150,6 +150,25 @@ export default function CreatorTagsPage() {
     acc[tag.category].push(tag);
     return acc;
   }, {} as Record<string, Tag[]>);
+
+  // Show error state if any query fails
+  if (profileError || tagsError || allTagsError) {
+    return (
+      <div className="container mx-auto p-6 max-w-6xl">
+        <Card>
+          <CardContent className="flex flex-col items-center justify-center py-16">
+            <p className="text-destructive text-lg font-semibold mb-2">Error loading tags</p>
+            <p className="text-muted-foreground mb-4">
+              {profileError ? 'Unable to load creator profile. Please try again.' : 
+               tagsError ? 'Unable to load your tags. Please try again.' :
+               'Unable to load available tags. Please try again.'}
+            </p>
+            <Button onClick={() => window.location.reload()}>Reload Page</Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   // Show loading state while auth, profile, or data is loading
   if (authLoading || loadingProfile || loadingTags || loadingAllTags || !user || !creatorId) {
