@@ -104,11 +104,23 @@ interface EnhancedTalentPortfolioProps {
   className?: string;
 }
 
+// Helper to safely extract string value from various formats (defined outside component)
+const getValue = (item: any): string | null => {
+  if (typeof item === 'string') return item;
+  if (item && typeof item === 'object' && 'value' in item) {
+    const val = item.value;
+    return typeof val === 'string' ? val : String(val);
+  }
+  return null;
+};
+
 const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
   talentId,
   talentType,
   className = ''
 }) => {
+  console.log('🚀 EnhancedTalentPortfolio mounting:', { talentId, talentType });
+  
   const [selectedVideo, setSelectedVideo] = useState<any>(null);
   const [selectedImageIndex, setSelectedImageIndex] = useState<number | null>(null);
   const [imageGallery, setImageGallery] = useState<any[]>([]);
@@ -127,9 +139,6 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
   // Transform API response to extract portfolio items and filter facets
   const talentData = React.useMemo(() => {
     if (!rawApiResponse) return null;
-    
-    // Check if response has new format with filterFacets
-    const hasFilterFacets = rawApiResponse.filterFacets !== undefined;
     
     // Extract portfolio items - could be in portfolioItems property or be the whole response
     let portfolioItems = rawApiResponse.portfolioItems;
@@ -150,10 +159,24 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
       platform: item.platform
     }));
     
-    // Return complete data object
+    // Normalize filter facets to string arrays immediately
+    const normalizedFacets = {
+      categories: (rawApiResponse.filterFacets?.categories || [])
+        .map(getValue)
+        .filter((v): v is string => Boolean(v)),
+      platforms: (rawApiResponse.filterFacets?.platforms || [])
+        .map(getValue)
+        .filter((v): v is string => Boolean(v)),
+      niches: (rawApiResponse.filterFacets?.niches || [])
+        .map(getValue)
+        .filter((v): v is string => Boolean(v))
+    };
+    
+    // Return complete data object with normalized facets
     return {
       ...rawApiResponse,
-      portfolioItems: transformedItems
+      portfolioItems: transformedItems,
+      normalizedFacets
     };
   }, [rawApiResponse]);
 
@@ -210,51 +233,18 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
     );
   }
 
-  // Get filter facets from API response (for creators only) or compute from items
-  const filterFacets = React.useMemo(() => {
-    if (talentData.talentType === 'creator' && (talentData as CreatorData).filterFacets) {
-      return (talentData as CreatorData).filterFacets!;
-    }
-    // Fallback for non-creator types: compute from items
-    const categoryMap = new Map<string, number>();
-    const platformMap = new Map<string, number>();
-    talentData.portfolioItems?.forEach((item: any) => {
-      const cat = item.category || item.portfolioCategory || 'Uncategorized';
-      categoryMap.set(cat, (categoryMap.get(cat) || 0) + 1);
-      if (item.platform) platformMap.set(item.platform, (platformMap.get(item.platform) || 0) + 1);
-    });
-    return {
-      categories: Array.from(categoryMap.entries()).map(([value, count]) => ({ value, count })),
-      platforms: Array.from(platformMap.entries()).map(([value, count]) => ({ value, count })),
-      niches: []
-    };
-  }, [talentData]);
-
-  // Get unique categories from filter facets - memoized to prevent re-render loops
+  // Use normalized facets directly (already string arrays)
   const categories = React.useMemo(() => {
-    const cats = (filterFacets.categories || []).map(c => {
-      if (typeof c === 'string') return c;
-      if (c && typeof c === 'object' && 'value' in c) return String(c.value);
-      return String(c);
-    });
-    return ['All', ...cats];
-  }, [filterFacets]);
+    return ['All', ...(talentData.normalizedFacets?.categories || [])];
+  }, [talentData.normalizedFacets]);
   
   const platforms = React.useMemo(() => {
-    return (filterFacets.platforms || []).map(p => {
-      if (typeof p === 'string') return p;
-      if (p && typeof p === 'object' && 'value' in p) return String(p.value);
-      return String(p);
-    });
-  }, [filterFacets]);
+    return talentData.normalizedFacets?.platforms || [];
+  }, [talentData.normalizedFacets]);
   
   const niches = React.useMemo(() => {
-    return (filterFacets.niches || []).map(n => {
-      if (typeof n === 'string') return n;
-      if (n && typeof n === 'object' && 'value' in n) return String(n.value);
-      return String(n);
-    });
-  }, [filterFacets]);
+    return talentData.normalizedFacets?.niches || [];
+  }, [talentData.normalizedFacets]);
   
   // Multi-dimensional filtering: category + platform + niche (conjunctive)
   const filteredItems = React.useMemo(() => {
