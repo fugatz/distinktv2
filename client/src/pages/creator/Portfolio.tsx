@@ -13,6 +13,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
 import { 
   BarChart3,
   TrendingUp,
@@ -30,7 +39,8 @@ import {
   Edit2,
   Trash2,
   GripVertical,
-  ExternalLink
+  ExternalLink,
+  Tag
 } from 'lucide-react';
 import {
   DndContext,
@@ -57,6 +67,7 @@ import AddPortfolioItemModal from '@/components/portfolio/AddPortfolioItemModal'
 import TikTokPortfolioCard from '@/components/portfolio/TikTokPortfolioCard';
 import PlatformContentSelector from '@/components/portfolio/PlatformContentSelector';
 import { SiInstagram, SiYoutube } from 'react-icons/si';
+import { CONTENT_NICHES } from '@/types/questionnaire';
 
 interface PortfolioStats {
   totalItems: number;
@@ -86,9 +97,99 @@ interface PortfolioItem {
   featured: boolean;
   publishedAt: string;
   contentCategories?: string[];
+  contentTags?: string[];
   hashtags?: string[];
   campaign?: string;
   displayOrder: number;
+}
+
+// Tag Edit Modal Component
+function TagEditModal({
+  item,
+  isOpen,
+  onClose,
+  onSave
+}: {
+  item: PortfolioItem;
+  isOpen: boolean;
+  onClose: () => void;
+  onSave: (itemId: number, tags: string[]) => void;
+}) {
+  const [selectedTags, setSelectedTags] = useState<string[]>(item.contentTags || []);
+
+  const handleToggleTag = (tagId: string) => {
+    setSelectedTags(prev => 
+      prev.includes(tagId) 
+        ? prev.filter(t => t !== tagId)
+        : [...prev, tagId]
+    );
+  };
+
+  const handleSave = () => {
+    onSave(item.id, selectedTags);
+    onClose();
+  };
+
+  return (
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="max-w-lg">
+        <DialogHeader>
+          <DialogTitle>Edit Content Tags</DialogTitle>
+          <DialogDescription>
+            Select niche tags that describe this content. These help clients find your work.
+          </DialogDescription>
+        </DialogHeader>
+        
+        <div className="space-y-4 py-4">
+          <div className="grid grid-cols-2 gap-3">
+            {CONTENT_NICHES.map((niche) => (
+              <div key={niche.id} className="flex items-center space-x-2">
+                <Checkbox
+                  id={`tag-${niche.id}`}
+                  checked={selectedTags.includes(niche.id)}
+                  onCheckedChange={() => handleToggleTag(niche.id)}
+                  data-testid={`checkbox-tag-${niche.id}`}
+                />
+                <Label
+                  htmlFor={`tag-${niche.id}`}
+                  className="text-sm font-normal cursor-pointer"
+                >
+                  {niche.label}
+                </Label>
+              </div>
+            ))}
+          </div>
+
+          {selectedTags.length > 0 && (
+            <div className="pt-3 border-t">
+              <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                Selected tags ({selectedTags.length}):
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {selectedTags.map(tagId => {
+                  const niche = CONTENT_NICHES.find(n => n.id === tagId);
+                  return (
+                    <Badge key={tagId} variant="secondary">
+                      {niche?.label}
+                    </Badge>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div className="flex justify-end gap-2">
+          <Button variant="outline" onClick={onClose} data-testid="button-cancel-tags">
+            Cancel
+          </Button>
+          <Button onClick={handleSave} data-testid="button-save-tags">
+            Save Tags
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
 }
 
 // Sortable Portfolio Item Component
@@ -96,12 +197,14 @@ function SortablePortfolioItem({
   item, 
   creatorId, 
   onDelete,
-  onToggleFeatured 
+  onToggleFeatured,
+  onEditTags
 }: { 
   item: PortfolioItem; 
   creatorId: number;
   onDelete: (id: number) => void;
   onToggleFeatured: (id: number, featured: boolean) => void;
+  onEditTags: (item: PortfolioItem) => void;
 }) {
   const { 
     attributes, 
@@ -218,6 +321,20 @@ function SortablePortfolioItem({
           </div>
         </div>
 
+        {/* Content Tags */}
+        {item.contentTags && item.contentTags.length > 0 && (
+          <div className="mb-3 flex flex-wrap gap-1">
+            {item.contentTags.map(tagId => {
+              const niche = CONTENT_NICHES.find(n => n.id === tagId);
+              return niche ? (
+                <Badge key={tagId} variant="secondary" className="text-xs">
+                  {niche.label}
+                </Badge>
+              ) : null;
+            })}
+          </div>
+        )}
+
         {/* Actions */}
         <div className="flex items-center justify-between opacity-0 group-hover:opacity-100 transition-opacity">
           <div className="flex items-center gap-2">
@@ -225,14 +342,25 @@ function SortablePortfolioItem({
               variant="outline"
               size="sm"
               onClick={() => window.open(item.contentUrl, '_blank', 'noopener,noreferrer')}
+              data-testid={`button-view-${item.id}`}
             >
               <ExternalLink className="h-4 w-4" />
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => onEditTags(item)}
+              title="Edit tags"
+              data-testid={`button-edit-tags-${item.id}`}
+            >
+              <Tag className="h-4 w-4" />
             </Button>
             <Button
               variant={item.featured ? 'default' : 'outline'}
               size="sm"
               onClick={() => onToggleFeatured(item.id, !item.featured)}
               title={item.featured ? 'Remove from featured' : 'Make featured'}
+              data-testid={`button-feature-${item.id}`}
             >
               <Star className={cn("h-4 w-4", item.featured && "fill-yellow-500 text-yellow-500")} />
             </Button>
@@ -242,6 +370,7 @@ function SortablePortfolioItem({
             variant="destructive"
             size="sm"
             onClick={() => onDelete(item.id)}
+            data-testid={`button-delete-${item.id}`}
           >
             <Trash2 className="h-4 w-4" />
           </Button>
@@ -260,6 +389,7 @@ export function CreatorPortfolio() {
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [sortedItems, setSortedItems] = useState<PortfolioItem[]>([]);
+  const [editingTagsItem, setEditingTagsItem] = useState<PortfolioItem | null>(null);
 
   // Get creator profile
   const { data: creatorProfile } = useQuery<{id: number; [key: string]: any}>({
@@ -342,6 +472,32 @@ export function CreatorPortfolio() {
     },
   });
 
+  // Update tags mutation
+  const updateTagsMutation = useMutation({
+    mutationFn: async ({ itemId, contentTags }: { itemId: number; contentTags: string[] }) => {
+      if (!creatorProfile?.id) throw new Error('No creator profile');
+      return apiRequest('PATCH', `/api/creators/${creatorProfile.id}/portfolio/${itemId}`, {
+        contentTags
+      });
+    },
+    onSuccess: () => {
+      if (creatorProfile?.id) {
+        queryClient.invalidateQueries({ queryKey: [`/api/creators/${creatorProfile.id}/portfolio`] });
+      }
+      toast({
+        title: 'Success',
+        description: 'Tags updated successfully',
+      });
+    },
+    onError: () => {
+      toast({
+        title: 'Error',
+        description: 'Failed to update tags',
+        variant: 'destructive',
+      });
+    },
+  });
+
   // Handle drag end
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
@@ -368,6 +524,14 @@ export function CreatorPortfolio() {
         }));
       });
     }
+  };
+
+  const handleEditTags = (item: PortfolioItem) => {
+    setEditingTagsItem(item);
+  };
+
+  const handleSaveTags = (itemId: number, tags: string[]) => {
+    updateTagsMutation.mutate({ itemId, contentTags: tags });
   };
 
   const handleDeleteItem = async (itemId: number) => {
@@ -628,6 +792,7 @@ export function CreatorPortfolio() {
                       creatorId={creatorProfile?.id || 0}
                       onDelete={handleDeleteItem}
                       onToggleFeatured={handleToggleFeatured}
+                      onEditTags={handleEditTags}
                     />
                   ))}
                 </div>
@@ -869,6 +1034,16 @@ export function CreatorPortfolio() {
       talentType="creator"
       talentId={creatorProfile?.id || 0}
     />
+
+    {/* Tag Edit Modal */}
+    {editingTagsItem && (
+      <TagEditModal
+        item={editingTagsItem}
+        isOpen={!!editingTagsItem}
+        onClose={() => setEditingTagsItem(null)}
+        onSave={handleSaveTags}
+      />
+    )}
     </CreatorLayout>
   );
 }
