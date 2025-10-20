@@ -231,18 +231,30 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
   }, [talentData]);
 
   // Get unique categories from filter facets - memoized to prevent re-render loops
-  const categories = React.useMemo(() => 
-    ['All', ...filterFacets.categories.map(c => c.value)], 
-    [filterFacets]
-  );
-  const platforms = React.useMemo(() => 
-    filterFacets.platforms.map(p => p.value), 
-    [filterFacets]
-  );
-  const niches = React.useMemo(() => 
-    filterFacets.niches?.map(n => n.value) || [], 
-    [filterFacets]
-  );
+  const categories = React.useMemo(() => {
+    const cats = (filterFacets.categories || []).map(c => {
+      if (typeof c === 'string') return c;
+      if (c && typeof c === 'object' && 'value' in c) return String(c.value);
+      return String(c);
+    });
+    return ['All', ...cats];
+  }, [filterFacets]);
+  
+  const platforms = React.useMemo(() => {
+    return (filterFacets.platforms || []).map(p => {
+      if (typeof p === 'string') return p;
+      if (p && typeof p === 'object' && 'value' in p) return String(p.value);
+      return String(p);
+    });
+  }, [filterFacets]);
+  
+  const niches = React.useMemo(() => {
+    return (filterFacets.niches || []).map(n => {
+      if (typeof n === 'string') return n;
+      if (n && typeof n === 'object' && 'value' in n) return String(n.value);
+      return String(n);
+    });
+  }, [filterFacets]);
   
   // Multi-dimensional filtering: category + platform + niche (conjunctive)
   const filteredItems = React.useMemo(() => {
