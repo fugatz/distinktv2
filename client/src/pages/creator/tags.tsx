@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, Plus, X, Search, Tag as TagIcon } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
+import CreatorLayout from '@/components/creator/layout';
 
 interface Tag {
   id: number;
@@ -154,118 +155,74 @@ export default function CreatorTagsPage() {
   // Show error state if any query fails
   if (profileError || tagsError || allTagsError) {
     return (
-      <div className="container mx-auto p-6 max-w-6xl">
-        <Card>
-          <CardContent className="flex flex-col items-center justify-center py-16">
-            <p className="text-destructive text-lg font-semibold mb-2">Error loading tags</p>
-            <p className="text-muted-foreground mb-4">
-              {profileError ? 'Unable to load creator profile. Please try again.' : 
-               tagsError ? 'Unable to load your tags. Please try again.' :
-               'Unable to load available tags. Please try again.'}
-            </p>
-            <Button onClick={() => window.location.reload()}>Reload Page</Button>
-          </CardContent>
-        </Card>
-      </div>
+      <CreatorLayout title="Tags & Specialties">
+        <div className="container mx-auto p-6 max-w-6xl">
+          <Card>
+            <CardContent className="flex flex-col items-center justify-center py-16">
+              <p className="text-destructive text-lg font-semibold mb-2">Error loading tags</p>
+              <p className="text-muted-foreground mb-4">
+                {profileError ? 'Unable to load creator profile. Please try again.' : 
+                 tagsError ? 'Unable to load your tags. Please try again.' :
+                 'Unable to load available tags. Please try again.'}
+              </p>
+              <Button onClick={() => window.location.reload()}>Reload Page</Button>
+            </CardContent>
+          </Card>
+        </div>
+      </CreatorLayout>
     );
   }
 
   // Show loading state while auth, profile, or data is loading
   if (authLoading || loadingProfile || loadingTags || loadingAllTags || !user || !creatorId) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <Loader2 className="h-8 w-8 animate-spin" />
-      </div>
+      <CreatorLayout title="Tags & Specialties">
+        <div className="flex items-center justify-center h-64">
+          <Loader2 className="h-8 w-8 animate-spin" />
+        </div>
+      </CreatorLayout>
     );
   }
 
   return (
-    <div className="container mx-auto p-6 max-w-6xl">
-      <div className="flex items-center gap-2 mb-6">
-        <TagIcon className="h-6 w-6" />
-        <h1 className="text-3xl font-bold">Tags & Specialties</h1>
-      </div>
-      
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Selected Tags */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <TagIcon className="h-5 w-5" />
-              Your Tags ({selectedTags.length})
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            {selectedTags.length === 0 ? (
-              <p className="text-muted-foreground text-center py-8">
-                No tags selected yet. Add some tags to help clients find you!
-              </p>
-            ) : (
-              <div className="space-y-4">
-                {Object.entries(groupedSelectedTags).map(([category, tags]) => (
-                  <div key={category}>
-                    <h3 className="font-semibold text-sm text-muted-foreground mb-2">{category}</h3>
-                    <div className="flex flex-wrap gap-2">
-                      {tags.map(tag => (
-                        <Badge
-                          key={tag.id}
-                          variant="secondary"
-                          className="flex items-center gap-1 px-3 py-1"
-                        >
-                          {tag.name}
-                          <X
-                            className="h-3 w-3 cursor-pointer hover:text-destructive"
-                            onClick={() => removeTagMutation.mutate(tag.id)}
-                          />
-                        </Badge>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* Available Tags */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Search className="h-5 w-5" />
-              Add Tags
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              <div className="relative">
-                <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                <Input
-                  placeholder="Search tags..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10"
-                />
-              </div>
-              
-              {filteredAvailableTags.length === 0 ? (
+    <CreatorLayout title="Tags & Specialties">
+      <div className="container mx-auto p-6 max-w-6xl">
+        <div className="flex items-center gap-2 mb-6">
+          <TagIcon className="h-6 w-6" />
+          <h1 className="text-3xl font-bold">Tags & Specialties</h1>
+        </div>
+        
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Selected Tags */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <TagIcon className="h-5 w-5" />
+                Your Tags ({selectedTags.length})
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              {selectedTags.length === 0 ? (
                 <p className="text-muted-foreground text-center py-8">
-                  {searchTerm ? 'No tags found matching your search.' : 'All available tags have been added.'}
+                  No tags selected yet. Add some tags to help clients find you!
                 </p>
               ) : (
-                <div className="space-y-4 max-h-96 overflow-y-auto">
-                  {Object.entries(groupedAvailableTags).map(([category, tags]) => (
+                <div className="space-y-4">
+                  {Object.entries(groupedSelectedTags).map(([category, tags]) => (
                     <div key={category}>
                       <h3 className="font-semibold text-sm text-muted-foreground mb-2">{category}</h3>
                       <div className="flex flex-wrap gap-2">
                         {tags.map(tag => (
                           <Badge
                             key={tag.id}
-                            variant="outline"
-                            className="flex items-center gap-1 px-3 py-1 cursor-pointer hover:bg-muted"
-                            onClick={() => addTagMutation.mutate(tag.id)}
+                            variant="secondary"
+                            className="flex items-center gap-1 px-3 py-1"
                           >
-                            <Plus className="h-3 w-3" />
                             {tag.name}
+                            <X
+                              className="h-3 w-3 cursor-pointer hover:text-destructive"
+                              onClick={() => removeTagMutation.mutate(tag.id)}
+                            />
                           </Badge>
                         ))}
                       </div>
@@ -273,10 +230,60 @@ export default function CreatorTagsPage() {
                   ))}
                 </div>
               )}
-            </div>
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+
+          {/* Available Tags */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Search className="h-5 w-5" />
+                Add Tags
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                <div className="relative">
+                  <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    placeholder="Search tags..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="pl-10"
+                  />
+                </div>
+                
+                {filteredAvailableTags.length === 0 ? (
+                  <p className="text-muted-foreground text-center py-8">
+                    {searchTerm ? 'No tags found matching your search.' : 'All available tags have been added.'}
+                  </p>
+                ) : (
+                  <div className="space-y-4 max-h-96 overflow-y-auto">
+                    {Object.entries(groupedAvailableTags).map(([category, tags]) => (
+                      <div key={category}>
+                        <h3 className="font-semibold text-sm text-muted-foreground mb-2">{category}</h3>
+                        <div className="flex flex-wrap gap-2">
+                          {tags.map(tag => (
+                            <Badge
+                              key={tag.id}
+                              variant="outline"
+                              className="flex items-center gap-1 px-3 py-1 cursor-pointer hover:bg-muted"
+                              onClick={() => addTagMutation.mutate(tag.id)}
+                            >
+                              <Plus className="h-3 w-3" />
+                              {tag.name}
+                            </Badge>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
       </div>
-    </div>
+    </CreatorLayout>
   );
 }
