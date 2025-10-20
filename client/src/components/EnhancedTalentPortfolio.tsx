@@ -104,14 +104,32 @@ interface EnhancedTalentPortfolioProps {
   className?: string;
 }
 
-// Helper to safely extract string value from various formats (defined outside component)
-const getValue = (item: any): string | null => {
-  if (typeof item === 'string') return item;
-  if (item && typeof item === 'object' && 'value' in item) {
-    const val = item.value;
-    return typeof val === 'string' ? val : String(val);
+// Robust helper to convert unknown input to string array (per debugging guide)
+const toStringArray = (v: unknown): string[] => {
+  if (!v) return [];
+  const arr = Array.isArray(v) ? v : typeof v === 'object' ? Object.values(v as any) : [v];
+  return arr
+    .map((x) => (typeof x === 'string' ? x : (x && typeof x === 'object' && 'value' in x ? (x as any).value : String(x))))
+    .filter((s): s is string => !!s && typeof s === 'string');
+};
+
+// Safe text helper - ensures any value is rendered as a string
+const safeText = (v: any): string => {
+  if (typeof v === 'string') return v;
+  if (Array.isArray(v)) return v.join(', ');
+  if (v != null) return String(v);
+  return '';
+};
+
+// Validate URL is safe for iframe src
+const isSafeUrl = (s: any): boolean => {
+  if (typeof s !== 'string') return false;
+  try {
+    const url = new URL(s);
+    return url.protocol === 'http:' || url.protocol === 'https:';
+  } catch {
+    return false;
   }
-  return null;
 };
 
 const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
@@ -170,25 +188,11 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
       platform: item.platform
     }));
     
-    // Normalize filter facets to string arrays immediately - with defensive checks
-    const rawCategories = rawApiResponse.filterFacets?.categories || [];
-    const rawPlatforms = rawApiResponse.filterFacets?.platforms || [];
-    const rawNiches = rawApiResponse.filterFacets?.niches || [];
-    
-    console.log('🔧 Before normalization:', {
-      rawCategories,
-      rawPlatforms,
-      rawNiches
-    });
-    
-    // Protect against non-array facets (could be objects/dictionaries)
+    // Normalize filter facets to string arrays using robust helper
     const normalizedFacets = {
-      categories: (Array.isArray(rawCategories) ? rawCategories : Object.values(rawCategories ?? {}))
-        .map(getValue).filter((v): v is string => Boolean(v)),
-      platforms: (Array.isArray(rawPlatforms) ? rawPlatforms : Object.values(rawPlatforms ?? {}))
-        .map(getValue).filter((v): v is string => Boolean(v)),
-      niches: (Array.isArray(rawNiches) ? rawNiches : Object.values(rawNiches ?? {}))
-        .map(getValue).filter((v): v is string => Boolean(v))
+      categories: toStringArray(rawApiResponse.filterFacets?.categories),
+      platforms: toStringArray(rawApiResponse.filterFacets?.platforms),
+      niches: toStringArray(rawApiResponse.filterFacets?.niches)
     };
     
     console.log('✅ After normalization:', normalizedFacets);
@@ -269,23 +273,17 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
     );
   }
 
-  // Use normalized facets directly (already string arrays)
+  // Use normalized facets - cast to strings for extra safety (per guide)
   const categories = React.useMemo(() => {
-    const cats = ['All', ...(talentData.normalizedFacets?.categories || [])];
-    console.log('📋 Categories:', cats, 'types:', cats.map(c => typeof c));
-    return cats;
+    return ['All', ...(talentData.normalizedFacets?.categories || [])].map(String);
   }, [talentData.normalizedFacets]);
   
   const platforms = React.useMemo(() => {
-    const plats = talentData.normalizedFacets?.platforms || [];
-    console.log('🎬 Platforms:', plats, 'types:', plats.map(p => typeof p));
-    return plats;
+    return (talentData.normalizedFacets?.platforms || []).map(String);
   }, [talentData.normalizedFacets]);
   
   const niches = React.useMemo(() => {
-    const nichs = talentData.normalizedFacets?.niches || [];
-    console.log('🏷️ Niches:', nichs, 'types:', nichs.map(n => typeof n));
-    return nichs;
+    return (talentData.normalizedFacets?.niches || []).map(String);
   }, [talentData.normalizedFacets]);
   
   // Multi-dimensional filtering: category + platform + niche (conjunctive)
@@ -352,7 +350,7 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
       {/* Header */}
       <div className="bg-white py-16 text-center border-b border-gray-100">
         <h1 className="text-5xl font-extralight tracking-[0.2em] text-gray-800 uppercase mb-2">
-          {talentData.name}
+          {safeText(talentData.name)}
         </h1>
         <p className="text-sm tracking-[0.15em] text-gray-500 uppercase font-medium">
           {talentType}
@@ -374,7 +372,7 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
                 
                 if (item.type === 'section') {
                   return (
-                    <li key={item.key}>
+                    <li key={String(item.key)}>
                       <button
                         onClick={() => {
                           if (item.key === 'contact') {
@@ -444,7 +442,7 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
                       </button>
                       {platforms.map(platform => (
                         <button
-                          key={platform}
+                          key={String(platform)}
                           onClick={() => setSelectedPlatform(platform)}
                           className={`px-3 py-1 text-xs uppercase rounded-full transition-all ${
                             selectedPlatform === platform
@@ -478,7 +476,7 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
                       </button>
                       {niches.map(niche => (
                         <button
-                          key={niche}
+                          key={String(niche)}
                           onClick={() => setSelectedNiche(niche)}
                           className={`px-3 py-1 text-xs uppercase rounded-full transition-all ${
                             selectedNiche === niche
@@ -507,7 +505,7 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                 {filteredItems.map((item: any, index: number) => (
                   <div
-                    key={item.id || index}
+                    key={String(item.id ?? index)}
                     className="group cursor-pointer"
                     onClick={() => {
                       const imageUrl = item.imageUrl || item.thumbnailUrl || item.mediaUrls?.primary || item.mediaUrls?.thumbnail;
@@ -520,7 +518,8 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
                         console.log('Image clicked:', item);
                         console.log('Items with images:', itemsWithImages);
                         setImageGallery(itemsWithImages);
-                        setSelectedImageIndex(itemsWithImages.findIndex((p: any) => p.id === item.id));
+                        const idx = itemsWithImages.findIndex((p: any) => p.id === item.id);
+                        setSelectedImageIndex(idx >= 0 ? idx : 0);
                       }
                     }}
                   >
@@ -581,19 +580,19 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
                       })()}
                     </div>
                     <div className="text-center">
-                      <h3 className="text-lg font-light text-gray-900 mb-1">{item.title}</h3>
+                      <h3 className="text-lg font-light text-gray-900 mb-1">{safeText(item.title)}</h3>
                       {item.description && (
-                        <p className="text-sm text-gray-600">{item.description}</p>
+                        <p className="text-sm text-gray-600">{safeText(item.description)}</p>
                       )}
                       {(item.client || item.year) && (
                         <p className="text-xs text-gray-500 mt-1">
-                          {item.client && item.year ? `${item.client} • ${item.year}` : item.client || item.year}
+                          {safeText(item.client && item.year ? `${item.client} • ${item.year}` : item.client || item.year)}
                         </p>
                       )}
-                      {/* Display engagement metrics for creator content */}
+                      {/* Display engagement metrics for creator content - with type guards */}
                       {(item.views || item.likes || item.shares) && (
                         <div className="flex justify-center gap-4 mt-2 text-xs text-gray-500">
-                          {item.views && (
+                          {typeof item.views === 'number' && item.views > 0 && (
                             <span className="flex items-center gap-1">
                               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -602,7 +601,7 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
                               {item.views.toLocaleString()}
                             </span>
                           )}
-                          {item.likes && (
+                          {typeof item.likes === 'number' && item.likes > 0 && (
                             <span className="flex items-center gap-1">
                               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
@@ -610,7 +609,7 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
                               {item.likes.toLocaleString()}
                             </span>
                           )}
-                          {item.shares && (
+                          {typeof item.shares === 'number' && item.shares > 0 && (
                             <span className="flex items-center gap-1">
                               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
@@ -639,7 +638,7 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
               
               {talentData.bio && (
                 <p className="text-lg text-gray-700 leading-relaxed mb-8">
-                  {talentData.bio}
+                  {safeText(talentData.bio)}
                 </p>
               )}
               
@@ -649,7 +648,7 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
                   <div className="w-48 h-48 rounded-full overflow-hidden shadow-lg">
                     <img
                       src={talentData.photoUrl}
-                      alt={`${talentData.name} profile photo`}
+                      alt={`${safeText(talentData.name)} profile photo`}
                       className="w-full h-full object-cover"
                     />
                   </div>
@@ -658,7 +657,7 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
               
               {talentData.extendedBio && (
                 <div className="prose prose-lg mx-auto text-gray-600">
-                  <p>{talentData.extendedBio}</p>
+                  <p>{safeText(talentData.extendedBio)}</p>
                 </div>
               )}
 
@@ -825,7 +824,7 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
           <div className="bg-white rounded-lg max-w-md w-full max-h-[90vh] overflow-y-auto">
             <div className="p-6">
               <div className="flex justify-between items-center mb-6">
-                <h2 className="text-xl font-semibold">Contact {talentData.name}</h2>
+                <h2 className="text-xl font-semibold">Contact {safeText(talentData.name)}</h2>
                 <button
                   onClick={() => setIsContactModalOpen(false)}
                   className="text-gray-400 hover:text-gray-600"
