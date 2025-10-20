@@ -72,6 +72,11 @@ interface CreatorData extends BaseTalentData {
   talentType: 'creator';
   profile: any;
   portfolioItems: EnhancedCreatorPortfolioItem[];
+  filterFacets?: {
+    categories: Array<{ value: string; count: number }>;
+    platforms: Array<{ value: string; count: number }>;
+    niches: Array<{ value: string; count: number }>;
+  };
   analytics?: {
     totalViews: number;
     totalEngagement: number;
@@ -109,6 +114,8 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
   const [imageGallery, setImageGallery] = useState<any[]>([]);
   const [activeSection, setActiveSection] = useState('portfolio');
   const [selectedCategory, setSelectedCategory] = useState('All');
+  const [selectedPlatform, setSelectedPlatform] = useState<string | null>(null);
+  const [selectedNiche, setSelectedNiche] = useState<string | null>(null);
   const [isContactModalOpen, setIsContactModalOpen] = useState(false);
 
   // Query for talent data
@@ -189,13 +196,48 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
     );
   }
 
-  // Get unique categories from portfolio items
-  const categories = ['All', ...new Set(talentData.portfolioItems?.map((item: any) => item.category || 'Uncategorized') || [])];
+  // Get filter facets from API response (for creators only) or compute from items
+  const filterFacets = React.useMemo(() => {
+    if (talentData.talentType === 'creator' && (talentData as CreatorData).filterFacets) {
+      return (talentData as CreatorData).filterFacets!;
+    }
+    // Fallback for non-creator types: compute from items
+    const categoryMap = new Map<string, number>();
+    const platformMap = new Map<string, number>();
+    talentData.portfolioItems?.forEach((item: any) => {
+      const cat = item.category || item.portfolioCategory || 'Uncategorized';
+      categoryMap.set(cat, (categoryMap.get(cat) || 0) + 1);
+      if (item.platform) platformMap.set(item.platform, (platformMap.get(item.platform) || 0) + 1);
+    });
+    return {
+      categories: Array.from(categoryMap.entries()).map(([value, count]) => ({ value, count })),
+      platforms: Array.from(platformMap.entries()).map(([value, count]) => ({ value, count })),
+      niches: []
+    };
+  }, [talentData]);
+
+  // Get unique categories from filter facets
+  const categories = ['All', ...filterFacets.categories.map(c => c.value)];
+  const platforms = filterFacets.platforms.map(p => p.value);
+  const niches = filterFacets.niches.map(n => n.value);
   
-  // Filter portfolio items based on selected category
-  const filteredItems = talentData.portfolioItems?.filter((item: any) => 
-    selectedCategory === 'All' || item.category === selectedCategory || (!item.category && selectedCategory === 'Uncategorized')
-  ) || [];
+  // Multi-dimensional filtering: category + platform + niche (conjunctive)
+  const filteredItems = React.useMemo(() => {
+    return talentData.portfolioItems?.filter((item: any) => {
+      // Category filter
+      const categoryMatch = selectedCategory === 'All' || 
+        (item.category || item.portfolioCategory || 'Uncategorized') === selectedCategory;
+      
+      // Platform filter
+      const platformMatch = !selectedPlatform || item.platform === selectedPlatform;
+      
+      // Niche filter (check if item's contentTags array includes the selected niche)
+      const nicheMatch = !selectedNiche || 
+        (item.contentTags && Array.isArray(item.contentTags) && item.contentTags.includes(selectedNiche));
+      
+      return categoryMatch && platformMatch && nicheMatch;
+    }) || [];
+  }, [talentData.portfolioItems, selectedCategory, selectedPlatform, selectedNiche]);
 
   // Build navigation items dynamically - with BIO and CONTACT after COMMERCIALS
   const portfolioCategories = categories.map(category => ({ type: 'category', label: category, key: category }));
@@ -301,6 +343,81 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
               })}
             </ul>
           </nav>
+          
+          {/* Secondary Filters: Platform & Niche (only for creators in portfolio view) */}
+          {activeSection === 'portfolio' && talentType === 'creator' && (platforms.length > 0 || niches.length > 0) && (
+            <div className="border-t border-gray-100 py-4">
+              <div className="flex flex-wrap gap-4 items-center justify-center">
+                {/* Platform Filter */}
+                {platforms.length > 0 && (
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs uppercase text-gray-500 tracking-wider">Platform:</span>
+                    <div className="flex gap-2">
+                      <button
+                        onClick={() => setSelectedPlatform(null)}
+                        className={`px-3 py-1 text-xs uppercase rounded-full transition-all ${
+                          !selectedPlatform
+                            ? 'bg-black text-white'
+                            : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                        }`}
+                        data-testid="filter-platform-all"
+                      >
+                        All
+                      </button>
+                      {platforms.map(platform => (
+                        <button
+                          key={platform}
+                          onClick={() => setSelectedPlatform(platform)}
+                          className={`px-3 py-1 text-xs uppercase rounded-full transition-all ${
+                            selectedPlatform === platform
+                              ? 'bg-black text-white'
+                              : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                          }`}
+                          data-testid={`filter-platform-${platform}`}
+                        >
+                          {platform}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                
+                {/* Niche Filter */}
+                {niches.length > 0 && (
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs uppercase text-gray-500 tracking-wider">Niche:</span>
+                    <div className="flex gap-2 flex-wrap">
+                      <button
+                        onClick={() => setSelectedNiche(null)}
+                        className={`px-3 py-1 text-xs uppercase rounded-full transition-all ${
+                          !selectedNiche
+                            ? 'bg-black text-white'
+                            : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                        }`}
+                        data-testid="filter-niche-all"
+                      >
+                        All
+                      </button>
+                      {niches.map(niche => (
+                        <button
+                          key={niche}
+                          onClick={() => setSelectedNiche(niche)}
+                          className={`px-3 py-1 text-xs uppercase rounded-full transition-all ${
+                            selectedNiche === niche
+                              ? 'bg-black text-white'
+                              : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                          }`}
+                          data-testid={`filter-niche-${niche}`}
+                        >
+                          {niche}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
         </div>
       </div>
       {/* Content */}
