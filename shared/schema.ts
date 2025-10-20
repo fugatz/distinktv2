@@ -825,6 +825,9 @@ export const creatorProfiles = pgTable("creator_profiles", {
   maxTravelDistance: integer("max_travel_distance"), // Only for 'home_base_only' strategy (km)
   remoteWorkAvailable: boolean("remote_work_available").default(false), // Standardize across all profiles
   locationNotes: text("location_notes"), // Free text for complex cases
+  
+  // Portfolio display preferences
+  platformOrder: jsonb("platform_order").$type<string[]>(), // Custom order for displaying platforms in public portfolio
 });
 
 export const insertCreatorProfileSchema = createInsertSchema(creatorProfiles).pick({
@@ -879,6 +882,7 @@ export const insertCreatorProfileSchema = createInsertSchema(creatorProfiles).pi
   maxTravelDistance: true,
   remoteWorkAvailable: true,
   locationNotes: true,
+  platformOrder: true,
 }).extend({
   // Validations
   shortBio: z.string().max(150).optional(),
