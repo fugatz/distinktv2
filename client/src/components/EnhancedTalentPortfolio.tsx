@@ -140,6 +140,11 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
   const talentData = React.useMemo(() => {
     if (!rawApiResponse) return null;
     
+    console.log('🔍 Raw API Response:', {
+      hasFilterFacets: !!rawApiResponse.filterFacets,
+      filterFacets: rawApiResponse.filterFacets
+    });
+    
     // Extract portfolio items - could be in portfolioItems property or be the whole response
     let portfolioItems = rawApiResponse.portfolioItems;
     if (!portfolioItems) {
@@ -160,24 +165,45 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
     }));
     
     // Normalize filter facets to string arrays immediately
+    const rawCategories = rawApiResponse.filterFacets?.categories || [];
+    const rawPlatforms = rawApiResponse.filterFacets?.platforms || [];
+    const rawNiches = rawApiResponse.filterFacets?.niches || [];
+    
+    console.log('🔧 Before normalization:', {
+      rawCategories,
+      rawPlatforms,
+      rawNiches
+    });
+    
     const normalizedFacets = {
-      categories: (rawApiResponse.filterFacets?.categories || [])
-        .map(getValue)
-        .filter((v): v is string => Boolean(v)),
-      platforms: (rawApiResponse.filterFacets?.platforms || [])
-        .map(getValue)
-        .filter((v): v is string => Boolean(v)),
-      niches: (rawApiResponse.filterFacets?.niches || [])
-        .map(getValue)
-        .filter((v): v is string => Boolean(v))
+      categories: rawCategories.map(getValue).filter((v): v is string => Boolean(v)),
+      platforms: rawPlatforms.map(getValue).filter((v): v is string => Boolean(v)),
+      niches: rawNiches.map(getValue).filter((v): v is string => Boolean(v))
     };
     
-    // Return complete data object with normalized facets
-    return {
-      ...rawApiResponse,
+    console.log('✅ After normalization:', normalizedFacets);
+    
+    // Return complete data object with normalized facets ONLY (don't spread raw API to avoid objects)
+    // Only include fields that exist in the API response
+    const result = {
+      id: rawApiResponse.id,
+      name: rawApiResponse.name,
+      talentType: rawApiResponse.talentType,
+      photoUrl: rawApiResponse.photoUrl,
+      bio: rawApiResponse.bio,
+      website: rawApiResponse.website,
       portfolioItems: transformedItems,
-      normalizedFacets
+      normalizedFacets,
+      // Optional fields - only include if they exist in the response
+      ...(rawApiResponse.extendedBio && { extendedBio: rawApiResponse.extendedBio }),
+      ...(rawApiResponse.email && { email: rawApiResponse.email }),
+      ...(rawApiResponse.phone && { phone: rawApiResponse.phone }),
+      ...(rawApiResponse.location && { location: rawApiResponse.location }),
+      ...(rawApiResponse.reelUrl && { reelUrl: rawApiResponse.reelUrl })
     };
+    
+    console.log('🎯 Final talentData:', result);
+    return result;
   }, [rawApiResponse]);
 
   // Debug: Log public portfolio image data
@@ -235,15 +261,21 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
 
   // Use normalized facets directly (already string arrays)
   const categories = React.useMemo(() => {
-    return ['All', ...(talentData.normalizedFacets?.categories || [])];
+    const cats = ['All', ...(talentData.normalizedFacets?.categories || [])];
+    console.log('📋 Categories:', cats, 'types:', cats.map(c => typeof c));
+    return cats;
   }, [talentData.normalizedFacets]);
   
   const platforms = React.useMemo(() => {
-    return talentData.normalizedFacets?.platforms || [];
+    const plats = talentData.normalizedFacets?.platforms || [];
+    console.log('🎬 Platforms:', plats, 'types:', plats.map(p => typeof p));
+    return plats;
   }, [talentData.normalizedFacets]);
   
   const niches = React.useMemo(() => {
-    return talentData.normalizedFacets?.niches || [];
+    const nichs = talentData.normalizedFacets?.niches || [];
+    console.log('🏷️ Niches:', nichs, 'types:', nichs.map(n => typeof n));
+    return nichs;
   }, [talentData.normalizedFacets]);
   
   // Multi-dimensional filtering: category + platform + niche (conjunctive)

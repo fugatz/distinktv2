@@ -631,6 +631,13 @@ function Router() {
           <PublicCreatorPortfolio />
         </PublicLayout>
       </Route>
+      
+      {/* Alternative URL patterns for public portfolios */}
+      <Route path="/creators/:id/public-portfolio">
+        <PublicLayout>
+          <PublicCreatorPortfolio />
+        </PublicLayout>
+      </Route>
       <Route path="/portfolio/editor/:id">
         <PublicLayout>
           <PublicEditorPortfolio />
