@@ -119,18 +119,22 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
   const [isContactModalOpen, setIsContactModalOpen] = useState(false);
 
   // Query for talent data
-  const { data: rawTalentData, isLoading, error } = useQuery<TalentData>({
+  const { data: rawApiResponse, isLoading, error } = useQuery<any>({
     queryKey: [`/api/public/${talentType}s/${talentId}/portfolio`],
     enabled: !!talentId && !!talentType
   });
 
-  // Transform portfolio items to map contentUrl to videoUrl and handle embed codes
+  // Transform API response to extract portfolio items and filter facets
   const talentData = React.useMemo(() => {
-    if (!rawTalentData) return rawTalentData;
+    if (!rawApiResponse) return null;
+    
+    // Handle new response format with filterFacets (creators) or old format (other talent types)
+    const portfolioItems = rawApiResponse.portfolioItems || rawApiResponse;
+    const isNewFormat = rawApiResponse.portfolioItems !== undefined;
     
     return {
-      ...rawTalentData,
-      portfolioItems: rawTalentData.portfolioItems?.map((item: any) => ({
+      ...(isNewFormat ? rawApiResponse : { ...rawApiResponse, portfolioItems: rawApiResponse }),
+      portfolioItems: (Array.isArray(portfolioItems) ? portfolioItems : []).map((item: any) => ({
         ...item,
         // Map contentUrl to videoUrl for video content
         videoUrl: item.contentUrl || item.videoUrl,
@@ -139,9 +143,9 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
         // Preserve other fields
         embedCode: item.embedCode,
         platform: item.platform
-      })) || []
+      }))
     };
-  }, [rawTalentData]);
+  }, [rawApiResponse]);
 
   // Debug: Log public portfolio image data
   React.useEffect(() => {
