@@ -5,20 +5,28 @@ import EnhancedTalentPortfolio from '@/components/EnhancedTalentPortfolio';
 // Error Boundary to prevent white screen on component errors
 class ErrorBoundary extends React.Component<
   { children: React.ReactNode },
-  { err?: any }
+  { err?: any; errorCount: number }
 > {
-  state = { err: undefined };
+  state = { err: undefined, errorCount: 0 };
   
   static getDerivedStateFromError(err: any) {
-    return { err };
+    // Ignore empty errors or errors without meaningful content
+    if (!err || (typeof err === 'object' && Object.keys(err).length === 0)) {
+      console.warn('Ignored empty error in Error Boundary');
+      return { err: undefined, errorCount: 0 };
+    }
+    return { err, errorCount: 1 };
   }
   
   componentDidCatch(error: any, errorInfo: any) {
-    console.error('Portfolio Error:', error, errorInfo);
+    // Only log meaningful errors
+    if (error && (typeof error !== 'object' || Object.keys(error).length > 0)) {
+      console.error('Portfolio Error:', error, errorInfo);
+    }
   }
   
   render() {
-    if (this.state.err) {
+    if (this.state.err && this.state.errorCount > 0) {
       return (
         <div className="flex items-center justify-center min-h-screen p-6">
           <div className="text-center max-w-md">

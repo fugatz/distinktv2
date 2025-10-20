@@ -696,8 +696,9 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
                         src={tikTokSrc}
                         className="w-full h-full rounded-lg"
                         allowFullScreen
-                        allow="autoplay; encrypted-media;"
-                        sandbox="allow-same-origin allow-scripts allow-popups allow-forms"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        sandbox="allow-same-origin allow-scripts allow-popups allow-forms allow-presentation"
+                        referrerPolicy="no-referrer-when-downgrade"
                       />
                     ) : (
                       <div className="flex items-center justify-center h-full bg-gray-900 text-white text-sm p-4">
