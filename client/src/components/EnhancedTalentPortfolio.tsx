@@ -230,10 +230,19 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
     };
   }, [talentData]);
 
-  // Get unique categories from filter facets
-  const categories = ['All', ...filterFacets.categories.map(c => c.value)];
-  const platforms = filterFacets.platforms.map(p => p.value);
-  const niches = filterFacets.niches.map(n => n.value);
+  // Get unique categories from filter facets - memoized to prevent re-render loops
+  const categories = React.useMemo(() => 
+    ['All', ...filterFacets.categories.map(c => c.value)], 
+    [filterFacets]
+  );
+  const platforms = React.useMemo(() => 
+    filterFacets.platforms.map(p => p.value), 
+    [filterFacets]
+  );
+  const niches = React.useMemo(() => 
+    filterFacets.niches?.map(n => n.value) || [], 
+    [filterFacets]
+  );
   
   // Multi-dimensional filtering: category + platform + niche (conjunctive)
   const filteredItems = React.useMemo(() => {
@@ -254,34 +263,43 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
   }, [talentData.portfolioItems, selectedCategory, selectedPlatform, selectedNiche]);
 
   // Build navigation items dynamically - with BIO and CONTACT after COMMERCIALS
-  const portfolioCategories = categories.map(category => ({ type: 'category', label: category, key: category }));
-  
-  // Find the index of COMMERCIALS to insert BIO and CONTACT after it
-  const commercialsIndex = portfolioCategories.findIndex(item => item.key.toLowerCase() === 'commercials');
-  
-  const navigationItems = [];
-  
-  // Add portfolio categories up to and including COMMERCIALS
-  if (commercialsIndex >= 0) {
-    navigationItems.push(...portfolioCategories.slice(0, commercialsIndex + 1));
+  // Memoized to prevent re-creation on every render
+  const navigationItems = React.useMemo(() => {
+    const portfolioCategories = categories.map(category => ({ 
+      type: 'category' as const, 
+      label: category, 
+      key: category 
+    }));
     
-    // Add BIO and CONTACT after COMMERCIALS
-    navigationItems.push(
-      { type: 'section', label: 'Bio', key: 'bio' },
-      { type: 'section', label: 'Contact', key: 'contact' }
-    );
+    // Find the index of COMMERCIALS to insert BIO and CONTACT after it
+    const commercialsIndex = portfolioCategories.findIndex(item => item.key.toLowerCase() === 'commercials');
     
-    // Add remaining portfolio categories
-    navigationItems.push(...portfolioCategories.slice(commercialsIndex + 1));
-  } else {
-    // Fallback: if COMMERCIALS not found, use original order
-    navigationItems.push(
-      ...portfolioCategories,
-      { type: 'divider' },
-      { type: 'section', label: 'Bio', key: 'bio' },
-      { type: 'section', label: 'Contact', key: 'contact' }
-    );
-  }
+    const items: Array<{type: 'category' | 'section' | 'divider'; label?: string; key?: string}> = [];
+    
+    // Add portfolio categories up to and including COMMERCIALS
+    if (commercialsIndex >= 0) {
+      items.push(...portfolioCategories.slice(0, commercialsIndex + 1));
+      
+      // Add BIO and CONTACT after COMMERCIALS
+      items.push(
+        { type: 'section' as const, label: 'Bio', key: 'bio' },
+        { type: 'section' as const, label: 'Contact', key: 'contact' }
+      );
+      
+      // Add remaining portfolio categories
+      items.push(...portfolioCategories.slice(commercialsIndex + 1));
+    } else {
+      // Fallback: if COMMERCIALS not found, use original order
+      items.push(
+        ...portfolioCategories,
+        { type: 'divider' as const },
+        { type: 'section' as const, label: 'Bio', key: 'bio' },
+        { type: 'section' as const, label: 'Contact', key: 'contact' }
+      );
+    }
+    
+    return items;
+  }, [categories]);
   
   return (
     <div className={`min-h-screen bg-gray-50 ${className}`}>
@@ -622,7 +640,11 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
               <div className="flex flex-col items-center gap-4">
                 <div className="w-full max-w-md mx-auto" style={{ aspectRatio: '9/16' }}>
                   <iframe
-                    src={selectedVideo.embedUrl || selectedVideo.embedCode}
+                    src={
+                      typeof selectedVideo.embedUrl === 'string' ? selectedVideo.embedUrl :
+                      typeof selectedVideo.embedCode === 'string' ? selectedVideo.embedCode :
+                      selectedVideo.videoUrl
+                    }
                     className="w-full h-full rounded-lg"
                     allowFullScreen
                     allow="autoplay; encrypted-media;"
