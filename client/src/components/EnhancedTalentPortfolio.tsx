@@ -184,8 +184,7 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
     console.log('✅ After normalization:', normalizedFacets);
     
     // Return complete data object with normalized facets ONLY (don't spread raw API to avoid objects)
-    // Only include fields that exist in the API response
-    const result = {
+    const result: any = {
       id: rawApiResponse.id,
       name: rawApiResponse.name,
       talentType: rawApiResponse.talentType,
@@ -193,14 +192,15 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
       bio: rawApiResponse.bio,
       website: rawApiResponse.website,
       portfolioItems: transformedItems,
-      normalizedFacets,
-      // Optional fields - only include if they exist in the response
-      ...(rawApiResponse.extendedBio && { extendedBio: rawApiResponse.extendedBio }),
-      ...(rawApiResponse.email && { email: rawApiResponse.email }),
-      ...(rawApiResponse.phone && { phone: rawApiResponse.phone }),
-      ...(rawApiResponse.location && { location: rawApiResponse.location }),
-      ...(rawApiResponse.reelUrl && { reelUrl: rawApiResponse.reelUrl })
+      normalizedFacets
     };
+    
+    // Add optional fields only if they exist
+    if (rawApiResponse.extendedBio) result.extendedBio = rawApiResponse.extendedBio;
+    if (rawApiResponse.email) result.email = rawApiResponse.email;
+    if (rawApiResponse.phone) result.phone = rawApiResponse.phone;
+    if (rawApiResponse.location) result.location = rawApiResponse.location;
+    if (rawApiResponse.reelUrl) result.reelUrl = rawApiResponse.reelUrl;
     
     console.log('🎯 Final talentData:', result);
     return result;
