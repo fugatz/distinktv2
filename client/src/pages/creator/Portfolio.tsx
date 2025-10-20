@@ -66,7 +66,7 @@ import CreatorLayout from '@/components/creator/layout';
 import AddPortfolioItemModal from '@/components/portfolio/AddPortfolioItemModal';
 import TikTokPortfolioCard from '@/components/portfolio/TikTokPortfolioCard';
 import PlatformContentSelector from '@/components/portfolio/PlatformContentSelector';
-import { SiInstagram, SiYoutube } from 'react-icons/si';
+import { SiInstagram, SiYoutube, SiTiktok, SiTwitter, SiFacebook, SiLinkedin, SiVimeo, SiSnapchat } from 'react-icons/si';
 import { CONTENT_NICHES } from '@/types/questionnaire';
 
 interface PortfolioStats {
@@ -101,6 +101,13 @@ interface PortfolioItem {
   hashtags?: string[];
   campaign?: string;
   displayOrder: number;
+}
+
+interface PlatformData {
+  id: string;
+  name: string;
+  icon: React.ComponentType<{ className?: string }>;
+  color: string;
 }
 
 // Tag Edit Modal Component
@@ -189,6 +196,47 @@ function TagEditModal({
         </div>
       </DialogContent>
     </Dialog>
+  );
+}
+
+// Sortable Platform Component
+function SortablePlatform({ platform }: { platform: PlatformData }) {
+  const { 
+    attributes, 
+    listeners, 
+    setNodeRef, 
+    transform, 
+    transition,
+    isDragging 
+  } = useSortable({ id: platform.id });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+  };
+
+  const Icon = platform.icon;
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={style}
+      className={`flex items-center gap-3 p-4 bg-white dark:bg-gray-800 rounded-lg border-2 border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600 transition-all ${isDragging ? 'shadow-2xl z-50' : 'shadow-sm'}`}
+      data-testid={`platform-item-${platform.id}`}
+    >
+      <div
+        {...attributes}
+        {...listeners}
+        className="cursor-grab active:cursor-grabbing p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-700"
+      >
+        <GripVertical className="h-5 w-5 text-gray-400" />
+      </div>
+      <div className={`p-2 rounded-lg ${platform.color}`}>
+        <Icon className="h-5 w-5 text-white" />
+      </div>
+      <span className="font-medium text-gray-900 dark:text-white">{platform.name}</span>
+    </div>
   );
 }
 
@@ -390,9 +438,22 @@ export function CreatorPortfolio() {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [sortedItems, setSortedItems] = useState<PortfolioItem[]>([]);
   const [editingTagsItem, setEditingTagsItem] = useState<PortfolioItem | null>(null);
+  const [platformOrder, setPlatformOrder] = useState<PlatformData[]>([]);
+
+  // Platform data with icons and colors
+  const AVAILABLE_PLATFORMS: Record<string, PlatformData> = {
+    'tiktok': { id: 'tiktok', name: 'TikTok', icon: SiTiktok, color: 'bg-black' },
+    'youtube': { id: 'youtube', name: 'YouTube', icon: SiYoutube, color: 'bg-red-600' },
+    'instagram': { id: 'instagram', name: 'Instagram', icon: SiInstagram, color: 'bg-gradient-to-br from-purple-600 to-pink-600' },
+    'vimeo': { id: 'vimeo', name: 'Vimeo', icon: SiVimeo, color: 'bg-blue-500' },
+    'twitter': { id: 'twitter', name: 'Twitter', icon: SiTwitter, color: 'bg-blue-400' },
+    'facebook': { id: 'facebook', name: 'Facebook', icon: SiFacebook, color: 'bg-blue-600' },
+    'linkedin': { id: 'linkedin', name: 'LinkedIn', icon: SiLinkedin, color: 'bg-blue-700' },
+    'snapchat': { id: 'snapchat', name: 'Snapchat', icon: SiSnapchat, color: 'bg-yellow-400' },
+  };
 
   // Get creator profile
-  const { data: creatorProfile } = useQuery<{id: number; [key: string]: any}>({
+  const { data: creatorProfile } = useQuery<{id: number; platformOrder?: string[] | null; [key: string]: any}>({
     queryKey: ["/api/creator/profile/current"],
     enabled: !!user?.id && user.role === 'creator',
   });
@@ -413,6 +474,36 @@ export function CreatorPortfolio() {
       setSortedItems([...portfolioItems].sort((a, b) => (a.displayOrder || 0) - (b.displayOrder || 0)));
     }
   }, [portfolioItems]);
+
+  // Initialize platform order from creator profile and portfolio items
+  React.useEffect(() => {
+    if (portfolioItems.length === 0) return;
+
+    // Get unique platforms from portfolio items
+    const uniquePlatforms = Array.from(new Set(portfolioItems.map(item => item.platform.toLowerCase())));
+    
+    // If creator has saved platform order, use it
+    if (creatorProfile?.platformOrder && Array.isArray(creatorProfile.platformOrder)) {
+      const orderedPlatforms = creatorProfile.platformOrder
+        .filter(platformId => uniquePlatforms.includes(platformId.toLowerCase()))
+        .map(platformId => AVAILABLE_PLATFORMS[platformId.toLowerCase()])
+        .filter(Boolean);
+      
+      // Add any platforms not in saved order
+      const remainingPlatforms = uniquePlatforms
+        .filter(platform => !creatorProfile.platformOrder?.map(p => p.toLowerCase()).includes(platform))
+        .map(platformId => AVAILABLE_PLATFORMS[platformId])
+        .filter(Boolean);
+      
+      setPlatformOrder([...orderedPlatforms, ...remainingPlatforms]);
+    } else {
+      // No saved order, use default order based on portfolio items
+      const defaultOrder = uniquePlatforms
+        .map(platformId => AVAILABLE_PLATFORMS[platformId])
+        .filter(Boolean);
+      setPlatformOrder(defaultOrder);
+    }
+  }, [portfolioItems, creatorProfile?.platformOrder]);
 
   // Sensors for drag and drop
   const sensors = useSensors(
@@ -498,7 +589,33 @@ export function CreatorPortfolio() {
     },
   });
 
-  // Handle drag end
+  // Platform order mutation
+  const platformOrderMutation = useMutation({
+    mutationFn: async (platformOrder: string[]) => {
+      if (!creatorProfile?.id) throw new Error('No creator profile');
+      return apiRequest('PATCH', `/api/creators/${creatorProfile.id}/platform-order`, {
+        platformOrder
+      });
+    },
+    onSuccess: () => {
+      if (creatorProfile?.id) {
+        queryClient.invalidateQueries({ queryKey: ["/api/creator/profile/current"] });
+      }
+      toast({
+        title: 'Success',
+        description: 'Platform order saved',
+      });
+    },
+    onError: () => {
+      toast({
+        title: 'Error',
+        description: 'Failed to save platform order',
+        variant: 'destructive',
+      });
+    },
+  });
+
+  // Handle drag end for portfolio items
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
 
@@ -522,6 +639,25 @@ export function CreatorPortfolio() {
           ...item,
           displayOrder: index
         }));
+      });
+    }
+  };
+
+  // Handle drag end for platform order
+  const handlePlatformDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+
+    if (active.id !== over?.id && over) {
+      setPlatformOrder((platforms) => {
+        const oldIndex = platforms.findIndex((p) => p.id === active.id);
+        const newIndex = platforms.findIndex((p) => p.id === over.id);
+        
+        const newPlatforms = arrayMove(platforms, oldIndex, newIndex);
+        
+        // Save the new platform order
+        platformOrderMutation.mutate(newPlatforms.map(p => p.id));
+        
+        return newPlatforms;
       });
     }
   };
@@ -696,6 +832,7 @@ export function CreatorPortfolio() {
         <TabsList>
           <TabsTrigger value="portfolio" data-testid="tab-portfolio">My Portfolio</TabsTrigger>
           <TabsTrigger value="content-selector" data-testid="tab-content-selector">Add Content</TabsTrigger>
+          <TabsTrigger value="platform-order" data-testid="tab-platform-order">Platform Order</TabsTrigger>
           <TabsTrigger value="analytics" data-testid="tab-analytics">Analytics</TabsTrigger>
           <TabsTrigger value="performance" data-testid="tab-performance">Performance</TabsTrigger>
           <TabsTrigger value="integrations" data-testid="tab-integrations">Integrations</TabsTrigger>
@@ -825,6 +962,38 @@ export function CreatorPortfolio() {
             </CardHeader>
             <CardContent>
               <PlatformContentSelector />
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="platform-order" className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Platform Display Order</CardTitle>
+              <CardDescription>
+                Drag and drop to set the order platforms appear in your public portfolio. This helps you highlight your preferred platforms (e.g., TikTok over YouTube).
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {platformOrder.length > 0 ? (
+                <DndContext 
+                  sensors={sensors} 
+                  collisionDetection={closestCenter}
+                  onDragEnd={handlePlatformDragEnd}
+                >
+                  <SortableContext items={platformOrder.map(p => p.id)}>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                      {platformOrder.map((platform) => (
+                        <SortablePlatform key={platform.id} platform={platform} />
+                      ))}
+                    </div>
+                  </SortableContext>
+                </DndContext>
+              ) : (
+                <div className="text-center py-12 text-gray-500">
+                  <p className="text-sm">Add portfolio items first to set platform display order</p>
+                </div>
+              )}
             </CardContent>
           </Card>
         </TabsContent>
