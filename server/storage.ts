@@ -1617,6 +1617,45 @@ export class DBStorage {
     }));
   }
 
+  async getPublicCreatorPortfolioWithFacets(creatorId: number): Promise<{
+    items: CreatorPortfolioItem[];
+    facets: import('@shared/schema').PortfolioFilterFacets;
+  }> {
+    const items = await this.getPublicCreatorPortfolioItems(creatorId);
+    
+    // Calculate filter facets from portfolio items
+    const categoryMap = new Map<string, number>();
+    const platformMap = new Map<string, number>();
+    const nicheMap = new Map<string, number>();
+    
+    items.forEach(item => {
+      // Count categories (portfolioCategory field)
+      const category = item.portfolioCategory || 'Uncategorized';
+      categoryMap.set(category, (categoryMap.get(category) || 0) + 1);
+      
+      // Count platforms
+      if (item.platform) {
+        platformMap.set(item.platform, (platformMap.get(item.platform) || 0) + 1);
+      }
+      
+      // Count niches (from contentTags array)
+      if (item.contentTags && Array.isArray(item.contentTags)) {
+        item.contentTags.forEach(niche => {
+          nicheMap.set(niche, (nicheMap.get(niche) || 0) + 1);
+        });
+      }
+    });
+    
+    return {
+      items,
+      facets: {
+        categories: Array.from(categoryMap.entries()).map(([value, count]) => ({ value, count })),
+        platforms: Array.from(platformMap.entries()).map(([value, count]) => ({ value, count })),
+        niches: Array.from(nicheMap.entries()).map(([value, count]) => ({ value, count }))
+      }
+    };
+  }
+
   async getCreatorPortfolioItem(itemId: number): Promise<CreatorPortfolioItem | null> {
     try {
       const [item] = await db

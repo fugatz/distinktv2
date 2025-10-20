@@ -1600,6 +1600,13 @@ export const insertCreatorPortfolioItemSchema = createInsertSchema(creatorPortfo
 export type InsertCreatorPortfolioItem = z.infer<typeof insertCreatorPortfolioItemSchema>;
 export type CreatorPortfolioItem = typeof creatorPortfolioItems.$inferSelect;
 
+// Portfolio filter facets for public portfolio page
+export type PortfolioFilterFacets = {
+  categories: Array<{ value: string; count: number }>;
+  platforms: Array<{ value: string; count: number }>;
+  niches: Array<{ value: string; count: number }>;
+};
+
 // Creator Portfolio Item Tags (many-to-many relationship)
 export const creatorPortfolioItemTags = pgTable("creator_portfolio_item_tags", {
   id: serial("id").primaryKey(),

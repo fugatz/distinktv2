@@ -5333,8 +5333,8 @@ Service: Google Workspace Email via nodemailer
       }
       
       const user = await storage.getUser(creator.userId);
-      // Use public method to only show curated/manual items
-      const portfolioItems = await storage.getPublicCreatorPortfolioItems(creatorId);
+      // Use public method with facets for filtering UI
+      const { items: portfolioItems, facets } = await storage.getPublicCreatorPortfolioWithFacets(creatorId);
       
       res.json({
         id: creator.id,
@@ -5343,7 +5343,8 @@ Service: Google Workspace Email via nodemailer
         bio: creator.bio,
         website: creator.website,
         photoUrl: creator.photoUrl,
-        portfolioItems: portfolioItems || []
+        portfolioItems: portfolioItems || [],
+        filterFacets: facets
       });
     } catch (error) {
       console.error('Error fetching creator portfolio:', error);
@@ -5428,8 +5429,8 @@ Service: Google Workspace Email via nodemailer
         case 'creator':
           const creator = await storage.getCreatorProfileByUserId(userData.id);
           if (creator) {
-            // Use public method to only show curated/manual items
-            const portfolioItems = await storage.getPublicCreatorPortfolioItems(creator.id);
+            // Use public method with facets for filtering UI
+            const { items: portfolioItems, facets } = await storage.getPublicCreatorPortfolioWithFacets(creator.id);
             portfolioData = {
               id: creator.id,
               name: userData.name,
@@ -5437,7 +5438,8 @@ Service: Google Workspace Email via nodemailer
               talentType: 'creator',
               bio: creator.bio,
               website: creator.website,
-              portfolioItems: portfolioItems || []
+              portfolioItems: portfolioItems || [],
+              filterFacets: facets
             };
           }
           break;
