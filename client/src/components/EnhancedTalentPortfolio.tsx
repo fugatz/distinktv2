@@ -130,9 +130,15 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
   const [selectedNiche, setSelectedNiche] = useState<string | null>(null);
   const [isContactModalOpen, setIsContactModalOpen] = useState(false);
 
-  // Query for talent data
+  // Query for talent data - explicit queryFn to prevent runtime errors
+  const url = `/api/public/${talentType}s/${talentId}/portfolio`;
   const { data: rawApiResponse, isLoading, error } = useQuery<any>({
-    queryKey: [`/api/public/${talentType}s/${talentId}/portfolio`],
+    queryKey: [url],
+    queryFn: async () => {
+      const r = await fetch(url, { credentials: "same-origin" });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return r.json();
+    },
     enabled: !!talentId && !!talentType
   });
 
@@ -164,7 +170,7 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
       platform: item.platform
     }));
     
-    // Normalize filter facets to string arrays immediately
+    // Normalize filter facets to string arrays immediately - with defensive checks
     const rawCategories = rawApiResponse.filterFacets?.categories || [];
     const rawPlatforms = rawApiResponse.filterFacets?.platforms || [];
     const rawNiches = rawApiResponse.filterFacets?.niches || [];
@@ -175,10 +181,14 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
       rawNiches
     });
     
+    // Protect against non-array facets (could be objects/dictionaries)
     const normalizedFacets = {
-      categories: rawCategories.map(getValue).filter((v): v is string => Boolean(v)),
-      platforms: rawPlatforms.map(getValue).filter((v): v is string => Boolean(v)),
-      niches: rawNiches.map(getValue).filter((v): v is string => Boolean(v))
+      categories: (Array.isArray(rawCategories) ? rawCategories : Object.values(rawCategories ?? {}))
+        .map(getValue).filter((v): v is string => Boolean(v)),
+      platforms: (Array.isArray(rawPlatforms) ? rawPlatforms : Object.values(rawPlatforms ?? {}))
+        .map(getValue).filter((v): v is string => Boolean(v)),
+      niches: (Array.isArray(rawNiches) ? rawNiches : Object.values(rawNiches ?? {}))
+        .map(getValue).filter((v): v is string => Boolean(v))
     };
     
     console.log('✅ After normalization:', normalizedFacets);
@@ -288,9 +298,9 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
       // Platform filter
       const platformMatch = !selectedPlatform || item.platform === selectedPlatform;
       
-      // Niche filter (check if item's contentTags array includes the selected niche)
-      const nicheMatch = !selectedNiche || 
-        (item.contentTags && Array.isArray(item.contentTags) && item.contentTags.includes(selectedNiche));
+      // Niche filter - defensive contentTags check
+      const tags = Array.isArray(item.contentTags) ? item.contentTags : [];
+      const nicheMatch = !selectedNiche || tags.includes(selectedNiche);
       
       return categoryMatch && platformMatch && nicheMatch;
     }) || [];
@@ -305,8 +315,10 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
       key: category 
     }));
     
-    // Find the index of COMMERCIALS to insert BIO and CONTACT after it
-    const commercialsIndex = portfolioCategories.findIndex(item => item.key.toLowerCase() === 'commercials');
+    // Find the index of COMMERCIALS to insert BIO and CONTACT after it - safe toLowerCase()
+    const commercialsIndex = portfolioCategories.findIndex(item => 
+      typeof item.key === 'string' && item.key.toLowerCase() === 'commercials'
+    );
     
     const items: Array<{type: 'category' | 'section' | 'divider'; label?: string; key?: string}> = [];
     
@@ -673,17 +685,27 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
             {selectedVideo.platform === 'tiktok' || selectedVideo.videoUrl?.includes('tiktok.com') ? (
               <div className="flex flex-col items-center gap-4">
                 <div className="w-full max-w-md mx-auto" style={{ aspectRatio: '9/16' }}>
-                  <iframe
-                    src={
-                      typeof selectedVideo.embedUrl === 'string' ? selectedVideo.embedUrl :
-                      typeof selectedVideo.embedCode === 'string' ? selectedVideo.embedCode :
-                      selectedVideo.videoUrl
-                    }
-                    className="w-full h-full rounded-lg"
-                    allowFullScreen
-                    allow="autoplay; encrypted-media;"
-                    sandbox="allow-same-origin allow-scripts allow-popups allow-forms"
-                  />
+                  {(() => {
+                    // Only use iframe src when it's a valid URL, not HTML embedCode
+                    const tikTokSrc =
+                      typeof selectedVideo.embedUrl === 'string' && /^https?:\/\//.test(selectedVideo.embedUrl)
+                        ? selectedVideo.embedUrl
+                        : (typeof selectedVideo.videoUrl === 'string' ? selectedVideo.videoUrl : undefined);
+                    
+                    return tikTokSrc ? (
+                      <iframe
+                        src={tikTokSrc}
+                        className="w-full h-full rounded-lg"
+                        allowFullScreen
+                        allow="autoplay; encrypted-media;"
+                        sandbox="allow-same-origin allow-scripts allow-popups allow-forms"
+                      />
+                    ) : (
+                      <div className="flex items-center justify-center h-full bg-gray-900 text-white text-sm p-4">
+                        This TikTok can't be embedded here. Use "Open on TikTok" below.
+                      </div>
+                    );
+                  })()}
                 </div>
                 <div className="text-center">
                   <p className="text-gray-400 text-sm mb-3">Having trouble viewing? TikTok embed may not work on all domains.</p>
