@@ -215,6 +215,7 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
     if (rawApiResponse.phone) result.phone = rawApiResponse.phone;
     if (rawApiResponse.location) result.location = rawApiResponse.location;
     if (rawApiResponse.reelUrl) result.reelUrl = rawApiResponse.reelUrl;
+    if (Array.isArray(rawApiResponse.platformOrder)) result.platformOrder = rawApiResponse.platformOrder;
     
     console.log('🎯 Final talentData:', result);
     return result;
@@ -303,6 +304,63 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
       return categoryMatch && platformMatch && nicheMatch;
     }) || [];
   }, [talentData.portfolioItems, selectedCategory, selectedPlatform, selectedNiche]);
+
+  // Group items by platform for creators
+  const itemsByPlatform = React.useMemo(() => {
+    if (talentType !== 'creator') return null;
+    
+    // Group items by platform
+    const grouped: Record<string, any[]> = {};
+    filteredItems.forEach((item: any) => {
+      const platform = (item.platform || 'other').toLowerCase();
+      if (!grouped[platform]) {
+        grouped[platform] = [];
+      }
+      grouped[platform].push(item);
+    });
+    
+    // Sort platforms by saved platform order with validation
+    const platformOrder = Array.isArray(talentData.platformOrder) ? talentData.platformOrder : [];
+    const orderedPlatforms: string[] = [];
+    
+    // Add platforms in saved order
+    platformOrder.forEach((platformId: string) => {
+      if (typeof platformId === 'string') {
+        const normalizedId = platformId.toLowerCase();
+        if (grouped[normalizedId]) {
+          orderedPlatforms.push(normalizedId);
+        }
+      }
+    });
+    
+    // Add remaining platforms not in saved order
+    Object.keys(grouped).forEach(platform => {
+      if (!orderedPlatforms.includes(platform)) {
+        orderedPlatforms.push(platform);
+      }
+    });
+    
+    return {
+      grouped,
+      orderedPlatforms
+    };
+  }, [filteredItems, talentData.platformOrder, talentType]);
+
+  // Helper to format platform name for display
+  const formatPlatformName = (platform: string): string => {
+    const platformNames: Record<string, string> = {
+      'tiktok': 'TikTok',
+      'youtube': 'YouTube',
+      'instagram': 'Instagram',
+      'vimeo': 'Vimeo',
+      'twitter': 'Twitter',
+      'facebook': 'Facebook',
+      'linkedin': 'LinkedIn',
+      'snapchat': 'Snapchat',
+      'other': 'Other Content'
+    };
+    return platformNames[platform.toLowerCase()] || platform.charAt(0).toUpperCase() + platform.slice(1);
+  };
 
   // Build navigation items dynamically - with BIO and CONTACT after COMMERCIALS
   // Memoized to prevent re-creation on every render
@@ -502,7 +560,122 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
           <>
             {/* Portfolio Grid */}
             {filteredItems.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              talentType === 'creator' && itemsByPlatform ? (
+                /* Grouped by Platform View for Creators */
+                <div className="space-y-12">
+                  {itemsByPlatform.orderedPlatforms.map((platform: string) => {
+                    const items = itemsByPlatform.grouped[platform];
+                    if (!items || items.length === 0) return null;
+                    
+                    return (
+                      <div key={platform} data-testid={`platform-section-${platform}`}>
+                        {/* Platform Header */}
+                        <div className="mb-6">
+                          <h2 className="text-2xl font-light text-gray-900 uppercase tracking-wider border-b border-gray-200 pb-2">
+                            {formatPlatformName(platform)}
+                          </h2>
+                        </div>
+                        
+                        {/* Platform Items Grid */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                          {items.map((item: any, index: number) => (
+                            <div
+                              key={String(item.id ?? index)}
+                              className="group cursor-pointer"
+                              onClick={() => {
+                                const imageUrl = item.imageUrl || item.thumbnailUrl || item.mediaUrls?.primary || item.mediaUrls?.thumbnail;
+                                if (item.videoUrl) {
+                                  setSelectedVideo(item);
+                                } else if (imageUrl) {
+                                  const itemsWithImages = items.filter((p: any) => 
+                                    p.imageUrl || p.thumbnailUrl || p.mediaUrls?.primary || p.mediaUrls?.thumbnail
+                                  );
+                                  setImageGallery(itemsWithImages);
+                                  const idx = itemsWithImages.findIndex((p: any) => p.id === item.id);
+                                  setSelectedImageIndex(idx >= 0 ? idx : 0);
+                                }
+                              }}
+                              data-testid={`portfolio-item-${item.id}`}
+                            >
+                              <div className={`bg-gray-100 mb-4 overflow-hidden relative ${
+                                // Social platforms (TikTok, Instagram) use vertical 9:16 aspect ratio
+                                item.platform && ['tiktok', 'instagram', 'snapchat'].includes(String(item.platform).toLowerCase())
+                                  ? 'aspect-[9/16]'
+                                  : 'aspect-[16/9]'
+                              }`}>
+                                {(() => {
+                                  const imageUrl = item.thumbnailUrl || item.imageUrl || item.mediaUrls?.primary || item.mediaUrls?.thumbnail;
+                                  const hasVideo = item.videoUrl || item.mediaType === 'video';
+                                  
+                                  if (hasVideo) {
+                                    return (
+                                      <>
+                                        {imageUrl ? (
+                                          <img
+                                            src={imageUrl}
+                                            alt={item.title}
+                                            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                                            loading="lazy"
+                                          />
+                                        ) : (
+                                          <div className="w-full h-full bg-gradient-to-br from-gray-800 to-gray-900 flex items-center justify-center">
+                                            <div className="text-white text-lg font-light">Video</div>
+                                          </div>
+                                        )}
+                                        <div className="absolute inset-0 flex items-center justify-center">
+                                          <div className="bg-black bg-opacity-50 rounded-full p-2 transition-all duration-300 group-hover:bg-opacity-70 group-hover:scale-105">
+                                            <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                              <path d="M8 5v10l8-5-8-5z"/>
+                                            </svg>
+                                          </div>
+                                        </div>
+                                      </>
+                                    );
+                                  } else if (imageUrl) {
+                                    return (
+                                      <img
+                                        src={imageUrl}
+                                        alt={item.title}
+                                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                                      />
+                                    );
+                                  } else {
+                                    return (
+                                      <div className="w-full h-full flex items-center justify-center">
+                                        <div className="text-gray-400 text-sm">No Image</div>
+                                      </div>
+                                    );
+                                  }
+                                })()}
+                              </div>
+                              <div className="text-center">
+                                <h3 className="text-lg font-light text-gray-900 mb-1">{safeText(item.title)}</h3>
+                                {item.description && (
+                                  <p className="text-sm text-gray-600">{safeText(item.description)}</p>
+                                )}
+                                {(item.client || item.year) && (
+                                  <p className="text-xs text-gray-500 mt-1">
+                                    {safeText(item.client && item.year ? `${item.client} • ${item.year}` : item.client || item.year)}
+                                  </p>
+                                )}
+                                {(item.views || item.likes || item.shares) && (
+                                  <div className="flex justify-center gap-4 mt-2 text-xs text-gray-500">
+                                    {item.views && <span>👁 {typeof item.views === 'number' ? item.views.toLocaleString() : item.views}</span>}
+                                    {item.likes && <span>❤️ {typeof item.likes === 'number' ? item.likes.toLocaleString() : item.likes}</span>}
+                                    {item.shares && <span>🔄 {typeof item.shares === 'number' ? item.shares.toLocaleString() : item.shares}</span>}
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                /* Standard Grid View for Other Talent Types */
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                 {filteredItems.map((item: any, index: number) => (
                   <div
                     key={String(item.id ?? index)}
