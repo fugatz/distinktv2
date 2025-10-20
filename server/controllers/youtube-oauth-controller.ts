@@ -155,10 +155,20 @@ export async function handleYouTubeCallback(req: Request, res: Response) {
     
     const tokenData = await youtubeOAuthApi.getAccessToken(code as string, redirectUri);
     console.log(`✅ [YOUTUBE-CALLBACK] Successfully received access token`);
+    console.log(`🔐 [YOUTUBE-CALLBACK] Granted scopes: ${tokenData.scope}`);
     
     // Fetch channel info immediately
-    const channelInfo = await youtubeOAuthApi.getChannelInfo(tokenData.access_token);
-    console.log(`✅ [YOUTUBE-CALLBACK] Retrieved channel info for ${channelInfo.title}`);
+    let channelInfo;
+    try {
+      channelInfo = await youtubeOAuthApi.getChannelInfo(tokenData.access_token);
+      console.log(`✅ [YOUTUBE-CALLBACK] Retrieved channel info for ${channelInfo.title}`);
+    } catch (channelError: any) {
+      console.error('❌ [YOUTUBE-CALLBACK] Channel info fetch failed:', channelError.message);
+      console.error('🔐 [YOUTUBE-CALLBACK] This usually means scopes are not configured in Google Cloud Console');
+      console.error('🔐 [YOUTUBE-CALLBACK] Required scopes: https://www.googleapis.com/auth/youtube.readonly');
+      console.error('🔐 [YOUTUBE-CALLBACK] Granted scopes:', tokenData.scope);
+      throw new Error(`Failed to fetch channel info: ${channelError.message}`);
+    }
     
     // Calculate expiry date
     const expiresAt = new Date(Date.now() + (tokenData.expires_in * 1000));
