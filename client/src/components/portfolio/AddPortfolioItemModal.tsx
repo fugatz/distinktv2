@@ -15,13 +15,15 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
+import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { apiRequest } from '@/lib/queryClient';
 import { VideoPlayer } from '@/components/portfolio/VideoPlayer';
-import { Loader2, Upload, X } from 'lucide-react';
+import { Loader2, Upload, X, Tag } from 'lucide-react';
 import { useCallback } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { cn } from '@/lib/utils';
+import { CONTENT_NICHES } from '@/types/questionnaire';
 
 // Different schemas for different talent types
 const directorPortfolioSchema = z.object({
@@ -64,6 +66,7 @@ const creatorPortfolioSchema = z.object({
   brandName: z.string().optional(),
   contentCategory: z.string().optional(),
   portfolioCategory: z.string().optional(),
+  contentTags: z.array(z.string()).optional(),
   format: z.string().optional(),
   featured: z.boolean().optional(),
 });
@@ -98,6 +101,7 @@ export default function AddPortfolioItemModal({
   const [uploadedImageUrl, setUploadedImageUrl] = React.useState<string>('');
   const [isUploading, setIsUploading] = React.useState(false);
   const [imagePreview, setImagePreview] = React.useState<string>('');
+  const [selectedNiches, setSelectedNiches] = React.useState<string[]>([]);
 
   // Handle backward compatibility
   const effectiveTalentId = directorId || talentId;
@@ -229,6 +233,21 @@ export default function AddPortfolioItemModal({
     setUploadedImageUrl('');
     setImagePreview('');
     setValue('imageUrl', '');
+  };
+
+  // Niche management helpers
+  const handleAddNiche = (niche: string) => {
+    if (!selectedNiches.includes(niche)) {
+      const newNiches = [...selectedNiches, niche];
+      setSelectedNiches(newNiches);
+      setValue('contentTags', newNiches);
+    }
+  };
+
+  const handleRemoveNiche = (niche: string) => {
+    const newNiches = selectedNiches.filter(n => n !== niche);
+    setSelectedNiches(newNiches);
+    setValue('contentTags', newNiches.length > 0 ? newNiches : undefined);
   };
 
   // Watch video URL for director/editor preview
@@ -536,6 +555,59 @@ export default function AddPortfolioItemModal({
                       <SelectItem value="live">Live</SelectItem>
                     </SelectContent>
                   </Select>
+                </div>
+              </div>
+
+              {/* Niche Tagging */}
+              <div className="space-y-3">
+                <div className="flex items-center gap-2">
+                  <Tag className="h-4 w-4 text-muted-foreground" />
+                  <Label>Content Niches (Optional)</Label>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Tag your content to help clients find it by category
+                </p>
+                
+                <div className="flex flex-wrap items-center gap-2">
+                  {/* Niche selector */}
+                  <Select onValueChange={handleAddNiche}>
+                    <SelectTrigger className="w-48" data-testid="select-niche-modal">
+                      <SelectValue placeholder="Add a niche..." />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {CONTENT_NICHES.filter(n => !selectedNiches.includes(n)).map(niche => (
+                        <SelectItem key={niche} value={niche}>
+                          {niche}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  
+                  {/* Selected niches as badges */}
+                  {selectedNiches.map(niche => (
+                    <Badge 
+                      key={niche} 
+                      variant="secondary" 
+                      className="gap-1"
+                      data-testid={`badge-niche-modal-${niche}`}
+                    >
+                      {niche}
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveNiche(niche)}
+                        className="ml-1 hover:bg-muted-foreground/20 rounded-full p-0.5"
+                        data-testid={`button-remove-niche-modal-${niche}`}
+                      >
+                        <X className="h-3 w-3" />
+                      </button>
+                    </Badge>
+                  ))}
+                  
+                  {selectedNiches.length === 0 && (
+                    <span className="text-xs text-muted-foreground italic">
+                      No niches selected
+                    </span>
+                  )}
                 </div>
               </div>
             </>
