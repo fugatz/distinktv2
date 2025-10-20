@@ -5,6 +5,13 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { 
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { apiRequest, queryClient } from '@/lib/queryClient';
 import {
@@ -18,11 +25,14 @@ import {
   Share2,
   Loader2,
   RefreshCw,
-  Plus
+  Plus,
+  Tag,
+  X
 } from 'lucide-react';
 import { SiTiktok, SiYoutube, SiVimeo } from 'react-icons/si';
 import AddPortfolioItemModal from './AddPortfolioItemModal';
 import { useAuth } from '@/hooks/useAuth';
+import { CONTENT_NICHES } from '@/types/questionnaire';
 
 interface SyncedContent {
   id: number;
@@ -48,6 +58,7 @@ export default function PlatformContentSelector() {
   const { user } = useAuth();
   const [selectedPlatform, setSelectedPlatform] = useState<string>('all');
   const [selectedItems, setSelectedItems] = useState<Set<number>>(new Set());
+  const [selectedNiches, setSelectedNiches] = useState<string[]>([]);
   const [isAddVimeoModalOpen, setIsAddVimeoModalOpen] = useState(false);
 
   // Fetch creator profile for modal
@@ -102,13 +113,14 @@ export default function PlatformContentSelector() {
 
   // Select/deselect content mutation
   const selectMutation = useMutation({
-    mutationFn: (syncedContentIds: number[]) => 
-      apiRequest('POST', '/api/portfolio/select', { syncedContentIds }),
+    mutationFn: ({ syncedContentIds, contentTags }: { syncedContentIds: number[], contentTags?: string[] }) => 
+      apiRequest('POST', '/api/portfolio/select', { syncedContentIds, contentTags }),
     onSuccess: () => {
       toast({ title: 'Success', description: 'Content added to portfolio' });
       queryClient.invalidateQueries({ queryKey: ['/api/portfolio/synced-content'] });
       queryClient.invalidateQueries({ queryKey: ['/api/creators'] });
       setSelectedItems(new Set());
+      setSelectedNiches([]);
     },
     onError: () => {
       toast({ title: 'Error', description: 'Failed to add content', variant: 'destructive' });
@@ -154,8 +166,21 @@ export default function PlatformContentSelector() {
       selectedItems.has(item.id) && !item.isCurated
     );
     if (itemsToAdd.length > 0) {
-      selectMutation.mutate(itemsToAdd.map(item => item.id));
+      selectMutation.mutate({ 
+        syncedContentIds: itemsToAdd.map(item => item.id),
+        contentTags: selectedNiches.length > 0 ? selectedNiches : undefined
+      });
     }
+  };
+
+  const handleAddNiche = (niche: string) => {
+    if (!selectedNiches.includes(niche)) {
+      setSelectedNiches([...selectedNiches, niche]);
+    }
+  };
+
+  const handleRemoveNiche = (niche: string) => {
+    setSelectedNiches(selectedNiches.filter(n => n !== niche));
   };
 
   const handleRemoveFromPortfolio = () => {
@@ -269,49 +294,107 @@ export default function PlatformContentSelector() {
         <TabsContent value={selectedPlatform} className="space-y-4">
           {/* Bulk actions */}
           {syncedContent.length > 0 && (
-            <div className="flex items-center justify-between p-4 bg-muted rounded-lg">
-              <div className="flex items-center gap-4">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={handleSelectAll}
-                  data-testid="button-select-all"
-                >
-                  {selectedItems.size === syncedContent.length ? 'Deselect All' : 'Select All'}
-                </Button>
-                <span className="text-sm text-muted-foreground">
-                  {selectedItems.size} selected
-                </span>
-              </div>
-              {selectedItems.size > 0 && (
-                <div className="flex items-center gap-2">
-                  <Button
-                    size="sm"
-                    onClick={handleAddToPortfolio}
-                    disabled={selectMutation.isPending}
-                    data-testid="button-add-selected"
-                  >
-                    {selectMutation.isPending ? (
-                      <Loader2 className="h-4 w-4 animate-spin mr-2" />
-                    ) : (
-                      <CheckCircle2 className="h-4 w-4 mr-2" />
-                    )}
-                    Add to Portfolio
-                  </Button>
+            <div className="space-y-3">
+              <div className="flex items-center justify-between p-4 bg-muted rounded-lg">
+                <div className="flex items-center gap-4">
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={handleRemoveFromPortfolio}
-                    disabled={deselectMutation.isPending}
-                    data-testid="button-remove-selected"
+                    onClick={handleSelectAll}
+                    data-testid="button-select-all"
                   >
-                    {deselectMutation.isPending ? (
-                      <Loader2 className="h-4 w-4 animate-spin mr-2" />
-                    ) : (
-                      <Circle className="h-4 w-4 mr-2" />
-                    )}
-                    Remove from Portfolio
+                    {selectedItems.size === syncedContent.length ? 'Deselect All' : 'Select All'}
                   </Button>
+                  <span className="text-sm text-muted-foreground">
+                    {selectedItems.size} selected
+                  </span>
+                </div>
+                {selectedItems.size > 0 && (
+                  <div className="flex items-center gap-2">
+                    <Button
+                      size="sm"
+                      onClick={handleAddToPortfolio}
+                      disabled={selectMutation.isPending}
+                      data-testid="button-add-selected"
+                    >
+                      {selectMutation.isPending ? (
+                        <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                      ) : (
+                        <CheckCircle2 className="h-4 w-4 mr-2" />
+                      )}
+                      Add to Portfolio
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={handleRemoveFromPortfolio}
+                      disabled={deselectMutation.isPending}
+                      data-testid="button-remove-selected"
+                    >
+                      {deselectMutation.isPending ? (
+                        <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                      ) : (
+                        <Circle className="h-4 w-4 mr-2" />
+                      )}
+                      Remove from Portfolio
+                    </Button>
+                  </div>
+                )}
+              </div>
+              
+              {/* Niche Tagging */}
+              {selectedItems.size > 0 && (
+                <div className="p-4 bg-muted/50 rounded-lg border-2 border-dashed border-muted-foreground/20">
+                  <div className="flex flex-col gap-3">
+                    <div className="flex items-center gap-2">
+                      <Tag className="h-4 w-4 text-muted-foreground" />
+                      <span className="text-sm font-medium">Tag Content Niches (Optional)</span>
+                      <span className="text-xs text-muted-foreground">
+                        Help clients find your content by category
+                      </span>
+                    </div>
+                    
+                    <div className="flex flex-wrap items-center gap-2">
+                      {/* Niche selector */}
+                      <Select onValueChange={handleAddNiche}>
+                        <SelectTrigger className="w-48" data-testid="select-niche">
+                          <SelectValue placeholder="Add a niche..." />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {CONTENT_NICHES.filter(n => !selectedNiches.includes(n)).map(niche => (
+                            <SelectItem key={niche} value={niche}>
+                              {niche}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      
+                      {/* Selected niches as badges */}
+                      {selectedNiches.map(niche => (
+                        <Badge 
+                          key={niche} 
+                          variant="secondary" 
+                          className="gap-1"
+                          data-testid={`badge-niche-${niche}`}
+                        >
+                          {niche}
+                          <button
+                            onClick={() => handleRemoveNiche(niche)}
+                            className="ml-1 hover:bg-muted-foreground/20 rounded-full p-0.5"
+                            data-testid={`button-remove-niche-${niche}`}
+                          >
+                            <X className="h-3 w-3" />
+                          </button>
+                        </Badge>
+                      ))}
+                      
+                      {selectedNiches.length === 0 && (
+                        <span className="text-xs text-muted-foreground italic">
+                          No niches selected - content will be untagged
+                        </span>
+                      )}
+                    </div>
+                  </div>
                 </div>
               )}
             </div>

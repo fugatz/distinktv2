@@ -73,10 +73,15 @@ export async function selectContentForPortfolio(req: Request, res: Response) {
     }
 
     const creatorId = creatorProfile[0].id;
-    const { syncedContentIds } = req.body; // Array of synced content IDs to select
+    const { syncedContentIds, contentTags } = req.body; // Array of synced content IDs to select and optional niches
 
     if (!Array.isArray(syncedContentIds) || syncedContentIds.length === 0) {
       return res.status(400).json({ error: 'syncedContentIds array required' });
+    }
+
+    // Validate contentTags if provided
+    if (contentTags !== undefined && !Array.isArray(contentTags)) {
+      return res.status(400).json({ error: 'contentTags must be an array if provided' });
     }
 
     // Get synced content items
@@ -111,7 +116,7 @@ export async function selectContentForPortfolio(req: Request, res: Response) {
         continue;
       }
 
-      // Add to portfolio with displayOrder
+      // Add to portfolio with displayOrder and contentTags
       const [portfolioItem] = await db.insert(creatorPortfolioItems).values({
         creatorId,
         title: item.title,
@@ -132,6 +137,7 @@ export async function selectContentForPortfolio(req: Request, res: Response) {
         platformContentId: item.platformContentId,
         isPublic: true,
         displayOrder: nextDisplayOrder++,
+        contentTags: contentTags && contentTags.length > 0 ? contentTags : undefined,
       }).returning();
 
       // Update synced content to mark as curated
