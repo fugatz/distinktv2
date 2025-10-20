@@ -1617,18 +1617,42 @@ export class DBStorage {
     }));
   }
 
-  async getPublicCreatorPortfolioWithFacets(creatorId: number): Promise<{
+  async getPublicCreatorPortfolioWithFacets(
+    creatorId: number,
+    filters?: { category?: string; platform?: string; niche?: string }
+  ): Promise<{
     items: CreatorPortfolioItem[];
     facets: import('@shared/schema').PortfolioFilterFacets;
   }> {
-    const items = await this.getPublicCreatorPortfolioItems(creatorId);
+    let items = await this.getPublicCreatorPortfolioItems(creatorId);
     
-    // Calculate filter facets from portfolio items
+    // Apply filters (conjunctive - all filters must match)
+    if (filters) {
+      if (filters.category && filters.category !== 'All') {
+        items = items.filter(item => {
+          const itemCategory = item.portfolioCategory || 'Uncategorized';
+          return itemCategory === filters.category;
+        });
+      }
+      
+      if (filters.platform) {
+        items = items.filter(item => item.platform === filters.platform);
+      }
+      
+      if (filters.niche) {
+        items = items.filter(item => {
+          return item.contentTags && Array.isArray(item.contentTags) && item.contentTags.includes(filters.niche!);
+        });
+      }
+    }
+    
+    // Calculate filter facets from ALL items (not filtered) to show available options
+    const allItems = await this.getPublicCreatorPortfolioItems(creatorId);
     const categoryMap = new Map<string, number>();
     const platformMap = new Map<string, number>();
     const nicheMap = new Map<string, number>();
     
-    items.forEach(item => {
+    allItems.forEach(item => {
       // Count categories (portfolioCategory field)
       const category = item.portfolioCategory || 'Uncategorized';
       categoryMap.set(category, (categoryMap.get(category) || 0) + 1);

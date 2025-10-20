@@ -5333,8 +5333,16 @@ Service: Google Workspace Email via nodemailer
       }
       
       const user = await storage.getUser(creator.userId);
+      
+      // Extract filter parameters from query string
+      const filters = {
+        category: req.query.category as string | undefined,
+        platform: req.query.platform as string | undefined,
+        niche: req.query.niche as string | undefined
+      };
+      
       // Use public method with facets for filtering UI
-      const { items: portfolioItems, facets } = await storage.getPublicCreatorPortfolioWithFacets(creatorId);
+      const { items: portfolioItems, facets } = await storage.getPublicCreatorPortfolioWithFacets(creatorId, filters);
       
       res.json({
         id: creator.id,
@@ -5429,8 +5437,15 @@ Service: Google Workspace Email via nodemailer
         case 'creator':
           const creator = await storage.getCreatorProfileByUserId(userData.id);
           if (creator) {
+            // Extract filter parameters from query string
+            const creatorFilters = {
+              category: req.query.category as string | undefined,
+              platform: req.query.platform as string | undefined,
+              niche: req.query.niche as string | undefined
+            };
+            
             // Use public method with facets for filtering UI
-            const { items: portfolioItems, facets } = await storage.getPublicCreatorPortfolioWithFacets(creator.id);
+            const { items: portfolioItems, facets } = await storage.getPublicCreatorPortfolioWithFacets(creator.id, creatorFilters);
             portfolioData = {
               id: creator.id,
               name: userData.name,
