@@ -4501,6 +4501,67 @@ Service: Google Workspace Email via nodemailer
     }
   });
 
+  // PATCH endpoint for updating creator portfolio items (tags, featured status, etc.)
+  app.patch("/api/creators/:creatorId/portfolio/:itemId", authController.requireAuth, async (req, res) => {
+    try {
+      const itemId = parseInt(req.params.itemId);
+      const creatorId = parseInt(req.params.creatorId);
+      const userId = req.user!.id;
+      
+      console.log('PATCH /api/creators/:creatorId/portfolio/:itemId called with:');
+      console.log('  itemId:', itemId);
+      console.log('  creatorId:', creatorId);
+      console.log('  userId:', userId);
+      console.log('  body:', req.body);
+      
+      // Get the creator profile to verify ownership
+      const creator = await storage.getCreatorProfile(creatorId);
+      if (!creator) {
+        console.log('  ERROR: Creator profile not found for ID:', creatorId);
+        return sendError(res, 404, "Creator profile not found");
+      }
+      
+      if (creator.userId !== userId && req.user!.role !== 'admin') {
+        console.log('  ERROR: Unauthorized - creator.userId:', creator.userId, 'userId:', userId);
+        return sendError(res, 403, "Unauthorized to update this portfolio item");
+      }
+      
+      // Get the portfolio item to verify it belongs to this creator
+      const portfolioItem = await storage.getCreatorPortfolioItem(itemId);
+      if (!portfolioItem) {
+        console.log('  ERROR: Portfolio item not found for ID:', itemId);
+        return sendError(res, 404, "Portfolio item not found");
+      }
+      
+      if (portfolioItem.creatorId !== creatorId) {
+        console.log('  ERROR: Portfolio item does not belong to creator - portfolioItem.creatorId:', portfolioItem.creatorId, 'creatorId:', creatorId);
+        return sendError(res, 403, "Portfolio item does not belong to this creator");
+      }
+      
+      // Build update data
+      const updateData: any = {};
+      if (req.body.contentTags !== undefined) {
+        updateData.contentTags = req.body.contentTags;
+        console.log('  Updating contentTags:', req.body.contentTags);
+      }
+      if (req.body.isFeatured !== undefined) {
+        updateData.isFeatured = req.body.isFeatured;
+        console.log('  Updating isFeatured:', req.body.isFeatured);
+      }
+      if (req.body.category !== undefined) {
+        updateData.category = req.body.category;
+        console.log('  Updating category:', req.body.category);
+      }
+      
+      const updatedItem = await storage.updateCreatorPortfolioItem(itemId, updateData);
+      console.log('  Successfully updated portfolio item:', updatedItem);
+      res.json(updatedItem);
+    } catch (error) {
+      console.error('Error updating portfolio item:', error);
+      sendError(res, 500, "Failed to update portfolio item");
+    }
+  });
+
   // DELETE endpoint for creator portfolio items
   app.delete("/api/creators/portfolio/:itemId", authController.requireAuth, async (req, res) => {
     try {
