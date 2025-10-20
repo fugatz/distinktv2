@@ -148,11 +148,8 @@ export async function handleYouTubeCallback(req: Request, res: Response) {
     delete req.session.youtubeState;
     delete req.session.youtubeCreatorId;
 
-    // Exchange code for token
-    const baseUrl = process.env.NODE_ENV === 'production' 
-      ? 'https://distinkt.co' 
-      : `https://${process.env.REPL_SLUG}.${process.env.REPL_OWNER}.repl.co`;
-    const redirectUri = `${baseUrl}/api/youtube/oauth/callback`;
+    // Exchange code for token using the same redirect URI as authorization
+    const redirectUri = getYouTubeRedirectUri(req);
     
     console.log(`🔑 [YOUTUBE-CALLBACK] Exchanging code for access token`);
     
