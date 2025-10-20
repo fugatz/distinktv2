@@ -128,22 +128,32 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
   const talentData = React.useMemo(() => {
     if (!rawApiResponse) return null;
     
-    // Handle new response format with filterFacets (creators) or old format (other talent types)
-    const portfolioItems = rawApiResponse.portfolioItems || rawApiResponse;
-    const isNewFormat = rawApiResponse.portfolioItems !== undefined;
+    // Check if response has new format with filterFacets
+    const hasFilterFacets = rawApiResponse.filterFacets !== undefined;
     
+    // Extract portfolio items - could be in portfolioItems property or be the whole response
+    let portfolioItems = rawApiResponse.portfolioItems;
+    if (!portfolioItems) {
+      // Old format: check if response itself is an array or has items
+      portfolioItems = Array.isArray(rawApiResponse) ? rawApiResponse : [];
+    }
+    
+    // Transform portfolio items
+    const transformedItems = (Array.isArray(portfolioItems) ? portfolioItems : []).map((item: any) => ({
+      ...item,
+      // Map contentUrl to videoUrl for video content
+      videoUrl: item.contentUrl || item.videoUrl,
+      // Use embedCode for embedded players (TikTok)
+      embedUrl: item.embedCode || item.embedUrl,
+      // Preserve other fields
+      embedCode: item.embedCode,
+      platform: item.platform
+    }));
+    
+    // Return complete data object
     return {
-      ...(isNewFormat ? rawApiResponse : { ...rawApiResponse, portfolioItems: rawApiResponse }),
-      portfolioItems: (Array.isArray(portfolioItems) ? portfolioItems : []).map((item: any) => ({
-        ...item,
-        // Map contentUrl to videoUrl for video content
-        videoUrl: item.contentUrl || item.videoUrl,
-        // Use embedCode for embedded players (TikTok)
-        embedUrl: item.embedCode || item.embedUrl,
-        // Preserve other fields
-        embedCode: item.embedCode,
-        platform: item.platform
-      }))
+      ...rawApiResponse,
+      portfolioItems: transformedItems
     };
   }, [rawApiResponse]);
 
