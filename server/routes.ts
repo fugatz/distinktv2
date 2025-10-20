@@ -3617,6 +3617,45 @@ Service: Google Workspace Email via nodemailer
     }
   });
 
+  // Update creator platform order endpoint
+  app.patch('/api/creators/:id/platform-order', authController.requireAuth, async (req, res) => {
+    try {
+      const creatorId = parseInt(req.params.id);
+      if (isNaN(creatorId)) {
+        return sendError(res, 400, "Invalid creator ID");
+      }
+
+      if (req.user.role !== 'creator') {
+        return sendError(res, 403, "Creator access required");
+      }
+
+      // Get creator profile to verify ownership
+      const existingProfile = await storage.getCreatorProfile(creatorId);
+      if (!existingProfile) {
+        return sendError(res, 404, "Creator profile not found");
+      }
+
+      if (existingProfile.userId !== req.user.id) {
+        return sendError(res, 403, "Can only update your own profile");
+      }
+
+      const { platformOrder } = req.body;
+      if (!Array.isArray(platformOrder)) {
+        return sendError(res, 400, "platformOrder must be an array");
+      }
+
+      console.log('🎯 Updating platform order for creator', creatorId, ':', platformOrder);
+      
+      // Update the platform order
+      const updatedProfile = await storage.updateCreatorProfile(creatorId, { platformOrder });
+      
+      res.json({ success: true, platformOrder: updatedProfile.platformOrder });
+    } catch (error) {
+      console.error('Error updating platform order:', error);
+      sendError(res, 500, "Failed to update platform order");
+    }
+  });
+
   // Client profile current endpoint for profile edit form
   app.get('/api/client/profile/current', authController.requireAuth, async (req, res) => {
     try {
@@ -5413,7 +5452,8 @@ Service: Google Workspace Email via nodemailer
         website: creator.website,
         photoUrl: creator.photoUrl,
         portfolioItems: portfolioItems || [],
-        filterFacets: facets
+        filterFacets: facets,
+        platformOrder: creator.platformOrder || null
       });
     } catch (error) {
       console.error('Error fetching creator portfolio:', error);
@@ -5515,7 +5555,8 @@ Service: Google Workspace Email via nodemailer
               bio: creator.bio,
               website: creator.website,
               portfolioItems: portfolioItems || [],
-              filterFacets: facets
+              filterFacets: facets,
+              platformOrder: creator.platformOrder || null
             };
           }
           break;
