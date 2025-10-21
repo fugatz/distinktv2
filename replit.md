@@ -7,6 +7,7 @@ Distinkt.co is an AI-powered platform connecting clients with creative talent (d
 Preferred communication style: Simple, everyday language.
 
 ## Recent Changes
+- **Database-Backed OAuth State Store** (October 2025): Implemented production-grade OAuth state validation using PostgreSQL instead of session cookies. The oauth_states table stores OAuth state tokens with 10-minute TTL, eliminating reliance on third-party cookies for cross-browser reliability (Safari ITP, Chrome 3P cookie deprecation). Automatic cleanup scheduler runs every 15 minutes. This approach provides bulletproof OAuth flows across all browsers and will be reused for YouTube, Spotify, and future OAuth integrations.
 - **Persona SDK Lazy Loading** (October 2025): Optimized Persona SDK to load only when users start identity verification (~100KB+ savings on all non-verification pages). SDK loads on-demand via personaLoader.ts utility with proper cleanup and error handling.
 - **Integration Consistency Fix** (October 2025): Fixed TikTok and YouTube integration status inconsistency between /creator/portfolio and /creator/profile-edit pages. Both pages now use the same TikTokIntegration and YouTubeIntegration components, ensuring identical integration status display across the platform.
 
