@@ -132,18 +132,13 @@ const isSafeUrl = (s: any): boolean => {
   }
 };
 
-// 🔥 FIX: Deep comparison helper for objects
-const useDeepCompareMemo = <T,>(value: T): T => {
-  const ref = useRef<T>(value);
-  const signalRef = useRef<number>(0);
-
-  if (JSON.stringify(value) !== JSON.stringify(ref.current)) {
-    ref.current = value;
-    signalRef.current += 1;
+// Helper to create stable string keys for objects
+const stableStringify = (obj: any): string => {
+  try {
+    return JSON.stringify(obj) || 'null';
+  } catch {
+    return 'null';
   }
-
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  return React.useMemo(() => ref.current, [signalRef.current]);
 };
 
 const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
@@ -174,10 +169,18 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
     enabled: !!talentId && !!talentType
   });
 
-  // 🔥 FIX: Use deep comparison to stabilize filterFacets
-  const stableFilterFacets = useDeepCompareMemo(rawApiResponse?.filterFacets);
+  // 🔥 FIX: Serialize filterFacets to create stable dependency
+  const filterFacetsKey = stableStringify(rawApiResponse?.filterFacets);
+  const stableFilterFacets = React.useMemo(
+    () => rawApiResponse?.filterFacets,
+    [filterFacetsKey]
+  );
 
-  // 🔥 FIX: Transform API response - depend on primitives only, not the full rawApiResponse object
+  // 🔥 FIX: Serialize complex objects to create stable dependencies
+  const portfolioItemsKey = stableStringify(rawApiResponse?.portfolioItems);
+  const platformOrderKey = stableStringify(rawApiResponse?.platformOrder);
+
+  // 🔥 FIX: Transform API response - depend on primitives and stable string keys
   const talentData = React.useMemo(() => {
     if (!rawApiResponse) return null;
     
@@ -227,7 +230,7 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
     console.log('🎯 Final talentData:', result);
     return result;
   }, [
-    // 🔥 FIX: Depend only on primitive values that actually change, not the whole object
+    // 🔥 FIX: Depend only on primitive values that actually change
     rawApiResponse?.id,
     rawApiResponse?.name,
     rawApiResponse?.talentType,
@@ -239,9 +242,9 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
     rawApiResponse?.phone,
     rawApiResponse?.location,
     rawApiResponse?.reelUrl,
-    // Use stringified version for complex objects
-    JSON.stringify(rawApiResponse?.portfolioItems),
-    JSON.stringify(rawApiResponse?.platformOrder)
+    // Use stable string keys for complex objects (created outside useMemo)
+    portfolioItemsKey,
+    platformOrderKey
   ]);
   
   // Extract normalized facets separately using stableFilterFacets
@@ -314,12 +317,16 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
     );
   }
 
-  // 🔥 FIX: Use deep comparison for portfolioItems array
-  const stablePortfolioItems = useDeepCompareMemo(talentData.portfolioItems);
+  // 🔥 FIX: Stabilize portfolioItems array with string key
+  const portfolioItemsArrayKey = stableStringify(talentData?.portfolioItems);
+  const stablePortfolioItems = React.useMemo(
+    () => talentData?.portfolioItems || [],
+    [portfolioItemsArrayKey]
+  );
 
   // Multi-dimensional filtering: category + platform + niche (conjunctive)
   const filteredItems = React.useMemo(() => {
-    return stablePortfolioItems?.filter((item: any) => {
+    return stablePortfolioItems.filter((item: any) => {
       // Category filter
       const categoryMatch = selectedCategory === 'All' || 
         (item.category || item.portfolioCategory || 'Uncategorized') === selectedCategory;
@@ -332,7 +339,7 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
       const nicheMatch = !selectedNiche || tags.includes(selectedNiche);
       
       return categoryMatch && platformMatch && nicheMatch;
-    }) || [];
+    });
   }, [stablePortfolioItems, selectedCategory, selectedPlatform, selectedNiche]); // 🔥 FIX: Use stable reference
 
   // Group items by platform for creators
