@@ -157,7 +157,7 @@ export function setupAuth(app: Express) {
     store: sessionStore,
     cookie: {
       httpOnly: true,
-      sameSite: "lax", // Standardized for both dev and prod
+      sameSite: "none", // Required for OAuth flows (cross-site redirects from TikTok, YouTube, etc.)
       secure: useSecureCookies, // Secure cookies for all HTTPS (prod + replit dev)
       domain: isProd ? ".distinkt.co" : undefined, // Set domain only for live site
       path: "/",
