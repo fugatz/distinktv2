@@ -1,17 +1,10 @@
 import { useEffect, useRef } from 'react';
 import { useToast } from '@/hooks/use-toast';
+import { loadPersonaSDK } from '@/lib/personaLoader';
 
 interface PersonaEmbedSimpleProps {
   onComplete?: (inquiryId: string) => void;
   onError?: (error: any) => void;
-}
-
-declare global {
-  interface Window {
-    Persona?: {
-      Client: any;
-    };
-  }
 }
 
 export default function PersonaEmbedSimple({ onComplete, onError }: PersonaEmbedSimpleProps) {
@@ -20,27 +13,24 @@ export default function PersonaEmbedSimple({ onComplete, onError }: PersonaEmbed
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // Load Persona SDK
-    const script = document.createElement('script');
-    script.src = 'https://cdn.withpersona.com/dist/persona-v5.1.2.js';
-    script.async = true;
-    script.onload = initializePersona;
-    document.body.appendChild(script);
+    initializePersona();
 
     return () => {
       if (clientRef.current) {
         try {
-          clientRef.current.destroy();
+          clientRef.current.destroy?.();
+          clientRef.current = null;
         } catch (e) {
-          console.error('Error destroying Persona client:', e);
+          console.error('[PersonaEmbedSimple] Cleanup error:', e);
         }
       }
-      document.body.removeChild(script);
     };
   }, []);
 
   const initializePersona = async () => {
     try {
+      await loadPersonaSDK();
+
       // Get config from backend
       const response = await fetch('/api/persona/config', {
         credentials: 'include',

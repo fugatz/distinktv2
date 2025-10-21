@@ -1,11 +1,8 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { Shield } from 'lucide-react';
-
-declare global {
-  interface Window { Persona?: any }
-}
+import { loadPersonaSDK } from '@/lib/personaLoader';
 
 interface PersonaVerificationMinimalProps {
   userId?: string;
@@ -19,28 +16,13 @@ export default function PersonaVerificationMinimal({ onComplete }: PersonaVerifi
   const [busy, setBusy] = useState(false);
   const clientRef = useRef<any>(null);
 
-  const waitForSDK = useCallback(() => new Promise<void>((resolve, reject) => {
-    if (window.Persona) return resolve();
-    const start = Date.now();
-    const interval = setInterval(() => {
-      if (window.Persona) { 
-        clearInterval(interval); 
-        resolve(); 
-      }
-      if (Date.now() - start > 4000) { 
-        clearInterval(interval); 
-        reject(new Error('Persona SDK not loaded')); 
-      }
-    }, 50);
-  }), []);
-
   const start = useCallback(async () => {
     if (opening.current) return;
     opening.current = true;
     setBusy(true);
     
     try {
-      await waitForSDK();
+      await loadPersonaSDK();
 
       // Get template configuration from backend (modern template-based flow)
       console.log('[PersonaVerificationMinimal] Fetching config from /api/persona/config');
@@ -163,7 +145,21 @@ export default function PersonaVerificationMinimal({ onComplete }: PersonaVerifi
         variant: 'destructive' 
       });
     }
-  }, [onComplete, toast, waitForSDK]);
+  }, [onComplete, toast]);
+
+  // Cleanup Persona client on unmount
+  useEffect(() => {
+    return () => {
+      if (clientRef.current) {
+        try {
+          clientRef.current.close?.();
+          clientRef.current = null;
+        } catch (e) {
+          console.error('[PersonaVerificationMinimal] Cleanup error:', e);
+        }
+      }
+    };
+  }, []);
 
   return (
     <div className="space-y-4">
