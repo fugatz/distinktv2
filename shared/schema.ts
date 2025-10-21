@@ -14,6 +14,31 @@ export const sessions = pgTable(
   (table) => [index("IDX_session_expire").on(table.expire)],
 );
 
+// OAuth state storage table for secure OAuth flows (TikTok, YouTube, Spotify, etc.)
+// Stores state tokens in database instead of session cookies for cross-browser reliability
+export const oauthStates = pgTable(
+  "oauth_states",
+  {
+    id: serial("id").primaryKey(),
+    state: varchar("state", { length: 255 }).notNull().unique(),
+    provider: varchar("provider", { length: 50 }).notNull(), // 'tiktok', 'youtube', 'spotify', etc.
+    creatorId: integer("creator_id"), // Optional: only for creator-specific OAuth
+    userId: integer("user_id"), // Optional: for user-level OAuth
+    codeVerifier: varchar("code_verifier", { length: 255 }), // For PKCE flows
+    additionalData: jsonb("additional_data"), // Any extra data needed for callback
+    expiresAt: timestamp("expires_at").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [
+    index("idx_oauth_states_state").on(table.state),
+    index("idx_oauth_states_expires_at").on(table.expiresAt),
+    index("idx_oauth_states_provider").on(table.provider),
+  ]
+);
+
+export type OAuthState = typeof oauthStates.$inferSelect;
+export type InsertOAuthState = typeof oauthStates.$inferInsert;
+
 // Replit Auth User table
 export const replitUsers = pgTable("replit_users", {
   id: varchar("id").primaryKey().notNull(),
