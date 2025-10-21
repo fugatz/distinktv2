@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { trackEvent } from "@/lib/analytics";
 import { useAuth } from "@/hooks/useAuth";
 import { Helmet } from 'react-helmet';
-import heroImage from '@assets/homepage_hero_image_1761077962316.gif';
+import heroImage from '@assets/hereo_footer_1761079251384.gif';
 
 export default function Home() {
   const [, navigate] = useLocation();
