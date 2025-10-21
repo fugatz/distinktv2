@@ -43,7 +43,8 @@ export const DistinktWordmark: React.FC<Pick<LogoProps, 'className' | 'color'>> 
     <img 
       src={logoImage} 
       alt="DISTINKT.CO" 
-      className={`h-8 w-auto ${className}`}
+      className={`h-8 w-auto object-contain ${className}`}
+      style={{ maxHeight: '2rem' }}
     />
   );
 };
