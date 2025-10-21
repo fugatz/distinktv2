@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { trackEvent } from "@/lib/analytics";
 import { useAuth } from "@/hooks/useAuth";
 import { Helmet } from 'react-helmet';
+import heroImage from '@assets/homepage_hero_image_1761077962316.gif';
 
 export default function Home() {
   const [, navigate] = useLocation();
@@ -199,6 +200,19 @@ export default function Home() {
             >
               GET STARTED TODAY
             </Button>
+          </div>
+        </div>
+      </div>
+      
+      {/* Footer with Hero Image */}
+      <div className="bg-white py-16">
+        <div className="mx-auto max-w-7xl px-6 lg:px-8">
+          <div className="flex justify-center">
+            <img 
+              src={heroImage} 
+              alt="Creative talent" 
+              className="max-w-2xl w-full h-auto"
+            />
           </div>
         </div>
       </div>
