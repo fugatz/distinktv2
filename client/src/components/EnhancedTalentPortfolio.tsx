@@ -362,36 +362,37 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
     return platformNames[platform.toLowerCase()] || platform.charAt(0).toUpperCase() + platform.slice(1);
   };
 
-  // Build navigation items dynamically - with BIO and CONTACT after COMMERCIALS
-  // Memoized to prevent re-creation on every render
+  // Build simplified navigation items for creators - only BIO and CONTACT
+  // For creators, filtering is handled by platform/niche below
   const navigationItems = React.useMemo(() => {
+    if (talentType === 'creator') {
+      return [
+        { type: 'section' as const, label: 'Bio', key: 'bio' },
+        { type: 'section' as const, label: 'Contact', key: 'contact' }
+      ];
+    }
+    
+    // For non-creators, keep the category navigation
     const portfolioCategories = categories.map(category => ({ 
       type: 'category' as const, 
       label: category, 
       key: category 
     }));
     
-    // Find the index of COMMERCIALS to insert BIO and CONTACT after it - safe toLowerCase()
     const commercialsIndex = portfolioCategories.findIndex(item => 
       typeof item.key === 'string' && item.key.toLowerCase() === 'commercials'
     );
     
     const items: Array<{type: 'category' | 'section' | 'divider'; label?: string; key?: string}> = [];
     
-    // Add portfolio categories up to and including COMMERCIALS
     if (commercialsIndex >= 0) {
       items.push(...portfolioCategories.slice(0, commercialsIndex + 1));
-      
-      // Add BIO and CONTACT after COMMERCIALS
       items.push(
         { type: 'section' as const, label: 'Bio', key: 'bio' },
         { type: 'section' as const, label: 'Contact', key: 'contact' }
       );
-      
-      // Add remaining portfolio categories
       items.push(...portfolioCategories.slice(commercialsIndex + 1));
     } else {
-      // Fallback: if COMMERCIALS not found, use original order
       items.push(
         ...portfolioCategories,
         { type: 'divider' as const },
@@ -401,7 +402,7 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
     }
     
     return items;
-  }, [categories]);
+  }, [categories, talentType]);
   
   return (
     <div className={`min-h-screen bg-gray-50 ${className}`}>
@@ -478,78 +479,92 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
             </ul>
           </nav>
           
-          {/* Secondary Filters: Platform & Niche (only for creators in portfolio view) */}
-          {activeSection === 'portfolio' && talentType === 'creator' && (platforms.length > 0 || niches.length > 0) && (
-            <div className="border-t border-gray-100 py-4">
-              <div className="flex flex-wrap gap-4 items-center justify-center">
-                {/* Platform Filter */}
-                {platforms.length > 0 && (
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs uppercase text-gray-500 tracking-wider">Platform:</span>
-                    <div className="flex gap-2">
-                      <button
-                        onClick={() => setSelectedPlatform(null)}
-                        className={`px-3 py-1 text-xs uppercase rounded-full transition-all ${
-                          !selectedPlatform
-                            ? 'bg-black text-white'
-                            : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                        }`}
-                        data-testid="filter-platform-all"
-                      >
-                        All
-                      </button>
-                      {platforms.map(platform => (
+          {/* Platform & Niche Filters (only for creators) - Two centered lines */}
+          {talentType === 'creator' && (platforms.length > 0 || niches.length > 0) && (
+            <div className="border-t border-gray-100 py-4 space-y-3">
+              {/* Platform Filter - First Line (Centered) */}
+              {platforms.length > 0 && (
+                <div className="flex justify-center">
+                  <div className="flex gap-2 flex-wrap justify-center">
+                    <button
+                      onClick={() => {
+                        setActiveSection('portfolio');
+                        setSelectedPlatform(null);
+                      }}
+                      className={`px-3 py-1 text-xs uppercase rounded-full transition-all ${
+                        activeSection === 'portfolio' && !selectedPlatform
+                          ? 'bg-black text-white'
+                          : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                      }`}
+                      data-testid="filter-platform-all"
+                    >
+                      All
+                    </button>
+                    {platforms.map(platform => {
+                      const platformStr = String(platform);
+                      return (
                         <button
-                          key={String(platform)}
-                          onClick={() => setSelectedPlatform(platform)}
+                          key={platformStr}
+                          onClick={() => {
+                            setActiveSection('portfolio');
+                            setSelectedPlatform(platformStr);
+                          }}
                           className={`px-3 py-1 text-xs uppercase rounded-full transition-all ${
-                            selectedPlatform === platform
+                            activeSection === 'portfolio' && selectedPlatform === platformStr
                               ? 'bg-black text-white'
                               : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                           }`}
-                          data-testid={`filter-platform-${platform}`}
+                          data-testid={`filter-platform-${platformStr}`}
                         >
-                          {platform}
+                          {platformStr}
                         </button>
-                      ))}
-                    </div>
+                      );
+                    })}
                   </div>
-                )}
-                
-                {/* Niche Filter */}
-                {niches.length > 0 && (
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs uppercase text-gray-500 tracking-wider">Niche:</span>
-                    <div className="flex gap-2 flex-wrap">
-                      <button
-                        onClick={() => setSelectedNiche(null)}
-                        className={`px-3 py-1 text-xs uppercase rounded-full transition-all ${
-                          !selectedNiche
-                            ? 'bg-black text-white'
-                            : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                        }`}
-                        data-testid="filter-niche-all"
-                      >
-                        All
-                      </button>
-                      {niches.map(niche => (
+                </div>
+              )}
+              
+              {/* Niche Filter - Second Line (Centered) */}
+              {niches.length > 0 && (
+                <div className="flex justify-center">
+                  <div className="flex gap-2 flex-wrap justify-center">
+                    <button
+                      onClick={() => {
+                        setActiveSection('portfolio');
+                        setSelectedNiche(null);
+                      }}
+                      className={`px-3 py-1 text-xs uppercase rounded-full transition-all ${
+                        activeSection === 'portfolio' && !selectedNiche
+                          ? 'bg-black text-white'
+                          : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                      }`}
+                      data-testid="filter-niche-all"
+                    >
+                      All
+                    </button>
+                    {niches.map(niche => {
+                      const nicheStr = String(niche);
+                      return (
                         <button
-                          key={String(niche)}
-                          onClick={() => setSelectedNiche(niche)}
+                          key={nicheStr}
+                          onClick={() => {
+                            setActiveSection('portfolio');
+                            setSelectedNiche(nicheStr);
+                          }}
                           className={`px-3 py-1 text-xs uppercase rounded-full transition-all ${
-                            selectedNiche === niche
+                            activeSection === 'portfolio' && selectedNiche === nicheStr
                               ? 'bg-black text-white'
                               : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                           }`}
-                          data-testid={`filter-niche-${niche}`}
+                          data-testid={`filter-niche-${nicheStr}`}
                         >
-                          {niche}
+                          {nicheStr}
                         </button>
-                      ))}
-                    </div>
+                      );
+                    })}
                   </div>
-                )}
-              </div>
+                </div>
+              )}
             </div>
           )}
         </div>
