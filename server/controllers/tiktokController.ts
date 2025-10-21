@@ -1,20 +1,14 @@
 import { Request, Response } from 'express';
 import { storage } from '../storage.js';
 import { db } from '../db.js';
-import { tikTokOAuthTokens, creatorSocialAccounts, creatorProfiles } from '../../shared/schema.js';
+import { tikTokOAuthTokens, creatorSocialAccounts, creatorProfiles, oauthStates } from '../../shared/schema.js';
 import { tikTokApi, TikTokUserInfo, TikTokVideoInfo } from '../services/tiktok-api.js';
-import { eq, and, sql } from 'drizzle-orm';
-
-// Extend session type for TikTok OAuth
-declare module "express-session" {
-  interface SessionData {
-    tiktokState?: string;
-    tiktokCreatorId?: number;
-  }
-}
+import { eq, and, sql, lt } from 'drizzle-orm';
+import crypto from 'crypto';
 
 /**
- * Start TikTok OAuth flow - redirect user to TikTok (new simpler approach)
+ * Start TikTok OAuth flow - redirect user to TikTok (database-backed state storage)
+ * Uses PostgreSQL instead of session cookies for cross-browser reliability (Safari ITP, Chrome 3P deprecation)
  */
 export async function startTikTokOAuth(req: Request, res: Response) {
   try {
@@ -40,34 +34,29 @@ export async function startTikTokOAuth(req: Request, res: Response) {
     console.log(`🔗 [TIKTOK-AUTH] Starting OAuth flow for creator ${creatorId}`);
     console.log(`🔗 [TIKTOK-AUTH] Using redirect URI: ${redirectUri}`);
     
-    // CRITICAL: Clear any old state before generating new one
-    // This prevents stale state mismatches when user clicks Connect multiple times
-    delete req.session.tiktokState;
-    delete req.session.tiktokCreatorId;
-    
     // Start with basic scope, user can reauth later for more scopes
     const scopes = ['user.info.basic', 'user.info.profile', 'user.info.stats', 'video.list'];
     const { authUrl, state } = tikTokApi.generateAuthUrl(redirectUri, scopes);
     
     console.log(`🔗 [TIKTOK-AUTH] Generated auth URL with state: ${state}`);
     
-    // Store NEW state in session (CSRF protection)
-    req.session.tiktokState = state;
-    req.session.tiktokCreatorId = creatorId;
+    // Store state in database with 10-minute expiration (CSRF protection)
+    // This eliminates reliance on session cookies for OAuth callback validation
+    const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
     
-    console.log(`🔗 [TIKTOK-AUTH] New state stored in session`);
-    
-    // CRITICAL: Save session before redirect to ensure state is persisted
-    // Without this, the redirect may happen before session is saved to store
-    req.session.save((err) => {
-      if (err) {
-        console.error('❌ [TIKTOK-AUTH] Session save error:', err);
-        return res.redirect('/creator-profile-edit?tab=integrations&tt_error=session_save_failed');
-      }
-      console.log(`✅ [TIKTOK-AUTH] Session saved, redirecting to TikTok`);
-      // Redirect user to TikTok authorization page
-      return res.redirect(authUrl);
+    await db.insert(oauthStates).values({
+      state,
+      provider: 'tiktok',
+      creatorId,
+      userId: req.user.id,
+      expiresAt,
     });
+    
+    console.log(`✅ [TIKTOK-AUTH] State stored in database (expires in 10 minutes)`);
+    
+    // Redirect user to TikTok authorization page
+    // No session.save() needed - state is in database
+    return res.redirect(authUrl);
   } catch (error) {
     console.error('❌ [TIKTOK] Error starting OAuth:', error);
     return res.redirect('/creator-profile-edit?tab=integrations&tt_error=start_failed');
@@ -75,7 +64,8 @@ export async function startTikTokOAuth(req: Request, res: Response) {
 }
 
 /**
- * Handle TikTok OAuth callback (GET request from TikTok redirect) - simplified approach
+ * Handle TikTok OAuth callback (GET request from TikTok redirect) - database-backed state validation
+ * No session cookies needed - validates state from PostgreSQL for cross-browser reliability
  */
 export async function handleTikTokCallback(req: Request, res: Response) {
   console.log('🚨🚨🚨 [TT-CALLBACK] FUNCTION ENTRY - Handler called!');
@@ -89,10 +79,7 @@ export async function handleTikTokCallback(req: Request, res: Response) {
       state, 
       error: oauthError, 
       error_description, 
-      log_id,
-      hasSession: !!req.session,
-      sessionState: req.session.tiktokState,
-      sessionCreatorId: req.session.tiktokCreatorId
+      log_id
     });
 
     // Handle TikTok errors
@@ -108,25 +95,43 @@ export async function handleTikTokCallback(req: Request, res: Response) {
       return res.redirect(`/creator-profile-edit?tab=integrations&tt_error=missing_params`);
     }
 
-    // Validate CSRF state from session
-    const expectedState = req.session.tiktokState;
-    const creatorId = req.session.tiktokCreatorId;
+    // Validate CSRF state from database (not session cookies)
+    const [stateRecord] = await db.select()
+      .from(oauthStates)
+      .where(and(
+        eq(oauthStates.state, state as string),
+        eq(oauthStates.provider, 'tiktok')
+      ))
+      .limit(1);
 
-    if (!expectedState || !creatorId) {
-      console.error('❌ [TIKTOK-CALLBACK] No state in session');
-      return res.status(400).send('CSRF state mismatch - session expired');
+    if (!stateRecord) {
+      console.error('❌ [TIKTOK-CALLBACK] Invalid or expired state:', state);
+      return res.status(400).send('Invalid or expired OAuth state - please try again');
     }
 
-    if (state !== expectedState) {
-      console.error('❌ [TIKTOK-CALLBACK] State mismatch:', { expected: expectedState, received: state });
-      return res.status(400).send('CSRF state mismatch');
+    // Check if state has expired
+    if (new Date() > stateRecord.expiresAt) {
+      console.error('❌ [TIKTOK-CALLBACK] Expired state:', { 
+        state, 
+        expiresAt: stateRecord.expiresAt,
+        now: new Date() 
+      });
+      // Clean up expired state
+      await db.delete(oauthStates).where(eq(oauthStates.id, stateRecord.id));
+      return res.status(400).send('OAuth state expired - please try connecting again');
     }
 
-    console.log(`✅ [TIKTOK-CALLBACK] State validated from session for creator ${creatorId}`);
+    const creatorId = stateRecord.creatorId;
+    
+    if (!creatorId) {
+      console.error('❌ [TIKTOK-CALLBACK] No creator ID in state record');
+      return res.status(400).send('Invalid OAuth state - no creator ID');
+    }
 
-    // Clear state from session (one-time use)
-    delete req.session.tiktokState;
-    delete req.session.tiktokCreatorId;
+    console.log(`✅ [TIKTOK-CALLBACK] State validated from database for creator ${creatorId}`);
+
+    // Delete state from database (one-time use)
+    await db.delete(oauthStates).where(eq(oauthStates.id, stateRecord.id));
 
     // Exchange code for token
     const redirectUri = process.env.TIKTOK_REDIRECT_URI || 'https://distinkt.co/api/tiktok/oauth/callback';
