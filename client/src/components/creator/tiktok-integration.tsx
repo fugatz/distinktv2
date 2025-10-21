@@ -94,7 +94,7 @@ export function TikTokIntegration({ creatorId, onConnectionChange, onContentImpo
         <Button
           size="sm"
           variant="outline"
-          onClick={() => window.location.href = '/api/tiktok/oauth/start'}
+          onClick={handleConnect}
           data-testid="button-reconnect-tiktok"
         >
           Reconnect
@@ -109,10 +109,9 @@ export function TikTokIntegration({ creatorId, onConnectionChange, onContentImpo
     
     // Check for OAuth callback parameters
     const params = new URLSearchParams(window.location.search);
-    const ttLink = params.get('tt_link');
-    const ttError = params.get('tt_error');
+    const tiktokStatus = params.get('tiktok');
     
-    if (ttLink === 'ok') {
+    if (tiktokStatus === 'success') {
       console.log('✅ [TIKTOK] OAuth callback success - connection established');
       setError(null);
       // Refresh connection status to show new connection
@@ -120,19 +119,18 @@ export function TikTokIntegration({ creatorId, onConnectionChange, onContentImpo
       
       // Clean up URL parameters
       const url = new URL(window.location.href);
-      url.searchParams.delete('tt_link');
+      url.searchParams.delete('tiktok');
       window.history.replaceState({}, '', url.pathname + url.search);
-    } else if (ttError) {
-      const description = params.get('desc') || 'Connection failed';
-      console.error('❌ [TIKTOK] OAuth callback error:', ttError);
-      console.error('❌ [TIKTOK] Error description:', description);
+    } else if (tiktokStatus === 'error') {
+      const message = params.get('message') || 'Connection failed';
+      console.error('❌ [TIKTOK] OAuth callback error:', message);
       console.error('❌ [TIKTOK] Full URL params:', Object.fromEntries(params.entries()));
-      setError(`TikTok connection failed: ${description}`);
+      setError(`TikTok connection failed: ${message}`);
       
       // Clean up URL parameters
       const url = new URL(window.location.href);
-      url.searchParams.delete('tt_error');
-      url.searchParams.delete('desc');
+      url.searchParams.delete('tiktok');
+      url.searchParams.delete('message');
       window.history.replaceState({}, '', url.pathname + url.search);
     }
   }, [creatorId]);
@@ -157,10 +155,34 @@ export function TikTokIntegration({ creatorId, onConnectionChange, onContentImpo
     }
   };
 
-  const handleConnect = () => {
-    // Simple redirect to OAuth start endpoint - server handles everything
-    console.log('🔗 [TIKTOK] Initiating OAuth flow');
-    window.location.href = '/api/tiktok/oauth/start';
+  const handleConnect = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      
+      console.log('🔗 [TIKTOK] Initiating OAuth flow for creator:', creatorId);
+      const response = await fetch(`/api/tiktok/auth/${creatorId}`);
+      const data = await response.json();
+      
+      if (response.ok) {
+        console.log('🔗 [TIKTOK] Auth URL received:', data.authUrl.substring(0, 100) + '...');
+        console.log('🔗 [TIKTOK] Redirect URI:', data.redirectUri);
+        console.log('🔗 [TIKTOK] Current domain:', window.location.hostname);
+        
+        // Store return URL in sessionStorage so we can come back after OAuth
+        sessionStorage.setItem('tiktok_oauth_return_url', window.location.pathname);
+        
+        // Use full page redirect (recommended by TikTok for better cookie compatibility)
+        // Page will redirect to TikTok, then come back with ?tiktok=success or ?tiktok=error
+        window.location.href = data.authUrl;
+      } else {
+        setError(data.error || 'Failed to generate authorization URL');
+        setLoading(false);
+      }
+    } catch (err) {
+      setError('Network error during authorization');
+      setLoading(false);
+    }
   };
 
   const handleDisconnect = async () => {
@@ -306,7 +328,6 @@ export function TikTokIntegration({ creatorId, onConnectionChange, onContentImpo
       if (response.ok) {
         onContentImported?.();
         setError('');
-        // Show success message if you have a toast system
       } else {
         throw new Error('Failed to import video');
       }
@@ -398,6 +419,7 @@ export function TikTokIntegration({ creatorId, onConnectionChange, onContentImpo
                   onClick={handleConnect} 
                   disabled={loading}
                   className="w-full"
+                  data-testid="button-connect-tiktok"
                 >
                   {loading ? (
                     <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
@@ -429,7 +451,7 @@ export function TikTokIntegration({ creatorId, onConnectionChange, onContentImpo
               )}
 
               {connectionStatus.account && (
-                <div className="flex items-center space-x-4 p-4 bg-gray-50 rounded-lg">
+                <div className="flex items-center space-x-4 p-4 bg-gray-50 dark:bg-gray-900 rounded-lg">
                   <Avatar className="h-16 w-16">
                     <AvatarImage src={connectionStatus.account.profileImage} />
                     <AvatarFallback>
@@ -446,7 +468,7 @@ export function TikTokIntegration({ creatorId, onConnectionChange, onContentImpo
                         </Badge>
                       )}
                     </div>
-                    <div className="flex items-center gap-4 text-sm text-gray-600 mt-1">
+                    <div className="flex items-center gap-4 text-sm text-gray-600 dark:text-gray-400 mt-1">
                       <span className="flex items-center gap-1">
                         <Users className="h-4 w-4" />
                         {formatNumber(connectionStatus.account.followers)} followers
@@ -514,7 +536,7 @@ export function TikTokIntegration({ creatorId, onConnectionChange, onContentImpo
                     )}
                   </div>
                   {profile.bio_description && (
-                    <p className="text-gray-600">{profile.bio_description}</p>
+                    <p className="text-gray-600 dark:text-gray-400">{profile.bio_description}</p>
                   )}
                   <Button
                     variant="outline"
@@ -532,25 +554,25 @@ export function TikTokIntegration({ creatorId, onConnectionChange, onContentImpo
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <div className="text-center space-y-1">
                   <div className="text-2xl font-bold">{formatNumber(profile.follower_count)}</div>
-                  <div className="text-sm text-gray-500 flex items-center justify-center gap-1">
+                  <div className="text-sm text-gray-500 dark:text-gray-400 flex items-center justify-center gap-1">
                     <Users className="h-4 w-4" />
                     Followers
                   </div>
                 </div>
                 <div className="text-center space-y-1">
                   <div className="text-2xl font-bold">{formatNumber(profile.following_count)}</div>
-                  <div className="text-sm text-gray-500">Following</div>
+                  <div className="text-sm text-gray-500 dark:text-gray-400">Following</div>
                 </div>
                 <div className="text-center space-y-1">
                   <div className="text-2xl font-bold">{formatNumber(profile.likes_count)}</div>
-                  <div className="text-sm text-gray-500 flex items-center justify-center gap-1">
+                  <div className="text-sm text-gray-500 dark:text-gray-400 flex items-center justify-center gap-1">
                     <Heart className="h-4 w-4" />
                     Likes
                   </div>
                 </div>
                 <div className="text-center space-y-1">
                   <div className="text-2xl font-bold">{profile.video_count}</div>
-                  <div className="text-sm text-gray-500">Videos</div>
+                  <div className="text-sm text-gray-500 dark:text-gray-400">Videos</div>
                 </div>
               </div>
             </div>
@@ -629,7 +651,7 @@ export function TikTokIntegration({ creatorId, onConnectionChange, onContentImpo
                     <h4 className="font-medium text-sm line-clamp-2 mb-2">
                       {video.title || video.video_description}
                     </h4>
-                    <div className="grid grid-cols-2 gap-2 text-xs text-gray-500">
+                    <div className="grid grid-cols-2 gap-2 text-xs text-gray-500 dark:text-gray-400">
                       <div className="flex items-center gap-1">
                         <Eye className="h-3 w-3" />
                         {formatNumber(video.view_count)}
@@ -646,9 +668,6 @@ export function TikTokIntegration({ creatorId, onConnectionChange, onContentImpo
                         <Share2 className="h-3 w-3" />
                         {formatNumber(video.share_count)}
                       </div>
-                    </div>
-                    <div className="mt-2 text-xs text-gray-400">
-                      {formatDistanceToNow(new Date(video.create_time * 1000))} ago
                     </div>
                   </CardContent>
                 </Card>

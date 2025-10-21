@@ -7,6 +7,64 @@ import { eq, and, sql, lt } from 'drizzle-orm';
 import crypto from 'crypto';
 
 /**
+ * Get TikTok OAuth URL (returns JSON) - Working version used by TikTokIntegration component
+ * Uses database-backed state storage for cross-browser reliability
+ */
+export async function getTikTokAuthUrl(req: Request, res: Response) {
+  try {
+    const { creatorId } = req.params;
+    
+    if (!creatorId) {
+      return res.status(400).json({ error: 'Creator ID is required' });
+    }
+
+    // Verify creator exists
+    const creator = await db.select().from(creatorProfiles)
+      .where(eq(creatorProfiles.id, parseInt(creatorId)))
+      .limit(1);
+
+    if (creator.length === 0) {
+      return res.status(404).json({ error: 'Creator not found' });
+    }
+
+    // Generate redirect URI - use env var for production
+    const redirectUri = process.env.TIKTOK_REDIRECT_URI || 'https://distinkt.co/api/tiktok/callback';
+    
+    console.log(`🔗 [TIKTOK-AUTH] Generating auth URL for creator ${creatorId}`);
+    console.log(`🔗 [TIKTOK-AUTH] Using redirect URI: ${redirectUri}`);
+    
+    // Generate auth URL with scopes
+    const scopes = ['user.info.basic', 'user.info.profile', 'user.info.stats', 'video.list'];
+    const { authUrl, state } = tikTokApi.generateAuthUrl(redirectUri, scopes);
+    
+    console.log(`🔗 [TIKTOK-AUTH] Generated auth URL with state: ${state}`);
+    
+    // Store state in database with 10-minute expiration (CSRF protection)
+    const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
+    
+    await db.insert(oauthStates).values({
+      state,
+      provider: 'tiktok',
+      creatorId: parseInt(creatorId),
+      userId: creator[0].userId,
+      expiresAt,
+    });
+    
+    console.log(`✅ [TIKTOK-AUTH] State stored in database (expires in 10 minutes)`);
+    
+    // Return auth URL as JSON (frontend will handle redirect)
+    return res.json({ 
+      authUrl, 
+      redirectUri,
+      state 
+    });
+  } catch (error) {
+    console.error('❌ [TIKTOK] Error generating auth URL:', error);
+    return res.status(500).json({ error: 'Failed to generate authorization URL' });
+  }
+}
+
+/**
  * Start TikTok OAuth flow - redirect user to TikTok (database-backed state storage)
  * Uses PostgreSQL instead of session cookies for cross-browser reliability (Safari ITP, Chrome 3P deprecation)
  */
@@ -59,7 +117,7 @@ export async function startTikTokOAuth(req: Request, res: Response) {
     return res.redirect(authUrl);
   } catch (error) {
     console.error('❌ [TIKTOK] Error starting OAuth:', error);
-    return res.redirect('/creator-profile-edit?tab=integrations&tt_error=start_failed');
+    return res.redirect('/creator-profile-edit?tab=integrations&tiktok=error&message=start_failed');
   }
 }
 
@@ -87,12 +145,12 @@ export async function handleTikTokCallback(req: Request, res: Response) {
       console.error('❌ [TIKTOK-CALLBACK] OAuth error from TikTok:', oauthError);
       console.error('❌ [TIKTOK-CALLBACK] Error description:', error_description || 'none');
       console.error('❌ [TIKTOK-CALLBACK] TikTok log_id:', log_id || 'none');
-      return res.redirect(`/creator-profile-edit?tab=integrations&tt_error=${encodeURIComponent(String(oauthError))}&desc=${encodeURIComponent(String(error_description || ''))}`);
+      return res.redirect(`/creator-profile-edit?tab=integrations&tiktok=error&message=${encodeURIComponent(String(error_description || oauthError))}`);
     }
 
     if (!code || !state) {
       console.error('❌ [TIKTOK-CALLBACK] Missing code or state');
-      return res.redirect(`/creator-profile-edit?tab=integrations&tt_error=missing_params`);
+      return res.redirect(`/creator-profile-edit?tab=integrations&tiktok=error&message=missing_params`);
     }
 
     // Validate CSRF state from database (not session cookies)
@@ -211,8 +269,8 @@ export async function handleTikTokCallback(req: Request, res: Response) {
 
     console.log(`✅ [TIKTOK-CALLBACK] Successfully connected creator ${creatorId} to TikTok account @${userInfo.display_name}`);
     
-    // Redirect back with success
-    res.redirect(`/creator-profile-edit?tab=integrations&tt_link=ok`);
+    // Redirect back with success (working version uses ?tiktok=success)
+    res.redirect(`/creator-profile-edit?tab=integrations&tiktok=success`);
   } catch (error) {
     console.error('❌ [TIKTOK-CALLBACK] Exchange failed:', error);
     console.error('❌ [TIKTOK-CALLBACK] Error details:', error instanceof Error ? error.message : String(error));
@@ -221,7 +279,7 @@ export async function handleTikTokCallback(req: Request, res: Response) {
     const errorMessage = error instanceof Error ? error.message : 'Connection failed';
     const encodedMessage = encodeURIComponent(errorMessage);
     
-    return res.redirect(`/creator-profile-edit?tab=integrations&tt_error=exchange_failed&desc=${encodedMessage}`);
+    return res.redirect(`/creator-profile-edit?tab=integrations&tiktok=error&message=${encodedMessage}`);
   }
 }
 

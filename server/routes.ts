@@ -2017,7 +2017,11 @@ Service: Google Workspace Email via nodemailer
     res.send(`<h1>TikTok Test Route Working!</h1><pre>${JSON.stringify(req.query, null, 2)}</pre>`);
   });
   
-  // New simplified OAuth flow
+  // Working TikTok OAuth flow (returns JSON auth URL for frontend to redirect)
+  app.get("/api/tiktok/auth/:creatorId", tiktokController.getTikTokAuthUrl);
+  app.get("/api/tiktok/callback", tiktokController.handleTikTokCallback);
+  
+  // Alternative simplified OAuth flow (direct redirect)
   app.get("/api/tiktok/oauth/start", authController.requireAuth, tiktokController.startTikTokOAuth);
   app.get("/api/tiktok/oauth/callback", tiktokController.handleTikTokCallback);
   
