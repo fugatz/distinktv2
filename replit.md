@@ -47,6 +47,7 @@ The platform uses a multi-role architecture with standardized processes and AI m
     - **YouTube Integration**: Production-ready YouTube Data API v3 integration with custom multi-user OAuth flow for video content import and curation.
     - **Spotify Music Personality Matching**: Cross-role OAuth-based integration fetching top artists/tracks for AI-powered personality analysis.
 - **Portfolio Content Selection System**: Multi-platform content curation system for creators, allowing selection from synced content (TikTok, YouTube) and manual entries. Includes drag-and-drop ordering.
+- **Portfolio Platform Ordering**: Creators can set custom display order for platform sections in their public portfolio using drag-and-drop. Platform order preferences are stored in the database (JSONB) and respected in public portfolio views with proper capitalization (TikTok, YouTube, etc.).
 - **Portfolio Filtering System**: Production-ready multi-dimensional filtering for creator portfolios (category, platform, niche) with server-side processing and facet generation.
 - **Portfolio Tagging System**: Backend infrastructure for categorizing creator portfolio content with brand names, product types, and industries using a join table for many-to-many relationships.
 - **Persona Identity Verification**: Comprehensive KYC/identity verification integration for all talent types using Persona's modal verification flow, including webhook processing and inquiry history.
