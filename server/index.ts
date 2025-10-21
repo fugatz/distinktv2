@@ -34,8 +34,26 @@ function serveStatic(app: express.Express) {
   console.log(`📂 Client path exists: ${fs.existsSync(clientPath)}`);
   
   if (fs.existsSync(clientPath)) {
-    // Serve static assets
-    app.use(express.static(clientPath, { index: false }));
+    // Serve static assets with proper cache control
+    app.use(express.static(clientPath, { 
+      index: false,
+      setHeaders: (res, path) => {
+        // Hashed assets (e.g., index-PkrJ_n-x.js, index-CLdXxVeB.css) can be cached forever
+        if (path.match(/\.(js|css)$/) && path.match(/-[a-zA-Z0-9_-]+\.(js|css)$/)) {
+          res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+        }
+        // index.html should never be cached (always check for new versions)
+        else if (path.endsWith('index.html')) {
+          res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+          res.setHeader('Pragma', 'no-cache');
+          res.setHeader('Expires', '0');
+        }
+        // Other assets (images, fonts, etc.) - cache for 1 day but revalidate
+        else {
+          res.setHeader('Cache-Control', 'public, max-age=86400, must-revalidate');
+        }
+      }
+    }));
     
     // Catch-all for SPA routing (must be last and MUST NOT interfere with /uploads)
     app.get("*", (req, res, next) => {
@@ -46,6 +64,10 @@ function serveStatic(app: express.Express) {
       
       const indexPath = path.join(clientPath, "index.html");
       console.log(`🏠 Serving SPA fallback for ${req.path}: ${indexPath}`);
+      // Send index.html with no-cache headers
+      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+      res.setHeader('Pragma', 'no-cache');
+      res.setHeader('Expires', '0');
       res.sendFile(indexPath);
     });
   } else {
