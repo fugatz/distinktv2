@@ -44,8 +44,7 @@ const talentRoles = [
     features: [
       "Display your photography portfolio",
       "Connect with creative agencies",
-      "Access commercial photography projects",
-      "Showcase your visual style"
+      "Access commercial photography projects"
     ],
     route: "/register/photographer"
   },
