@@ -160,6 +160,19 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
     enabled: !!talentId && !!talentType
   });
 
+  // Memoize normalized facets separately to prevent infinite loops
+  const normalizedFacets = React.useMemo(() => {
+    if (!rawApiResponse?.filterFacets) {
+      return { categories: [], platforms: [], niches: [] };
+    }
+    
+    return {
+      categories: toStringArray(rawApiResponse.filterFacets.categories),
+      platforms: toStringArray(rawApiResponse.filterFacets.platforms),
+      niches: toStringArray(rawApiResponse.filterFacets.niches)
+    };
+  }, [rawApiResponse?.filterFacets]);
+
   // Transform API response to extract portfolio items and filter facets
   const talentData = React.useMemo(() => {
     if (!rawApiResponse) return null;
@@ -188,13 +201,6 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
       platform: item.platform
     }));
     
-    // Normalize filter facets to string arrays using robust helper
-    const normalizedFacets = {
-      categories: toStringArray(rawApiResponse.filterFacets?.categories),
-      platforms: toStringArray(rawApiResponse.filterFacets?.platforms),
-      niches: toStringArray(rawApiResponse.filterFacets?.niches)
-    };
-    
     console.log('✅ After normalization:', normalizedFacets);
     
     // Return complete data object with normalized facets ONLY (don't spread raw API to avoid objects)
@@ -219,7 +225,7 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
     
     console.log('🎯 Final talentData:', result);
     return result;
-  }, [rawApiResponse]);
+  }, [rawApiResponse, normalizedFacets]);
 
   // Debug: Log public portfolio image data
   React.useEffect(() => {
