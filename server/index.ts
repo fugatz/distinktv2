@@ -537,6 +537,13 @@ if (process.env.NODE_ENV === "development") {
       }).catch(err => {
         console.error('⚠️ Failed to start TikTok refresh scheduler:', err);
       });
+      
+      // Start OAuth state cleanup scheduler (removes expired states every 15 minutes)
+      import('./jobs/oauth-cleanup.js').then(({ startOAuthCleanupScheduler }) => {
+        startOAuthCleanupScheduler();
+      }).catch(err => {
+        console.error('⚠️ Failed to start OAuth cleanup scheduler:', err);
+      });
     });
   } catch (startupError) {
     console.error("❌ Server startup failed:", startupError);
