@@ -160,20 +160,13 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
     enabled: !!talentId && !!talentType
   });
 
-  // Memoize normalized facets separately to prevent infinite loops
-  const normalizedFacets = React.useMemo(() => {
-    if (!rawApiResponse?.filterFacets) {
-      return { categories: [], platforms: [], niches: [] };
-    }
-    
-    return {
-      categories: toStringArray(rawApiResponse.filterFacets.categories),
-      platforms: toStringArray(rawApiResponse.filterFacets.platforms),
-      niches: toStringArray(rawApiResponse.filterFacets.niches)
-    };
-  }, [rawApiResponse?.filterFacets]);
+  // Step 1: Stabilize filterFacets with JSON.stringify to prevent infinite loops
+  const stableFilterFacets = React.useMemo(
+    () => rawApiResponse?.filterFacets,
+    [rawApiResponse?.filterFacets ? JSON.stringify(rawApiResponse.filterFacets) : null]
+  );
 
-  // Transform API response to extract portfolio items and filter facets
+  // Step 2: Transform API response to extract portfolio items (NO normalizedFacets here!)
   const talentData = React.useMemo(() => {
     if (!rawApiResponse) return null;
     
@@ -201,9 +194,7 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
       platform: item.platform
     }));
     
-    console.log('✅ After normalization:', normalizedFacets);
-    
-    // Return complete data object with normalized facets ONLY (don't spread raw API to avoid objects)
+    // Return complete data object WITHOUT normalized facets (extracted separately below)
     const result: any = {
       id: rawApiResponse.id,
       name: rawApiResponse.name,
@@ -211,8 +202,7 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
       photoUrl: rawApiResponse.photoUrl,
       bio: rawApiResponse.bio,
       website: rawApiResponse.website,
-      portfolioItems: transformedItems,
-      normalizedFacets
+      portfolioItems: transformedItems
     };
     
     // Add optional fields only if they exist
@@ -225,7 +215,24 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
     
     console.log('🎯 Final talentData:', result);
     return result;
-  }, [rawApiResponse, normalizedFacets]);
+  }, [rawApiResponse]);
+  
+  // Step 3: Extract normalized facets separately using stableFilterFacets
+  const categories = React.useMemo(() => {
+    if (!stableFilterFacets?.categories) return ['All'];
+    const cats = toStringArray(stableFilterFacets.categories);
+    return ['All', ...cats];
+  }, [stableFilterFacets]);
+  
+  const platforms = React.useMemo(() => {
+    if (!stableFilterFacets?.platforms) return [];
+    return toStringArray(stableFilterFacets.platforms);
+  }, [stableFilterFacets]);
+  
+  const niches = React.useMemo(() => {
+    if (!stableFilterFacets?.niches) return [];
+    return toStringArray(stableFilterFacets.niches);
+  }, [stableFilterFacets]);
 
   // Debug: Log public portfolio image data
   React.useEffect(() => {
@@ -280,19 +287,6 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
     );
   }
 
-  // Use normalized facets - cast to strings for extra safety (per guide)
-  const categories = React.useMemo(() => {
-    return ['All', ...(talentData.normalizedFacets?.categories || [])].map(String);
-  }, [talentData.normalizedFacets]);
-  
-  const platforms = React.useMemo(() => {
-    return (talentData.normalizedFacets?.platforms || []).map(String);
-  }, [talentData.normalizedFacets]);
-  
-  const niches = React.useMemo(() => {
-    return (talentData.normalizedFacets?.niches || []).map(String);
-  }, [talentData.normalizedFacets]);
-  
   // Multi-dimensional filtering: category + platform + niche (conjunctive)
   const filteredItems = React.useMemo(() => {
     return talentData.portfolioItems?.filter((item: any) => {
