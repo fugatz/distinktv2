@@ -134,7 +134,8 @@ export default function DirectorPortfolio() {
   console.log('Portfolio loading:', portfolioLoading);
   console.log('Portfolio error:', portfolioError);
 
-  if (profileLoading || portfolioLoading) {
+  // Only show loading if profile is loading, or if portfolio is loading AND query is enabled
+  if (profileLoading || (portfolioLoading && !!directorProfile?.id)) {
     return (
       <DirectorLayout>
         <div className="space-y-6">
