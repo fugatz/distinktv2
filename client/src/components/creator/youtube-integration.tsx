@@ -87,16 +87,21 @@ export function YouTubeIntegration({ creatorId, onConnectionChange }: YouTubeInt
 
   const checkConnectionStatus = async () => {
     try {
+      console.log('[YOUTUBE] Checking connection status for creatorId:', creatorId);
       const response = await fetch('/api/youtube/oauth/status');
       const data = await response.json();
+      console.log('[YOUTUBE] Status response:', data);
       
       if (response.ok) {
+        console.log('[YOUTUBE] Setting connected status:', data.connected);
         setConnectionStatus(data);
         onConnectionChange?.(data.connected);
       } else {
+        console.error('[YOUTUBE] Error response:', data.error);
         setError(data.error || 'Failed to check connection status');
       }
     } catch (err) {
+      console.error('[YOUTUBE] Network error:', err);
       setError('Network error checking connection status');
     }
   };
