@@ -6,6 +6,10 @@ Distinkt.co is an AI-powered platform connecting clients with creative talent (d
 ## User Preferences
 Preferred communication style: Simple, everyday language.
 
+## Recent Changes
+- **Persona SDK Lazy Loading** (October 2025): Optimized Persona SDK to load only when users start identity verification (~100KB+ savings on all non-verification pages). SDK loads on-demand via personaLoader.ts utility with proper cleanup and error handling.
+- **Integration Consistency Fix** (October 2025): Fixed TikTok and YouTube integration status inconsistency between /creator/portfolio and /creator/profile-edit pages. Both pages now use the same TikTokIntegration and YouTubeIntegration components, ensuring identical integration status display across the platform.
+
 ## System Architecture
 ### Core Design Principles
 The platform uses a multi-role architecture with standardized processes and AI matching. It emphasizes comprehensive profile schemas, questionnaire-driven data collection, and AI for multi-dimensional compatibility scoring.

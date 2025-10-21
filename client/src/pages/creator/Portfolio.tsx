@@ -64,8 +64,9 @@ import { useAuth } from '@/hooks/useAuth';
 import { cn } from '@/lib/utils';
 import CreatorLayout from '@/components/creator/layout';
 import AddPortfolioItemModal from '@/components/portfolio/AddPortfolioItemModal';
-import TikTokPortfolioCard from '@/components/portfolio/TikTokPortfolioCard';
 import PlatformContentSelector from '@/components/portfolio/PlatformContentSelector';
+import { TikTokIntegration } from '@/components/creator/tiktok-integration';
+import { YouTubeIntegration } from '@/components/creator/youtube-integration';
 import { SiInstagram, SiYoutube, SiTiktok, SiX, SiFacebook, SiLinkedin, SiVimeo, SiSnapchat } from 'react-icons/si';
 import { CONTENT_NICHES } from '@/types/questionnaire';
 
@@ -1119,51 +1120,18 @@ export function CreatorPortfolio() {
         </TabsContent>
 
         <TabsContent value="integrations" className="space-y-6">
-          {/* Help Text */}
-          <Card>
-            <CardContent className="p-6">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="p-2 bg-blue-100 rounded-lg">
-                  <Plus className="h-5 w-5 text-blue-600" />
-                </div>
-                <div>
-                  <h3 className="font-semibold">Connect Your Platforms</h3>
-                  <p className="text-sm text-muted-foreground">Authorize with your social platforms to automatically sync content to your portfolio</p>
-                </div>
-              </div>
-              <p className="text-sm text-muted-foreground">
-                After connecting, visit the <strong>"Add Content"</strong> tab to browse and select which videos to showcase in your portfolio.
-              </p>
-            </CardContent>
-          </Card>
-
           {/* TikTok Integration */}
-          <TikTokPortfolioCard />
+          <TikTokIntegration 
+            creatorId={creatorProfile?.id || 0}
+            onConnectionChange={() => {
+              queryClient.invalidateQueries({ queryKey: ["/api/creator/profile/current"] });
+            }}
+          />
 
-          {/* YouTube Integration - Now Active! */}
-          <Card>
-            <CardHeader>
-              <div className="flex items-center gap-3">
-                <div className="p-2 bg-red-600 rounded-lg">
-                  <SiYoutube className="h-5 w-5 text-white" />
-                </div>
-                <div>
-                  <CardTitle>YouTube</CardTitle>
-                  <CardDescription>Connect YouTube to sync your channel videos</CardDescription>
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent>
-              <p className="text-sm text-muted-foreground mb-4">
-                Connect your YouTube account to automatically import your videos with views, likes, and engagement metrics. You can then curate which videos appear in your portfolio.
-              </p>
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                <p className="text-sm text-blue-900">
-                  <strong>How to connect:</strong> Click "Setup" in the Replit integrations panel, authorize with Google, then use the "Add Content" tab to sync and select your videos.
-                </p>
-              </div>
-            </CardContent>
-          </Card>
+          {/* YouTube Integration */}
+          <YouTubeIntegration 
+            creatorId={creatorProfile?.id || 0}
+          />
 
           {/* Instagram Placeholder */}
           <Card className="opacity-60">
