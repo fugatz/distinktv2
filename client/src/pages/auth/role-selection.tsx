@@ -239,7 +239,7 @@ export default function RoleSelection() {
 
         {/* Continue Button */}
         <div ref={continueButtonRef} className="text-center mb-2">
-          <div className={`transition-all duration-300 ${selectedRole ? 'scale-100 opacity-100' : 'scale-95 opacity-75'}`}>
+          <div className={`transition-all duration-300 ${selectedRole ? 'scale-100 opacity-100 animate-pulse' : 'scale-95 opacity-75'}`}>
             <Button 
               onClick={handleContinue}
               disabled={!selectedRole}
@@ -248,7 +248,7 @@ export default function RoleSelection() {
                 relative px-8 py-3 text-base font-semibold rounded-xl
                 transition-all duration-200 transform
                 ${selectedRole 
-                  ? 'bg-[#6a8d8d] hover:bg-[#FFA500] shadow-lg hover:shadow-xl hover:scale-105 ring-2 ring-[#6a8d8d]/30 ring-opacity-50' 
+                  ? 'bg-[#6a8d8d] hover:bg-[#FFA500] shadow-lg hover:shadow-xl hover:scale-105 ring-4 ring-[#6a8d8d]/50' 
                   : 'bg-gray-400 cursor-not-allowed opacity-50'
                 }
                 text-white border-0
