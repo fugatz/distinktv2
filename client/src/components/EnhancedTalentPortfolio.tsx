@@ -811,11 +811,12 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
                   </div>
                 ))}
               </div>
-            ) : (
-              <div className="text-center py-16">
-                <p className="text-gray-500">No portfolio items available</p>
-              </div>
-            )}
+            )
+          ) : (
+            <div className="text-center py-16">
+              <p className="text-gray-500">No portfolio items available</p>
+            </div>
+          )}
           </>
         )}
 

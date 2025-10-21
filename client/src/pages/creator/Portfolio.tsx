@@ -66,7 +66,7 @@ import CreatorLayout from '@/components/creator/layout';
 import AddPortfolioItemModal from '@/components/portfolio/AddPortfolioItemModal';
 import TikTokPortfolioCard from '@/components/portfolio/TikTokPortfolioCard';
 import PlatformContentSelector from '@/components/portfolio/PlatformContentSelector';
-import { SiInstagram, SiYoutube, SiTiktok, SiTwitter, SiFacebook, SiLinkedin, SiVimeo, SiSnapchat } from 'react-icons/si';
+import { SiInstagram, SiYoutube, SiTiktok, SiX, SiFacebook, SiLinkedin, SiVimeo, SiSnapchat } from 'react-icons/si';
 import { CONTENT_NICHES } from '@/types/questionnaire';
 
 interface PortfolioStats {
@@ -446,7 +446,7 @@ export function CreatorPortfolio() {
     'youtube': { id: 'youtube', name: 'YouTube', icon: SiYoutube, color: 'bg-red-600' },
     'instagram': { id: 'instagram', name: 'Instagram', icon: SiInstagram, color: 'bg-gradient-to-br from-purple-600 to-pink-600' },
     'vimeo': { id: 'vimeo', name: 'Vimeo', icon: SiVimeo, color: 'bg-blue-500' },
-    'twitter': { id: 'twitter', name: 'Twitter', icon: SiTwitter, color: 'bg-blue-400' },
+    'twitter': { id: 'twitter', name: 'Twitter', icon: SiX, color: 'bg-blue-400' },
     'facebook': { id: 'facebook', name: 'Facebook', icon: SiFacebook, color: 'bg-blue-600' },
     'linkedin': { id: 'linkedin', name: 'LinkedIn', icon: SiLinkedin, color: 'bg-blue-700' },
     'snapchat': { id: 'snapchat', name: 'Snapchat', icon: SiSnapchat, color: 'bg-yellow-400' },
