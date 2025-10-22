@@ -61,45 +61,47 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   } = useQuery<{ user: NormalizedUser | null }, Error>({
     queryKey: ["/api/me"],
     queryFn: async ({ signal }) => {
-      try {
-        const response = await fetch('/api/me', { 
-          credentials: 'include',
-          cache: 'no-store', // HARDENED: Force fresh auth data
-          signal,
-          headers: {
-            'Accept': 'application/json',
-          }
-        });
-        
-        if (response.status === 401) {
-          // Not authenticated, return null user without error
-          return { user: null };
+      const response = await fetch('/api/me', { 
+        credentials: 'include',
+        cache: 'no-store', // HARDENED: Force fresh auth data
+        signal,
+        headers: {
+          'Accept': 'application/json',
         }
-        
-        if (!response.ok) {
-          throw new Error('Failed to fetch user data');
-        }
-        
-        const result = await response.json();
-        // /api/me returns { authenticated: boolean, user: User | null }
-        if (result?.authenticated && result?.user) {
-          return { user: result.user };
-        } else {
-          return { user: null };
-        }
-      } catch (error) {
-        console.error('Auth fetch error:', error);
-        // Return null user on any error to prevent showing error toast
+      });
+      
+      if (response.status === 401) {
+        // Not authenticated, return null user without error
+        return { user: null };
+      }
+      
+      if (!response.ok) {
+        throw new Error(`Failed to fetch user data: ${response.status}`);
+      }
+      
+      const result = await response.json();
+      // /api/me returns { authenticated: boolean, user: User | null }
+      if (result?.authenticated && result?.user) {
+        return { user: result.user };
+      } else {
         return { user: null };
       }
     },
-    retry: false,
+    retry: (failureCount, error) => {
+      // Don't retry on authentication errors (401), only on network errors
+      if (error.message?.includes('401')) {
+        return false;
+      }
+      // Retry up to 2 times on network errors
+      return failureCount < 2;
+    },
+    retryDelay: 1000, // Wait 1 second between retries
     staleTime: 0, // Always fetch fresh data
     refetchOnWindowFocus: false,
     refetchOnMount: true,
-    refetchOnReconnect: false,
+    refetchOnReconnect: true, // FIXED: Refetch when connection is restored
     refetchInterval: false,
-    networkMode: 'always',
+    networkMode: 'online', // FIXED: Only fetch when online to prevent network errors
   });
 
   const user = data?.user || null;
