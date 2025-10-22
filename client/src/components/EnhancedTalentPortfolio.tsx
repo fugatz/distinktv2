@@ -132,15 +132,6 @@ const isSafeUrl = (s: any): boolean => {
   }
 };
 
-// Helper to create stable string keys for objects
-const stableStringify = (obj: any): string => {
-  try {
-    return JSON.stringify(obj) || 'null';
-  } catch {
-    return 'null';
-  }
-};
-
 const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
   talentId,
   talentType,
@@ -169,100 +160,57 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
     enabled: !!talentId && !!talentType
   });
 
-  // 🔥 FIX: Serialize filterFacets to create stable dependency
-  const filterFacetsKey = stableStringify(rawApiResponse?.filterFacets);
-  const stableFilterFacets = React.useMemo(
-    () => rawApiResponse?.filterFacets,
-    [filterFacetsKey]
-  );
+  // 🎯 SIMPLIFIED: No useMemo - React Query already caches the data
+  // Process rawApiResponse directly without memo (React Query already caches it)
+  let talentData: any = null;
+  let categories: string[] = ['All'];
+  let platforms: string[] = [];
+  let niches: string[] = [];
 
-  // 🔥 FIX: Serialize complex objects to create stable dependencies
-  const portfolioItemsKey = stableStringify(rawApiResponse?.portfolioItems);
-  const platformOrderKey = stableStringify(rawApiResponse?.platformOrder);
-
-  // 🔥 FIX: Transform API response - depend on primitives and stable string keys
-  const talentData = React.useMemo(() => {
-    if (!rawApiResponse) return null;
-    
-    console.log('🔍 Raw API Response:', {
-      hasFilterFacets: !!rawApiResponse.filterFacets,
-      filterFacets: rawApiResponse.filterFacets
-    });
-    
-    // Extract portfolio items - could be in portfolioItems property or be the whole response
-    let portfolioItems = rawApiResponse.portfolioItems;
-    if (!portfolioItems) {
-      // Old format: check if response itself is an array or has items
-      portfolioItems = Array.isArray(rawApiResponse) ? rawApiResponse : [];
-    }
+  if (rawApiResponse) {
+    // Extract portfolio items
+    let portfolioItems = rawApiResponse.portfolioItems || (Array.isArray(rawApiResponse) ? rawApiResponse : []);
     
     // Transform portfolio items
     const transformedItems = (Array.isArray(portfolioItems) ? portfolioItems : []).map((item: any) => ({
       ...item,
-      // Map contentUrl to videoUrl for video content
       videoUrl: item.contentUrl || item.videoUrl,
-      // Use embedCode for embedded players (TikTok)
       embedUrl: item.embedCode || item.embedUrl,
-      // Preserve other fields
       embedCode: item.embedCode,
       platform: item.platform
     }));
     
-    // Return complete data object WITHOUT normalized facets (extracted separately below)
-    const result: any = {
+    // Build talent data object
+    talentData = {
       id: rawApiResponse.id,
       name: rawApiResponse.name,
       talentType: rawApiResponse.talentType,
       photoUrl: rawApiResponse.photoUrl,
       bio: rawApiResponse.bio,
       website: rawApiResponse.website,
-      portfolioItems: transformedItems
+      portfolioItems: transformedItems,
+      extendedBio: rawApiResponse.extendedBio,
+      email: rawApiResponse.email,
+      phone: rawApiResponse.phone,
+      location: rawApiResponse.location,
+      reelUrl: rawApiResponse.reelUrl,
+      platformOrder: rawApiResponse.platformOrder
     };
     
-    // Add optional fields only if they exist
-    if (rawApiResponse.extendedBio) result.extendedBio = rawApiResponse.extendedBio;
-    if (rawApiResponse.email) result.email = rawApiResponse.email;
-    if (rawApiResponse.phone) result.phone = rawApiResponse.phone;
-    if (rawApiResponse.location) result.location = rawApiResponse.location;
-    if (rawApiResponse.reelUrl) result.reelUrl = rawApiResponse.reelUrl;
-    if (Array.isArray(rawApiResponse.platformOrder)) result.platformOrder = rawApiResponse.platformOrder;
-    
-    console.log('🎯 Final talentData:', result);
-    return result;
-  }, [
-    // 🔥 FIX: Depend only on primitive values that actually change
-    rawApiResponse?.id,
-    rawApiResponse?.name,
-    rawApiResponse?.talentType,
-    rawApiResponse?.photoUrl,
-    rawApiResponse?.bio,
-    rawApiResponse?.website,
-    rawApiResponse?.extendedBio,
-    rawApiResponse?.email,
-    rawApiResponse?.phone,
-    rawApiResponse?.location,
-    rawApiResponse?.reelUrl,
-    // Use stable string keys for complex objects (created outside useMemo)
-    portfolioItemsKey,
-    platformOrderKey
-  ]);
-  
-  // Extract normalized facets separately using stableFilterFacets
-  const categories = React.useMemo(() => {
-    if (!stableFilterFacets?.categories) return ['All'];
-    const cats = toStringArray(stableFilterFacets.categories);
-    return ['All', ...cats];
-  }, [stableFilterFacets]);
-  
-  const platforms = React.useMemo(() => {
-    if (!stableFilterFacets?.platforms) return [];
-    return toStringArray(stableFilterFacets.platforms);
-  }, [stableFilterFacets]);
-  
-  const niches = React.useMemo(() => {
-    if (!stableFilterFacets?.niches) return [];
-    return toStringArray(stableFilterFacets.niches);
-  }, [stableFilterFacets]);
+    // Extract filter facets if they exist
+    if (rawApiResponse.filterFacets) {
+      if (rawApiResponse.filterFacets.categories) {
+        const cats = toStringArray(rawApiResponse.filterFacets.categories);
+        categories = ['All', ...cats];
+      }
+      if (rawApiResponse.filterFacets.platforms) {
+        platforms = toStringArray(rawApiResponse.filterFacets.platforms);
+      }
+      if (rawApiResponse.filterFacets.niches) {
+        niches = toStringArray(rawApiResponse.filterFacets.niches);
+      }
+    }
+  }
 
   // Debug: Log public portfolio image data
   React.useEffect(() => {
@@ -317,36 +265,28 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
     );
   }
 
-  // 🔥 FIX: Stabilize portfolioItems array with string key
-  const portfolioItemsArrayKey = stableStringify(talentData?.portfolioItems);
-  const stablePortfolioItems = React.useMemo(
-    () => talentData?.portfolioItems || [],
-    [portfolioItemsArrayKey]
-  );
-
+  // 🎯 SIMPLIFIED: Direct filtering without useMemo - React Query already caches the data
+  const portfolioItems = talentData?.portfolioItems || [];
+  
   // Multi-dimensional filtering: category + platform + niche (conjunctive)
-  const filteredItems = React.useMemo(() => {
-    return stablePortfolioItems.filter((item: any) => {
-      // Category filter
-      const categoryMatch = selectedCategory === 'All' || 
-        (item.category || item.portfolioCategory || 'Uncategorized') === selectedCategory;
-      
-      // Platform filter
-      const platformMatch = !selectedPlatform || item.platform === selectedPlatform;
-      
-      // Niche filter - defensive contentTags check
-      const tags = Array.isArray(item.contentTags) ? item.contentTags : [];
-      const nicheMatch = !selectedNiche || tags.includes(selectedNiche);
-      
-      return categoryMatch && platformMatch && nicheMatch;
-    });
-  }, [stablePortfolioItems, selectedCategory, selectedPlatform, selectedNiche]); // 🔥 FIX: Use stable reference
+  const filteredItems = portfolioItems.filter((item: any) => {
+    // Category filter
+    const categoryMatch = selectedCategory === 'All' || 
+      (item.category || item.portfolioCategory || 'Uncategorized') === selectedCategory;
+    
+    // Platform filter
+    const platformMatch = !selectedPlatform || item.platform === selectedPlatform;
+    
+    // Niche filter - defensive contentTags check
+    const tags = Array.isArray(item.contentTags) ? item.contentTags : [];
+    const nicheMatch = !selectedNiche || tags.includes(selectedNiche);
+    
+    return categoryMatch && platformMatch && nicheMatch;
+  });
 
   // Group items by platform for creators
-  const itemsByPlatform = React.useMemo(() => {
-    if (talentType !== 'creator') return null;
-    
-    // Group items by platform
+  let itemsByPlatform: any = null;
+  if (talentType === 'creator') {
     const grouped: Record<string, any[]> = {};
     filteredItems.forEach((item: any) => {
       const platform = (item.platform || 'other').toLowerCase();
@@ -357,7 +297,7 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
     });
 
     // Sort platforms according to platformOrder if available
-    const platformOrder = talentData.platformOrder || [];
+    const platformOrder = talentData?.platformOrder || [];
     const orderedPlatforms = platformOrder
       .map((p: string) => p.toLowerCase())
       .filter((p: string) => grouped[p]); // Only include platforms that have items
@@ -369,11 +309,11 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
     
     const finalOrder = [...orderedPlatforms, ...remainingPlatforms];
     
-    return {
+    itemsByPlatform = {
       grouped,
       order: finalOrder
     };
-  }, [filteredItems, talentData.platformOrder, talentType]);
+  }
 
   // ... rest of the component remains the same ...
   // (The JSX rendering code from line 320 onwards)
