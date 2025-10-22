@@ -187,7 +187,9 @@ export default function AdminUserDetail() {
           <CardHeader>
             <CardTitle className="flex items-center space-x-4">
               <Avatar className="h-16 w-16">
-                <AvatarImage src={user.profileImageUrl} alt={user.name} />
+                {user.profileImageUrl && (
+                  <AvatarImage src={user.profileImageUrl} alt={user.name} />
+                )}
                 <AvatarFallback className="text-lg">
                   {user.name?.split(' ').map(n => n[0]).join('').toUpperCase() || 'U'}
                 </AvatarFallback>

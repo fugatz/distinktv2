@@ -175,7 +175,9 @@ export default function AdminEditors() {
                   <div className="flex items-center justify-between">
                     <div className="flex items-center space-x-4">
                       <Avatar className="h-12 w-12">
-                        <AvatarImage src={editor.profileImageUrl} />
+                        {editor.profileImageUrl && (
+                          <AvatarImage src={editor.profileImageUrl} />
+                        )}
                         <AvatarFallback>
                           {editor.name.split(' ').map(n => n[0]).join('')}
                         </AvatarFallback>

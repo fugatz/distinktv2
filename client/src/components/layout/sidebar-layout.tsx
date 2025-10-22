@@ -174,10 +174,12 @@ export default function SidebarLayout({
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" className="h-10 w-10 rounded-full p-0">
                     <Avatar className="h-8 w-8">
-                      <AvatarImage 
-                        src={profileImageUrl || ""} 
-                        alt={user.name || "User"} 
-                      />
+                      {profileImageUrl && (
+                        <AvatarImage 
+                          src={profileImageUrl} 
+                          alt={user.name || "User"} 
+                        />
+                      )}
                       <AvatarFallback>
                         {getInitials(user.name || user.email || "U")}
                       </AvatarFallback>

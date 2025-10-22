@@ -118,10 +118,12 @@ const ProfileAvatar: React.FC<{ user: any }> = ({ user }) => {
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="relative h-8 w-8 sm:h-10 sm:w-10 rounded-full">
           <Avatar>
-            <AvatarImage 
-              src={profileImageUrl || undefined} 
-              alt={user.name || "User"} 
-            />
+            {profileImageUrl && (
+              <AvatarImage 
+                src={profileImageUrl} 
+                alt={user.name || "User"} 
+              />
+            )}
             <AvatarFallback>{getInitials(user.name || user.email || "U")}</AvatarFallback>
           </Avatar>
         </Button>
