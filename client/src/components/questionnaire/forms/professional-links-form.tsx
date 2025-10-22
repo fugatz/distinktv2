@@ -72,6 +72,23 @@ export default function ProfessionalLinksForm({ role, userId, directorId, editor
     },
   });
 
+  // Reset form when initialData changes (for tab navigation repopulation)
+  useEffect(() => {
+    if (initialData) {
+      const mergedData = { ...initialData, ...getFormData('professionalLinks') };
+      form.reset({
+        website: mergedData?.website || "",
+        instagram: mergedData?.instagram || "",
+        tiktok: mergedData?.tiktok || "",
+        youtube: mergedData?.youtube || "",
+        linkedin: mergedData?.linkedin || "",
+        notableBrands: mergedData?.notableBrands || "",
+        awardsRecognition: mergedData?.awardsRecognition || "",
+        selectedAwards: mergedData?.selectedAwards || [],
+      });
+    }
+  }, [initialData, getFormData, form]);
+
   // Watch form changes and persist to context
   const watchedValues = form.watch();
   useEffect(() => {

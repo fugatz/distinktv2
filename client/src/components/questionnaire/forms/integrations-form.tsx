@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -50,6 +50,22 @@ export default function IntegrationsForm({ role, userId, initialData, onComplete
       analyticsSharing: initialData?.analyticsSharing || false,
     },
   });
+
+  // Reset form when initialData changes (for tab navigation repopulation)
+  useEffect(() => {
+    if (initialData) {
+      form.reset({
+        socialPlatforms: initialData?.socialPlatforms || [],
+        instagramHandle: initialData?.instagramHandle || "",
+        tiktokHandle: initialData?.tiktokHandle || "",
+        youtubeChannel: initialData?.youtubeChannel || "",
+        twitterHandle: initialData?.twitterHandle || "",
+        linkedinProfile: initialData?.linkedinProfile || "",
+        spotifyConnect: initialData?.spotifyConnect || false,
+        analyticsSharing: initialData?.analyticsSharing || false,
+      });
+    }
+  }, [initialData, form]);
 
   const saveMutation = useMutation({
     mutationFn: async (data: IntegrationsFormData) => {

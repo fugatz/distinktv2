@@ -61,6 +61,24 @@ export default function BasicInfoForm({ role, userId, directorId, editorId, phot
     },
   });
 
+  // Reset form when initialData changes (for tab navigation repopulation)
+  useEffect(() => {
+    const mergedData = { ...initialData, ...getFormData('basicInfo') };
+    form.reset({
+      fullName: mergedData?.fullName || "",
+      email: mergedData?.email || "",
+      phone: mergedData?.phone || "",
+      city: mergedData?.city || "",
+      country: mergedData?.country || "",
+      yearsExperience: mergedData?.yearsExperience || "",
+      eligibleUS: mergedData?.eligibleUS || undefined,
+      eligibilityDetails: mergedData?.eligibilityDetails || "",
+      currentlyRepresented: mergedData?.currentlyRepresented || undefined,
+      representationDetails: mergedData?.representationDetails || "",
+      unionAffiliations: mergedData?.unionAffiliations || "",
+    });
+  }, [initialData, getFormData, form]);
+
   // Watch form values and update context state in real-time
   useEffect(() => {
     const subscription = form.watch((value) => {

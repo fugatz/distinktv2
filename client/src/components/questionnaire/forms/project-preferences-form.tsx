@@ -39,6 +39,20 @@ export default function ProjectPreferencesForm({ role, userId, directorId, edito
     },
   });
 
+  // Reset form when initialData changes (for tab navigation repopulation)
+  useEffect(() => {
+    if (initialData) {
+      form.reset({
+        preferredProjectTypes: initialData?.preferredProjectTypes || [],
+        preferredBudgetRanges: initialData?.preferredBudgetRanges || [],
+        projectScales: initialData?.projectScales || [],
+        industryPreferences: initialData?.industryPreferences || [],
+        projectGoals: initialData?.projectGoals || "",
+        challengingProjects: initialData?.challengingProjects || "",
+      });
+    }
+  }, [initialData, form]);
+
   const saveMutation = useMutation({
     mutationFn: async (data: ProjectPreferencesFormData) => {
       let endpoint;

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -41,11 +41,20 @@ export default function CreativeStyleForm({ role, userId, directorId, editorId, 
     },
   });
 
-  // Debug the initial data being passed to the form
-  console.log('🔍 Creative Style Form - initialData received:', JSON.stringify(initialData, null, 2));
-  console.log('🔍 Creative Style Form - visualStyles from initialData:', initialData?.visualStyles);
-  console.log('🔍 Creative Style Form - styleDescription from initialData:', initialData?.styleDescription);
-  console.log('🔍 Creative Style Form - influences from initialData:', initialData?.influences);
+  // Reset form when initialData changes (for tab navigation repopulation)
+  useEffect(() => {
+    if (initialData) {
+      form.reset({
+        visualStyles: initialData?.visualStyles || [],
+        influencingDirectors: initialData?.influencingDirectors || [],
+        influenceAspects: initialData?.influenceAspects || [],
+        specialties: initialData?.specialties || [],
+        softwareProficiency: initialData?.softwareProficiency || [],
+        styleDescription: initialData?.styleDescription || "",
+        influences: initialData?.influences || "",
+      });
+    }
+  }, [initialData, form]);
 
   const saveMutation = useMutation({
     mutationFn: async (data: CreativeStyleFormData) => {
