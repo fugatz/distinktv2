@@ -1927,6 +1927,28 @@ Service: Google Workspace Email via nodemailer
   app.patch("/api/directors/:id/portfolio/:itemId/visibility", authController.requireAuth, directorsController.togglePortfolioItemVisibility);
   app.patch("/api/directors/:id/portfolio/:itemId/featured", authController.requireAuth, directorsController.togglePortfolioItemFeatured);
   
+  // Director projects endpoint - returns projects where director is shortlisted
+  app.get("/api/director/projects", authController.requireAuth, async (req, res) => {
+    try {
+      if (req.user.role !== 'director') {
+        return sendError(res, 403, "Director access required");
+      }
+
+      // Get director profile for current user
+      const directorProfile = await storage.getDirectorProfileByUserId(req.user.id);
+      if (!directorProfile) {
+        return sendError(res, 404, "Director profile not found");
+      }
+
+      // For now, return empty array until shortlist functionality is implemented
+      // TODO: Implement shortlist query to get projects where director is shortlisted
+      res.json([]);
+    } catch (error) {
+      console.error('Error fetching director projects:', error);
+      sendError(res, 500, "Failed to fetch director projects");
+    }
+  });
+  
   // Enhanced auth middleware for uploads - validate before multer processes files
   const validateUploadAuth = (req: any, res: any, next: any) => {
     console.log('🔐 [SERVER] Validating upload auth:', {
