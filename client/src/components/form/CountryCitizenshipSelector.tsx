@@ -35,8 +35,8 @@ export function CountryCitizenshipSelector({
   // Get all country names and sort alphabetically
   const countries = getAllCountryNames().sort((a, b) => a.localeCompare(b));
   
-  // Use value directly as array
-  const selectedCountries = value || [];
+  // Ensure value is always an array
+  const selectedCountries = Array.isArray(value) ? value : [];
   
   const handleCountryToggle = (country: string) => {
     const updated = selectedCountries.includes(country)
@@ -49,7 +49,13 @@ export function CountryCitizenshipSelector({
   
   const handleRemoveCountry = (country: string) => {
     const updated = selectedCountries.filter(c => c !== country);
+    console.log('🗑️ Removing country:', { country, updated });
     onChange(updated);
+  };
+  
+  const handleOpenChange = (isOpen: boolean) => {
+    console.log('🔄 Popover open state changed:', isOpen);
+    setOpen(isOpen);
   };
 
   return (
@@ -67,7 +73,11 @@ export function CountryCitizenshipSelector({
               {country}
               <button
                 type="button"
-                onClick={() => handleRemoveCountry(country)}
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  handleRemoveCountry(country);
+                }}
                 className="ml-1 hover:text-destructive rounded-sm p-0.5 hover:bg-muted"
                 data-testid={`button-remove-${country.toLowerCase().replace(/\s+/g, '-')}`}
               >
@@ -79,7 +89,7 @@ export function CountryCitizenshipSelector({
       )}
       
       {/* Country selector dropdown */}
-      <Popover open={open} onOpenChange={setOpen}>
+      <Popover open={open} onOpenChange={handleOpenChange} modal={false}>
         <PopoverTrigger asChild>
           <Button
             variant="outline"
@@ -88,6 +98,9 @@ export function CountryCitizenshipSelector({
             className="w-full justify-between"
             type="button"
             data-testid="button-citizenship-selector"
+            onClick={() => {
+              console.log('🖱️ Trigger clicked, current open state:', open);
+            }}
           >
             {selectedCountries.length === 0 
               ? placeholder
@@ -96,9 +109,12 @@ export function CountryCitizenshipSelector({
           </Button>
         </PopoverTrigger>
         <PopoverContent 
-          className="w-full p-0 z-[100]" 
+          className="w-[var(--radix-popover-trigger-width)] p-0"
+          style={{ zIndex: 1000 }}
           align="start"
           sideOffset={4}
+          side="bottom"
+          avoidCollisions={true}
         >
           <Command>
             <CommandInput placeholder="Search countries..." />
