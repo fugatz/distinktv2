@@ -1103,15 +1103,20 @@ export class DBStorage {
         if (Array.isArray(value)) {
           // Filter to only valid strings and log any malformed data
           const cleanedArray = value.filter(item => {
-            if (typeof item === 'string' && !item.startsWith('{') && !item.includes('\\')) {
+            if (typeof item === 'string' && 
+                item.trim().length > 0 && 
+                !item.startsWith('{') && 
+                !item.startsWith('[') && 
+                !item.includes('\\') &&
+                item !== '[]') {
               return true; // Valid country name
             } else {
               console.warn(`🧹 Filtering out malformed ${key} value:`, item);
-              return false; // Malformed JSON string
+              return false; // Malformed JSON string or empty bracket string
             }
           });
           cleanProfile[key] = cleanedArray;
-        } else if (typeof value === 'string') {
+        } else if (typeof value === 'string' && value.trim().length > 0 && !value.startsWith('[')) {
           cleanProfile[key] = [value];
         } else if (value !== undefined && value !== null) {
           console.warn(`Unexpected array field data type for director ${id} field ${key}:`, typeof value, value);
@@ -1352,15 +1357,20 @@ export class DBStorage {
         if (Array.isArray(value)) {
           // Filter to only valid strings and log any malformed data
           const cleanedArray = value.filter(item => {
-            if (typeof item === 'string' && !item.startsWith('{') && !item.includes('\\')) {
+            if (typeof item === 'string' && 
+                item.trim().length > 0 && 
+                !item.startsWith('{') && 
+                !item.startsWith('[') && 
+                !item.includes('\\') &&
+                item !== '[]') {
               return true; // Valid value
             } else {
               console.warn(`🧹 Filtering out malformed ${key} value:`, item);
-              return false; // Malformed JSON string
+              return false; // Malformed JSON string or empty bracket string
             }
           });
           cleanProfile[key] = cleanedArray;
-        } else if (typeof value === 'string') {
+        } else if (typeof value === 'string' && value.trim().length > 0 && !value.startsWith('[')) {
           cleanProfile[key] = [value];
         } else if (value !== undefined && value !== null) {
           console.warn(`Unexpected array field data type for photographer ${id} field ${key}:`, typeof value, value);
@@ -1469,15 +1479,20 @@ export class DBStorage {
         if (Array.isArray(value)) {
           // Filter to only valid strings and log any malformed data
           const cleanedArray = value.filter(item => {
-            if (typeof item === 'string' && !item.startsWith('{') && !item.includes('\\')) {
+            if (typeof item === 'string' && 
+                item.trim().length > 0 && 
+                !item.startsWith('{') && 
+                !item.startsWith('[') && 
+                !item.includes('\\') &&
+                item !== '[]') {
               return true; // Valid value
             } else {
               console.warn(`🧹 Filtering out malformed ${key} value:`, item);
-              return false; // Malformed JSON string
+              return false; // Malformed JSON string or empty bracket string
             }
           });
           cleanProfile[key] = cleanedArray;
-        } else if (typeof value === 'string') {
+        } else if (typeof value === 'string' && value.trim().length > 0 && !value.startsWith('[')) {
           cleanProfile[key] = [value];
         } else if (value !== undefined && value !== null) {
           console.warn(`Unexpected array field data type for editor ${id} field ${key}:`, typeof value, value);
@@ -1563,15 +1578,20 @@ export class DBStorage {
         if (Array.isArray(value)) {
           // Filter to only valid strings and log any malformed data
           const cleanedArray = value.filter(item => {
-            if (typeof item === 'string' && !item.startsWith('{') && !item.includes('\\')) {
+            if (typeof item === 'string' && 
+                item.trim().length > 0 && 
+                !item.startsWith('{') && 
+                !item.startsWith('[') && 
+                !item.includes('\\') &&
+                item !== '[]') {
               return true; // Valid value
             } else {
               console.warn(`🧹 Filtering out malformed ${key} value:`, item);
-              return false; // Malformed JSON string
+              return false; // Malformed JSON string or empty bracket string
             }
           });
           cleanProfile[key] = cleanedArray;
-        } else if (typeof value === 'string') {
+        } else if (typeof value === 'string' && value.trim().length > 0 && !value.startsWith('[')) {
           cleanProfile[key] = [value];
         } else if (value !== undefined && value !== null) {
           console.warn(`Unexpected array field data type for creator ${id} field ${key}:`, typeof value, value);

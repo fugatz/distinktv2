@@ -109,8 +109,7 @@ export function CountryCitizenshipSelector({
           </Button>
         </PopoverTrigger>
         <PopoverContent 
-          className="w-[var(--radix-popover-trigger-width)] p-0"
-          style={{ zIndex: 1000 }}
+          className="w-[var(--radix-popover-trigger-width)] p-0 !z-[1000]"
           align="start"
           sideOffset={4}
           side="bottom"
