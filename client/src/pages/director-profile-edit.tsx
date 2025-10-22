@@ -49,7 +49,7 @@ const directProfileSchema = z.object({
   instagramUrl: customUrlValidation("Please enter a valid Instagram URL"),
   snapchatUrl: customUrlValidation("Please enter a valid Snapchat URL"),
   phoneNumber: z.string().optional(),
-  immigrationStatus: z.string().optional(),
+  immigrationStatus: z.array(z.string()).optional().default([]),
   // Location preference fields
   locationStrategy: z.enum(["anywhere", "inclusive", "exclusive", "home_base_only"]).optional(),
   preferredCountries: z.array(z.string()).optional(),
@@ -105,7 +105,7 @@ type DirectorProfileType = {
   instagramUrl?: string;
   snapchatUrl?: string;
   phoneNumber?: string;
-  immigrationStatus?: string;
+  immigrationStatus?: string | string[];
 
   // Location preference fields
   locationStrategy?: "anywhere" | "inclusive" | "exclusive" | "home_base_only";
@@ -222,7 +222,7 @@ export default function DirectorProfileEdit() {
       instagramUrl: "",
       snapchatUrl: "",
       phoneNumber: "",
-      immigrationStatus: "",
+      immigrationStatus: [],
       // Location preference fields
       locationStrategy: "anywhere" as const,
       preferredCountries: [],
@@ -359,6 +359,16 @@ export default function DirectorProfileEdit() {
 
   useEffect(() => {
     if (typedDirectorProfile) {
+      // Backward compatibility: convert comma-separated string to array
+      const immigrationStatus = (() => {
+        const raw = typedDirectorProfile.immigrationStatus;
+        if (Array.isArray(raw)) return raw;
+        if (typeof raw === "string" && raw.length > 0) {
+          return raw.split(",").map(c => c.trim()).filter(Boolean);
+        }
+        return [];
+      })();
+      
       form.reset({
         bio: typedDirectorProfile.bio || "",
         location: typedDirectorProfile.location || "",
@@ -373,7 +383,7 @@ export default function DirectorProfileEdit() {
         instagramUrl: typedDirectorProfile.instagramUrl || "",
         snapchatUrl: typedDirectorProfile.snapchatUrl || "",
         phoneNumber: typedDirectorProfile.phoneNumber || "",
-        immigrationStatus: typedDirectorProfile.immigrationStatus || "",
+        immigrationStatus,
         // Location preference fields
         locationStrategy: typedDirectorProfile.locationStrategy || "anywhere",
         preferredCountries: typedDirectorProfile.preferredCountries || [],
@@ -679,8 +689,8 @@ export default function DirectorProfileEdit() {
                         <FormLabel>Country of Citizenship</FormLabel>
                         <FormControl>
                           <CountryCitizenshipSelector
-                            value={field.value || ""}
-                            onChange={field.onChange}
+                            value={field.value || []}
+                            onChange={(value: string[]) => field.onChange(value)}
                             placeholder="Select countries where you are a citizen..."
                           />
                         </FormControl>

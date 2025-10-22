@@ -51,7 +51,7 @@ const creatorProfileSchema = z.object({
   nationality: z.string().optional(),
   phoneNumber: z.string().optional(),
   gender: z.string().optional(),
-  immigrationStatus: z.string().optional(),
+  immigrationStatus: z.array(z.string()).optional().default([]),
   experienceLevel: z.enum(["emerging", "mid-level", "established", "veteran"]),
   creatorType: z.enum(["content_creator", "influencer", "hybrid"]),
   primaryPlatform: z.enum(["tiktok", "youtube", "instagram", "multi_platform"]),
@@ -129,7 +129,7 @@ export default function CreatorProfileEdit() {
       nationality: "",
       phoneNumber: "",
       gender: "",
-      immigrationStatus: "",
+      immigrationStatus: [],
       experienceLevel: "emerging",
       creatorType: "content_creator",
       primaryPlatform: "multi_platform",
@@ -160,6 +160,16 @@ export default function CreatorProfileEdit() {
 
   useEffect(() => {
     if (profile) {
+      // Backward compatibility: convert comma-separated string to array
+      const immigrationStatus = (() => {
+        const raw = profile.immigrationStatus;
+        if (Array.isArray(raw)) return raw;
+        if (typeof raw === "string" && raw.length > 0) {
+          return raw.split(",").map(c => c.trim()).filter(Boolean);
+        }
+        return [];
+      })();
+      
       form.reset({
         displayName: profile.displayName || "",
         bio: profile.bio || "",
@@ -170,7 +180,7 @@ export default function CreatorProfileEdit() {
         nationality: profile.nationality || "",
         phoneNumber: profile.phoneNumber || "",
         gender: profile.gender || "",
-        immigrationStatus: profile.immigrationStatus || "",
+        immigrationStatus,
         experienceLevel: profile.experienceLevel || "emerging",
         creatorType: profile.creatorType || "content_creator",
         primaryPlatform: profile.primaryPlatform || "multi_platform",
@@ -510,8 +520,8 @@ export default function CreatorProfileEdit() {
                           <FormLabel>Country of Citizenship</FormLabel>
                           <FormControl>
                             <CountryCitizenshipSelector
-                              value={field.value || ""}
-                              onChange={field.onChange}
+                              value={field.value || []}
+                              onChange={(value: string[]) => field.onChange(value)}
                               placeholder="Select countries where you are a citizen..."
                             />
                           </FormControl>

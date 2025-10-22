@@ -45,7 +45,7 @@ const photographerEditSchema = z.object({
   nationality: z.string().optional(),
   phoneNumber: z.string().optional(),
   gender: z.string().optional(),
-  immigrationStatus: z.string().optional(),
+  immigrationStatus: z.array(z.string()).optional().default([]),
   // Location preference fields
   locationStrategy: z.enum(["anywhere", "inclusive", "exclusive", "home_base_only"]).optional(),
   preferredCountries: z.array(z.string()).optional(),
@@ -110,7 +110,7 @@ export default function PhotographerProfileEdit() {
       nationality: "",
       phoneNumber: "",
       gender: "",
-      immigrationStatus: "",
+      immigrationStatus: [],
       // Location preference fields
       locationStrategy: "anywhere" as const,
       preferredCountries: [],
@@ -128,6 +128,16 @@ export default function PhotographerProfileEdit() {
   // Update form when data loads
   useEffect(() => {
     if (photographerProfile && user) {
+      // Backward compatibility: convert comma-separated string to array
+      const immigrationStatus = (() => {
+        const raw = photographerProfile.immigrationStatus;
+        if (Array.isArray(raw)) return raw;
+        if (typeof raw === "string" && raw.length > 0) {
+          return raw.split(",").map(c => c.trim()).filter(Boolean);
+        }
+        return [];
+      })();
+      
       form.reset({
         name: user.name || "",
         email: user.email || "",
@@ -141,7 +151,7 @@ export default function PhotographerProfileEdit() {
         nationality: photographerProfile.nationality || "",
         phoneNumber: photographerProfile.phoneNumber || "",
         gender: photographerProfile.gender || "",
-        immigrationStatus: photographerProfile.immigrationStatus || "",
+        immigrationStatus,
         // Location preference fields
         locationStrategy: photographerProfile.locationStrategy || "anywhere",
         preferredCountries: photographerProfile.preferredCountries || [],
@@ -422,8 +432,8 @@ export default function PhotographerProfileEdit() {
                         <FormLabel>Country of Citizenship</FormLabel>
                         <FormControl>
                           <CountryCitizenshipSelector
-                            value={field.value || ""}
-                            onChange={field.onChange}
+                            value={field.value || []}
+                            onChange={(value: string[]) => field.onChange(value)}
                             placeholder="Select countries where you are a citizen..."
                           />
                         </FormControl>

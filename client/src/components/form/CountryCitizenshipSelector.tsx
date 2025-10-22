@@ -18,8 +18,8 @@ import { cn } from "@/lib/utils";
 import { getAllCountryNames } from "@/lib/countryData";
 
 interface CountryCitizenshipSelectorProps {
-  value: string;
-  onChange: (value: string) => void;
+  value: string[];
+  onChange: (value: string[]) => void;
   placeholder?: string;
   className?: string;
 }
@@ -35,22 +35,20 @@ export function CountryCitizenshipSelector({
   // Get all country names and sort alphabetically
   const countries = getAllCountryNames().sort((a, b) => a.localeCompare(b));
   
-  // Parse selected countries from comma-separated string
-  const selectedCountries = value 
-    ? value.split(',').map(c => c.trim()).filter(Boolean)
-    : [];
+  // Use value directly as array
+  const selectedCountries = value || [];
   
   const handleCountryToggle = (country: string) => {
     const updated = selectedCountries.includes(country)
       ? selectedCountries.filter(c => c !== country)
       : [...selectedCountries, country];
     
-    onChange(updated.join(', '));
+    onChange(updated);
   };
   
   const handleRemoveCountry = (country: string) => {
     const updated = selectedCountries.filter(c => c !== country);
-    onChange(updated.join(', '));
+    onChange(updated);
   };
 
   return (

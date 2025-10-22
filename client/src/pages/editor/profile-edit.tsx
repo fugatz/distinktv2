@@ -48,7 +48,7 @@ const editorEditSchema = z.object({
   nationality: z.string().optional(),
   phoneNumber: z.string().optional(),
   gender: z.string().optional(),
-  immigrationStatus: z.string().optional(),
+  immigrationStatus: z.array(z.string()).optional().default([]),
   // Editor-specific fields
   editingStyle: z.string().optional(),
   softwareProficiency: z.object({}).optional(),
@@ -143,7 +143,7 @@ export default function EditorProfileEdit() {
       nationality: "",
       phoneNumber: "",
       gender: "",
-      immigrationStatus: "",
+      immigrationStatus: [],
       editingStyle: "",
       softwareProficiency: {},
       colorGradingCapable: false,
@@ -168,6 +168,16 @@ export default function EditorProfileEdit() {
   // Update form when data loads
   useEffect(() => {
     if (editorProfile) {
+      // Backward compatibility: convert comma-separated string to array
+      const immigrationStatus = (() => {
+        const raw = editorProfile.immigrationStatus;
+        if (Array.isArray(raw)) return raw;
+        if (typeof raw === "string" && raw.length > 0) {
+          return raw.split(",").map(c => c.trim()).filter(Boolean);
+        }
+        return [];
+      })();
+      
       form.reset({
         name: editorProfile.name || "",
         email: editorProfile.email || "",
@@ -180,7 +190,7 @@ export default function EditorProfileEdit() {
         nationality: editorProfile.nationality || "",
         phoneNumber: editorProfile.phoneNumber || "",
         gender: editorProfile.gender || "",
-        immigrationStatus: editorProfile.immigrationStatus || "",
+        immigrationStatus,
         editingStyle: editorProfile.editingStyle || "",
         softwareProficiency: editorProfile.softwareProficiency || {},
         colorGradingCapable: editorProfile.colorGradingCapable || false,
@@ -470,8 +480,8 @@ export default function EditorProfileEdit() {
                         <FormLabel>Country of Citizenship</FormLabel>
                         <FormControl>
                           <CountryCitizenshipSelector
-                            value={field.value || ""}
-                            onChange={field.onChange}
+                            value={field.value || []}
+                            onChange={(value: string[]) => field.onChange(value)}
                             placeholder="Select countries where you are a citizen..."
                           />
                         </FormControl>
