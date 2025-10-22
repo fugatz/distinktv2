@@ -32,6 +32,7 @@ import { Badge } from "@/components/ui/badge";
 import { ChangePasswordForm } from "@/components/auth/change-password-form";
 import { ChangeEmailForm } from "@/components/auth/change-email-form";
 import { LocationPreferenceSelector } from "@/components/location/LocationPreferenceSelector";
+import { CountryCitizenshipSelector } from "@/components/form/CountryCitizenshipSelector";
 
 // Define the form schema
 const directProfileSchema = z.object({
@@ -677,7 +678,11 @@ export default function DirectorProfileEdit() {
                       <FormItem>
                         <FormLabel>Country of Citizenship</FormLabel>
                         <FormControl>
-                          <Input placeholder="e.g. United States, Greece, Republic of Georgia" {...field} />
+                          <CountryCitizenshipSelector
+                            value={field.value || ""}
+                            onChange={field.onChange}
+                            placeholder="Select countries where you are a citizen..."
+                          />
                         </FormControl>
                         <FormDescription>
                           Select all countries where you are a citizen. This information helps match you with projects based on regional work eligibility.

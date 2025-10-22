@@ -261,7 +261,9 @@ const COUNTRY_ALIASES: Record<string, string> = {
   "congo-brazzaville": "CG",
   "macedonia": "MK",
   "burma": "MM",
-  "swaziland": "SZ"
+  "swaziland": "SZ",
+  "republic of georgia": "GE",
+  "georgia (country)": "GE"
 };
 
 // Cached country GeoJSON data

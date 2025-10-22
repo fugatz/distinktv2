@@ -38,6 +38,7 @@ import MultiSelectFormField from "@/components/ui/multi-select-field";
 import CreatorLayout from '@/components/creator/layout';
 import { TikTokIntegration } from '@/components/creator/tiktok-integration';
 import { YouTubeIntegration } from '@/components/creator/youtube-integration';
+import { CountryCitizenshipSelector } from '@/components/form/CountryCitizenshipSelector';
 import type { CreatorProfile } from "@shared/schema";
 
 const creatorProfileSchema = z.object({
@@ -508,7 +509,11 @@ export default function CreatorProfileEdit() {
                         <FormItem>
                           <FormLabel>Country of Citizenship</FormLabel>
                           <FormControl>
-                            <Input {...field} placeholder="e.g. United States, Greece, Republic of Georgia" />
+                            <CountryCitizenshipSelector
+                              value={field.value || ""}
+                              onChange={field.onChange}
+                              placeholder="Select countries where you are a citizen..."
+                            />
                           </FormControl>
                           <FormDescription>
                             Select all countries where you are a citizen. This information helps match you with projects based on regional work eligibility.

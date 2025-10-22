@@ -30,6 +30,7 @@ import { LocationPreferenceSelector } from '@/components/location/LocationPrefer
 import { SpotifyOAuthForm } from '@/components/questionnaire/spotify-oauth-form';
 import { ChangeEmailForm } from '@/components/auth/change-email-form';
 import { ChangePasswordForm } from '@/components/auth/change-password-form';
+import { CountryCitizenshipSelector } from '@/components/form/CountryCitizenshipSelector';
 
 const photographerEditSchema = z.object({
   name: z.string().min(1, "Name is required"),
@@ -420,7 +421,11 @@ export default function PhotographerProfileEdit() {
                       <FormItem>
                         <FormLabel>Country of Citizenship</FormLabel>
                         <FormControl>
-                          <Input placeholder="e.g. United States, Greece, Republic of Georgia" {...field} />
+                          <CountryCitizenshipSelector
+                            value={field.value || ""}
+                            onChange={field.onChange}
+                            placeholder="Select countries where you are a citizen..."
+                          />
                         </FormControl>
                         <FormDescription>
                           Select all countries where you are a citizen. This information helps match you with projects based on regional work eligibility.
