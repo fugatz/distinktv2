@@ -98,19 +98,6 @@ export default function AuthPage() {
                     <FcGoogle className="h-5 w-5" />
                     <span>Continue with Google</span>
                   </Button>
-                  
-                  <Button
-                    variant="outline"
-                    type="button"
-                    onClick={() => window.location.href = "/auth/replit"}
-                    className="flex items-center justify-center gap-2"
-                    disabled={isLoading}
-                  >
-                    <div className="w-5 h-5 bg-[#F26207] rounded-sm flex items-center justify-center">
-                      <span className="text-white text-xs font-bold">R</span>
-                    </div>
-                    <span>Continue with Replit</span>
-                  </Button>
                 </div>
 
                 <div className="relative my-4">
