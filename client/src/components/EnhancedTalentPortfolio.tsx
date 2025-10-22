@@ -434,17 +434,6 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
       {activeSection === 'bio' && (
         <div className="container mx-auto px-4 py-12 max-w-3xl">
           <div className="text-center mb-8">
-            {talentData.photoUrl && (
-              <div className="flex justify-center mb-6">
-                <div className="w-32 h-32 rounded-full overflow-hidden">
-                  <img
-                    src={talentData.photoUrl}
-                    alt={`${safeText(talentData.name)}`}
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-              </div>
-            )}
             <h2 className="text-3xl font-light tracking-wide mb-4">{safeText(talentData.name)}</h2>
           </div>
           
