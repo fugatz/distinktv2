@@ -143,8 +143,7 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
   const [selectedImageIndex, setSelectedImageIndex] = useState<number | null>(null);
   const [imageGallery, setImageGallery] = useState<any[]>([]);
   const [selectedCategory, setSelectedCategory] = useState('All');
-  const [selectedPlatform, setSelectedPlatform] = useState<string | null>(null);
-  const [selectedNiche, setSelectedNiche] = useState<string | null>(null);
+  const [activeSection, setActiveSection] = useState<'portfolio' | 'bio' | 'contact'>('portfolio');
   const [isContactModalOpen, setIsContactModalOpen] = useState(false);
 
   // Query for talent data - explicit queryFn to prevent runtime errors
@@ -267,20 +266,13 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
   // 🎯 SIMPLIFIED: Direct filtering without useMemo - React Query already caches the data
   const portfolioItems = talentData?.portfolioItems || [];
   
-  // Multi-dimensional filtering: category + platform + niche (conjunctive)
+  // Category-only filtering
   const filteredItems = portfolioItems.filter((item: any) => {
-    // Category filter
+    // Category filter only
     const categoryMatch = selectedCategory === 'All' || 
       (item.category || item.portfolioCategory || 'Uncategorized') === selectedCategory;
     
-    // Platform filter
-    const platformMatch = !selectedPlatform || item.platform === selectedPlatform;
-    
-    // Niche filter - defensive contentTags check
-    const tags = Array.isArray(item.contentTags) ? item.contentTags : [];
-    const nicheMatch = !selectedNiche || tags.includes(selectedNiche);
-    
-    return categoryMatch && platformMatch && nicheMatch;
+    return categoryMatch;
   });
 
   // Group items by platform for creators
@@ -317,119 +309,84 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
   // ... rest of the component remains the same ...
   // (The JSX rendering code from line 320 onwards)
   
+  // Get role label
+  const roleLabel = talentType ? talentType.toUpperCase() : '';
+
+  // Build category counts for navigation
+  const categoryCounts: Record<string, number> = {};
+  portfolioItems.forEach((item: any) => {
+    const cat = item.category || item.portfolioCategory || 'Uncategorized';
+    categoryCounts[cat] = (categoryCounts[cat] || 0) + 1;
+  });
+
+  // Build navigation items
+  const navItems = [
+    { label: `ALL (${portfolioItems.length})`, value: 'All', type: 'filter' as const },
+    ...Object.keys(categoryCounts).map(cat => ({
+      label: `${cat.toUpperCase().replace(/-/g, '-')} (${categoryCounts[cat]})`,
+      value: cat,
+      type: 'filter' as const
+    })),
+    { label: 'BIO', value: 'bio', type: 'section' as const },
+    { label: 'CONTACT', value: 'contact', type: 'section' as const }
+  ];
+
   return (
     <>
     <div className={`min-h-screen bg-white ${className}`}>
-      {/* Minimal Navigation */}
+      {/* Centered Hero Header */}
+      <div className="bg-white py-12 text-center">
+        <h1 className="text-4xl md:text-5xl font-light tracking-widest text-gray-900 mb-2">
+          {safeText(talentData.name).toUpperCase()}
+        </h1>
+        <p className="text-sm tracking-widest text-gray-600">{roleLabel}</p>
+      </div>
+
+      {/* Horizontal Text Navigation */}
       <div className="bg-white border-b sticky top-0 z-10">
         <div className="container mx-auto px-4">
-          <div className="flex justify-between items-center py-4">
-            <h1 className="text-2xl font-bold text-gray-900">{safeText(talentData.name)}</h1>
-            <button
-              onClick={() => setIsContactModalOpen(true)}
-              className="bg-[#FFA500] text-white px-6 py-2 rounded-lg hover:bg-[#FF8C00] transition-colors"
-            >
-              Contact
-            </button>
-          </div>
+          <nav className="flex justify-center items-center gap-8 py-4 flex-wrap">
+            {navItems.map((item) => (
+              <button
+                key={item.value}
+                onClick={() => {
+                  if (item.type === 'filter') {
+                    setSelectedCategory(item.value);
+                    setActiveSection('portfolio');
+                  } else if (item.value === 'bio') {
+                    setActiveSection('bio');
+                  } else if (item.value === 'contact') {
+                    setIsContactModalOpen(true);
+                    setActiveSection('portfolio');
+                  }
+                }}
+                className={`text-sm tracking-wide transition-colors ${
+                  (item.type === 'filter' && selectedCategory === item.value && activeSection === 'portfolio') ||
+                  (item.type === 'section' && activeSection === item.value)
+                    ? 'text-gray-900 font-medium border-b-2 border-gray-900 pb-1'
+                    : 'text-gray-500 hover:text-gray-900'
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
+          </nav>
         </div>
       </div>
 
       {/* Portfolio Section */}
-      <div className="container mx-auto px-4 py-8">
-          {/* Filters */}
-          {(categories.length > 1 || platforms.length > 0 || niches.length > 0) && (
-            <div className="mb-8 space-y-4">
-              {/* Category Filter */}
-              {categories.length > 1 && (
-                <div className="flex flex-wrap gap-2">
-                  {categories.map((cat) => (
-                    <button
-                      key={cat}
-                      onClick={() => setSelectedCategory(cat)}
-                      className={`px-4 py-2 rounded-lg transition-colors ${
-                        selectedCategory === cat
-                          ? 'bg-blue-600 text-white'
-                          : 'bg-white text-gray-700 hover:bg-gray-100'
-                      }`}
-                    >
-                      {cat}
-                    </button>
-                  ))}
-                </div>
-              )}
-              
-              {/* Platform Filter for Creators */}
-              {talentType === 'creator' && platforms.length > 0 && (
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    onClick={() => setSelectedPlatform(null)}
-                    className={`px-4 py-2 rounded-lg transition-colors ${
-                      !selectedPlatform
-                        ? 'bg-green-600 text-white'
-                        : 'bg-white text-gray-700 hover:bg-gray-100'
-                    }`}
-                  >
-                    All Platforms
-                  </button>
-                  {platforms.map((platform) => (
-                    <button
-                      key={platform}
-                      onClick={() => setSelectedPlatform(platform)}
-                      className={`px-4 py-2 rounded-lg transition-colors ${
-                        selectedPlatform === platform
-                          ? 'bg-green-600 text-white'
-                          : 'bg-white text-gray-700 hover:bg-gray-100'
-                      }`}
-                    >
-                      {platform}
-                    </button>
-                  ))}
-                </div>
-              )}
-              
-              {/* Niche Filter */}
-              {niches.length > 0 && (
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    onClick={() => setSelectedNiche(null)}
-                    className={`px-4 py-2 rounded-lg transition-colors ${
-                      !selectedNiche
-                        ? 'bg-purple-600 text-white'
-                        : 'bg-white text-gray-700 hover:bg-gray-100'
-                    }`}
-                  >
-                    All Niches
-                  </button>
-                  {niches.map((niche) => (
-                    <button
-                      key={niche}
-                      onClick={() => setSelectedNiche(niche)}
-                      className={`px-4 py-2 rounded-lg transition-colors ${
-                        selectedNiche === niche
-                          ? 'bg-purple-600 text-white'
-                          : 'bg-white text-gray-700 hover:bg-gray-100'
-                      }`}
-                    >
-                      {niche}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* Portfolio Grid */}
+      {activeSection === 'portfolio' && (
+        <div className="container mx-auto px-4 py-12">
           {filteredItems.length === 0 ? (
             <div className="text-center py-12">
-              <p className="text-gray-600">No items match the selected filters</p>
+              <p className="text-gray-600">No items found</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-12">
               {filteredItems.map((item: any) => (
                 <div
                   key={item.id}
-                  className="bg-white rounded-lg overflow-hidden shadow-lg hover:shadow-xl transition-shadow cursor-pointer"
+                  className="cursor-pointer group"
                   onClick={() => {
                     if (item.videoUrl || item.embedUrl) {
                       setSelectedVideo(item);
@@ -440,54 +397,84 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
                     }
                   }}
                 >
-                  {/* Thumbnail/Image */}
-                  <div className="relative aspect-video bg-gray-200">
+                  {/* Thumbnail */}
+                  <div className="relative aspect-video bg-gray-900 overflow-hidden">
                     {item.imageUrl || item.thumbnailUrl ? (
                       <img
                         src={item.imageUrl || item.thumbnailUrl}
                         alt={item.title}
-                        className="w-full h-full object-cover"
+                        className="w-full h-full object-cover group-hover:opacity-90 transition-opacity"
                       />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center text-gray-400">
-                        No preview available
+                      <div className="w-full h-full flex items-center justify-center text-white text-sm">
+                        Video
                       </div>
                     )}
-                    {item.videoUrl && (
-                      <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-30">
-                        <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center">
-                          <svg className="w-8 h-8 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
-                            <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" />
-                          </svg>
+                    {(item.videoUrl || item.embedUrl) && (
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <div className="text-white text-sm font-light tracking-widest">
+                          Video
                         </div>
                       </div>
                     )}
                   </div>
 
-                  {/* Content */}
-                  <div className="p-4">
-                    <h3 className="font-semibold text-lg mb-2">{safeText(item.title)}</h3>
-                    {item.description && (
-                      <p className="text-gray-600 text-sm mb-2">{safeText(item.description)}</p>
-                    )}
-                    <div className="flex flex-wrap gap-2 mt-2">
-                      {item.category && (
-                        <span className="text-xs bg-gray-100 px-2 py-1 rounded">
-                          {safeText(item.category)}
-                        </span>
-                      )}
-                      {item.platform && (
-                        <span className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded">
-                          {safeText(item.platform)}
-                        </span>
-                      )}
-                    </div>
-                  </div>
+                  {/* Title - centered below thumbnail */}
+                  <h3 className="text-center text-sm text-gray-700 mt-4 px-2">
+                    {safeText(item.title)}
+                  </h3>
                 </div>
               ))}
             </div>
           )}
         </div>
+      )}
+
+      {/* Bio Section */}
+      {activeSection === 'bio' && (
+        <div className="container mx-auto px-4 py-12 max-w-3xl">
+          <div className="text-center mb-8">
+            {talentData.photoUrl && (
+              <div className="flex justify-center mb-6">
+                <div className="w-32 h-32 rounded-full overflow-hidden">
+                  <img
+                    src={talentData.photoUrl}
+                    alt={`${safeText(talentData.name)}`}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              </div>
+            )}
+            <h2 className="text-3xl font-light tracking-wide mb-4">{safeText(talentData.name)}</h2>
+          </div>
+          
+          {talentData.bio && (
+            <div className="prose prose-lg mx-auto text-gray-700 mb-8">
+              <p className="text-center leading-relaxed">{safeText(talentData.bio)}</p>
+            </div>
+          )}
+          
+          {talentData.extendedBio && (
+            <div className="prose prose-lg mx-auto text-gray-600 mt-8">
+              <p className="leading-relaxed">{safeText(talentData.extendedBio)}</p>
+            </div>
+          )}
+
+          {talentData.website && (
+            <div className="text-center mt-8">
+              <a
+                href={talentData.website}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-gray-600 hover:text-gray-900 underline"
+              >
+                {talentData.website}
+              </a>
+            </div>
+          )}
+        </div>
+      )}
+
     </div>
 
     {/* Video Modal */}
