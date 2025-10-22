@@ -1316,49 +1316,8 @@ Service: Google Workspace Email via nodemailer
     });
   });
 
-  // Database health endpoint for diagnosing connection issues
-  app.get('/api/db/health', async (req, res) => {
-    try {
-      const correlationId = req.headers['x-correlation-id'] || 'none';
-      const db = storage.db; // Get the drizzle instance
-      
-      const result = await db.execute(sql`
-        SELECT
-          pg_backend_pid()               AS backend_pid,
-          inet_client_addr()::text       AS client_addr,
-          inet_client_port()             AS client_port,
-          inet_server_addr()::text       AS server_addr,
-          current_setting('application_name', true) AS app_name,
-          now()                          AS server_time,
-          version()                      AS server_version,
-          current_user                   AS db_user,
-          current_database()             AS db_name
-      `);
-
-      const healthData = result?.[0] || {};
-      console.log(`[db-health] cid:${correlationId} backend_pid:${healthData.backend_pid || 'unknown'} status:ok`);
-      
-      res.json({ 
-        ok: true, 
-        correlationId,
-        processId: process.pid,
-        ...healthData 
-      });
-    } catch (err: any) {
-      const correlationId = req.headers['x-correlation-id'] || 'none';
-      console.error(`[db-health] cid:${correlationId} status:error code:${err?.code} message:${err?.message}`);
-      
-      res.status(500).json({
-        ok: false,
-        correlationId,
-        processId: process.pid,
-        name: err?.name,
-        code: err?.code,
-        message: err?.message,
-        stack: process.env.NODE_ENV === 'development' ? err?.stack : undefined,
-      });
-    }
-  });
+  // REMOVED DUPLICATE: /api/db/health was already registered on line 137
+  // This duplicate was causing deployment failures
 
   // Dynamic profile image serving with cache-busting and proper fallbacks
   app.get('/api/profile-photo/:userId', async (req, res) => {
@@ -3421,43 +3380,8 @@ Service: Google Workspace Email via nodemailer
     }
   });
 
-  // Director profile current endpoint for profile edit form
-  app.get('/api/director/profile/current', authController.requireAuth, async (req, res) => {
-    try {
-      if (req.user.role !== 'director') {
-        return sendError(res, 403, "Director access required");
-      }
-
-      // Get director profile for current user
-      const profile = await storage.getDirectorProfileByUserId(req.user.id);
-      if (!profile) {
-        return sendError(res, 404, "Director profile not found");
-      }
-
-      console.log('🔍 Raw profile data from database:', JSON.stringify(profile, null, 2));
-      console.log('🔍 Location preference fields:', {
-        locationStrategy: profile.locationStrategy,
-        homeBaseCountry: profile.homeBaseCountry,
-        homeBaseCity: profile.homeBaseCity,
-        preferredCountries: profile.preferredCountries,
-        excludedCountries: profile.excludedCountries,
-        maxTravelDistance: profile.maxTravelDistance,
-        remoteWorkAvailable: profile.remoteWorkAvailable,
-        locationNotes: profile.locationNotes
-      });
-
-      // CACHE FIX: Force fresh data on every request to prevent 304 responses
-      res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
-      res.setHeader('Pragma', 'no-cache');
-      res.setHeader('Expires', '0');
-      res.setHeader('Surrogate-Control', 'no-store');
-
-      res.json(profile);
-    } catch (error) {
-      console.error('Error fetching current director profile:', error);
-      sendError(res, 500, "Failed to fetch director profile");
-    }
-  });
+  // REMOVED DUPLICATE: /api/director/profile/current was already registered on line 1917
+  // This duplicate was causing deployment failures
 
   // Photographer profile endpoint for portfolio page
   app.get('/api/photographer/profile', authController.requireAuth, async (req, res) => {
@@ -7827,38 +7751,13 @@ Service: Google Workspace Email via nodemailer
     }
   });
 
-  // Creator profile endpoint for current user
-  app.get('/api/creator/profile/current', authController.requireAuth, async (req, res) => {
-    try {
-      if (req.user.role !== 'creator') {
-        return sendError(res, 403, "Creator role required");
-      }
-      
-      const profile = await storage.getCreatorProfileByUserId(req.user.id);
-      if (!profile) {
-        return sendError(res, 404, "Creator profile not found");
-      }
-      res.json(profile);
-    } catch (error) {
-      console.error('Error fetching creator profile:', error);
-      sendError(res, 500, "Failed to fetch creator profile");
-    }
-  });
+  // REMOVED DUPLICATE: /api/creator/profile/current was already registered on line 3570
+  // This duplicate was causing deployment failures
+
+  // REMOVED DUPLICATE: /api/photographer/profile/current was already registered on line 3483
+  // This duplicate was causing deployment failures
 
   // Photographer projects endpoints
-  app.get('/api/photographer/profile/current', authController.requireAuth, authController.requirePhotographer, async (req, res) => {
-    try {
-      const profile = await storage.getPhotographerProfileByUserId(req.user.id);
-      if (!profile) {
-        return sendError(res, 404, "Photographer profile not found");
-      }
-      res.json(profile);
-    } catch (error) {
-      console.error('Error fetching photographer profile:', error);
-      sendError(res, 500, "Failed to fetch photographer profile");
-    }
-  });
-
   app.get('/api/photographers/:id/project-invitations', authController.requireAuth, async (req, res) => {
     try {
       // For now, return empty array since we haven't implemented the invitation system yet
@@ -7935,7 +7834,7 @@ Service: Google Workspace Email via nodemailer
   // Creator AI matching routes - MUST BE BEFORE OTHER MIDDLEWARE
   const creatorAIMatchingController = await import('./controllers/creator-ai-matching-simple.js');
   app.post('/api/projects/:projectId/creator-matches', authController.requireAuth, creatorAIMatchingController.generateCreatorMatches);
-  app.get('/api/projects/:projectId/creator-matches', authController.requireAuth, creatorAIMatchingController.getCreatorMatches);
+  // REMOVED DUPLICATE: GET /api/projects/:projectId/creator-matches was already registered on line 7446 via multiRoleController
   app.put('/api/creator-matches/:matchId/status', authController.requireAuth, creatorAIMatchingController.updateMatchStatus);
 
   // Talent Matching Workflow routes
