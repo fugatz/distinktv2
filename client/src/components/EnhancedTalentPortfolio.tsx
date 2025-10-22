@@ -448,19 +448,6 @@ const EnhancedTalentPortfolio: React.FC<EnhancedTalentPortfolioProps> = ({
               <p className="leading-relaxed">{safeText(talentData.extendedBio)}</p>
             </div>
           )}
-
-          {talentData.website && (
-            <div className="text-center mt-8">
-              <a
-                href={talentData.website}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-gray-600 hover:text-gray-900 underline"
-              >
-                {talentData.website}
-              </a>
-            </div>
-          )}
         </div>
       )}
 
