@@ -123,8 +123,11 @@ export function CountryCitizenshipSelector({
                 <CommandItem
                   key={country}
                   value={country}
-                  onSelect={() => {
-                    handleCountryToggle(country);
+                  onSelect={(selectedValue) => {
+                    // Use the parameter from onSelect, not the closure variable
+                    // This ensures we get the exact value from Radix Command
+                    console.log('🎯 CommandItem onSelect:', { parameter: selectedValue, closure: country });
+                    handleCountryToggle(selectedValue || country);
                     // Keep dropdown open for multi-select
                   }}
                   data-testid={`option-${country.toLowerCase().replace(/\s+/g, '-')}`}

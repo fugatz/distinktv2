@@ -120,6 +120,17 @@
   z-index: 1;
 }
 
+/* Radix Popover z-index fix - ensure popovers render above all other UI */
+[data-radix-popper-content-wrapper] {
+  z-index: 1000 !important;
+}
+
+[data-radix-popover-content],
+[data-radix-select-content],
+[data-radix-dropdown-menu-content] {
+  z-index: 1000 !important;
+}
+
 /* Performance optimizations */
 .will-change-transform {
   will-change: transform;

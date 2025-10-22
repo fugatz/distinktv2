@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useAuth } from "@/lib/auth";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useLocation } from "wouter";
@@ -144,6 +144,9 @@ export default function DirectorProfileEdit() {
   const [reelThumbnailUrl, setReelThumbnailUrl] = useState<string | null>(null);
   const [profilePhotoUrl, setProfilePhotoUrl] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
+  
+  // Track if form has been initialized to prevent repeated resets (closes popovers!)
+  const formInitialized = useRef(false);
 
   // Debug authentication state
   console.log("Authentication state:", { 
@@ -358,7 +361,10 @@ export default function DirectorProfileEdit() {
   };
 
   useEffect(() => {
-    if (typedDirectorProfile) {
+    // Guard form.reset to only run ONCE to prevent closing popovers and clearing selections
+    if (typedDirectorProfile && !formInitialized.current) {
+      formInitialized.current = true;
+      
       // Backward compatibility: convert comma-separated string to array
       const immigrationStatus = (() => {
         const raw = typedDirectorProfile.immigrationStatus;
@@ -417,7 +423,8 @@ export default function DirectorProfileEdit() {
       
 
     }
-  }, [typedDirectorProfile, form]);
+    // CRITICAL: Removed 'form' from deps to prevent re-runs that close popovers
+  }, [typedDirectorProfile]);
 
 
 
@@ -684,23 +691,32 @@ export default function DirectorProfileEdit() {
                   <FormField
                     control={form.control}
                     name="immigrationStatus"
-                    render={({ field }) => (
-                      <FormItem className="relative z-50">
-                        <FormLabel>Country of Citizenship</FormLabel>
-                        <CountryCitizenshipSelector
-                          value={field.value || []}
-                          onChange={(value: string[]) => {
-                            console.log('🔄 Form field onChange received:', value);
-                            field.onChange(value);
-                          }}
-                          placeholder="Select countries where you are a citizen..."
-                        />
-                        <FormDescription>
-                          Select all countries where you are a citizen. This information helps match you with projects based on regional work eligibility.
-                        </FormDescription>
-                        <FormMessage />
-                      </FormItem>
-                    )}
+                    render={({ field }) => {
+                      // Normalize field value to ensure it's always an array of plain strings
+                      const normalizedValue = Array.isArray(field.value)
+                        ? field.value.map(v => typeof v === 'string' ? v : String(v)).filter(Boolean)
+                        : [];
+                      
+                      return (
+                        <FormItem className="relative z-50">
+                          <FormLabel>Country of Citizenship</FormLabel>
+                          <CountryCitizenshipSelector
+                            value={normalizedValue}
+                            onChange={(value: string[]) => {
+                              console.log('🔄 Form field onChange received:', value);
+                              // Ensure we're only storing plain strings
+                              const cleanValue = value.map(v => typeof v === 'string' ? v : String(v)).filter(Boolean);
+                              field.onChange(cleanValue);
+                            }}
+                            placeholder="Select countries where you are a citizen..."
+                          />
+                          <FormDescription>
+                            Select all countries where you are a citizen. This information helps match you with projects based on regional work eligibility.
+                          </FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      );
+                    }}
                   />
                 </CardContent>
                 <CardFooter className="flex justify-end">
