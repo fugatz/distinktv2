@@ -365,12 +365,30 @@ export default function DirectorProfileEdit() {
     if (typedDirectorProfile && !formInitialized.current) {
       formInitialized.current = true;
       
-      // Backward compatibility: convert comma-separated string to array
+      // Backward compatibility: convert comma-separated string to array AND strip JSON artifacts
       const immigrationStatus = (() => {
         const raw = typedDirectorProfile.immigrationStatus;
-        if (Array.isArray(raw)) return raw;
+        
+        // Helper function to clean malformed JSON values
+        const cleanValue = (val: string): string | null => {
+          if (!val || typeof val !== 'string') return null;
+          
+          // Strip JSON artifacts: quotes, braces, brackets, backslashes
+          let cleaned = val
+            .replace(/^["'{}\[\]]+|["'{}\[\]]+$/g, '') // Remove leading/trailing quotes, braces, brackets
+            .replace(/\\"/g, '"') // Unescape quotes
+            .replace(/\\\\/g, '') // Remove escaped backslashes
+            .replace(/^"+|"+$/g, '') // Remove any remaining leading/trailing quotes
+            .trim();
+          
+          return cleaned.length > 0 ? cleaned : null;
+        };
+        
+        if (Array.isArray(raw)) {
+          return raw.map(v => cleanValue(String(v))).filter((v): v is string => v !== null);
+        }
         if (typeof raw === "string" && raw.length > 0) {
-          return raw.split(",").map(c => c.trim()).filter(Boolean);
+          return raw.split(",").map(c => cleanValue(c.trim())).filter((v): v is string => v !== null);
         }
         return [];
       })();

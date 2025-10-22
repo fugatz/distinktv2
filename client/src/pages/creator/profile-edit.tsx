@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useParams, useLocation } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
@@ -106,6 +106,9 @@ export default function CreatorProfileEdit() {
   const [activeTab, setActiveTab] = useState("basic");
   const [profilePhotoUrl, setProfilePhotoUrl] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
+  
+  // Track if form has been initialized to prevent repeated resets (closes popovers!)
+  const formInitialized = useRef(false);
 
   const { data: profile, isLoading, error } = useQuery<CreatorProfile>({
     queryKey: ["/api/creator/profile/current"],
@@ -159,13 +162,34 @@ export default function CreatorProfileEdit() {
   });
 
   useEffect(() => {
-    if (profile) {
-      // Backward compatibility: convert comma-separated string to array
+    // Guard form.reset to only run ONCE to prevent closing popovers and clearing selections
+    if (profile && !formInitialized.current) {
+      formInitialized.current = true;
+      
+      // Backward compatibility: convert comma-separated string to array AND strip JSON artifacts
       const immigrationStatus = (() => {
         const raw = profile.immigrationStatus;
-        if (Array.isArray(raw)) return raw;
+        
+        // Helper function to clean malformed JSON values
+        const cleanValue = (val: string): string | null => {
+          if (!val || typeof val !== 'string') return null;
+          
+          // Strip JSON artifacts: quotes, braces, brackets, backslashes
+          let cleaned = val
+            .replace(/^["'{}\[\]]+|["'{}\[\]]+$/g, '') // Remove leading/trailing quotes, braces, brackets
+            .replace(/\\"/g, '"') // Unescape quotes
+            .replace(/\\\\/g, '') // Remove escaped backslashes
+            .replace(/^"+|"+$/g, '') // Remove any remaining leading/trailing quotes
+            .trim();
+          
+          return cleaned.length > 0 ? cleaned : null;
+        };
+        
+        if (Array.isArray(raw)) {
+          return raw.map(v => cleanValue(String(v))).filter((v): v is string => v !== null);
+        }
         if (typeof raw === "string" && raw.length > 0) {
-          return raw.split(",").map(c => c.trim()).filter(Boolean);
+          return raw.split(",").map(c => cleanValue(c.trim())).filter((v): v is string => v !== null);
         }
         return [];
       })();
@@ -211,7 +235,7 @@ export default function CreatorProfileEdit() {
         locationNotes: profile.locationNotes || "",
       });
     }
-  }, [profile, form]);
+  }, [profile]); // Removed 'form' to prevent unnecessary re-renders
 
   // Set profile photo from user's profileImageUrl with fallback to creator photoUrl
   useEffect(() => {
@@ -515,23 +539,32 @@ export default function CreatorProfileEdit() {
                     <FormField
                       control={form.control}
                       name="immigrationStatus"
-                      render={({ field }) => (
-                        <FormItem className="relative z-50">
-                          <FormLabel>Country of Citizenship</FormLabel>
-                          <CountryCitizenshipSelector
-                            value={field.value || []}
-                            onChange={(value: string[]) => {
-                              console.log('🔄 Form field onChange received:', value);
-                              field.onChange(value);
-                            }}
-                            placeholder="Select countries where you are a citizen..."
-                          />
-                          <FormDescription>
-                            Select all countries where you are a citizen. This information helps match you with projects based on regional work eligibility.
-                          </FormDescription>
-                          <FormMessage />
-                        </FormItem>
-                      )}
+                      render={({ field }) => {
+                        // Normalize field value to ensure it's always an array of plain strings
+                        const normalizedValue = Array.isArray(field.value)
+                          ? field.value.map(v => typeof v === 'string' ? v : String(v)).filter(Boolean)
+                          : [];
+                        
+                        return (
+                          <FormItem className="relative z-50">
+                            <FormLabel>Country of Citizenship</FormLabel>
+                            <CountryCitizenshipSelector
+                              value={normalizedValue}
+                              onChange={(value: string[]) => {
+                                console.log('🔄 Form field onChange received:', value);
+                                // Ensure we're only storing plain strings
+                                const cleanValue = value.map(v => typeof v === 'string' ? v : String(v)).filter(Boolean);
+                                field.onChange(cleanValue);
+                              }}
+                              placeholder="Select countries where you are a citizen..."
+                            />
+                            <FormDescription>
+                              Select all countries where you are a citizen. This information helps match you with projects based on regional work eligibility.
+                            </FormDescription>
+                            <FormMessage />
+                          </FormItem>
+                        );
+                      }}
                     />
                   </div>
 

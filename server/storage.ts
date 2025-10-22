@@ -593,6 +593,25 @@ export class DBStorage {
     return this.executeWithRetry(async () => {
       const [profile] = await db.select().from(directorProfiles)
         .where(eq(directorProfiles.userId, userId));
+      
+      // Clean malformed array values before returning
+      if (profile && profile.immigrationStatus && Array.isArray(profile.immigrationStatus)) {
+        profile.immigrationStatus = profile.immigrationStatus.filter(item => {
+          if (typeof item === 'string' && 
+              item.trim().length > 0 && 
+              !item.startsWith('{') && 
+              !item.startsWith('[') && 
+              !item.includes('\\') &&
+              !item.includes('"') && // Filter out values with quotes
+              item !== '[]') {
+            return true;
+          } else {
+            console.warn(`🧹 [READ] Filtering out malformed immigrationStatus value:`, item);
+            return false;
+          }
+        });
+      }
+      
       return profile;
     });
   }
@@ -1324,6 +1343,25 @@ export class DBStorage {
   async getPhotographerProfile(id: number): Promise<PhotographerProfile | undefined> {
     const [profile] = await db.select().from(photographerProfiles)
       .where(eq(photographerProfiles.id, id));
+    
+    // Clean malformed array values before returning
+    if (profile && profile.immigrationStatus && Array.isArray(profile.immigrationStatus)) {
+      profile.immigrationStatus = profile.immigrationStatus.filter(item => {
+        if (typeof item === 'string' && 
+            item.trim().length > 0 && 
+            !item.startsWith('{') && 
+            !item.startsWith('[') && 
+            !item.includes('\\') &&
+            !item.includes('"') &&
+            item !== '[]') {
+          return true;
+        } else {
+          console.warn(`🧹 [READ] Filtering out malformed immigrationStatus value:`, item);
+          return false;
+        }
+      });
+    }
+    
     return profile;
   }
 
@@ -1438,6 +1476,25 @@ export class DBStorage {
   async getEditorProfile(id: number): Promise<EditorProfile | undefined> {
     const [profile] = await db.select().from(editorProfiles)
       .where(eq(editorProfiles.id, id));
+    
+    // Clean malformed array values before returning
+    if (profile && profile.immigrationStatus && Array.isArray(profile.immigrationStatus)) {
+      profile.immigrationStatus = profile.immigrationStatus.filter(item => {
+        if (typeof item === 'string' && 
+            item.trim().length > 0 && 
+            !item.startsWith('{') && 
+            !item.startsWith('[') && 
+            !item.includes('\\') &&
+            !item.includes('"') &&
+            item !== '[]') {
+          return true;
+        } else {
+          console.warn(`🧹 [READ] Filtering out malformed immigrationStatus value:`, item);
+          return false;
+        }
+      });
+    }
+    
     return profile;
   }
 
@@ -1544,12 +1601,50 @@ export class DBStorage {
   async getCreatorProfile(id: number): Promise<CreatorProfile | undefined> {
     const [profile] = await db.select().from(creatorProfiles)
       .where(eq(creatorProfiles.id, id));
+    
+    // Clean malformed array values before returning
+    if (profile && profile.immigrationStatus && Array.isArray(profile.immigrationStatus)) {
+      profile.immigrationStatus = profile.immigrationStatus.filter(item => {
+        if (typeof item === 'string' && 
+            item.trim().length > 0 && 
+            !item.startsWith('{') && 
+            !item.startsWith('[') && 
+            !item.includes('\\') &&
+            !item.includes('"') &&
+            item !== '[]') {
+          return true;
+        } else {
+          console.warn(`🧹 [READ] Filtering out malformed immigrationStatus value:`, item);
+          return false;
+        }
+      });
+    }
+    
     return profile;
   }
 
   async getCreatorProfileByUserId(userId: number): Promise<CreatorProfile | undefined> {
     const [profile] = await db.select().from(creatorProfiles)
       .where(eq(creatorProfiles.userId, userId));
+    
+    // Clean malformed array values before returning
+    if (profile && profile.immigrationStatus && Array.isArray(profile.immigrationStatus)) {
+      profile.immigrationStatus = profile.immigrationStatus.filter(item => {
+        if (typeof item === 'string' && 
+            item.trim().length > 0 && 
+            !item.startsWith('{') && 
+            !item.startsWith('[') && 
+            !item.includes('\\') &&
+            !item.includes('"') &&
+            item !== '[]') {
+          return true;
+        } else {
+          console.warn(`🧹 [READ] Filtering out malformed immigrationStatus value:`, item);
+          return false;
+        }
+      });
+    }
+    
     return profile;
   }
 
