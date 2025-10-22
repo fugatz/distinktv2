@@ -43,6 +43,7 @@ export function CountryCitizenshipSelector({
       ? selectedCountries.filter(c => c !== country)
       : [...selectedCountries, country];
     
+    console.log('🌍 CountryCitizenshipSelector onChange:', { country, updated, wasSelected: selectedCountries.includes(country) });
     onChange(updated);
   };
   
@@ -94,7 +95,11 @@ export function CountryCitizenshipSelector({
             <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
           </Button>
         </PopoverTrigger>
-        <PopoverContent className="w-full p-0" align="start">
+        <PopoverContent 
+          className="w-full p-0 z-[100]" 
+          align="start"
+          sideOffset={4}
+        >
           <Command>
             <CommandInput placeholder="Search countries..." />
             <CommandEmpty>No country found.</CommandEmpty>

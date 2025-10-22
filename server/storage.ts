@@ -1098,10 +1098,19 @@ export class DBStorage {
       const value = profile[key as keyof DirectorProfile];
       
       if (key === 'portfolioUrls' || key === 'territories' || key === 'availableRegions' || 
-          key === 'preferredCountries' || key === 'excludedCountries' || key === 'passports') {
+          key === 'preferredCountries' || key === 'excludedCountries' || key === 'passports' || key === 'immigrationStatus') {
         // Handle JSONB array fields with proper validation
         if (Array.isArray(value)) {
-          cleanProfile[key] = value.filter(item => typeof item === 'string');
+          // Filter to only valid strings and log any malformed data
+          const cleanedArray = value.filter(item => {
+            if (typeof item === 'string' && !item.startsWith('{') && !item.includes('\\')) {
+              return true; // Valid country name
+            } else {
+              console.warn(`🧹 Filtering out malformed ${key} value:`, item);
+              return false; // Malformed JSON string
+            }
+          });
+          cleanProfile[key] = cleanedArray;
         } else if (typeof value === 'string') {
           cleanProfile[key] = [value];
         } else if (value !== undefined && value !== null) {
@@ -1338,10 +1347,19 @@ export class DBStorage {
     Object.keys(profile).forEach(key => {
       const value = profile[key as keyof PhotographerProfile];
       
-      if (key === 'portfolioUrls' || key === 'publicationCredits' || key === 'passports' || key === 'preferredCountries' || key === 'excludedCountries') {
+      if (key === 'portfolioUrls' || key === 'publicationCredits' || key === 'passports' || key === 'preferredCountries' || key === 'excludedCountries' || key === 'immigrationStatus') {
         // Handle JSONB array fields with proper validation (same as directors)
         if (Array.isArray(value)) {
-          cleanProfile[key] = value.filter(item => typeof item === 'string');
+          // Filter to only valid strings and log any malformed data
+          const cleanedArray = value.filter(item => {
+            if (typeof item === 'string' && !item.startsWith('{') && !item.includes('\\')) {
+              return true; // Valid value
+            } else {
+              console.warn(`🧹 Filtering out malformed ${key} value:`, item);
+              return false; // Malformed JSON string
+            }
+          });
+          cleanProfile[key] = cleanedArray;
         } else if (typeof value === 'string') {
           cleanProfile[key] = [value];
         } else if (value !== undefined && value !== null) {
@@ -1446,10 +1464,19 @@ export class DBStorage {
           console.warn(`Unexpected specialties data type for editor ${id}:`, typeof value, value);
           cleanProfile[key] = Array.isArray(value) ? value : [];
         }
-      } else if (key === 'portfolioUrls' || key === 'passports' || key === 'preferredCountries' || key === 'excludedCountries') {
+      } else if (key === 'portfolioUrls' || key === 'passports' || key === 'preferredCountries' || key === 'excludedCountries' || key === 'immigrationStatus') {
         // Handle array fields with proper validation
         if (Array.isArray(value)) {
-          cleanProfile[key] = value.filter(item => typeof item === 'string');
+          // Filter to only valid strings and log any malformed data
+          const cleanedArray = value.filter(item => {
+            if (typeof item === 'string' && !item.startsWith('{') && !item.includes('\\')) {
+              return true; // Valid value
+            } else {
+              console.warn(`🧹 Filtering out malformed ${key} value:`, item);
+              return false; // Malformed JSON string
+            }
+          });
+          cleanProfile[key] = cleanedArray;
         } else if (typeof value === 'string') {
           cleanProfile[key] = [value];
         } else if (value !== undefined && value !== null) {
@@ -1531,10 +1558,19 @@ export class DBStorage {
       
       if (key === 'contentNiche' || key === 'secondaryNiches' || key === 'preferredBrands' || 
           key === 'avoidBrands' || key === 'languages' || key === 'captionLanguages' || 
-          key === 'preferredCountries' || key === 'excludedCountries') {
+          key === 'preferredCountries' || key === 'excludedCountries' || key === 'immigrationStatus') {
         // Handle array fields with proper validation
         if (Array.isArray(value)) {
-          cleanProfile[key] = value.filter(item => typeof item === 'string');
+          // Filter to only valid strings and log any malformed data
+          const cleanedArray = value.filter(item => {
+            if (typeof item === 'string' && !item.startsWith('{') && !item.includes('\\')) {
+              return true; // Valid value
+            } else {
+              console.warn(`🧹 Filtering out malformed ${key} value:`, item);
+              return false; // Malformed JSON string
+            }
+          });
+          cleanProfile[key] = cleanedArray;
         } else if (typeof value === 'string') {
           cleanProfile[key] = [value];
         } else if (value !== undefined && value !== null) {

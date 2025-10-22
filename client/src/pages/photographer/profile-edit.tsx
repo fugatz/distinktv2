@@ -428,14 +428,19 @@ export default function PhotographerProfileEdit() {
                     control={form.control}
                     name="immigrationStatus"
                     render={({ field }) => (
-                      <FormItem>
+                      <FormItem className="relative z-50">
                         <FormLabel>Country of Citizenship</FormLabel>
                         <FormControl>
-                          <CountryCitizenshipSelector
-                            value={field.value || []}
-                            onChange={(value: string[]) => field.onChange(value)}
-                            placeholder="Select countries where you are a citizen..."
-                          />
+                          <div className="pointer-events-auto">
+                            <CountryCitizenshipSelector
+                              value={field.value || []}
+                              onChange={(value: string[]) => {
+                                console.log('🔄 Form field onChange received:', value);
+                                field.onChange(value);
+                              }}
+                              placeholder="Select countries where you are a citizen..."
+                            />
+                          </div>
                         </FormControl>
                         <FormDescription>
                           Select all countries where you are a citizen. This information helps match you with projects based on regional work eligibility.
