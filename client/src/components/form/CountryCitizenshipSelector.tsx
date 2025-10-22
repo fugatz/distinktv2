@@ -1,19 +1,8 @@
 import { useState } from "react";
-import { Check, ChevronsUpDown, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ChevronDown, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-} from "@/components/ui/command";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
+import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
 import { getAllCountryNames } from "@/lib/countryData";
 
@@ -30,32 +19,29 @@ export function CountryCitizenshipSelector({
   placeholder = "Select countries...",
   className,
 }: CountryCitizenshipSelectorProps) {
-  const [open, setOpen] = useState(false);
-  
+  const [isOpen, setIsOpen] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
+
   // Get all country names and sort alphabetically
   const countries = getAllCountryNames().sort((a, b) => a.localeCompare(b));
-  
+
   // Ensure value is always an array
   const selectedCountries = Array.isArray(value) ? value : [];
-  
-  const handleCountryToggle = (country: string) => {
+
+  const filteredCountries = countries.filter((country) =>
+    country.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  const toggleCountry = (country: string) => {
     const updated = selectedCountries.includes(country)
-      ? selectedCountries.filter(c => c !== country)
+      ? selectedCountries.filter((c) => c !== country)
       : [...selectedCountries, country];
-    
-    console.log('🌍 CountryCitizenshipSelector onChange:', { country, updated, wasSelected: selectedCountries.includes(country) });
     onChange(updated);
   };
-  
-  const handleRemoveCountry = (country: string) => {
-    const updated = selectedCountries.filter(c => c !== country);
-    console.log('🗑️ Removing country:', { country, updated });
+
+  const removeCountry = (country: string) => {
+    const updated = selectedCountries.filter((c) => c !== country);
     onChange(updated);
-  };
-  
-  const handleOpenChange = (isOpen: boolean) => {
-    console.log('🔄 Popover open state changed:', isOpen);
-    setOpen(isOpen);
   };
 
   return (
@@ -68,7 +54,7 @@ export function CountryCitizenshipSelector({
               key={country}
               variant="secondary"
               className="pl-2 pr-1"
-              data-testid={`badge-citizenship-${country.toLowerCase().replace(/\s+/g, '-')}`}
+              data-testid={`badge-citizenship-${country.toLowerCase().replace(/\s+/g, "-")}`}
             >
               {country}
               <button
@@ -76,10 +62,10 @@ export function CountryCitizenshipSelector({
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
-                  handleRemoveCountry(country);
+                  removeCountry(country);
                 }}
                 className="ml-1 hover:text-destructive rounded-sm p-0.5 hover:bg-muted"
-                data-testid={`button-remove-${country.toLowerCase().replace(/\s+/g, '-')}`}
+                data-testid={`button-remove-${country.toLowerCase().replace(/\s+/g, "-")}`}
               >
                 <X className="h-3 w-3" />
               </button>
@@ -87,64 +73,68 @@ export function CountryCitizenshipSelector({
           ))}
         </div>
       )}
-      
-      {/* Country selector dropdown */}
-      <Popover open={open} onOpenChange={handleOpenChange} modal={false}>
-        <PopoverTrigger asChild>
-          <Button
-            variant="outline"
-            role="combobox"
-            aria-expanded={open}
-            className="w-full justify-between"
-            type="button"
-            data-testid="button-citizenship-selector"
-            onClick={() => {
-              console.log('🖱️ Trigger clicked, current open state:', open);
-            }}
-          >
-            {selectedCountries.length === 0 
-              ? placeholder
-              : `${selectedCountries.length} ${selectedCountries.length === 1 ? 'country' : 'countries'} selected`}
-            <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-          </Button>
-        </PopoverTrigger>
-        <PopoverContent 
-          className="w-[var(--radix-popover-trigger-width)] p-0 !z-[1000]"
-          align="start"
-          sideOffset={4}
-          side="bottom"
-          avoidCollisions={true}
+
+      {/* Dropdown container */}
+      <div className="relative">
+        {/* Dropdown Button */}
+        <button
+          type="button"
+          onClick={() => setIsOpen(!isOpen)}
+          className="w-full bg-background border-2 border-input rounded-md px-3 py-2 text-left flex justify-between items-center hover:border-ring focus:outline-none focus:border-ring transition-colors"
+          data-testid="button-citizenship-selector"
         >
-          <Command>
-            <CommandInput placeholder="Search countries..." />
-            <CommandEmpty>No country found.</CommandEmpty>
-            <CommandGroup className="max-h-64 overflow-auto">
-              {countries.map((country) => (
-                <CommandItem
+          <span className="text-foreground">
+            {selectedCountries.length === 0
+              ? placeholder
+              : `${selectedCountries.length} ${selectedCountries.length === 1 ? "country" : "countries"} selected`}
+          </span>
+          <ChevronDown
+            className={cn(
+              "h-4 w-4 text-muted-foreground transition-transform",
+              isOpen && "rotate-180"
+            )}
+          />
+        </button>
+
+        {/* Dropdown Menu */}
+        {isOpen && (
+          <div className="absolute z-50 w-full mt-2 bg-background border-2 border-border rounded-md shadow-lg max-h-80 overflow-hidden">
+            {/* Search Input */}
+            <div className="p-3 border-b border-border">
+              <Input
+                type="text"
+                placeholder="Search countries..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-full"
+              />
+            </div>
+
+            {/* Country List */}
+            <div className="overflow-y-auto max-h-64">
+              {filteredCountries.map((country) => (
+                <label
                   key={country}
-                  value={country}
-                  onSelect={(selectedValue) => {
-                    // Use the parameter from onSelect, not the closure variable
-                    // This ensures we get the exact value from Radix Command
-                    console.log('🎯 CommandItem onSelect:', { parameter: selectedValue, closure: country });
-                    handleCountryToggle(selectedValue || country);
-                    // Keep dropdown open for multi-select
-                  }}
-                  data-testid={`option-${country.toLowerCase().replace(/\s+/g, '-')}`}
+                  className="flex items-center px-4 py-2 hover:bg-accent cursor-pointer transition-colors"
+                  data-testid={`option-${country.toLowerCase().replace(/\s+/g, "-")}`}
                 >
-                  <Check
-                    className={cn(
-                      "mr-2 h-4 w-4",
-                      selectedCountries.includes(country) ? "opacity-100" : "opacity-0"
-                    )}
+                  <Checkbox
+                    checked={selectedCountries.includes(country)}
+                    onCheckedChange={() => toggleCountry(country)}
+                    className="mr-3"
                   />
-                  {country}
-                </CommandItem>
+                  <span className="text-sm">{country}</span>
+                </label>
               ))}
-            </CommandGroup>
-          </Command>
-        </PopoverContent>
-      </Popover>
+              {filteredCountries.length === 0 && (
+                <div className="px-4 py-3 text-muted-foreground text-center text-sm">
+                  No countries found
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
