@@ -687,18 +687,14 @@ export default function DirectorProfileEdit() {
                     render={({ field }) => (
                       <FormItem className="relative z-50">
                         <FormLabel>Country of Citizenship</FormLabel>
-                        <FormControl>
-                          <div className="pointer-events-auto">
-                            <CountryCitizenshipSelector
-                              value={field.value || []}
-                              onChange={(value: string[]) => {
-                                console.log('🔄 Form field onChange received:', value);
-                                field.onChange(value);
-                              }}
-                              placeholder="Select countries where you are a citizen..."
-                            />
-                          </div>
-                        </FormControl>
+                        <CountryCitizenshipSelector
+                          value={field.value || []}
+                          onChange={(value: string[]) => {
+                            console.log('🔄 Form field onChange received:', value);
+                            field.onChange(value);
+                          }}
+                          placeholder="Select countries where you are a citizen..."
+                        />
                         <FormDescription>
                           Select all countries where you are a citizen. This information helps match you with projects based on regional work eligibility.
                         </FormDescription>
