@@ -506,10 +506,13 @@ export default function CreatorProfileEdit() {
                       name="immigrationStatus"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Immigration Status</FormLabel>
+                          <FormLabel>Country of Citizenship</FormLabel>
                           <FormControl>
-                            <Input {...field} placeholder="e.g., Citizen, Permanent Resident, Work Visa" />
+                            <Input {...field} placeholder="e.g. United States, Greece, Republic of Georgia" />
                           </FormControl>
+                          <FormDescription>
+                            Select all countries where you are a citizen. This information helps match you with projects based on regional work eligibility.
+                          </FormDescription>
                           <FormMessage />
                         </FormItem>
                       )}

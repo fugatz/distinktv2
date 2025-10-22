@@ -189,13 +189,13 @@ export const CitizenshipStep: React.FC<WizardStepProps> = ({
       {/* Work Authorization Section */}
       <div className="space-y-4">
         <div className="space-y-2">
-          <Label htmlFor="immigrationStatus">Immigration Status</Label>
+          <Label htmlFor="immigrationStatus">Country of Citizenship</Label>
           <Select
             value={profile.immigrationStatus || ''}
             onValueChange={(value) => updateProfile({ immigrationStatus: value })}
           >
             <SelectTrigger id="immigrationStatus">
-              <SelectValue placeholder="Select your immigration status" />
+              <SelectValue placeholder="Select country of citizenship" />
             </SelectTrigger>
             <SelectContent>
               {immigrationOptions.map(option => (
@@ -206,7 +206,7 @@ export const CitizenshipStep: React.FC<WizardStepProps> = ({
             </SelectContent>
           </Select>
           <p className="text-sm text-muted-foreground">
-            Your work authorization status for international projects
+            Select all countries where you are a citizen. This information helps match you with projects based on regional work eligibility.
           </p>
         </div>
 
