@@ -496,9 +496,9 @@ export default function EnhancedQuestionnaire({ initialRole }: EnhancedQuestionn
       {progress === 100 && (
         <Alert className="bg-green-50 border-green-200">
           <CheckCircle2 className="h-4 w-4 text-green-600" />
-          <AlertTitle>Ready to Submit!</AlertTitle>
+          <AlertTitle>Questionnaire Complete!</AlertTitle>
           <AlertDescription>
-            All required sections are complete. Review your answers and submit when ready.
+            All sections have been completed and saved.
           </AlertDescription>
         </Alert>
       )}
