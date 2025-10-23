@@ -25,3 +25,9 @@ login_response.json
 id_rsa*
 *.p12
 *.pfx
+
+# Development and build files
+.local/
+.config/
+build.log
+*.log
