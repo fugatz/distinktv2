@@ -5924,6 +5924,34 @@ export class DBStorage {
   }
 
   /**
+   * Generic OAuth State Management (for Google, Apple, etc.)
+   */
+  
+  async createOAuthState(data: InsertOAuthState): Promise<OAuthState> {
+    const [state] = await db.insert(oauthStates).values(data).returning();
+    return state;
+  }
+
+  async getOAuthState(state: string): Promise<OAuthState | null> {
+    const [stateRecord] = await db
+      .select()
+      .from(oauthStates)
+      .where(eq(oauthStates.state, state))
+      .limit(1);
+    return stateRecord || null;
+  }
+
+  async deleteOAuthState(state: string): Promise<void> {
+    await db.delete(oauthStates)
+      .where(eq(oauthStates.state, state));
+  }
+
+  async cleanExpiredOAuthStates(): Promise<void> {
+    await db.delete(oauthStates)
+      .where(lt(oauthStates.expiresAt, new Date()));
+  }
+
+  /**
    * TikTok OAuth State Management
    */
   

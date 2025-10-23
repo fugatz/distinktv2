@@ -83,13 +83,38 @@ export function setupSocialProviders(app: Express) {
               return done(null, existingUser);
             }
             
-            // No existing user found - create new Google user
-            console.log("✨ Creating new user for Google account...");
+            // Determine role from OAuth state (stored in session)
+            let role: 'client' | 'director' | 'photographer' | 'editor' | 'creator' = 'client';
+            
+            // Try to get role from OAuth state
+            // @ts-ignore - req is available in passport strategy context
+            const req = arguments[arguments.length - 1];
+            if (req?.session?.oauthState) {
+              try {
+                const stateRecord = await storage.getOAuthState(req.session.oauthState);
+                if (stateRecord && stateRecord.additionalData && 'role' in stateRecord.additionalData) {
+                  const stateRole = (stateRecord.additionalData as any).role;
+                  if (['client', 'director', 'photographer', 'editor', 'creator'].includes(stateRole)) {
+                    role = stateRole;
+                    console.log("🎯 Using role from OAuth state:", role);
+                  }
+                  // Clean up used state
+                  await storage.deleteOAuthState(req.session.oauthState);
+                  delete req.session.oauthState;
+                }
+              } catch (error) {
+                console.error("Error retrieving OAuth state:", error);
+                // Continue with default role
+              }
+            }
+            
+            // No existing user found - create new Google user with determined role
+            console.log("✨ Creating new user for Google account with role:", role);
             const user = await storage.createUser({
               email: email,
               name: profile.displayName || "Unknown",
               password: "", // Google users don't have passwords but field is required
-              role: "client", // Default role, can be changed later
+              role: role, // Use role from OAuth state or default to 'client'
               profileImageUrl: profile.photos?.[0]?.value || null,
               verified: true, // Google accounts are pre-verified
               status: 'active',
@@ -138,9 +163,40 @@ export function setupSocialProviders(app: Express) {
     // Google Auth Routes
     app.get(
       "/auth/google",
-      (req, res, next) => {
+      async (req, res, next) => {
         console.log("🔗 Google Auth route hit! Host:", req.get('host'));
         console.log("🔗 Full URL:", req.url);
+        console.log("🔗 Query params:", req.query);
+        
+        // Extract role from query parameter (director, photographer, editor, creator, client)
+        const role = req.query.role as string | undefined;
+        console.log("🔗 Requested role:", role);
+        
+        // Generate state token and store role in database
+        if (role && ['client', 'director', 'photographer', 'editor', 'creator'].includes(role)) {
+          const crypto = await import('crypto');
+          const state = crypto.randomBytes(32).toString('hex');
+          const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
+          
+          console.log("🔐 Storing OAuth state with role:", { state, role, expiresAt });
+          
+          // Store state in database with role
+          await storage.createOAuthState({
+            state,
+            provider: 'google',
+            creatorId: null,
+            userId: null,
+            additionalData: { role },
+            expiresAt,
+          });
+          
+          // Store state in session for passport to use
+          req.session.oauthState = state;
+          await new Promise((resolve, reject) => {
+            req.session.save((err) => err ? reject(err) : resolve(undefined));
+          });
+        }
+        
         next();
       },
       passport.authenticate("google", { scope: ["profile", "email"] })
