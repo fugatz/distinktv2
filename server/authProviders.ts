@@ -48,8 +48,9 @@ export function setupSocialProviders(app: Express) {
           clientSecret: GOOGLE_CLIENT_SECRET,
           callbackURL: CALLBACK_URL,
           scope: ["profile", "email"],
+          passReqToCallback: true,
         },
-        async (accessToken, refreshToken, profile, done) => {
+        async (req, accessToken, refreshToken, profile, done) => {
           try {
             // Get email from Google profile
             const email = profile.emails?.[0]?.value;
@@ -86,9 +87,7 @@ export function setupSocialProviders(app: Express) {
             // Determine role from OAuth state (stored in session)
             let role: 'client' | 'director' | 'photographer' | 'editor' | 'creator' = 'client';
             
-            // Try to get role from OAuth state
-            // @ts-ignore - req is available in passport strategy context
-            const req = arguments[arguments.length - 1];
+            // Try to get role from OAuth state via session
             if (req?.session?.oauthState) {
               try {
                 const stateRecord = await storage.getOAuthState(req.session.oauthState);
