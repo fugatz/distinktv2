@@ -15,7 +15,7 @@ import { DistinktWordmark } from "@/components/ui/logo";
 import { Separator } from "@/components/ui/separator";
 import { queryClient } from "@/lib/queryClient";
 import { trackEvent } from "@/lib/analytics";
-import { FcGoogle } from "react-icons/fc";
+import { AuthProviderButtons } from "@/components/auth-provider-buttons";
 
 const loginSchema = z.object({
   email: z.string().email("Please enter a valid email address"),
@@ -245,17 +245,7 @@ export default function Login() {
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
               {/* Third-party authentication options */}
-              <div className="flex flex-col gap-2 mb-4">
-                <Button
-                  variant="outline"
-                  type="button"
-                  onClick={() => window.location.href = "/auth/google"}
-                  className="flex items-center justify-center gap-2"
-                >
-                  <FcGoogle className="h-5 w-5" />
-                  <span>Continue with Google</span>
-                </Button>
-              </div>
+              <AuthProviderButtons />
               
               <div className="relative my-4">
                 <div className="absolute inset-0 flex items-center">
