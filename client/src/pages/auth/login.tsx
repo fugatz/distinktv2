@@ -245,7 +245,19 @@ export default function Login() {
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
               {/* Third-party authentication options */}
-              <AuthProviderButtons />
+              <AuthProviderButtons 
+                onAuthStart={(provider) => {
+                  trackEvent('auth_provider_clicked', { provider, page: 'login' });
+                }}
+                onAuthError={(provider, error) => {
+                  toast({
+                    title: "Authentication Error",
+                    description: `Failed to authenticate with ${provider}. Please try again.`,
+                    variant: "destructive",
+                  });
+                  trackEvent('auth_provider_error', { provider, error: error.message });
+                }}
+              />
               
               <div className="relative my-4">
                 <div className="absolute inset-0 flex items-center">

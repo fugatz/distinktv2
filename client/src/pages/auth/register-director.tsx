@@ -23,6 +23,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { AuthProviderButtons } from "@/components/auth-provider-buttons";
 import { Separator } from "@/components/ui/separator";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { trackEvent } from "@/lib/analytics";
 
 // Define the form schema
 const directorRegisterSchema = z.object({
@@ -391,7 +392,19 @@ export default function DirectorRegistration() {
                     {/* Third-party authentication options */}
                     <div className="mb-4">
                       <h3 className="text-sm font-medium mb-2">Quick registration:</h3>
-                      <AuthProviderButtons />
+                      <AuthProviderButtons 
+                        onAuthStart={(provider) => {
+                          trackEvent('auth_provider_clicked', { provider, page: 'register-director' });
+                        }}
+                        onAuthError={(provider, error) => {
+                          toast({
+                            title: "Authentication Error",
+                            description: `Failed to authenticate with ${provider}. Please try again.`,
+                            variant: "destructive",
+                          });
+                          trackEvent('auth_provider_error', { provider, error: error.message });
+                        }}
+                      />
                       
                       <div className="relative my-4">
                         <div className="absolute inset-0 flex items-center">
