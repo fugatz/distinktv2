@@ -93,7 +93,9 @@ import {
   // Persona verification tables
   personaInquiries,
   // TikTok OAuth tables
-  tikTokOAuthStates
+  tikTokOAuthStates,
+  // Generic OAuth state table
+  oauthStates
 } from '../shared/schema';
 
 import type {
