@@ -6,6 +6,7 @@ import type { AuthProvider, ProviderConfig } from "@/types/auth";
 
 interface AuthProviderButtonsProps {
   className?: string;
+  role?: 'client' | 'director' | 'photographer' | 'editor' | 'creator';
   onAuthStart?: (provider: AuthProvider) => void;
   onAuthError?: (provider: AuthProvider, error: Error) => void;
 }
@@ -30,6 +31,7 @@ const AUTH_PROVIDERS: ProviderConfig[] = [
 
 export function AuthProviderButtons({ 
   className,
+  role,
   onAuthStart,
   onAuthError 
 }: AuthProviderButtonsProps) {
@@ -40,9 +42,12 @@ export function AuthProviderButtons({
       setLoadingProvider(provider.id);
       onAuthStart?.(provider.id);
       
-      // Optional: Add any pre-auth logic here (analytics, validation, etc.)
+      // Build redirect URL with role parameter if provided
+      const redirectUrl = role 
+        ? `${provider.redirectUrl}?role=${role}`
+        : provider.redirectUrl;
       
-      window.location.href = provider.redirectUrl;
+      window.location.href = redirectUrl;
     } catch (error) {
       setLoadingProvider(null);
       onAuthError?.(provider.id, error as Error);

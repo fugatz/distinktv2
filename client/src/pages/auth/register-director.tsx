@@ -393,6 +393,7 @@ export default function DirectorRegistration() {
                     <div className="mb-4">
                       <h3 className="text-sm font-medium mb-2">Quick registration:</h3>
                       <AuthProviderButtons 
+                        role="director"
                         onAuthStart={(provider) => {
                           trackEvent('auth_provider_clicked', { provider, page: 'register-director' });
                         }}

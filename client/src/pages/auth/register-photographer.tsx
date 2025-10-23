@@ -209,7 +209,7 @@ export default function PhotographerRegistration() {
 
             {/* Google Authentication - moved to top */}
             <div className="mb-6">
-              <AuthProviderButtons />
+              <AuthProviderButtons role="photographer" />
               
               <div className="relative my-4">
                 <div className="absolute inset-0 flex items-center">

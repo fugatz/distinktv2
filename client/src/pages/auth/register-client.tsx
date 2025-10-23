@@ -249,7 +249,7 @@ export default function ClientRegistration() {
                 {/* Third-party authentication options */}
                 <div className="mb-4">
                   <h3 className="text-sm font-medium mb-2">Quick registration:</h3>
-                  <AuthProviderButtons />
+                  <AuthProviderButtons role="client" />
                   
                   <div className="relative my-4">
                     <div className="absolute inset-0 flex items-center">

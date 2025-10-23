@@ -297,7 +297,7 @@ export default function RegisterCreator() {
             {/* Third-party authentication options */}
             <div className="mb-6">
               <h3 className="text-sm font-medium mb-2">Quick registration:</h3>
-              <AuthProviderButtons />
+              <AuthProviderButtons role="creator" />
               
               <div className="relative my-4">
                 <div className="absolute inset-0 flex items-center">
