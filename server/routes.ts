@@ -206,11 +206,6 @@ export async function registerRoutes(app: Express): Promise<any> {
     res.redirect(301, cleanPath);
   });
 
-  // Safety net: redirect old TikTok auth URLs to correct API endpoint
-  app.get("/auth/tiktok", (_req, res) => {
-    console.log('🔀 [TIKTOK-REDIRECT] Redirecting /auth/tiktok to /api/auth/tiktok');
-    res.redirect(302, "/api/auth/tiktok");
-  });
 
   // Cache clear endpoint to force browser refresh
   app.post('/api/clear-cache', (req, res) => {
